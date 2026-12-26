@@ -60,7 +60,7 @@ const UNIT_HEIGHT_SCALE: Dictionary = {
 	"venus_pressure_valve": 0.90,
 	"venus_furnace_unit": 0.96,
 	"venus_recycler": 0.88,
-	"boss_a1": 1.12,
+	"boss_a1": 1.29,
 }
 
 var _state: BattleState = null

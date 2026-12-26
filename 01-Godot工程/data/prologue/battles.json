@@ -373,6 +373,7 @@
       "objective_label": "目标：击退甲板上的两台压力阀机",
       "battle_opts": {
         "weather_pool_override": "venus_pool",
+        "start_weather": "high_pressure",
         "backdrop_override": "res://assets/art/backgrounds/bg_venus_anchor_2d.png",
         "objective": {
           "type": "defeat_all",
@@ -393,7 +394,7 @@
       "teaching_hints": [
         {
           "id": "v1_highp",
-          "text": "「高压」星象：气压 ×200%、热能 ×150%，每出一张牌过载 +5%"
+          "text": "「高压」星象：热能 ×150%、每出牌过载 +5%；留意压力阀机喷汽击退与站位"
         },
         {
           "id": "v1_push",

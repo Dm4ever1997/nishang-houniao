@@ -199,11 +199,15 @@ static func format_card_compact_desc(cdef: Dictionary) -> String:
 			raw = raw.left(ex_idx) + raw.substr(end_idx + 1)
 	raw = raw.replace("；按主元素附加效果。", "；按主元素附加。")
 	raw = raw.replace("按主元素附加击退/点燃铺火/削盾铺井。", "按元素击退/点燃/铺井")
+	raw = raw.replace("按主元素附加击退/点燃 250×2/额外 400 盾。", "按元素击退/点燃/护盾")
 	raw = raw.replace("额外点燃 1 回合。", "额外点燃1T。")
 	raw = raw.replace("（遇氧或叠火直接触发反应/升阶）", "(遇氧爆燃/叠火升熔岩)")
 	raw = raw.replace("（无盾目标 +50%）", "(无盾+50%)")
 	raw = raw.replace("（目标在井内则翻倍）", "(井内翻倍)")
 	raw = raw.replace("（单场限 1 次）", "(限1次)")
+	# Eliminate awkward orphan wraps like "500\n伤；" or "550\n盾" on compact card faces
+	raw = raw.replace(" 伤", "伤").replace(" 盾", "盾").replace(" 格", "格")
+	raw = raw.replace(" 回合", "T").replace(" + ", "+").replace(" × ", "×")
 	return raw.strip_edges()
 
 

@@ -527,6 +527,13 @@ func _run_all() -> void:
 	await process_frame
 	var pm: Dictionary = main_node.star_map._world_by_id("proxima_b")
 	assert_true(main_node.star_map._world_unlocked(pm), "proxima_b unlocked in star map after ch2_venus_complete")
+	# P1-4: Star Map dynamic unlocked worlds + Chinese eyebrow
+	assert_true(main_node.star_map._status_lbl.text.contains("地球") and main_node.star_map._status_lbl.text.contains("火星") and main_node.star_map._status_lbl.text.contains("金星") and main_node.star_map._status_lbl.text.contains("比邻星 b"), "star map lists all 4 unlocked worlds dynamically")
+	var sm_blob: String = ""
+	for ch_sm: Node in main_node.star_map._info_panel.find_children("*", "Label", true, false):
+		sm_blob += (ch_sm as Label).text + " | "
+	assert_true(sm_blob.contains("逆熵 · 星域航线总图"), "star map uses Chinese eyebrow")
+	assert_true(not sm_blob.contains("NIGHT CITY // ORBITAL CHARTS"), "star map removed English eyebrow")
 	main_node.star_map.close_map()
 	await process_frame
 
@@ -547,6 +554,29 @@ func _run_all() -> void:
 	assert_eq(bool(loaded_ps.puzzles_solved.get("venus_valves", false)), false, "new_game clears venus_valves puzzle")
 	loaded_ps.free()
 
+	# P0-1: V1-01 deterministic Turn 1 high_pressure + accurate S1 pre-unlock hint
+	var ps_v1_chk: PrologueStateManager = PrologueStateManager.new()
+	ps_v1_chk.set_prologue_data(pd)
+	ps_v1_chk.set_save_path_for_test(TEST_SAVE_PATH)
+	ps_v1_chk.new_game(399001)
+	ps_v1_chk.set_flag("m2_em_unlocked", true)
+	var eng_v1: BattleEngine = main_node.battle_bridge.create_headless_engine("V1-01", ps_v1_chk, pd, gd)
+	assert_true(eng_v1 != null, "V1-01 headless engine created")
+	if eng_v1 != null:
+		assert_eq(eng_v1.state.current_weather_id, "high_pressure", "P0-1: V1-01 Turn 1 deterministically starts in high_pressure")
+		# P1-1: Two venus_pressure_valve enemies staggered across distinct cols and rows
+		assert_eq(eng_v1.state.enemies.size(), 2, "P1-1: V1-01 has 2 pressure valves")
+		if eng_v1.state.enemies.size() == 2:
+			var t0: int = int(eng_v1.state.enemies[0].get("tile", -1))
+			var t1: int = int(eng_v1.state.enemies[1].get("tile", -1))
+			assert_true((t0 % 6) != (t1 % 6), "P1-1: V1-01 enemies on distinct columns (%d vs %d)" % [t0, t1])
+			assert_true(int(t0 / 6) != int(t1 / 6), "P1-1: V1-01 enemies on distinct rows (%d vs %d)" % [t0, t1])
+	var v1_hints: Array = pd.get_battle("V1-01").get("teaching_hints", []) as Array
+	assert_true(not v1_hints.is_empty(), "V1-01 has teaching hints")
+	var v1_tip0: String = str((v1_hints[0] as Dictionary).get("text", ""))
+	assert_true(v1_tip0.contains("高压") and not v1_tip0.contains("气压 ×200%"), "P0-1: V1-01 tip matches S1 pre-unlock state")
+	ps_v1_chk.free()
+
 	# 7 个 CARD_ROGUE_PROLOGUE_STAGE 预设均可确定性执行
 	for preset: String in ["venus_comic", "venus_cloud", "venus_anchor", "venus_puzzle", "venus_battle_valve", "venus_boss_a1", "venus_s4"]:
 		if main_node._in_battle:
@@ -562,8 +592,35 @@ func _run_all() -> void:
 			assert_eq(main_node.p_state.current_area, "venus_cloud", "preset venus_cloud loads area")
 		elif preset == "venus_anchor":
 			assert_eq(main_node.p_state.current_area, "venus_anchor", "preset venus_anchor loads area")
+			# P1-2: V2-02 sits cleanly on the catwalk inside north handrail (strictly outside all collision walls)
+			var v202_act: PrologueMapActor = main_node.current_area.get_actor("V2-02")
+			assert_true(v202_act != null and v202_act.position.y >= 780.0, "P1-2: V2-02 positioned on walkable catwalk (y >= 780)")
+			for wpoly: PackedVector2Array in main_node.current_area.get_wall_polygons():
+				assert_true(not Geometry2D.is_point_in_polygon(v202_act.position, wpoly), "P1-2: V2-02 outside wall polygon")
+			# P0-3: Offset Camera2D screen-to-world click-to-move walks EAST, NOT north-west
+			await process_frame
+			var vp_canvas: Transform2D = main_node.player.get_canvas_transform()
+			var click_right_screen: Vector2 = vp_canvas * (main_node.player.global_position + Vector2(260.0, -30.0))
+			main_node.player.set_mouse_walk_screen_pos_for_test(true, click_right_screen)
+			var walk_dir_e: Vector2 = main_node.player.compute_move_direction(Vector2.ZERO)
+			assert_true(walk_dir_e.x > 0.85, "P0-3: scrolled-camera screen click right of 417 walks EAST (dir=%s)" % str(walk_dir_e))
+			var click_se_screen: Vector2 = vp_canvas * (main_node.player.global_position + Vector2(200.0, 50.0))
+			main_node.player.set_mouse_walk_screen_pos_for_test(true, click_se_screen)
+			var walk_dir_se: Vector2 = main_node.player.compute_move_direction(Vector2.ZERO)
+			assert_true(walk_dir_se.x > 0.8 and walk_dir_se.y > 0.1, "P0-3: scrolled-camera screen click SE of 417 walks SE (dir=%s)" % str(walk_dir_se))
+			main_node.player.set_mouse_walk_screen_pos_for_test(false)
 		elif preset == "venus_puzzle":
 			assert_true(main_node.venus_valve_puzzle.visible, "preset venus_puzzle opens valve modal")
+			# P2-1: World interaction markers hidden behind modal; balanced status updates immediately; uniform brass style across A/B/C
+			assert_eq(main_node.current_area.portal_floor_layer.visible, false, "P2-1: portal mats hidden while puzzle modal is open")
+			main_node.venus_valve_puzzle.set_valve("C", 0)
+			main_node.venus_valve_puzzle.set_valve("A", 2)
+			main_node.venus_valve_puzzle.set_valve("C", 1)
+			assert_true(main_node.venus_valve_puzzle.is_balanced(), "P2-1: valves balanced at (2,1,1)")
+			assert_true(main_node.venus_valve_puzzle._status_lbl.text.contains("三管气压已配平"), "P2-1: balanced status text updates immediately")
+			var sb_a: StyleBoxFlat = (main_node.venus_valve_puzzle._valve_btns["A"][2] as Button).get_theme_stylebox("focus") as StyleBoxFlat
+			var sb_c: StyleBoxFlat = (main_node.venus_valve_puzzle._valve_btns["C"][1] as Button).get_theme_stylebox("focus") as StyleBoxFlat
+			assert_true(sb_a != null and sb_c != null and sb_a.bg_color == sb_c.bg_color, "P2-1: row A and row C active focus style unified warm brass")
 		elif preset == "venus_battle_valve":
 			assert_true(main_node._in_battle and main_node._active_battle_id == "V1-01", "preset venus_battle_valve starts V1-01")
 		elif preset == "venus_boss_a1":
@@ -571,6 +628,15 @@ func _run_all() -> void:
 		elif preset == "venus_s4":
 			assert_eq(main_node.p_state.current_area, "venus_anchor", "preset venus_s4 loads venus_anchor")
 			assert_true(main_node.p_state.is_battle_won("V2-BOSS"), "preset venus_s4 has V2-BOSS won")
+			# P0-2: spawns right beside S4 Anchor Console dais & triggers d_v4_decide immediately
+			var s4_console_pos: Vector2 = main_node.current_area.get_actor("V2-07").position
+			assert_true(main_node.player.position.distance_to(s4_console_pos) < 120.0, "P0-2: venus_s4 spawns beside V2-07 S4 dais (dist=%.1f)" % main_node.player.position.distance_to(s4_console_pos))
+			assert_true(main_node.dialogue_box.visible and main_node.dialogue_box._dialogue_id == "d_v4_decide", "P0-2: venus_s4 triggers d_v4_decide settlement dialogue")
+			# P1-4: Star map under venus_s4 unlocks earth, mars, venus
+			main_node._on_star_map_requested()
+			await process_frame
+			assert_true(main_node.star_map._status_lbl.text.contains("地球 / 火星 / 金星"), "P1-4: venus_s4 star map shows earth/mars/venus unlocked")
+			main_node.star_map.close_map()
 
 	main_node.queue_free()
 	ps.free()

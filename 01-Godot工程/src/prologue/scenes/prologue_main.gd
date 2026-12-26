@@ -327,10 +327,10 @@ func _build_ui_layers() -> void:
 	tutorial_overlay.tutorial_skipped.connect(_on_tutorial_sequence_skipped)
 
 	_battle_hint_panel = PanelContainer.new()
-	_battle_hint_panel.anchor_left = 0.25
-	_battle_hint_panel.anchor_right = 0.75
-	_battle_hint_panel.offset_top = 172.0
-	_battle_hint_panel.offset_bottom = 208.0
+	_battle_hint_panel.anchor_left = 0.28
+	_battle_hint_panel.anchor_right = 0.72
+	_battle_hint_panel.offset_top = 180.0
+	_battle_hint_panel.offset_bottom = 216.0
 	_battle_hint_panel.visible = false
 	_battle_hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_battle_hint_panel.add_theme_stylebox_override("panel", PrologueTheme.make_pill(Color(0.05, 0.085, 0.15, 0.92), PrologueTheme.COL_GOLD, 16, 6))
@@ -574,6 +574,7 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	camera.position_smoothing_speed = 8.0
 	player.add_child(camera)
 	camera.make_current()
+	camera.reset_smoothing()
 
 	_in_gameplay = true
 	_portal_cooldown = 0.65
@@ -637,6 +638,7 @@ func _process(delta: float) -> void:
 			hud.update_minimap_player(player.position, player.facing)
 
 	if current_area != null and player != null:
+		current_area.set_world_markers_visible(not modal_open)
 		var allow_auto: bool = (not modal_open and not p_state.busy and not tutorial_locks_move)
 		var allow_walkin: bool = (allow_auto and _portal_cooldown <= 0.0)
 		var nearest: Dictionary = current_area.update_player_proximity(player.position, allow_auto, allow_walkin)
@@ -2779,7 +2781,8 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.record_battle_result("V1-O1", "victory")
 			p_state.claim_ch2_pressure_unlock()
 			p_state.record_battle_result("V2-BOSS", "victory")
-			_enter_gameplay_area("venus_anchor", "from_cloud")
+			_enter_gameplay_area("venus_anchor", "from_cloud", Vector2(1310.0, 650.0))
+			_play_dialogue_id("d_v4_decide")
 		"ending":
 			p_state.new_game(398001)
 			for cid: String in p_data.clue_order:

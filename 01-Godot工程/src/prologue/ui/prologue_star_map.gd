@@ -107,7 +107,7 @@ func _build_ui() -> void:
 	_info_panel.add_child(vb)
 
 	var eye: Label = Label.new()
-	eye.text = "NIGHT CITY // ORBITAL CHARTS"
+	eye.text = "逆熵 · 星域航线总图"
 	eye.add_theme_font_size_override("font_size", 11)
 	eye.add_theme_color_override("font_color", COL_TEAL)
 	vb.add_child(eye)
@@ -203,13 +203,26 @@ func _on_planet_picked(id: String) -> void:
 	_refresh_panel()
 
 
+func _unlocked_world_names() -> Array[String]:
+	var names: Array[String] = []
+	for w_raw: Variant in _worlds:
+		if typeof(w_raw) != TYPE_DICTIONARY:
+			continue
+		var w: Dictionary = w_raw as Dictionary
+		if _world_unlocked(w):
+			names.append(str(w.get("name", w.get("id", ""))))
+	return names
+
+
 func _refresh_panel() -> void:
 	if _title_lbl == null:
 		return
 	if _selected_id == "":
 		_title_lbl.text = "星域总图"
 		_desc_lbl.text = "点击一颗星球。拖动可以旋转星图，滚轮缩放。点亮的星球可以进入；暗着的还没有抵达。"
-		_status_lbl.text = "已解锁：地球。\n通关第一章后，火星会亮起来；启程离开火星后，金星会亮起来；完成金星后，比邻星 b 会亮起来。"
+		var unlocked_names: Array[String] = _unlocked_world_names()
+		var unlocked_str: String = " / ".join(unlocked_names) if not unlocked_names.is_empty() else "地球"
+		_status_lbl.text = "已解锁：%s。\n通关第一章后，火星会亮起来；启程离开火星后，金星会亮起来；完成金星后，比邻星 b 会亮起来。" % unlocked_str
 		_action_btn.text = "返回"
 		return
 	var w: Dictionary = _world_by_id(_selected_id)

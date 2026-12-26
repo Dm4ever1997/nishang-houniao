@@ -15,31 +15,31 @@ func _configure_area_meta() -> void:
 	primary_light_radius = 600.0
 	particle_mode = "steam"
 
-	register_spawn("from_cloud", Vector2(260.0, 910.0))
-	register_spawn("start", Vector2(260.0, 910.0))
+	register_spawn("from_cloud", Vector2(260.0, 935.0))
+	register_spawn("start", Vector2(260.0, 935.0))
 
 
 func _build_area_collisions() -> void:
-	# 上方阀廊拱壁 / 压力管幕 / 控制室北墙与左右立柱（保留控制室与格栅桥及圆形 Boss 台开口）
+	# 上方阀廊拱壁 / 压力管幕 / 控制室北墙与左右立柱（严格贴合北侧护栏底座，保留控制室、格栅桥及圆形 Boss 台开口）
 	add_wall_polygon(PackedVector2Array([
 		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 470.0),
-		Vector2(1380.0, 470.0), Vector2(1280.0, 530.0), Vector2(1280.0, 595.0),
-		Vector2(660.0, 725.0), Vector2(565.0, 585.0), Vector2(590.0, 520.0),
+		Vector2(1380.0, 470.0), Vector2(1280.0, 530.0), Vector2(1280.0, 640.0),
+		Vector2(655.0, 780.0), Vector2(565.0, 585.0), Vector2(590.0, 520.0),
 		Vector2(540.0, 485.0), Vector2(275.0, 515.0), Vector2(265.0, 575.0),
-		Vector2(360.0, 600.0), Vector2(470.0, 765.0), Vector2(0.0, 890.0),
+		Vector2(360.0, 600.0), Vector2(470.0, 815.0), Vector2(0.0, 915.0),
 	]))
 	# 左侧门洞外缘
-	add_wall_rect(Rect2(0.0, 890.0, 40.0, 190.0))
+	add_wall_rect(Rect2(0.0, 915.0, 40.0, 165.0))
 	# 主栈桥下方深井（右下支桥以左）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(40.0, 1045.0), Vector2(340.0, 975.0), Vector2(960.0, 800.0),
+		Vector2(40.0, 1045.0), Vector2(340.0, 990.0), Vector2(960.0, 825.0),
 		Vector2(1185.0, 1045.0), Vector2(1185.0, 1080.0), Vector2(40.0, 1080.0),
 	]))
 	# 右下支桥以右至 Boss 圆台下方深井
 	add_wall_polygon(PackedVector2Array([
-		Vector2(1185.0, 765.0), Vector2(1495.0, 1045.0), Vector2(1920.0, 1045.0),
+		Vector2(1185.0, 790.0), Vector2(1495.0, 1045.0), Vector2(1920.0, 1045.0),
 		Vector2(1920.0, 720.0), Vector2(1745.0, 740.0), Vector2(1410.0, 710.0),
-		Vector2(1320.0, 680.0),
+		Vector2(1320.0, 695.0),
 	]))
 	# 右侧圆顶内壁
 	add_wall_polygon(PackedVector2Array([
@@ -56,21 +56,21 @@ func _build_area_entities() -> void:
 	# V2-00 返回甲板（左下主栈桥入口）
 	var back_mark: PrologueMapActor = PrologueMapActor.new()
 	back_mark.setup_marker_only("V2-00", "exit", "返回：浮空锚站甲板")
-	add_actor("V2-00", Vector2(120.0, 955.0), back_mark)
-	add_portal("V2-00", Vector2(120.0, 955.0), "venus_cloud", "from_anchor", "返回：浮空锚站甲板", "left", "", 52.0, 96.0, back_mark)
+	add_actor("V2-00", Vector2(120.0, 975.0), back_mark)
+	add_portal("V2-00", Vector2(120.0, 975.0), "venus_cloud", "from_anchor", "返回：浮空锚站甲板", "left", "", 52.0, 96.0, back_mark)
 
 	# V2-01 旧维修牌（三阀线索，主栈桥与控制室桥岔口）
 	var hint_sign: PrologueMapActor = PrologueMapActor.new()
 	hint_sign.setup_marker_only("V2-01", "clue", "旧维修牌")
-	add_actor("V2-01", Vector2(650.0, 795.0), hint_sign)
-	add_interactable("V2-01", Vector2(650.0, 795.0), 95.0, "interact", "查看旧维修牌", { "hotspot_id": "V2-01", "type": "venus_log", "dialogue_id": "d_v2_corridor", "sets_flag": "ch2_v2_hint_read" }, hint_sign)
+	add_actor("V2-01", Vector2(675.0, 845.0), hint_sign)
+	add_interactable("V2-01", Vector2(675.0, 845.0), 95.0, "interact", "查看旧维修牌", { "hotspot_id": "V2-01", "type": "venus_log", "dialogue_id": "d_v2_corridor", "sets_flag": "ch2_v2_hint_read" }, hint_sign)
 
-	# V2-02 三阀配平站（主栈桥正对上方三只黄铜配平手轮）
+	# V2-02 三阀配平站（主栈桥护栏内侧铆接钢甲板中心，正对上方三只黄铜配平手轮）
 	var valves_st: PrologueMapActor = PrologueMapActor.new()
 	valves_st.setup_marker_only("V2-02", "main", "三阀配平站")
 	valves_st.enable_steam(true)
-	add_actor("V2-02", Vector2(920.0, 715.0), valves_st)
-	add_interactable("V2-02", Vector2(920.0, 715.0), 105.0, "interact", "操作三阀配平站", { "hotspot_id": "V2-02", "type": "venus_valves", "dialogue_id": "d_v2_valves_intro" }, valves_st)
+	add_actor("V2-02", Vector2(945.0, 785.0), valves_st)
+	add_interactable("V2-02", Vector2(945.0, 785.0), 105.0, "interact", "操作三阀配平站", { "hotspot_id": "V2-02", "type": "venus_valves", "dialogue_id": "d_v2_valves_intro" }, valves_st)
 
 	# V2-03 压力控制室终端（左上控制室 CRT 控制台前，312 第 1 段录音）
 	var term: PrologueMapActor = PrologueMapActor.new()
@@ -86,12 +86,12 @@ func _build_area_entities() -> void:
 	add_actor("V2-04", Vector2(495.0, 555.0), logs_prop)
 	add_interactable("V2-04", Vector2(495.0, 555.0), 95.0, "interact", "查看两层旧日志与工牌架", { "hotspot_id": "V2-04", "type": "venus_log", "dialogue_id": "d_v2_logs", "sets_flag": "ch2_v2_logs" }, logs_prop)
 
-	# V2-05 压力调节模块（阀廊通往圆台入口处，解锁气压元素 + 4 张核心牌）
+	# V2-05 压力调节模块（阀廊通往圆台入口钢甲板内侧，解锁气压元素 + 4 张核心牌）
 	var regulator: PrologueMapActor = PrologueMapActor.new()
 	regulator.setup_marker_only("V2-05", "main", "压力调节模块")
 	regulator.visible = false
-	add_actor("V2-05", Vector2(1135.0, 695.0), regulator)
-	add_interactable("V2-05", Vector2(1135.0, 695.0), 100.0, "interact", "接入压力调节模块", { "hotspot_id": "V2-05", "type": "venus_unlock_pressure", "dialogue_id": "d_v2_regulator" }, regulator)
+	add_actor("V2-05", Vector2(1145.0, 745.0), regulator)
+	add_interactable("V2-05", Vector2(1145.0, 745.0), 100.0, "interact", "接入压力调节模块", { "hotspot_id": "V2-05", "type": "venus_unlock_pressure", "dialogue_id": "d_v2_regulator" }, regulator)
 
 	# V2-06 旧锚 A-1 核心台（右侧圆顶中心主机前，强制 Boss V2-BOSS）
 	var boss_dais: PrologueMapActor = PrologueMapActor.new()
@@ -124,8 +124,8 @@ func _build_area_entities() -> void:
 	var chen: PrologueMapActor = PrologueMapActor.new()
 	chen.setup_npc_sheet("V2-12", "npc_chen.png", 2, 1, 96, 128, 118, "npc", "老陈")
 	chen.visible = false
-	add_actor("V2-12", Vector2(790.0, 765.0), chen)
-	add_interactable("V2-12", Vector2(790.0, 765.0), 95.0, "interact", "与老陈交谈（焊缝）", { "hotspot_id": "V2-12", "type": "venus_crew", "dialogue_id": "d_v2_chen_tag", "sets_flag": "ch2_crew_chen_tag" }, chen)
+	add_actor("V2-12", Vector2(810.0, 815.0), chen)
+	add_interactable("V2-12", Vector2(810.0, 815.0), 95.0, "interact", "与老陈交谈（焊缝）", { "hotspot_id": "V2-12", "type": "venus_crew", "dialogue_id": "d_v2_chen_tag", "sets_flag": "ch2_crew_chen_tag" }, chen)
 
 
 func refresh_visual_state(p_state: PrologueStateManager) -> void:
@@ -204,13 +204,13 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(650.0, 795.0)
+		return Vector2(675.0, 845.0)
 	if not p_state.is_flag_true("ch2_valves_balanced"):
-		return Vector2(920.0, 715.0)
+		return Vector2(945.0, 785.0)
 	if not p_state.is_flag_true("ch2_312_seg1"):
 		return Vector2(385.0, 540.0)
 	if not p_state.is_flag_true("ch2_pressure_unlocked"):
-		return Vector2(1135.0, 695.0)
+		return Vector2(1145.0, 745.0)
 	if not p_state.is_battle_won("V2-BOSS"):
 		return Vector2(1560.0, 625.0)
 	return Vector2(1375.0, 610.0)

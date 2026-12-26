@@ -393,7 +393,7 @@
       "enemies": [
         {
           "enemy_id": "venus_pressure_valve",
-          "tile": 9
+          "tile": 4
         },
         {
           "enemy_id": "venus_pressure_valve",

@@ -9,9 +9,9 @@
       "unlocked_by": "",
       "current": true,
       "pos3": [
-        -0.32,
-        -0.1,
-        0.94
+        -0.22,
+        -0.12,
+        0.97
       ],
       "color": "#4aa7b8",
       "desc": "新历 398 年，冬。夜城之外，地表被黑暗笼罩。她不是避难所，是一座用灯假装太阳的城。",
@@ -25,9 +25,9 @@
       "unlocked_by": "chapter1_done",
       "current": false,
       "pos3": [
-        0.62,
-        0.34,
-        0.7
+        0.68,
+        0.30,
+        0.67
       ],
       "color": "#c06a3b",
       "desc": "红色荒原，大气稀薄，昼夜温差极大。七个人、一艘 K-7，以及一个还没有答案的问题：这里能不能住？",
@@ -57,12 +57,12 @@
       "unlocked_by": "m5_complete",
       "current": false,
       "pos3": [
-        -0.52,
-        0.26,
-        0.81
+        -0.68,
+        0.42,
+        0.60
       ],
       "color": "#d9a14a",
-      "desc": "50 km 高空硫酸云海，92 bar 高压、约 464°C。耐压浮空锚站 A-1 仍在周期性发信。",
+      "desc": "地表 92 bar 高压、约 464°C；50 km 硫酸云层中段悬停着耐压浮空锚站 A-1，仍在周期性发信。",
       "sprite": "res://assets/prologue/star/venus.png",
       "landing_sites": [
         {
@@ -84,9 +84,9 @@
       "unlocked_by": "ch2_venus_complete",
       "current": false,
       "pos3": [
-        0.22,
-        -0.58,
-        0.78
+        0.28,
+        -0.62,
+        0.73
       ],
       "color": "#a85a4a",
       "desc": "红矮星近轨行星，永昼与永夜分界线上的晨昏带。工牌 E-04 的医疗舱低功耗休眠信号仍在回应。",

@@ -401,6 +401,20 @@ func get_actor(id: String) -> PrologueMapActor:
 	return actors.get(id, null)
 
 
+## 弹窗或对话打开时隐藏地图上的交互光环与传送垫，避免边缘露底。
+func set_world_markers_visible(vis: bool) -> void:
+	if _interact_glow_layer != null:
+		_interact_glow_layer.visible = vis
+	if portal_floor_layer != null:
+		portal_floor_layer.visible = vis
+	if portal_label_layer != null:
+		portal_label_layer.visible = vis
+	for item: Dictionary in interactables:
+		var act: PrologueMapActor = item.get("actor", null) as PrologueMapActor
+		if act != null and is_instance_valid(act):
+			act.set_highlighted(vis and str(item["id"]) == _nearest_id and bool(item["active"]))
+
+
 func update_player_proximity(player_pos: Vector2, allow_triggers: bool, allow_portal_walkin: bool = true) -> Dictionary:
 	_last_player_pos = player_pos
 	# Update foreground occlusion fade (35% when player stands behind beam)

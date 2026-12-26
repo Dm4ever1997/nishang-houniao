@@ -52,6 +52,9 @@ static func create_battle(
 	st.player_tile = int(roundf(float(enc.get("player_tile", cfg.get("player_start_tile", 7)))))
 	var wp_override: String = str(battle_opts.get("weather_pool_override", ""))
 	st.weather_pool_id = wp_override if wp_override != "" else str(enc.get("weather_pool", "zone_1"))
+	var start_w: String = str(battle_opts.get("start_weather", ""))
+	if start_w != "" and gd.weathers.has(start_w):
+		st.weather_queue.append(start_w)
 
 	var goal_dict: Dictionary = {}
 	var opt_obj: Variant = battle_opts.get("objective", null)

@@ -268,6 +268,9 @@ func set_valve(valve_id: String, state_val: int) -> void:
 		return
 	_valves[valve_id] = clampi(state_val, 0, 2)
 	valve_clicked_sfx.emit()
+	if _status_lbl != null and not is_balanced():
+		_status_lbl.text = "当前压力失衡。按日志提示调整三只阀门后再点击「排气确认」。"
+		_status_lbl.add_theme_color_override("font_color", Color("#E9C77B"))
 	_refresh_visuals()
 
 
@@ -344,12 +347,30 @@ func _refresh_visuals() -> void:
 		for sv: int in range(btn_arr.size()):
 			var b: Button = btn_arr[sv] as Button
 			var active: bool = (sv == cur_sv)
-			var bg: Color = Color("#7A551F") if active else Color("#241B10")
+			var bg: Color = Color("#8A5F22") if active else Color("#241B10")
+			var bg_hov: Color = Color("#9F6F28") if active else Color("#352717")
 			var bd: Color = Color("#FFE08A") if active else Color("#6E542B")
-			b.add_theme_stylebox_override("normal", PrologueTheme.make_button(bg, bd, 6, 12, 6))
-			b.add_theme_color_override("font_color", Color("#FFF8E1") if active else Color("#BCA479"))
+			var sb_norm: StyleBoxFlat = PrologueTheme.make_button(bg, bd, 6, 12, 6)
+			var sb_hov: StyleBoxFlat = PrologueTheme.make_button(bg_hov, bd, 6, 12, 6)
+			var sb_foc: StyleBoxFlat = PrologueTheme.make_button(bg, Color("#FFF0B8") if active else Color("#A57E3E"), 6, 12, 6)
+			b.add_theme_stylebox_override("normal", sb_norm)
+			b.add_theme_stylebox_override("hover", sb_hov)
+			b.add_theme_stylebox_override("pressed", sb_hov)
+			b.add_theme_stylebox_override("focus", sb_foc)
+			var txt_col: Color = Color("#FFF8E1") if active else Color("#BCA479")
+			b.add_theme_color_override("font_color", txt_col)
+			b.add_theme_color_override("font_hover_color", txt_col)
+			b.add_theme_color_override("font_pressed_color", txt_col)
+			b.add_theme_color_override("font_focus_color", txt_col)
 		if _valve_state_lbls.has(vid):
 			_valve_state_lbls[vid].text = "当前：%s" % STATE_LABELS[cur_sv]
+
+	if _status_lbl != null and is_balanced():
+		if _state != null and _state.is_flag_true("ch2_valves_balanced"):
+			_status_lbl.text = "三阀已配平，压力控制室保持解锁。"
+		else:
+			_status_lbl.text = "三管气压已配平（50 bar 锁定），请点击「排气确认」开启控制室！"
+		_status_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GREEN)
 
 
 func _process(delta: float) -> void:

@@ -380,18 +380,28 @@ func _build_ui() -> void:
 	_hint_label.name = "ContinueHint"
 	_hint_label.text = HINT_TEXT
 	_hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_hint_label.add_theme_font_override("font", _font_regular)
 	_hint_label.add_theme_color_override("font_color", COLOR_HINT)
 	_hint_label.add_theme_color_override("font_outline_color", COLOR_OUTLINE)
 	_hint_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.6))
+	var hint_pill: StyleBoxFlat = StyleBoxFlat.new()
+	hint_pill.bg_color = Color(0.06, 0.08, 0.11, 0.74)
+	hint_pill.border_color = Color(0.85, 0.78, 0.62, 0.36)
+	hint_pill.set_border_width_all(1)
+	hint_pill.set_corner_radius_all(8)
+	hint_pill.content_margin_left = 14.0
+	hint_pill.content_margin_right = 14.0
+	hint_pill.content_margin_top = 6.0
+	hint_pill.content_margin_bottom = 6.0
+	_hint_label.add_theme_stylebox_override("normal", hint_pill)
 	_hint_label.anchor_left = 1.0
 	_hint_label.anchor_top = 0.0
 	_hint_label.anchor_right = 1.0
 	_hint_label.anchor_bottom = 0.0
-	_hint_label.offset_left = -420.0
-	_hint_label.offset_top = 40.0
+	_hint_label.offset_left = -280.0
+	_hint_label.offset_top = 36.0
 	_hint_label.offset_right = -64.0
 	_hint_label.offset_bottom = 76.0
 	_hint_label.visible = false
@@ -462,11 +472,11 @@ func _refresh_layout() -> void:
 	_hint_label.add_theme_font_size_override("font_size", hint_size)
 	_hint_label.add_theme_constant_override("outline_size", maxi(2, int(roundf(float(hint_size) * 0.22))))
 	_hint_label.add_theme_constant_override("shadow_offset_y", maxi(1, int(roundf(float(hint_size) * 0.10))))
-	var hint_width: float = clampf(w * 0.28, 220.0, 400.0)
+	var hint_width: float = clampf(float(hint_size) * 11.2 + 28.0, 180.0, 320.0)
 	_hint_label.offset_left = -margin_x - hint_width
 	_hint_label.offset_right = -margin_x
 	_hint_label.offset_top = margin_y
-	_hint_label.offset_bottom = margin_y + roundf(float(hint_size) * 1.7)
+	_hint_label.offset_bottom = margin_y + roundf(float(hint_size) * 1.9 + 12.0)
 
 
 func _read_data(data_path: String) -> Dictionary:

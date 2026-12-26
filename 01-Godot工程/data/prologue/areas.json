@@ -1968,11 +1968,11 @@
       "spawns": {
         "from_cloud": [
           260,
-          910
+          935
         ],
         "start": [
           260,
-          910
+          935
         ]
       },
       "next": [
@@ -1991,7 +1991,7 @@
           "target_spawn": "from_anchor",
           "position": [
             120,
-            955
+            975
           ],
           "requires_flag": "",
           "unlock_hint": "",
@@ -2007,8 +2007,8 @@
           "type": "venus_log",
           "label": "旧维修牌",
           "position": [
-            650,
-            795
+            675,
+            845
           ],
           "trigger": "interact",
           "dialogue_id": "d_v2_corridor",
@@ -2019,8 +2019,8 @@
           "type": "venus_valves",
           "label": "三阀配平站",
           "position": [
-            920,
-            715
+            945,
+            785
           ],
           "trigger": "interact",
           "dialogue_id": "d_v2_valves_intro"
@@ -2060,8 +2060,8 @@
           "type": "venus_unlock_pressure",
           "label": "压力调节模块",
           "position": [
-            1135,
-            695
+            1145,
+            745
           ],
           "trigger": "interact",
           "dialogue_id": "d_v2_regulator",
@@ -2130,8 +2130,8 @@
           "type": "venus_crew",
           "label": "老陈",
           "position": [
-            790,
-            765
+            810,
+            815
           ],
           "trigger": "interact",
           "dialogue_id": "d_v2_chen_tag",
