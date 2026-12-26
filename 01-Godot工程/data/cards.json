@@ -30,7 +30,8 @@
     "lock_weather",
     "advance_weather",
     "summon",
-    "dismantle_summon"
+    "dismantle_summon",
+    "next_element_dmg_pct"
   ],
   "cards": [
     {
@@ -108,6 +109,47 @@
             }
           ],
           "note": "给目标叠 1 层电荷"
+        },
+        "pressure": {
+          "ops": [
+            {
+              "op": "push",
+              "value": 1,
+              "target": "enemy"
+            },
+            {
+              "op": "apply_status",
+              "status": "weaken",
+              "value": 1,
+              "turns": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "击退 1 格并窒息 1 回合"
+        },
+        "radiation": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "pollution",
+              "value": 200,
+              "turns": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "施加 1 层污染"
+        },
+        "biochemical": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "vulnerable",
+              "value": 20,
+              "turns": 2,
+              "target": "enemy"
+            }
+          ],
+          "note": "腐蚀（易伤 +20%）2 回合"
         }
       },
       "desc": "500 伤；按主元素附加击退/点燃铺火/削盾铺井。"
@@ -178,6 +220,40 @@
             }
           ],
           "note": "给目标叠 1 层电荷"
+        },
+        "pressure": {
+          "ops": [
+            {
+              "op": "push",
+              "value": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "气浪击退 1 格"
+        },
+        "radiation": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "pollution",
+              "value": 200,
+              "turns": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "施加 1 层污染"
+        },
+        "biochemical": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "vulnerable",
+              "value": 20,
+              "turns": 2,
+              "target": "enemy"
+            }
+          ],
+          "note": "腐蚀（易伤 +20%）2 回合"
         }
       },
       "desc": "400 伤 + 550 盾；按主元素附加击退/点燃 250×2/额外 400 盾。"
@@ -248,6 +324,42 @@
             }
           ],
           "note": "给目标叠 1 层电荷"
+        },
+        "pressure": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "weaken",
+              "value": 1,
+              "turns": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "窒息 1 回合"
+        },
+        "radiation": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "pollution",
+              "value": 200,
+              "turns": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "施加 1 层污染"
+        },
+        "biochemical": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "vulnerable",
+              "value": 20,
+              "turns": 2,
+              "target": "enemy"
+            }
+          ],
+          "note": "腐蚀（易伤 +20%）2 回合"
         }
       },
       "desc": "朝最近敌人前移 1 格（不会撞伤）再造成 650 伤（不击退）；按主元素获盾/点燃/拉近。"
@@ -323,6 +435,40 @@
             }
           ],
           "note": "给目标叠 1 层电荷"
+        },
+        "pressure": {
+          "ops": [
+            {
+              "op": "push",
+              "value": 2,
+              "target": "enemy"
+            }
+          ],
+          "note": "高压冲击击退 2 格"
+        },
+        "radiation": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "pollution",
+              "value": 200,
+              "turns": 2,
+              "target": "enemy"
+            }
+          ],
+          "note": "施加 2 层污染"
+        },
+        "biochemical": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "vulnerable",
+              "value": 20,
+              "turns": 2,
+              "target": "enemy"
+            }
+          ],
+          "note": "腐蚀（易伤 +20%）2 回合"
         }
       },
       "desc": "过载 +20%，造成 1300 伤；按主元素穿透/引爆/碎盾。"
@@ -390,6 +536,40 @@
             }
           ],
           "note": "给全体敌人各叠 1 层电荷"
+        },
+        "pressure": {
+          "ops": [
+            {
+              "op": "push",
+              "value": 1,
+              "target": "all_enemies"
+            }
+          ],
+          "note": "全体击退 1 格"
+        },
+        "radiation": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "pollution",
+              "value": 200,
+              "turns": 1,
+              "target": "all_enemies"
+            }
+          ],
+          "note": "全体施加 1 层污染"
+        },
+        "biochemical": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "vulnerable",
+              "value": 20,
+              "turns": 2,
+              "target": "all_enemies"
+            }
+          ],
+          "note": "全体腐蚀（易伤 +20%）2 回合"
         }
       },
       "desc": "全体 750 伤；按主元素全体击退/点燃/拉近。"
@@ -458,6 +638,42 @@
             }
           ],
           "note": "给目标叠 1 层电荷"
+        },
+        "pressure": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "weaken",
+              "value": 1,
+              "turns": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "窒息 1 回合"
+        },
+        "radiation": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "pollution",
+              "value": 200,
+              "turns": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "施加 1 层污染"
+        },
+        "biochemical": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "vulnerable",
+              "value": 20,
+              "turns": 2,
+              "target": "enemy"
+            }
+          ],
+          "note": "腐蚀（易伤 +20%）2 回合"
         }
       },
       "desc": "3 段 × 250 伤；按主元素附带效果。"
@@ -525,6 +741,42 @@
             }
           ],
           "note": "给目标叠 1 层电荷"
+        },
+        "pressure": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "weaken",
+              "value": 1,
+              "turns": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "拉近后窒息 1 回合"
+        },
+        "radiation": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "pollution",
+              "value": 200,
+              "turns": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "施加 1 层污染"
+        },
+        "biochemical": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "vulnerable",
+              "value": 20,
+              "turns": 2,
+              "target": "enemy"
+            }
+          ],
+          "note": "腐蚀（易伤 +20%）2 回合"
         }
       },
       "desc": "拉近目标 2 格；按主元素追伤/铺火/铺井。"
@@ -608,6 +860,47 @@
             }
           ],
           "note": "给全体敌人各叠 1 层电荷"
+        },
+        "pressure": {
+          "ops": [
+            {
+              "op": "push",
+              "value": 2,
+              "target": "all_enemies"
+            },
+            {
+              "op": "apply_status",
+              "status": "weaken",
+              "value": 1,
+              "turns": 1,
+              "target": "all_enemies"
+            }
+          ],
+          "note": "全体击退 2 格并窒息 1 回合"
+        },
+        "radiation": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "pollution",
+              "value": 200,
+              "turns": 2,
+              "target": "all_enemies"
+            }
+          ],
+          "note": "全体施加 2 层污染"
+        },
+        "biochemical": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "vulnerable",
+              "value": 20,
+              "turns": 2,
+              "target": "all_enemies"
+            }
+          ],
+          "note": "全体腐蚀（易伤 +20%）2 回合"
         }
       },
       "desc": "过载 +25%，全体 1700 伤；按主元素大幅重塑战场。"
@@ -683,6 +976,47 @@
             }
           ],
           "note": "给目标叠 1 层电荷"
+        },
+        "pressure": {
+          "ops": [
+            {
+              "op": "push",
+              "value": 2,
+              "target": "enemy"
+            },
+            {
+              "op": "apply_status",
+              "status": "weaken",
+              "value": 1,
+              "turns": 2,
+              "target": "enemy"
+            }
+          ],
+          "note": "击退 2 格并窒息 2 回合"
+        },
+        "radiation": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "pollution",
+              "value": 200,
+              "turns": 3,
+              "target": "enemy"
+            }
+          ],
+          "note": "施加 3 层污染"
+        },
+        "biochemical": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "vulnerable",
+              "value": 20,
+              "turns": 2,
+              "target": "enemy"
+            }
+          ],
+          "note": "腐蚀（易伤 +20%）2 回合"
         }
       },
       "desc": "过载 +30%，单体 3200 伤；按主元素终结处决。"
@@ -1688,6 +2022,40 @@
             }
           ],
           "note": "给目标叠 1 层电荷"
+        },
+        "pressure": {
+          "ops": [
+            {
+              "op": "push",
+              "value": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "击退 1 格"
+        },
+        "radiation": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "pollution",
+              "value": 200,
+              "turns": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "施加 1 层污染"
+        },
+        "biochemical": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "vulnerable",
+              "value": 20,
+              "turns": 2,
+              "target": "enemy"
+            }
+          ],
+          "note": "腐蚀（易伤 +20%）2 回合"
         }
       },
       "desc": "650 伤；若本回合切换过元素，则同时结算前后双元素附加效果。"
@@ -1759,6 +2127,40 @@
             }
           ],
           "note": "给目标叠 1 层电荷"
+        },
+        "pressure": {
+          "ops": [
+            {
+              "op": "push",
+              "value": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "额外击退 1 格"
+        },
+        "radiation": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "pollution",
+              "value": 200,
+              "turns": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "施加 1 层污染"
+        },
+        "biochemical": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "vulnerable",
+              "value": 20,
+              "turns": 2,
+              "target": "enemy"
+            }
+          ],
+          "note": "腐蚀（易伤 +20%）2 回合"
         }
       },
       "desc": "突进 1 格（不会撞伤）后造成 450 伤；按主元素附加击退/点燃/拉近。主元素为动能时触发元素特质「贴脸压制」：相邻目标 +40%，每远 1 格递减 20%。"
@@ -1826,6 +2228,42 @@
             }
           ],
           "note": "给目标叠 1 层电荷"
+        },
+        "pressure": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "weaken",
+              "value": 1,
+              "turns": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "窒息 1 回合"
+        },
+        "radiation": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "pollution",
+              "value": 200,
+              "turns": 1,
+              "target": "enemy"
+            }
+          ],
+          "note": "施加 1 层污染"
+        },
+        "biochemical": {
+          "ops": [
+            {
+              "op": "apply_status",
+              "status": "vulnerable",
+              "value": 20,
+              "turns": 2,
+              "target": "enemy"
+            }
+          ],
+          "note": "腐蚀（易伤 +20%）2 回合"
         }
       },
       "desc": "450 伤；按主元素附加击退/点燃 150×2/削 150 盾。主元素为动能时触发元素特质「贴脸压制」：相邻目标 +40%，每远 1 格递减 20%。"
@@ -2088,6 +2526,219 @@
         }
       ],
       "desc": "电磁：获得 900 护盾（沙暴视距归零时护盾牌不受影响，仍可打出）。"
+    },
+    {
+      "id": "pressure_bullet",
+      "name": "气压弹",
+      "category": "attack",
+      "scope": "element",
+      "element": "pressure",
+      "cost": 1,
+      "range": "mid",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 350,
+          "target": "enemy"
+        },
+        {
+          "op": "push",
+          "value": 1,
+          "target": "enemy"
+        }
+      ],
+      "desc": "气压：350 伤，击退 1 格。"
+    },
+    {
+      "id": "gale_wall",
+      "name": "风壁",
+      "category": "defense",
+      "scope": "element",
+      "element": "pressure",
+      "cost": 1,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "shield",
+          "value": 550
+        },
+        {
+          "op": "push",
+          "value": 1,
+          "target": "adjacent_enemies"
+        }
+      ],
+      "desc": "气压：获得 550 护盾，把与你相邻的敌人推远 1 格。"
+    },
+    {
+      "id": "compressed_chamber",
+      "name": "压缩腔",
+      "category": "buff",
+      "scope": "element",
+      "element": "pressure",
+      "cost": 2,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "apply_status",
+          "status": "pressure_boost",
+          "value": 30,
+          "turns": 2,
+          "target": "player"
+        }
+      ],
+      "desc": "气压：2 回合内，气压牌伤害 +30%，击退/拉近 +1 格。"
+    },
+    {
+      "id": "high_pressure_tank",
+      "name": "高压罐",
+      "category": "buff",
+      "scope": "element",
+      "element": "pressure",
+      "cost": 1,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "next_element_dmg_pct",
+          "element": "pressure",
+          "value": 40,
+          "charges": 2
+        },
+        {
+          "op": "draw",
+          "value": 1
+        }
+      ],
+      "desc": "气压：本回合接下来 2 张造成伤害的气压牌伤害 +40%；抽 1 张。"
+    },
+    {
+      "id": "vacuum_cavity",
+      "name": "真空腔",
+      "category": "attack",
+      "scope": "element",
+      "element": "pressure",
+      "cost": 2,
+      "range": "mid",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 450,
+          "target": "enemy"
+        },
+        {
+          "op": "apply_status",
+          "status": "weaken",
+          "value": 1,
+          "turns": 2,
+          "target": "enemy"
+        },
+        {
+          "op": "push",
+          "value": 2,
+          "target": "enemy"
+        }
+      ],
+      "desc": "气压：450 伤，窒息（虚弱 -30%）2 回合，击退 2 格。"
+    },
+    {
+      "id": "pressure_valve",
+      "name": "泄压阀",
+      "category": "defense",
+      "scope": "element",
+      "element": "pressure",
+      "cost": 1,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "vent_overload",
+          "mode": "shield",
+          "ratio_pct": 30,
+          "clear_pct": 30
+        }
+      ],
+      "desc": "气压：清除当前 30% 的过载，并获得等量护盾。"
+    },
+    {
+      "id": "sonic_cannon",
+      "name": "声波炮",
+      "category": "attack",
+      "scope": "element",
+      "element": "pressure",
+      "cost": 2,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 400,
+          "target": "all_enemies"
+        },
+        {
+          "op": "push",
+          "value": 1,
+          "target": "all_enemies"
+        }
+      ],
+      "desc": "气压：全体 400 伤，全体击退 1 格。"
+    },
+    {
+      "id": "asphyxia_field",
+      "name": "窒息场",
+      "category": "attack",
+      "scope": "element",
+      "element": "pressure",
+      "cost": 3,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 500,
+          "target": "all_enemies"
+        },
+        {
+          "op": "apply_status",
+          "status": "weaken",
+          "value": 1,
+          "turns": 2,
+          "target": "all_enemies"
+        },
+        {
+          "op": "draw",
+          "value": 1
+        }
+      ],
+      "desc": "气压：全体 500 伤，全体窒息（虚弱 -30%）2 回合；抽 1 张。"
     }
   ]
 }

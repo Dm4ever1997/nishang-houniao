@@ -37,6 +37,26 @@ const FRAME_SOCKETS: Dictionary = {
 const CARD_ART_ALIASES: Dictionary = {
 	"tactical_dash": "phase_blink",
 	"forward_lunge": "rocket_punch",
+	# 金星气压 8 卡：专属卡图由美术线并行产出；在 assets/art/cards/<id>.png 合入前先复用风格接近的现有卡图
+	"pressure_bullet": "vent_cannon",
+	"gale_wall": "force_wall_card",
+	"compressed_chamber": "compressed_oxygen",
+	"high_pressure_tank": "overload_coil",
+	"vacuum_cavity": "gravity_siphon",
+	"pressure_valve": "coolant_shield",
+	"sonic_cannon": "gale_generator",
+	"asphyxia_field": "spread",
+}
+
+## 元素徽章图标（res://assets/icons/elem_<id>.png）。后续三系图标由美术线并行产出，缺失时返回 null 走矢量兜底。
+const ELEMENT_ICON_IDS: Dictionary = {
+	"kinetic": "elem_kinetic",
+	"thermal": "elem_thermal",
+	"gravity": "elem_gravity",
+	"electromagnetic": "elem_electromagnetic",
+	"pressure": "elem_pressure",
+	"radiation": "elem_radiation",
+	"biochemical": "elem_biochemical",
 }
 
 static var _tex_cache: Dictionary[String, Texture2D] = {}
@@ -183,16 +203,19 @@ static func get_icon_texture(icon_id: String) -> Texture2D:
 
 
 static func get_element_icon(elem: String) -> Texture2D:
-	match elem:
-		"kinetic":
-			return get_icon_texture("elem_kinetic")
-		"thermal":
-			return get_icon_texture("elem_thermal")
-		"gravity":
-			return get_icon_texture("elem_gravity")
-		"electromagnetic":
-			return get_icon_texture("elem_electromagnetic")
-	return null
+	if not ELEMENT_ICON_IDS.has(elem):
+		return null
+	var icon_id: String = str(ELEMENT_ICON_IDS[elem])
+	var path: String = "res://assets/icons/%s.png" % icon_id
+	# 后续三系图标尚未合入时安静返回 null（不触发加载报错），由调用方矢量绘制兜底
+	if not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
+		return null
+	return get_icon_texture(icon_id)
+
+
+## 元素图标是否已就位（无头测试/兜底渲染判断用）。
+static func has_element_icon(elem: String) -> bool:
+	return get_element_icon(elem) != null
 
 
 static func get_intent_icon(kind: String) -> Texture2D:
@@ -228,6 +251,10 @@ static func get_status_icon(status_key: String) -> Texture2D:
 			return get_icon_texture("stat_dodge")
 		"weak", "weaken", "vulnerable":
 			return get_icon_texture("stat_weak")
+		"pollution":
+			return get_icon_texture("stat_burn")
+		"pressure_boost":
+			return get_icon_texture("stat_resist")
 		"stun":
 			return get_icon_texture("stat_emp")
 		"charge":

@@ -14,6 +14,10 @@ const COL_MUTED: Color = Color("#A89F8F")
 const COL_KINETIC: Color = Color("#68B5E8")
 const COL_THERMAL: Color = Color("#FF7A3D")
 const COL_GRAVITY: Color = Color("#A78BFA")
+# 后续三系（与 data/elements.json 颜色一致）
+const COL_PRESSURE: Color = Color("#E0B04A")
+const COL_RADIATION: Color = Color("#B7E34A")
+const COL_BIOCHEMICAL: Color = Color("#C05A8B")
 const COL_UNIVERSAL: Color = Color("#D6CFC2")
 const COL_FORM: Color = Color("#C2B8A3")
 
@@ -181,7 +185,7 @@ static func make_tooltip_box(border_col: Color = COL_BORDER) -> StyleBoxFlat:
 static func format_card_compact_desc(cdef: Dictionary) -> String:
 	var raw: String = str(cdef.get("desc", "")).strip_edges()
 	var prefixes: Array[String] = [
-		"通用·消耗：", "状态·消耗：", "通用：", "热能：", "动能：", "重力：",
+		"通用·消耗：", "状态·消耗：", "通用：", "热能：", "动能：", "重力：", "气压：", "辐射：", "生化：",
 	]
 	for p: String in prefixes:
 		if raw.begins_with(p):
@@ -232,7 +236,13 @@ static func extract_keywords(cdef: Dictionary, mutations: Array[String], gd: Gam
 	if check_blob.contains("move_to_tile") or check_blob.contains("前压"):
 		add_kw.call("move_to_tile", "自由换位 / 前压", COL_TARGET, "2D 任意空位换位；若移动后距最近敌人更近，本回合下张攻击牌获得额外增伤。")
 	if check_blob.contains("weaken") or check_blob.contains("虚弱"):
-		add_kw.call("weaken", "虚弱", Color("#FCD34D"), "目标造成的攻击伤害降低 30%。")
+		add_kw.call("weaken", "虚弱 / 窒息", Color("#FCD34D"), "目标造成的攻击伤害降低 30%（气压「窒息」即虚弱）。")
+	if check_blob.contains("pollution") or check_blob.contains("污染"):
+		add_kw.call("pollution", "污染", COL_RADIATION, "回合末按污染强度掉血（无视护盾），机械敌人只受 50%；层数可叠加，可被「裂变」引爆。")
+	if check_blob.contains("pressure_boost") or check_blob.contains("压缩腔"):
+		add_kw.call("pressure_boost", "压缩增压", COL_PRESSURE, "持续期间气压牌伤害 +30%，击退/拉近 +1 格。")
+	if check_blob.contains("lifesteal_pct") or check_blob.contains("吸血"):
+		add_kw.call("lifesteal", "吸血", COL_BIOCHEMICAL, "按实际造成的生命伤害回复生命（不超过上限）。")
 	if check_blob.contains("rewrite_weather") or check_blob.contains("星象"):
 		add_kw.call("weather", "星象超频", COL_GOLD, "改写为当前相同星象时，触发 2 回合超频强化形态。")
 	if bool(cdef.get("exhaust", false)):
@@ -256,6 +266,12 @@ static func element_color(elem: String) -> Color:
 		return COL_GRAVITY
 	if elem == "electromagnetic":
 		return Color("#3FE0C8")
+	if elem == "pressure":
+		return COL_PRESSURE
+	if elem == "radiation":
+		return COL_RADIATION
+	if elem == "biochemical":
+		return COL_BIOCHEMICAL
 	if elem == "form":
 		return COL_FORM
 	return COL_UNIVERSAL
@@ -270,6 +286,12 @@ static func element_cn(elem: String) -> String:
 		return "重力"
 	if elem == "electromagnetic":
 		return "电磁"
+	if elem == "pressure":
+		return "气压"
+	if elem == "radiation":
+		return "辐射"
+	if elem == "biochemical":
+		return "生化"
 	if elem == "form":
 		return "形态"
 	return "通用"
@@ -362,6 +384,12 @@ static func phase_bonus_cn(bonus_id: String) -> String:
 			return "塌缩(下击无视盾)"
 		"discharge":
 			return "放电(下击引爆电荷)"
+		"pressurize":
+			return "增压(位移+1/已位移+30%)"
+		"fission":
+			return "裂变(下击引爆污染)"
+		"proliferate":
+			return "增殖(下击回血+腐蚀)"
 		_:
 			return "无"
 
@@ -393,6 +421,11 @@ static func status_cn(status_key: String, info: Dictionary = {}) -> String:
 			return "眩晕%s" % t_suf
 		"charge":
 			return "电荷×%d%s" % [maxi(1, val), t_suf]
+		"pollution":
+			return "污染×%d（每回合 %d）" % [maxi(1, turns), val] if val > 0 else "污染×%d" % maxi(1, turns)
+		"pressure_boost":
+			var pbp: int = val if val > 0 else 30
+			return "压缩增压+%d%%%s" % [pbp, t_suf]
 		"collapse":
 			return ("坍缩×%d" % maxi(1, val)) + t_suf
 		"dodge":
@@ -419,6 +452,10 @@ static func status_icon_id(status_key: String) -> String:
 			return "stat_emp"
 		"charge":
 			return "stat_emp"
+		"pollution":
+			return "stat_burn"
+		"pressure_boost":
+			return "stat_resist"
 		"dodge":
 			return "stat_dodge"
 		"overload", "overdrive":
@@ -450,6 +487,8 @@ static func weather_badge_color(wid: String) -> Color:
 	if wid.begins_with("hyper_") or wid == "solar_storm" or wid == "tempest" or wid == "event_horizon" or wid == "absolute_zero" or wid == "prism_aurora":
 		return COL_GOLD
 	match wid:
+		"high_pressure":
+			return COL_PRESSURE
 		"heatwave", "rich_oxygen":
 			return COL_THERMAL
 		"gale":
@@ -477,6 +516,15 @@ static func weather_short_tag(wdef: Dictionary) -> String:
 	if wid == "aurora" or wid == "prism_aurora":
 		return "0费切态"
 	var parts: Array[String] = []
+	var p: int = int(roundf(float(mults.get("pressure", 100))))
+	var r: int = int(roundf(float(mults.get("radiation", 100))))
+	var b: int = int(roundf(float(mults.get("biochemical", 100))))
+	if p >= 150:
+		parts.append("压×%.1f" % (float(p) / 100.0))
+	if r >= 150:
+		parts.append("辐×%.1f" % (float(r) / 100.0))
+	if b >= 150:
+		parts.append("生×%.1f" % (float(b) / 100.0))
 	if t >= 150:
 		parts.append("热×%.1f" % (float(t) / 100.0))
 	if k >= 150:

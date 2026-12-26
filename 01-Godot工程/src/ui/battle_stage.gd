@@ -401,7 +401,7 @@ func get_tooltip_at_tile(tile_idx: int) -> Dictionary:
 
 func _weather_shader_idx(wid: String) -> int:
 	match wid:
-		"heatwave", "solar_storm":
+		"heatwave", "solar_storm", "high_pressure", "hyper_pressure":
 			return 1
 		"rich_oxygen":
 			return 2
@@ -433,6 +433,12 @@ func _zone_lighting(zone: int, wid: String) -> Dictionary:
 		ray = Color(1.0, 0.90, 0.62)
 
 	match wid:
+		"high_pressure", "hyper_pressure":
+			# 金星高压：琥珀黄铜蒸汽光
+			rim = Color(1.0, 0.78, 0.36)
+			bounce = Color(0.95, 0.62, 0.20)
+			ray = Color(1.10, 0.82, 0.38)
+			wind = 0.45
 		"heatwave", "solar_storm":
 			rim = Color(1.0, 0.50, 0.18)
 			bounce = Color(1.25, 0.42, 0.12)
@@ -496,6 +502,10 @@ func sync_from_state(
 			1:
 				w_tint = Color(1.0, 0.68, 0.48)
 				w_mix = 0.30
+				if wid == "high_pressure" or wid == "hyper_pressure":
+					# 琥珀-黄铜高压蒸汽氛围
+					w_tint = Color(1.0, 0.80, 0.42)
+					w_mix = 0.34
 			2:
 				w_tint = Color(0.68, 0.92, 1.0)
 				w_mix = 0.22
@@ -1039,6 +1049,16 @@ func _dispatch_single_event(ev: Dictionary, vfx: VfxLayer, juice: ArenaJuice, sf
 		vfx.spawn_ring(spos, 84.0, Color("#68B5E8"), 0.30)
 		vfx.spawn_number(spos + Vector2(0, -18), "+盾 %d" % int(ev.get("amount", 0)), Color("#7DD3FC"), 0.96)
 		sfx.play("shield", -8.0)
+	elif t == "heal":
+		var hpos: Vector2 = get_tile_center_global(int(ev.get("tile", 1)))
+		vfx.spawn_ring(hpos, 78.0, UiTheme.COL_BIOCHEMICAL, 0.30)
+		vfx.spawn_number(hpos + Vector2(0, -30), "+血 %d" % int(ev.get("amount", 0)), Color("#6EE7B7"), 0.96)
+		sfx.play("shield", -10.0)
+	elif t == "shield_crush":
+		var cpos2: Vector2 = get_tile_center_global(int(ev.get("tile", 1)))
+		vfx.spawn_ring(cpos2, 92.0, UiTheme.COL_PRESSURE, 0.34)
+		vfx.spawn_number(cpos2 + Vector2(0, -18), "护盾被压碎 -%d" % int(ev.get("amount", 0)), UiTheme.COL_PRESSURE, 0.96)
+		sfx.play("shield", -6.0)
 	elif t == "collision":
 		var cpos: Vector2 = get_tile_center_global(int(ev.get("tile", 0)))
 		vfx.spawn_ring(cpos, 114.0, UiTheme.COL_KINETIC, 0.34)
@@ -1064,8 +1084,8 @@ func _dispatch_single_event(ev: Dictionary, vfx: VfxLayer, juice: ArenaJuice, sf
 	elif t == "reaction":
 		var rpos: Vector2 = get_tile_center_global(int(ev.get("tile", 0)))
 		var rid: String = str(ev.get("id", ""))
-		var rtxt: String = "爆燃!" if rid == "deflagration" else ("熔核囚笼!" if rid == "molten_cage" else ("超重弹珠!" if rid == "heavy_pinball" else ("引力聚拢!" if rid == "gravity_gather" else "火势助推!")))
-		var rcol: Color = UiTheme.COL_GRAVITY if (rid == "heavy_pinball" or rid == "gravity_gather") else UiTheme.COL_THERMAL
+		var rtxt: String = "爆燃!" if rid == "deflagration" else ("熔核囚笼!" if rid == "molten_cage" else ("超重弹珠!" if rid == "heavy_pinball" else ("引力聚拢!" if rid == "gravity_gather" else ("裂变播种!" if rid == "fission_seed" else "火势助推!"))))
+		var rcol: Color = UiTheme.COL_GRAVITY if (rid == "heavy_pinball" or rid == "gravity_gather") else (UiTheme.COL_RADIATION if rid == "fission_seed" else UiTheme.COL_THERMAL)
 		vfx.spawn_ring(rpos, 152.0, rcol, 0.44)
 		vfx.spawn_impact_flash(rpos, 102.0, rcol, 0.20)
 		vfx.spawn_burst(rpos, 34, rcol, 400.0)
@@ -1194,7 +1214,7 @@ func _step_particles(arr: Array[Dictionary], delta: float, wid: String) -> void:
 			ny += sin(_anim_t * 2.5 + float(p["ph"])) * 0.04 * delta
 			if nx > 1.05:
 				nx -= 1.10
-		elif wid == "heatwave" or wid == "solar_storm" or wid == "rich_oxygen":
+		elif wid == "heatwave" or wid == "solar_storm" or wid == "rich_oxygen" or wid == "high_pressure" or wid == "hyper_pressure":
 			ny -= spd * 1.45 * delta
 			nx += sin(_anim_t * 2.2 + float(p["ph"])) * 0.03 * delta
 			if ny < -0.04:
@@ -1248,6 +1268,12 @@ func _draw_weather_particles(canvas: Control, arr: Array[Dictionary], is_front: 
 		var ph: float = float(p["ph"])
 		var k: int = int(p["kind"])
 		match wid:
+			"high_pressure", "hyper_pressure":
+				# 升腾的黄铜色蒸汽团
+				var steam_a: float = a_scale * (0.30 + 0.20 * sin(_anim_t * 1.8 + ph))
+				canvas.draw_circle(Vector2(px, py), sz * 1.6, Color(1.35, 1.05, 0.55, steam_a * 0.55))
+				if k == 0:
+					canvas.draw_arc(Vector2(px, py), sz * 2.1, PI * 1.1, PI * 1.9, 8, Color(1.55, 1.18, 0.62, steam_a), 1.2, true)
 			"heatwave", "solar_storm":
 				var c_em: Color = Color(1.75, 0.56, 0.14, a_scale) if k != 0 else Color(1.95, 1.05, 0.26, a_scale * 0.9)
 				var tail: Vector2 = Vector2(sin(_anim_t * 3.0 + ph) * 6.0, sz * 3.4)

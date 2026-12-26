@@ -120,6 +120,15 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 		for tk: String in ["close_bonus_pct", "close_bonus_decay_pct"]:
 			if tr.has(tk) and (not _is_whole_int(tr.get(tk)) or _to_int(tr.get(tk)) < 0):
 				errors.append("element %s trait.%s must be non-negative integer" % [eid_t, tk])
+		# 七元素扩展：相变红利必须有 id/name；default_locked 必须是布尔，且需要 unlock_flag
+		var ps_val: Variant = e_dict.get("phase_shift", {})
+		if typeof(ps_val) != TYPE_DICTIONARY or str((ps_val as Dictionary).get("id", "")) == "" or str((ps_val as Dictionary).get("name", "")) == "":
+			errors.append("element %s phase_shift must be a dictionary with id and name" % eid_t)
+		if e_dict.has("default_locked"):
+			if typeof(e_dict.get("default_locked")) != TYPE_BOOL:
+				errors.append("element %s default_locked must be a bool" % eid_t)
+			elif bool(e_dict.get("default_locked")) and str(e_dict.get("unlock_flag", "")) == "":
+				errors.append("element %s default_locked requires unlock_flag" % eid_t)
 
 	# 2. Weathers & overclocks & zone pools
 	var weather_ids: Dictionary[String, bool] = {}
@@ -140,6 +149,8 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 		for sk: String in ["end_turn_hazard_dmg", "end_turn_overload", "overload_per_play"]:
 			if w.has(sk) and not _is_scaled_50(w.get(sk)):
 				errors.append("weather %s field %s must be integer multiple of 50" % [wid, sk])
+		if w.has("end_turn_shield_crush_pct") and (not _is_whole_int(w.get("end_turn_shield_crush_pct")) or _to_int(w.get("end_turn_shield_crush_pct")) < 0 or _to_int(w.get("end_turn_shield_crush_pct")) > 100):
+			errors.append("weather %s end_turn_shield_crush_pct must be integer 0..100" % wid)
 
 	for oc_raw: Variant in overclock_list:
 		if typeof(oc_raw) != TYPE_DICTIONARY:
@@ -330,6 +341,8 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 		var aff: String = str(mod.get("affinity", ""))
 		if aff != "universal" and not elem_ids.has(aff):
 			errors.append("module %s has invalid affinity: %s" % [mod_id, aff])
+		if mod.has("ep_max_bonus") and (not _is_whole_int(mod.get("ep_max_bonus")) or _to_int(mod.get("ep_max_bonus")) < 0):
+			errors.append("module %s ep_max_bonus must be a non-negative integer" % mod_id)
 
 	# 7. Starter cores
 	var core_ids: Dictionary[String, bool] = {}

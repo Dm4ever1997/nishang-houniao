@@ -54,6 +54,9 @@ func _maybe_shift_element(engine: BattleEngine) -> bool:
 	for el: String in st.gd.element_order:
 		if el == st.current_element:
 			continue
+		# 尚未发布的后续章节元素（默认灰锁）不参与评估，保持旧 4 系决策不变
+		if engine.is_element_unreleased(el):
+			continue
 		var s: int = _score_element_for_hand(engine, el)
 		if s > best_score:
 			best_score = s

@@ -126,6 +126,7 @@
       "name": "熵域扩容环",
       "affinity": "universal",
       "rarity": "rare",
+      "ep_max_bonus": 1,
       "effect": { "kind": "ep_max_bonus", "value": 1 },
       "desc": "熵上限永久 +1。"
     },
@@ -136,6 +137,74 @@
       "rarity": "common",
       "effect": { "kind": "sandstorm_immune", "value": 1 },
       "desc": "火星专属：沙暴「视距归零」时远程攻击牌仍可打出。"
+    },
+    {
+      "id": "phase_battery",
+      "name": "相位电池",
+      "affinity": "universal",
+      "rarity": "rare",
+      "ep_max_bonus": 1,
+      "effect": { "kind": "ep_max_bonus", "value": 1 },
+      "desc": "章节奖励：熵上限永久 +1。"
+    },
+    {
+      "id": "resonance_capacitor",
+      "name": "共振电容",
+      "affinity": "universal",
+      "rarity": "rare",
+      "ep_max_bonus": 1,
+      "effect": { "kind": "ep_max_bonus", "value": 1 },
+      "desc": "章节奖励：熵上限永久 +1。"
+    },
+    {
+      "id": "bio_reactor",
+      "name": "生物反应堆",
+      "affinity": "universal",
+      "rarity": "rare",
+      "ep_max_bonus": 1,
+      "effect": { "kind": "ep_max_bonus", "value": 1 },
+      "desc": "章节奖励：熵上限永久 +1。"
+    },
+    {
+      "id": "phase_sink",
+      "name": "相位沉井",
+      "affinity": "universal",
+      "rarity": "rare",
+      "ep_max_bonus": 1,
+      "effect": { "kind": "ep_max_bonus", "value": 1 },
+      "desc": "章节奖励：熵上限永久 +1。"
+    },
+    {
+      "id": "high_g_reflex",
+      "name": "高重反射",
+      "affinity": "gravity",
+      "rarity": "uncommon",
+      "effect": { "kind": "high_gravity_first_hit_reduce_pct", "value": 30 },
+      "desc": "重力倍率 ≥200% 的星象下，每回合首次受到的攻击伤害 -30%。"
+    },
+    {
+      "id": "solar_furnace",
+      "name": "日冕炉",
+      "affinity": "thermal",
+      "rarity": "uncommon",
+      "effect": { "kind": "burn_extra_turns", "value": 1 },
+      "desc": "施加的点燃持续回合 +1。"
+    },
+    {
+      "id": "bio_loop",
+      "name": "生物循环",
+      "affinity": "biochemical",
+      "rarity": "uncommon",
+      "effect": { "kind": "biochemical_lifesteal_bonus_pct", "value": 15 },
+      "desc": "带吸血的生化牌吸血比例 +15%。"
+    },
+    {
+      "id": "phase_anchor_kit",
+      "name": "相位锚套件",
+      "affinity": "universal",
+      "rarity": "rare",
+      "effect": { "kind": "first_aoe_hit_reduce_pct", "value": 20 },
+      "desc": "每场战斗第一次受到的范围攻击伤害 -20%。"
     }
   ]
 }

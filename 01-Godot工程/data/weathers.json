@@ -148,6 +148,25 @@
       "collision_splash_pct": 0,
       "attack_damage_pct": 80,
       "desc": "火星尘暴：动能 ×50%，命中型攻击伤害 -20%。"
+    },
+    {
+      "id": "high_pressure",
+      "name": "高压",
+      "overclock_id": "hyper_pressure",
+      "element_mult_pct": { "kinetic": 100, "thermal": 150, "gravity": 100, "electromagnetic": 100, "pressure": 200, "radiation": 100, "biochemical": 100 },
+      "bonus_draw": 0,
+      "ep_delta": 0,
+      "overload_per_play": 500,
+      "end_turn_hazard_dmg": 0,
+      "end_turn_overload": 0,
+      "end_turn_shield_crush_pct": 0,
+      "shield_gain_pct": 100,
+      "displacement_mult": 1,
+      "shift_ep_cost_override": -1,
+      "phase_bonus_mult": 1,
+      "fire_bonus_turns": 0,
+      "collision_splash_pct": 0,
+      "desc": "金星高压：气压 ×200%、热能 ×150%；每次出牌过载 +5%。"
     }
   ],
   "overclocks": [
@@ -233,6 +252,16 @@
       "element_mult_pct": { "kinetic": 30, "thermal": 100, "gravity": 100, "electromagnetic": 100 },
       "attack_damage_pct": 65,
       "desc": "动能 ×30%，命中型攻击伤害 -35%。"
+    },
+    {
+      "id": "hyper_pressure",
+      "base_id": "high_pressure",
+      "name": "超频·超临界蒸汽",
+      "duration_turns": 2,
+      "element_mult_pct": { "kinetic": 100, "thermal": 200, "gravity": 100, "electromagnetic": 100, "pressure": 300, "radiation": 100, "biochemical": 100 },
+      "overload_per_play": 1000,
+      "displacement_mult": 2,
+      "desc": "气压 ×300%、热能 ×200%，位移距离翻倍；每次出牌过载 +10%。"
     }
   ],
   "zone_pools": {
@@ -274,6 +303,12 @@
       "heatwave": 3,
       "duststorm": 3,
       "cold_snap": 2
+    },
+    "venus_pool": {
+      "calm": 3,
+      "high_pressure": 4,
+      "heatwave": 3,
+      "aurora": 2
     }
   }
 }
