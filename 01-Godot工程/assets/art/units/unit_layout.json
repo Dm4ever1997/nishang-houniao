@@ -1,4 +1,11 @@
 {
+  "boss_a1" : {
+    "aspect" : 1.321,
+    "file" : "boss_a1.png",
+    "foot_row_norm" : 0.988,
+    "height" : 831,
+    "width" : 1098
+  },
   "boss_arbiter" : {
     "aspect" : 0.72999999999999998,
     "file" : "boss_arbiter.png",
@@ -110,5 +117,26 @@
     "foot_row_norm" : 0.99309999999999998,
     "height" : 1448,
     "width" : 872
+  },
+  "venus_furnace_unit" : {
+    "aspect" : 1.095,
+    "file" : "venus_furnace_unit.png",
+    "foot_row_norm" : 0.9884,
+    "height" : 865,
+    "width" : 947
+  },
+  "venus_pressure_valve" : {
+    "aspect" : 1.166,
+    "file" : "venus_pressure_valve.png",
+    "foot_row_norm" : 0.9883,
+    "height" : 854,
+    "width" : 996
+  },
+  "venus_recycler" : {
+    "aspect" : 0.817,
+    "file" : "venus_recycler.png",
+    "foot_row_norm" : 0.9901,
+    "height" : 1011,
+    "width" : 826
   }
 }

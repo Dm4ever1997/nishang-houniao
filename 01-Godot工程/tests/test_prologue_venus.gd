@@ -124,8 +124,36 @@ func _run_all() -> void:
 		var ed: Dictionary = gd.enemies.get(eid, {}) as Dictionary
 		assert_true(not ed.is_empty(), "venus enemy exists: %s" % eid)
 		assert_eq(bool(ed.get("is_mechanical", false)), true, "venus enemy %s is_mechanical" % eid)
-		assert_true(ArtRegistry.get_unit_texture("enemy", eid) != null, "ArtRegistry unit fallback non-null: %s" % eid)
-	assert_true(ArtRegistry.get_backdrop_for_encounter(gd, "v2_boss_a1", "res://assets/art/backgrounds/bg_venus_anchor_2d.png") != null, "ArtRegistry venus backdrop fallback non-null")
+		var upath: String = "res://assets/art/units/%s.png" % eid
+		assert_true(FileAccess.file_exists(upath) and ResourceLoader.exists(upath), "real venus unit png exists: %s" % upath)
+		var utex: Texture2D = ArtRegistry.get_unit_texture("enemy", eid)
+		assert_true(utex != null and utex.resource_path == upath, "ArtRegistry loads real unit texture (no fallback): %s" % eid)
+		var umeta: Dictionary = ArtRegistry.get_unit_meta("enemy", eid)
+		assert_eq(str(umeta.get("file", "")), "%s.png" % eid, "unit_layout.json has real entry for %s" % eid)
+		assert_true(int(umeta.get("width", 0)) > 100 and int(umeta.get("height", 0)) > 100, "unit_layout.json dimensions valid for %s" % eid)
+	var bg_path_v: String = "res://assets/art/backgrounds/bg_venus_anchor_2d.png"
+	assert_true(FileAccess.file_exists(bg_path_v) and ResourceLoader.exists(bg_path_v), "real venus battle bg exists")
+	var bg_tex_v: Texture2D = ArtRegistry.get_backdrop_for_encounter(gd, "v2_boss_a1", bg_path_v)
+	assert_true(bg_tex_v != null and bg_tex_v.resource_path == bg_path_v, "ArtRegistry loads real venus battle bg (no fallback)")
+	# 8 张金星气压卡牌真实卡图（ZERO CARD_ART_ALIASES 回退）
+	for cid: String in ["pressure_bullet", "gale_wall", "compressed_chamber", "high_pressure_tank", "vacuum_cavity", "pressure_valve", "sonic_cannon", "asphyxia_field"]:
+		assert_true(not ArtRegistry.CARD_ART_ALIASES.has(cid), "no CARD_ART_ALIASES fallback for %s" % cid)
+		var cpath: String = "res://assets/art/cards/%s.jpg" % cid
+		assert_true(FileAccess.file_exists(cpath) and ResourceLoader.exists(cpath), "real venus card art exists: %s" % cpath)
+		var ctex: Texture2D = ArtRegistry.get_card_texture(cid)
+		assert_true(ctex != null and ctex.resource_path == cpath, "ArtRegistry loads real card art: %s" % cid)
+	# 3 枚新元素徽章真实图标
+	for elem_id: String in ["pressure", "radiation", "biochemical"]:
+		var ipath: String = "res://assets/icons/elem_%s.png" % elem_id
+		assert_true(FileAccess.file_exists(ipath) and ResourceLoader.exists(ipath), "real element icon exists: %s" % ipath)
+		var itex: Texture2D = ArtRegistry.get_element_icon(elem_id)
+		assert_true(itex != null and itex.resource_path == ipath, "ArtRegistry loads real element icon: %s" % elem_id)
+	# 6 格金星抵达动态漫真实分镜图
+	for pi: int in range(1, 7):
+		var ppath: String = "res://assets/prologue/comic/venus_arrival/panel_%02d.png" % pi
+		assert_true(FileAccess.file_exists(ppath) and ResourceLoader.exists(ppath), "real venus comic panel exists: %s" % ppath)
+		var ptex: Texture2D = ResourceLoader.load(ppath) as Texture2D
+		assert_true(ptex != null and ptex.get_width() >= 1280 and ptex.get_height() >= 720, "real venus comic panel loads: %s" % ppath)
 
 	var bi_doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/prologue/battle_intro.json")) as Dictionary
 	var bi_battles: Dictionary = bi_doc.get("battles", {}) as Dictionary
@@ -203,7 +231,10 @@ func _run_all() -> void:
 	root.add_child(a_cloud)
 	await process_frame
 	assert_eq(a_cloud.area_id, "venus_cloud", "venus_cloud area_id")
-	assert_true(a_cloud.bg_sprite != null and a_cloud.bg_sprite.texture != null, "venus_cloud background texture (real or fallback) non-null")
+	var cloud_bg_path: String = "res://assets/prologue/map/venus_cloud/background.png"
+	assert_true(FileAccess.file_exists(cloud_bg_path) and ResourceLoader.exists(cloud_bg_path), "real venus_cloud map bg exists")
+	assert_true(a_cloud.bg_sprite != null and a_cloud.bg_sprite.texture != null and a_cloud.bg_sprite.texture.resource_path == cloud_bg_path, "venus_cloud uses real background texture (no fallback)")
+	assert_eq(a_cloud.bg_sprite.modulate, Color.WHITE, "venus_cloud uses real texture with neutral modulate")
 	assert_true(a_cloud.wall_body.get_child_count() >= 3, "venus_cloud has collision walls")
 	var spawn_from_anchor: Vector2 = a_cloud.get_spawn_position("from_anchor")
 	var p_v16: Dictionary = _find_portal(a_cloud, "V1-16")
@@ -219,7 +250,10 @@ func _run_all() -> void:
 	root.add_child(a_anchor)
 	await process_frame
 	assert_eq(a_anchor.area_id, "venus_anchor", "venus_anchor area_id")
-	assert_true(a_anchor.bg_sprite != null and a_anchor.bg_sprite.texture != null, "venus_anchor background texture (real or fallback) non-null")
+	var anchor_bg_path: String = "res://assets/prologue/map/venus_anchor/background.png"
+	assert_true(FileAccess.file_exists(anchor_bg_path) and ResourceLoader.exists(anchor_bg_path), "real venus_anchor map bg exists")
+	assert_true(a_anchor.bg_sprite != null and a_anchor.bg_sprite.texture != null and a_anchor.bg_sprite.texture.resource_path == anchor_bg_path, "venus_anchor uses real background texture (no fallback)")
+	assert_eq(a_anchor.bg_sprite.modulate, Color.WHITE, "venus_anchor uses real texture with neutral modulate")
 	assert_true(a_anchor.wall_body.get_child_count() >= 3, "venus_anchor has collision walls")
 	var spawn_from_cloud: Vector2 = a_anchor.get_spawn_position("from_cloud")
 	var p_v20: Dictionary = _find_portal(a_anchor, "V2-00")

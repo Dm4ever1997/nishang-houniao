@@ -37,25 +37,11 @@ const FRAME_SOCKETS: Dictionary = {
 const CARD_ART_ALIASES: Dictionary = {
 	"tactical_dash": "phase_blink",
 	"forward_lunge": "rocket_punch",
-	# 金星气压 8 卡：专属卡图由美术线并行产出；在 assets/art/cards/<id>.png 合入前先复用风格接近的现有卡图
-	"pressure_bullet": "vent_cannon",
-	"gale_wall": "force_wall_card",
-	"compressed_chamber": "compressed_oxygen",
-	"high_pressure_tank": "overload_coil",
-	"vacuum_cavity": "gravity_siphon",
-	"pressure_valve": "coolant_shield",
-	"sonic_cannon": "gale_generator",
-	"asphyxia_field": "spread",
 }
 
-const UNIT_ART_FALLBACKS: Dictionary = {
-	"venus_pressure_valve": "steam_walker",
-	"venus_furnace_unit": "mars_maintenance",
-	"venus_recycler": "riot_unit",
-	"boss_a1": "boss_smelter",
-}
+const UNIT_ART_FALLBACKS: Dictionary = {}
 
-## 元素徽章图标（res://assets/icons/elem_<id>.png）。后续三系图标由美术线并行产出，缺失时返回 null 走矢量兜底。
+## 元素徽章图标（res://assets/icons/elem_<id>.png）。7 系图标已全部就位。
 const ELEMENT_ICON_IDS: Dictionary = {
 	"kinetic": "elem_kinetic",
 	"thermal": "elem_thermal",
@@ -150,10 +136,6 @@ static func get_backdrop_for_encounter(gd: GameData, encounter_id: String, backd
 			var ov_tex: Texture2D = _load_tex(ov_path)
 			if ov_tex != null:
 				return ov_tex
-		if ov_path.contains("bg_venus_anchor_2d"):
-			var v_fb: Texture2D = _load_tex("res://assets/art/backgrounds/bg_zone2_smelter_2d.png")
-			if v_fb != null:
-				return v_fb
 	var edef: Dictionary = gd.get_encounter(encounter_id) if gd != null else {}
 	var zone: int = int(roundf(float(edef.get("zone", 1))))
 	var pool: String = str(edef.get("weather_pool", ""))

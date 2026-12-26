@@ -1694,12 +1694,12 @@
       "default_spawn": "start",
       "spawns": {
         "start": [
-          300,
-          820
+          460,
+          680
         ],
         "from_anchor": [
-          1680,
-          820
+          1520,
+          660
         ]
       },
       "next": [
@@ -1717,8 +1717,8 @@
           "target_area": "venus_anchor",
           "target_spawn": "from_cloud",
           "position": [
-            1840,
-            800
+            1625,
+            610
           ],
           "requires_flag": "ch2_v1_door_open",
           "unlock_hint": "先击退甲板上的压力阀机，打开耐压隔舱门",
@@ -1734,8 +1734,8 @@
           "type": "venus_log",
           "label": "气闸对接",
           "position": [
-            330,
-            640
+            400,
+            620
           ],
           "trigger": "interact",
           "dialogue_id": "d_v1_airlock",
@@ -1746,8 +1746,8 @@
           "type": "venus_log",
           "label": "压力表",
           "position": [
-            620,
-            600
+            820,
+            505
           ],
           "trigger": "interact",
           "dialogue_id": "d_v1_gauge",
@@ -1761,8 +1761,8 @@
           "type": "venus_log",
           "label": "旧通信机",
           "position": [
-            900,
-            590
+            650,
+            520
           ],
           "trigger": "interact",
           "dialogue_id": "d_v1_comms",
@@ -1776,8 +1776,8 @@
           "type": "venus_log",
           "label": "云海观测窗",
           "position": [
-            1180,
-            560
+            1125,
+            425
           ],
           "trigger": "interact",
           "dialogue_id": "d_v1_observe",
@@ -1791,8 +1791,8 @@
           "type": "venus_log",
           "label": "废弃补给舱",
           "position": [
-            760,
-            900
+            700,
+            845
           ],
           "trigger": "interact",
           "dialogue_id": "d_v1_supply",
@@ -1806,8 +1806,8 @@
           "type": "venus_log",
           "label": "加油口",
           "position": [
-            1060,
-            900
+            1325,
+            520
           ],
           "trigger": "interact",
           "dialogue_id": "d_v1_fuel",
@@ -1821,8 +1821,8 @@
           "type": "venus_battle",
           "label": "压力阀机",
           "position": [
-            1460,
-            760
+            1330,
+            675
           ],
           "trigger": "proximity",
           "battle_id": "V1-01",
@@ -1838,8 +1838,8 @@
           "type": "venus_battle",
           "label": "熔炉机（可选）",
           "position": [
-            600,
-            990
+            830,
+            945
           ],
           "trigger": "interact",
           "battle_id": "V1-O1",
@@ -1853,8 +1853,8 @@
           "type": "venus_battle",
           "label": "回收机兵（可选）",
           "position": [
-            1500,
-            600
+            1110,
+            540
           ],
           "trigger": "interact",
           "battle_id": "V1-O2",
@@ -1868,8 +1868,8 @@
           "type": "venus_crew",
           "label": "苗岚",
           "position": [
-            450,
-            900
+            545,
+            745
           ],
           "trigger": "interact",
           "dialogue_id": "d_v1_miao",
@@ -1883,8 +1883,8 @@
           "type": "venus_crew",
           "label": "伊内斯",
           "position": [
-            920,
-            1000
+            980,
+            930
           ],
           "trigger": "interact",
           "dialogue_id": "d_v1_ines",
@@ -1898,8 +1898,8 @@
           "type": "venus_crew",
           "label": "托马",
           "position": [
-            220,
-            960
+            430,
+            775
           ],
           "trigger": "interact",
           "dialogue_id": "d_v1_toma_deck",
@@ -1910,8 +1910,8 @@
           "type": "venus_crew",
           "label": "7",
           "position": [
-            1020,
-            660
+            930,
+            560
           ],
           "trigger": "interact",
           "dialogue_id": "d_v1_seven",
@@ -1925,8 +1925,8 @@
           "type": "venus_gather",
           "label": "旧电池",
           "position": [
-            1300,
-            980
+            1150,
+            900
           ],
           "trigger": "interact",
           "resource_id": "old_battery",
@@ -1937,8 +1937,8 @@
           "type": "venus_gather",
           "label": "线圈",
           "position": [
-            1640,
-            960
+            1420,
+            740
           ],
           "trigger": "interact",
           "resource_id": "coil",
@@ -1967,12 +1967,12 @@
       "default_spawn": "from_cloud",
       "spawns": {
         "from_cloud": [
-          240,
-          840
+          260,
+          910
         ],
         "start": [
-          240,
-          840
+          260,
+          910
         ]
       },
       "next": [
@@ -1990,8 +1990,8 @@
           "target_area": "venus_cloud",
           "target_spawn": "from_anchor",
           "position": [
-            110,
-            860
+            120,
+            955
           ],
           "requires_flag": "",
           "unlock_hint": "",
@@ -2007,8 +2007,8 @@
           "type": "venus_log",
           "label": "旧维修牌",
           "position": [
-            420,
-            640
+            650,
+            795
           ],
           "trigger": "interact",
           "dialogue_id": "d_v2_corridor",
@@ -2019,8 +2019,8 @@
           "type": "venus_valves",
           "label": "三阀配平站",
           "position": [
-            720,
-            600
+            920,
+            715
           ],
           "trigger": "interact",
           "dialogue_id": "d_v2_valves_intro"
@@ -2030,8 +2030,8 @@
           "type": "venus_log",
           "label": "压力控制室终端",
           "position": [
-            1080,
-            600
+            385,
+            540
           ],
           "trigger": "interact",
           "dialogue_id": "d_v2_control",
@@ -2045,8 +2045,8 @@
           "type": "venus_log",
           "label": "两层旧日志",
           "position": [
-            1280,
-            620
+            495,
+            555
           ],
           "trigger": "interact",
           "dialogue_id": "d_v2_logs",
@@ -2060,8 +2060,8 @@
           "type": "venus_unlock_pressure",
           "label": "压力调节模块",
           "position": [
-            1080,
-            840
+            1135,
+            695
           ],
           "trigger": "interact",
           "dialogue_id": "d_v2_regulator",
@@ -2074,8 +2074,8 @@
           "type": "venus_battle",
           "label": "旧锚 A-1 核心台",
           "position": [
-            1600,
-            680
+            1560,
+            625
           ],
           "trigger": "proximity",
           "battle_id": "V2-BOSS",
@@ -2089,8 +2089,8 @@
           "type": "venus_decide",
           "label": "锚站主控台",
           "position": [
-            1380,
-            880
+            1375,
+            610
           ],
           "trigger": "interact",
           "dialogue_id": "d_v4_decide"
@@ -2100,8 +2100,8 @@
           "type": "venus_crew",
           "label": "观测廊 · 418",
           "position": [
-            560,
-            900
+            1220,
+            875
           ],
           "trigger": "interact",
           "dialogue_id": "d_v2_name_book",
@@ -2115,8 +2115,8 @@
           "type": "venus_crew",
           "label": "7",
           "position": [
-            1430,
-            700
+            485,
+            665
           ],
           "trigger": "interact",
           "dialogue_id": "d_v2_seven_names",
@@ -2130,8 +2130,8 @@
           "type": "venus_crew",
           "label": "老陈",
           "position": [
-            860,
-            900
+            790,
+            765
           ],
           "trigger": "interact",
           "dialogue_id": "d_v2_chen_tag",
