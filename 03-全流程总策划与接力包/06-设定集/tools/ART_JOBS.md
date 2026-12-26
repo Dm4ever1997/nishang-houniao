@@ -1,7 +1,8 @@
 # 生图作业清单（ART_JOBS）
 
 > 机器可读版：`ART_JOBS.json`；模型 `doubao-seedream-5-5-261028`，尺寸 `2K`。
-> `ref` 表示参考图（相对 01-完整可运行Godot工程 的路径）；角色重出必须带。
+> 可移植生成器：`gen_images.py`（读环境变量 `ARK_API_KEY`；先 `python gen_images.py [id ...]`）。
+> `ref` 表示参考图（相对 01-Godot工程/ 的路径）；角色重出必须带。
 
 | id | 类型 | 章节 | 文件 | 参考图 | prompt 摘要 |
 |---|---|---|---|---|---|

@@ -23,7 +23,7 @@
 
 - 服务：火山方舟 Ark（`https://ark.cn-beijing.volces.com/api/v3/images/generations`），模型 `doubao-seedream-5-5-261028`，`response_format=b64_json`，`watermark=false`，尺寸 `2K`（约 2816×1584 或 1888×2400 视比例）。
 - 密钥不在本仓库；本地工具 `D:\DSH\逆熵\工具\style.py` 读取（正在改为环境变量）；接手者应使用自己的 Ark key 或兼容服务，更换服务时不要改本包 prompt 的画风底座。
-- 生成器：`D:\DSH\逆熵\工具\gen_future_art.py`（读 `ART_JOBS.json`，`--only id` 可重出单张；已存在 >200KB 则跳过；并发 2；失败重试 2 次）。
+- 生成器：`D:\DSH\逆熵\工具\gen_future_art.py`（作者本地版本，读 `ART_JOBS.json`，`--only id` 可重出单张；已存在 >200KB 则跳过；并发 2；失败重试 2 次）。公开可移植版本在 `06-设定集/tools/gen_images.py`：读环境变量 `ARK_API_KEY`（可选 `ARK_IMAGE_MODEL`/`ARK_IMAGE_ENDPOINT`），用法 `python gen_images.py [job_id ...]`。
 - 每次生成后：人工看图；不达标的把 `prompt` 改得更具体后重出；**不要**用“重试直到好看”掩盖设置错误（参考图/尺寸/风格）。
 
 ## 3. 画风与“三张片”
