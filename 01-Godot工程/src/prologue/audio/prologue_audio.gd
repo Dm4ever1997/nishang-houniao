@@ -10,6 +10,7 @@ const BUS_PROLOGUE_SFX: StringName = &"PrologueSfx"
 const BGM_PATHS: Dictionary = {
 	"main_bgm": "res://assets/audio/bgm/main_bgm.ogg",
 	"planet_ambient": "res://assets/audio/bgm/planet_ambient.ogg",
+	"venus_ambient": "res://assets/audio/bgm/venus_ambient.ogg",
 	"intro_bgm": "res://assets/audio/bgm/intro_bgm.wav",
 }
 
@@ -257,6 +258,12 @@ func _desired_mode() -> String:
 	return "explore"
 
 
+func _explore_bgm_for_area(area_id: String) -> String:
+	if (area_id == "venus_cloud" or area_id == "venus_anchor") and _bgm_streams.has("venus_ambient"):
+		return "venus_ambient"
+	return "planet_ambient"
+
+
 func _apply_desired_bgm(fade_sec: float) -> void:
 	var mode: String = _desired_mode()
 	active_bgm_mode = mode
@@ -267,8 +274,8 @@ func _apply_desired_bgm(fade_sec: float) -> void:
 		return
 	match mode:
 		"explore":
-			# 正常探索只放安静循环，不叠 main_bgm。
-			_switch_bgm_track("planet_ambient", BGM_EXPLORE_DB, fade_sec)
+			# 正常探索只放当前星球安静环境循环，不叠 main_bgm。
+			_switch_bgm_track(_explore_bgm_for_area(current_area_id), BGM_EXPLORE_DB, fade_sec)
 		"battle":
 			_switch_bgm_track("main_bgm", BGM_BATTLE_DB, fade_sec)
 		_:
@@ -489,6 +496,8 @@ func _generate_all_streams() -> void:
 	_amb_beds["p4_market"] = _make_bed_market(2.8, 0.16)
 	_amb_beds["p5_dock"] = _make_bed_dock(2.8, 0.18)
 	_amb_beds["p6_launch"] = _make_bed_launch(2.8, 0.18)
+	_amb_beds["venus_cloud"] = _make_bed_venus(2.8, 0.16)
+	_amb_beds["venus_anchor"] = _make_bed_venus(2.8, 0.18)
 
 	# 3 varied metal-grate footsteps
 	_footstep_takes = []
@@ -510,6 +519,9 @@ func _generate_all_streams() -> void:
 	_sfx_streams["door_slide"] = _make_door_slide(0.36, 0.32)
 	_sfx_streams["leak_fix"] = _make_leak_fix(0.24, 0.34)
 	_sfx_streams["takeoff"] = _make_takeoff_swell(0.90, 0.42)
+	_sfx_streams["pressure_hiss"] = _make_pressure_hiss(0.46, 0.36)
+	_sfx_streams["pressure_thump"] = _make_pressure_thump(0.28, 0.42)
+	_sfx_streams["sonic_shock"] = _make_sonic_shock(0.36, 0.38)
 
 
 func _make_bed_title(dur: float, amp: float) -> AudioStreamWAV:
@@ -763,6 +775,82 @@ func _make_takeoff_swell(dur: float, amp: float) -> AudioStreamWAV:
 		var s: float = (sin(ph) * 0.58 + lp * 0.92) * env * amp
 		bl[i] = s
 		br[i] = s * 0.96
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_bed_venus(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var lp_l: float = 0.0
+	var lp_r: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		lp_l = lp_l * 0.965 + _next_noise() * 0.035
+		lp_r = lp_r * 0.965 + _next_noise() * 0.035
+		var sub: float = sin(TAU * 46.25 * sec) * 0.40 + sin(TAU * 92.5 * sec) * 0.16 + sin(TAU * 138.6 * sec) * 0.08
+		var steam: float = (0.65 + 0.35 * sin(t * TAU))
+		bl[i] = (sub + lp_l * 1.35 * steam) * amp
+		br[i] = (sub * 0.96 + lp_r * 1.35 * steam) * amp
+	return _pack_wav_stereo(bl, br, true)
+
+
+func _make_pressure_hiss(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var lp_l: float = 0.0
+	var lp_r: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 14.0) * exp(-2.8 * t)
+		var alpha: float = lerpf(0.38, 0.14, t)
+		lp_l = lp_l * (1.0 - alpha) + _next_noise() * alpha
+		lp_r = lp_r * (1.0 - alpha) + _next_noise() * alpha
+		var whistle: float = sin(TAU * lerpf(620.0, 290.0, t) * sec) * 0.14
+		bl[i] = (lp_l * 1.1 + whistle) * env * amp
+		br[i] = (lp_r * 1.1 - whistle * 0.5) * env * amp
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_pressure_thump(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var ph: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		ph += TAU * lerpf(155.0, 34.0, pow(t, 0.45)) / float(MIX_RATE)
+		var env: float = minf(1.0, float(i) / 36.0) * exp(-4.8 * t)
+		var s: float = (sin(ph) * 0.78 + _next_noise() * exp(-26.0 * t) * 0.35) * env * amp
+		bl[i] = s
+		br[i] = s * 0.96
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_sonic_shock(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var ph: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var f: float = lerpf(420.0, 72.0, pow(t, 0.6)) + sin(t * TAU * 18.0) * 18.0
+		ph += TAU * f / float(MIX_RATE)
+		var env: float = minf(1.0, float(i) / 40.0) * exp(-3.6 * t)
+		var s: float = (sin(ph) * 0.65 + sin(ph * 1.5) * 0.25 + _next_noise() * 0.16 * exp(-8.0 * t)) * env * amp
+		bl[i] = s
+		br[i] = s * 0.94
 	return _pack_wav_stereo(bl, br)
 
 

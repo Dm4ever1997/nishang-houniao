@@ -138,6 +138,53 @@ EDGE_VOICES = {
         "display": "云扬·旧主机（慢·平·Edge 预设）",
         "desc": "老式环境控制主机的合成语音：声音很慢、很平，像放了很久的唱片，没有情绪起伏，不要播音腔。",
     },
+    "recycler": {
+        "voice": "zh-CN-YunyangNeural", "rate": "-10%", "pitch": "-16Hz", "post": 0.86,
+        "display": "云扬·回收机兵（冷·机械·Edge 预设）",
+        "desc": "夜城回收机兵的通讯合成语音：平直、冷漠、带金属感，语速偏稳。",
+    },
+}
+
+# Edge TTS 网络/TLS 不可用时的 BreezeBlue 非独占预设回退（严禁复用 hero/guide/narr/fann 四个独占音色）
+EDGE_BREEZE_FALLBACK = {
+    "seven": ("translator", 1.06, 1.05, "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。"),
+    "chen": ("translator", 0.86, 0.82, "六十岁上下的老修船工，声音沙哑、低沉、缓慢，带点倔。"),
+    "toma": ("translator", 0.92, 0.90, "三十多岁前安保男声，压低声音，警惕、克制、微沉。"),
+    "ines": ("xiangnong", 0.92, 0.88, "五十岁上下厨娘，声音略低、稳重、不耐烦但有一点暖意。"),
+    "recycler": ("translator", 0.94, 0.78, "机械通讯广播，冰冷、平直、无情绪起伏，短句干脆。"),
+}
+
+# --edge-fallback：当 BreezeBlue Key 不可用时，为原走 BreezeBlue 的角色临时用差异化 Edge 神经音色合成，
+# 并在 manifest 中保留 breeze_voice_id / breeze_instructions / planned_breeze_voice，待有可用 Key 后一键升级。
+EDGE_FALLBACK_FOR_BREEZE = {
+    "417": {
+        "voice": "zh-CN-YunxiNeural", "rate": "-5%", "pitch": "-6Hz", "post": 0.95,
+        "display": "云希·417（Edge临时回退·待升级Breeze男主）",
+    },
+    "418": {
+        "voice": "zh-CN-XiaoyiNeural", "rate": "-2%", "pitch": "-2Hz", "post": 0.98,
+        "display": "晓伊·418（Edge临时回退·待升级Breeze女主）",
+    },
+    "苗岚": {
+        "voice": "zh-CN-XiaoxiaoNeural", "rate": "+2%", "pitch": "-4Hz", "post": 0.98,
+        "display": "晓晓·苗岚（Edge临时回退·待升级香农小姐）",
+    },
+    "旁白": {
+        "voice": "zh-CN-YunyangNeural", "rate": "-6%", "pitch": "-4Hz", "post": 0.96,
+        "display": "云扬·旁白（Edge临时回退·待升级夜城旁白）",
+    },
+    "系统": {
+        "voice": "zh-CN-YunyangNeural", "rate": "-6%", "pitch": "-4Hz", "post": 0.96,
+        "display": "云扬·系统（Edge临时回退·待升级夜城旁白）",
+    },
+    "旧锚 A-1": {
+        "voice": "zh-CN-YunjianNeural", "rate": "-16%", "pitch": "-18Hz", "post": 0.84,
+        "display": "云健·旧锚A-1（Edge临时回退·低沉金属感）",
+    },
+    "312（旧录音）": {
+        "voice": "zh-CN-YunyangNeural", "rate": "-12%", "pitch": "-12Hz", "post": 0.89,
+        "display": "云扬·312旧录音（Edge临时回退·慢低磁带感）",
+    },
 }
 
 # 角色 -> (引擎, 音色 key)
@@ -154,6 +201,10 @@ SPEAKER_ROUTE = {
     "维修工": ("edge", "worker"), "船工": ("edge", "dockhand"), "地头蛇": ("edge", "thug"),
     "伊内斯": ("edge", "ines"), "孩子": ("edge", "child"),
     "园丁": ("edge", "gardener"),
+    # 第二章金星《熔压》：旧锚 AI 与 312 旧录音复用旁白音色（不新开独占音色）；回收机兵用普通预设
+    "旧锚 A-1": ("breeze", "narr"),
+    "312（旧录音）": ("breeze", "narr"),
+    "回收机兵（通讯）": ("edge", "recycler"),
 }
 
 BREEZE_INSTRUCTIONS = {
@@ -174,6 +225,8 @@ BREEZE_INSTRUCTIONS = {
     "门房老李": "六十岁上下的门房，声音沙哑、慢，见惯事，带点疲惫。",
     "老板": "四十多岁的黑市老板，压低声音，精明、不耐烦。",
     "苗岚": "三十多岁的女医生，冷静、疲惫、干脆，不拖泥带水。",
+    "旧锚 A-1": "老旧浮空锚站的工业人工智能播报：沉稳低沉、平直缓慢、略带金属回声与低通失真感，不要激昂，不要播音腔。",
+    "312（旧录音）": "磁带老化后的男声旧录音：疲惫、压低声音、带着秘密与克制，微微沙哑，像在给多年后来人留话，不要激昂。",
 }
 DEFAULT_BREEZE_INSTRUCTION = "沉稳、克制的男声旁白，像深夜回忆往事。语速中等偏慢，停顿自然，不要拖长音，不要播音腔，不要激昂。"
 
@@ -278,6 +331,32 @@ TONES = {
     "tut_battle_2": "讲解操作，清楚、不催。",
     "tut_battle_3": "讲解操作，节奏平稳；分号后稍停。",
     "tut_battle_4": "提醒，清楚；最后一句稍微压低。",
+    # ---- 第二章金星《熔压》 ----
+    "d_v1_start_1": "站在浮空甲板边往下看云海，声音压低、冷静又有一点沉重。",
+    "d_v1_start_2": "耳机里捕捉到周期性信号，带点惊喜但迅速压稳。",
+    "d_v1_start_4": "平静交代目标，节奏稳妥。",
+    "d_v1_comms_3": "冷静判断局势，前半句平稳，后半句轻沉。",
+    "d_v1_valves_pre_2": "看见两台阀机升起，简短干脆地准备动手，不要吼。",
+    "d_v2_control_2": "旧录音开始，疲惫、低沉、缓慢，像在暗处留话。",
+    "d_v2_control_3": "核心揭示句：放慢语速，声音更沉，「换十二个名字」逐字清楚，克制而冷。",
+    "d_v2_control_6": "听完录音后的冷静回应，轻沉、有决心。",
+    "d_v2_regulator_2": "作为医生发现反常数据，微微一顿，克制地压低声音。",
+    "d_v2_regulator_4": "讲解新元素效果，清楚平稳。",
+    "d_v2_regulator_5": "低声数出第五个，疲惫但稳。",
+    "d_v2_boss_pre_1": "旧锚工业 AI 启动警告，平直、低沉、无情绪。",
+    "d_v2_boss_pre_4": "战前快速提醒机制，冷静利落。",
+    "d_v2_boss_pre_5": "迎战前平静的一句，坚定不喊。",
+    "d_v2_after_boss_1": "旧锚 AI 解除锁定，语速更慢、像完成使命般松开。",
+    "d_v2_after_boss_4": "低声感叹，轻、克制、有余韵。",
+    "d_v4_stay_2": "轻声劝阻，克制、不催促但清醒。",
+    "d_v4_leave_2": "沉默后说出的觉悟，低沉、实在、不激昂。",
+    "d_v4_leave_4": "承担起决定权的一句话，平静而坚定。",
+    "d_v2_name_book_2": "翻开名字簿时很轻、很克制，带着对父母的怀念。",
+    "d_v2_name_book_6": "两个十八岁年轻人在云海上的安静玩笑，轻、淡、有一点温度。",
+    "tut_pressure_5_0": "简洁教学引导，清楚平稳；数字 5 顺口带过，不拖音。",
+    "venus_02": "指着云海里的锚站，冷静、专注。",
+    "venus_05": "看见旧锚核心亮起，声音压低、警觉。",
+    "venus_07": "简短收束，干脆而坚定。",
 }
 
 # 语音文本与字幕文本不同的特例（字幕保留名字占位；配音读顺口的版本）。
@@ -311,7 +390,12 @@ def clean_text(s: str) -> str:
     s = s.replace("384 年", "三百八十四年").replace("384年", "三百八十四年")
     s = s.replace("397 年", "三百九十七年").replace("397年", "三百九十七年")
     s = s.replace("398 年", "三百九十八年").replace("398年", "三百九十八年")
+    s = s.replace("399 年", "三百九十九年").replace("399年", "三百九十九年")
     s = s.replace("47 号", "四十七号").replace("47号", "四十七号")
+    s = s.replace("92 bar", "九十二个大气压").replace("92bar", "九十二个大气压")
+    s = s.replace("0%", "百分之零").replace("50%", "百分之五十")
+    s = s.replace("A-1", "A一").replace("E-04", "E零四")
+    s = s.replace("第 5 格", "第五格").replace("按 5", "按五")
     s = s.replace("12℃", "十二摄氏度").replace("12 ℃", "十二摄氏度").replace("℃", "摄氏度")
     s = s.replace("L1", "L一")
     s = s.replace("×1.5", "一点五倍").replace("×0.5", "零点五倍").replace("×2", "两倍")
@@ -484,9 +568,18 @@ def mp3_duration(path: Path) -> float:
         r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                             "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
                            capture_output=True, text=True, timeout=20)
-        return float(r.stdout.strip().splitlines()[0])
+        if r.returncode == 0 and r.stdout.strip():
+            return float(r.stdout.strip().splitlines()[0])
     except Exception:  # noqa: BLE001
-        return 0.0
+        pass
+    try:
+        r2 = subprocess.run([FFMPEG, "-i", str(path)], capture_output=True, text=True, timeout=20)
+        m = re.search(r"Duration:\s*(\d+):(\d+):(\d+\.\d+)", r2.stderr)
+        if m:
+            return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+    except Exception:  # noqa: BLE001
+        pass
+    return 0.0
 
 
 def project_root() -> Path:
@@ -554,6 +647,7 @@ def main() -> int:
     ap.add_argument("--only", nargs="*", default=None, help="只处理 dialogues / comics / battle / banks")
     ap.add_argument("--ids", default="", help="只处理指定 id（逗号分隔）")
     ap.add_argument("--workers", type=int, default=3, help="并发合成数（默认 3）")
+    ap.add_argument("--edge-fallback", action="store_true", help="BreezeBlue 不可用时用差异化 edge-tts 临时合成，保留 breeze_voice_id 供后续一键升级")
     ap.add_argument("--dry-run", action="store_true", help="只打印任务，不合成")
     args = ap.parse_args()
 
@@ -589,10 +683,18 @@ def main() -> int:
         dst = res_to_path(root, j["path"])
         meta = desired_meta(j["speaker"], j["id"], j["text"])
         e = entries.get(j["id"], {})
-        if (not args.force and dst.exists() and dst.stat().st_size > 500
+        if (not args.force and not args.edge_fallback and dst.exists() and dst.stat().st_size > 500
                 and entry_matches_job(e, meta, j["text"])):
             skipped += 1
             continue
+        if (args.edge_fallback and not args.force and dst.exists() and dst.stat().st_size > 1024):
+            eng_j, _ = route_for(j["speaker"])
+            cur_prov = str(e.get("provider", ""))
+            if (eng_j == "edge" and cur_prov == "edge" and e.get("duration_s", 0) > 0.3) or (
+                eng_j == "breeze" and cur_prov == "edge_breeze_fallback" and e.get("breeze_voice_id") and e.get("duration_s", 0) > 0.3
+            ):
+                skipped += 1
+                continue
         text = clean_text(TTS_OVERRIDES.get(j["id"], j["text"]))
         if not text:
             skipped += 1
@@ -600,7 +702,7 @@ def main() -> int:
         pending.append(j)
     print("待合成:", len(pending), "跳过:", skipped, "并发:", args.workers)
 
-    def run_job(j: dict) -> tuple[dict, bool]:
+    def run_job(j: dict) -> tuple[dict, bool, dict | None]:
         dst = res_to_path(root, j["path"])
         who = j["speaker"]
         engine, key = route_for(who)
@@ -609,31 +711,76 @@ def main() -> int:
         trim = (j["kind"] == "comic")
         if engine == "breeze":
             instr = breeze_instruction_for(who, j["id"])
+            if args.edge_fallback:
+                spec_fb = EDGE_FALLBACK_FOR_BREEZE.get(who, EDGE_FALLBACK_FOR_BREEZE["旁白"])
+                print("GEN", j["id"], "|", who, "| EDGE-FB", spec_fb["voice"], "|", text[:30], flush=True)
+                ok_ef = synth_full(
+                    text,
+                    lambda ch, out: edge_chunk(ch, spec_fb, out, retries=3),
+                    spec_fb["post"], dst, trim,
+                )
+                if ok_ef:
+                    meta_ef = {
+                        "provider": "edge_breeze_fallback",
+                        "voice": spec_fb["display"],
+                        "edge_voice": spec_fb["voice"],
+                        "edge_rate": spec_fb["rate"],
+                        "edge_pitch": spec_fb["pitch"],
+                        "pitch_factor": spec_fb["post"],
+                        "breeze_voice_id": VOICES[key],
+                        "breeze_instructions": instr,
+                        "tone": tone_for(j["id"]),
+                        "planned_breeze_voice": VOICE_NAMES[key],
+                    }
+                    return j, True, meta_ef
+                return j, False, None
             print("GEN", j["id"], "|", who, "| BREEZE", key, "|", text[:30], flush=True)
             ok = synth_full(
                 text,
                 lambda ch, out: breeze_chunk(ch, VOICES[key], instr, BREEZE_SPEED.get(key, 0.95), out),
                 BREEZE_PITCH.get(key, 0.97), dst, trim,
             )
-        else:
-            spec = EDGE_VOICES[key]
-            print("GEN", j["id"], "|", who, "| EDGE", spec["voice"], "|", text[:30], flush=True)
-            ok = synth_full(
+            return j, ok, None
+        spec = EDGE_VOICES[key]
+        print("GEN", j["id"], "|", who, "| EDGE", spec["voice"], "|", text[:30], flush=True)
+        ok = synth_full(
+            text,
+            lambda ch, out: edge_chunk(ch, spec, out, retries=2),
+            spec["post"], dst, trim,
+        )
+        if ok:
+            return j, True, None
+        # Fallback to BreezeBlue non-exclusive presets if Edge TTS fails (network/TLS)
+        fb = EDGE_BREEZE_FALLBACK.get(key)
+        if fb and KEY:
+            fb_key, fb_speed, fb_pitch, fb_instr = fb
+            print("FALLBACK", j["id"], "|", who, "| BREEZE-PRESET", fb_key, "|", text[:30], flush=True)
+            ok_fb = synth_full(
                 text,
-                lambda ch, out: edge_chunk(ch, spec, out),
-                spec["post"], dst, trim,
+                lambda ch, out: breeze_chunk(ch, VOICES[fb_key], fb_instr, fb_speed, out),
+                fb_pitch, dst, trim,
             )
-        return j, ok
+            if ok_fb:
+                meta_fb = {
+                    "provider": "breeze_preset_fallback",
+                    "voice": VOICE_NAMES[fb_key] + "（Edge回退·" + key + "）",
+                    "breeze_voice_id": VOICES[fb_key],
+                    "breeze_instructions": fb_instr,
+                    "tone": tone_for(j["id"]),
+                    "pitch_factor": fb_pitch,
+                }
+                return j, True, meta_fb
+        return j, False, None
 
     if pending:
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
             futures = [ex.submit(run_job, j) for j in pending]
             for fut in concurrent.futures.as_completed(futures):
-                j, ok = fut.result()
+                j, ok, override_meta = fut.result()
                 e = entries.get(j["id"])
                 if ok and e is not None:
-                    meta = desired_meta(j["speaker"], j["id"], j["text"])
-                    for k in ("breeze_voice_id", "breeze_instructions", "edge_voice",
+                    meta = override_meta if override_meta is not None else desired_meta(j["speaker"], j["id"], j["text"])
+                    for k in ("breeze_voice_id", "breeze_instructions", "planned_breeze_voice", "edge_voice",
                               "edge_rate", "edge_pitch", "edge_instructions"):
                         e.pop(k, None)
                     for k, v in meta.items():
@@ -641,7 +788,7 @@ def main() -> int:
                             e[k] = v
                     e["duration_s"] = round(mp3_duration(res_to_path(root, j["path"])), 2)
                     generated += 1
-                    print("OK", j["id"], e["duration_s"], "s", flush=True)
+                    print("OK", j["id"], e["provider"], e["duration_s"], "s", flush=True)
                 else:
                     failed += 1
                     print("FAIL", j["id"], flush=True)

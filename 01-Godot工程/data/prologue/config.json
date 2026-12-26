@@ -69,7 +69,11 @@
     "O02": 39812,
     "M1-01": 39841,
     "M2-01": 39851,
-    "M3-01": 39861
+    "M3-01": 39861,
+    "V1-01": 39901,
+    "V1-O1": 39911,
+    "V1-O2": 39912,
+    "V2-BOSS": 39921
   },
   "required_supplies": {
     "oxygen": 2,
@@ -119,5 +123,12 @@
       "name": "弧光扫射",
       "price": 40
     }
-  ]
+  ],
+  "ch2_pressure_unlock_cards": [
+    "pressure_bullet",
+    "gale_wall",
+    "compressed_chamber",
+    "high_pressure_tank"
+  ],
+  "ch2_pressure_unlock_reward_key": "CH2_PRESSURE_UNLOCK"
 }

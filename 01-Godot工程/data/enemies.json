@@ -34,7 +34,8 @@
           "range_pattern": "front_1",
           "friendly_fire": true
         }
-      ]
+      ],
+      "is_mechanical": true
     },
     {
       "id": "raider_unit",
@@ -94,7 +95,8 @@
           "range_pattern": "self",
           "friendly_fire": false
         }
-      ]
+      ],
+      "is_mechanical": true
     },
     {
       "id": "mortar_unit",
@@ -123,7 +125,8 @@
           "range_pattern": "locked_tiles",
           "friendly_fire": true
         }
-      ]
+      ],
+      "is_mechanical": true
     },
     {
       "id": "steam_walker",
@@ -164,7 +167,8 @@
           "range_pattern": "front_2",
           "friendly_fire": true
         }
-      ]
+      ],
+      "is_mechanical": true
     },
     {
       "id": "rail_enforcer",
@@ -204,7 +208,8 @@
           "range_pattern": "front_2",
           "friendly_fire": true
         }
-      ]
+      ],
+      "is_mechanical": true
     },
     {
       "id": "boss_sweeper",
@@ -240,7 +245,8 @@
           "range_pattern": "tiles_0_1_2",
           "friendly_fire": true
         }
-      ]
+      ],
+      "is_mechanical": true
     },
     {
       "id": "boss_smelter",
@@ -278,7 +284,8 @@
           "range_pattern": "all",
           "friendly_fire": false
         }
-      ]
+      ],
+      "is_mechanical": true
     },
     {
       "id": "boss_phase_hunter",
@@ -313,7 +320,8 @@
           "range_pattern": "front_2",
           "friendly_fire": false
         }
-      ]
+      ],
+      "is_mechanical": true
     },
     {
       "id": "mars_sweeper",
@@ -351,7 +359,8 @@
           "range_pattern": "front_2",
           "friendly_fire": true
         }
-      ]
+      ],
+      "is_mechanical": true
     },
     {
       "id": "boss_arbiter",
@@ -398,7 +407,8 @@
           "range_pattern": "all",
           "friendly_fire": false
         }
-      ]
+      ],
+      "is_mechanical": true
     },
     {
       "id": "mars_maintenance",
@@ -433,7 +443,8 @@
           "range_pattern": "self",
           "friendly_fire": false
         }
-      ]
+      ],
+      "is_mechanical": true
     },
     {
       "id": "boss_mars_seeder",
@@ -503,6 +514,191 @@
             "rewrite_weather": "duststorm",
             "self_shield": 600,
             "range_pattern": "self",
+            "friendly_fire": false
+          }
+        ]
+      },
+      "is_mechanical": true
+    },
+    {
+      "id": "venus_pressure_valve",
+      "name": "压力阀机",
+      "tier": "normal",
+      "hp": 3000,
+      "shield": 800,
+      "size_tiles": 1,
+      "pursuit_steps": 1,
+      "pursuit_shield": 200,
+      "weak": "pressure",
+      "resist": "thermal",
+      "is_mechanical": true,
+      "actions": [
+        {
+          "turn": 1,
+          "name": "蒸汽喷射",
+          "damage": 800,
+          "range_pattern": "front_2",
+          "push_player": -1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "压力回充",
+          "self_shield": 500,
+          "range_pattern": "self",
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "泄压冲击",
+          "damage": 600,
+          "range_pattern": "player_and_adj",
+          "friendly_fire": false
+        }
+      ]
+    },
+    {
+      "id": "venus_furnace_unit",
+      "name": "熔炉机",
+      "tier": "elite",
+      "hp": 3500,
+      "shield": 1000,
+      "size_tiles": 1,
+      "pursuit_steps": 1,
+      "pursuit_shield": 250,
+      "weak": "pressure",
+      "resist": "thermal",
+      "is_mechanical": true,
+      "actions": [
+        {
+          "turn": 1,
+          "name": "炉口喷火",
+          "damage": 1000,
+          "range_pattern": "front_2",
+          "place_tile": "fire",
+          "place_tile_target": "target",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "炉壳补焊",
+          "self_shield": 800,
+          "range_pattern": "self",
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "炉心过热",
+          "damage": 700,
+          "range_pattern": "player_and_adj",
+          "add_player_overload": 1000,
+          "friendly_fire": false
+        }
+      ]
+    },
+    {
+      "id": "venus_recycler",
+      "name": "回收机兵",
+      "tier": "normal",
+      "hp": 2800,
+      "shield": 600,
+      "size_tiles": 1,
+      "pursuit_steps": 2,
+      "pursuit_shield": 200,
+      "weak": "electromagnetic",
+      "resist": "kinetic",
+      "is_mechanical": true,
+      "actions": [
+        {
+          "turn": 1,
+          "name": "切割臂",
+          "damage": 900,
+          "range_pattern": "front_1",
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "回收指令",
+          "self_shield": 400,
+          "range_pattern": "self",
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "拆解射线",
+          "damage": 700,
+          "range_pattern": "global_player",
+          "friendly_fire": false
+        }
+      ]
+    },
+    {
+      "id": "boss_a1",
+      "name": "旧锚 A-1",
+      "tier": "boss",
+      "hp": 22000,
+      "shield": 4000,
+      "size_tiles": 2,
+      "pursuit_steps": 0,
+      "pursuit_shield": 0,
+      "weak": "pressure",
+      "resist": "kinetic",
+      "is_mechanical": true,
+      "actions": [
+        {
+          "turn": 1,
+          "name": "锚定脉冲",
+          "damage": 900,
+          "range_pattern": "global_player",
+          "push_player": -1,
+          "add_player_overload": 1000,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "压力外壳",
+          "self_shield": 1000,
+          "range_pattern": "self",
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "过热蒸汽",
+          "damage": 1100,
+          "range_pattern": "player_and_adj",
+          "place_tile": "fire",
+          "place_tile_target": "target",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        }
+      ],
+      "phase2": {
+        "hp_pct": 50,
+        "end_turn_shield_crush_pct": 25,
+        "actions": [
+          {
+            "turn": 1,
+            "name": "蒸汽冲击",
+            "damage": 1400,
+            "ignore_shield": true,
+            "range_pattern": "global_player",
+            "friendly_fire": false
+          },
+          {
+            "turn": 2,
+            "name": "泄压喷流",
+            "damage": 1000,
+            "range_pattern": "player_and_adj",
+            "push_player": -1,
+            "friendly_fire": false
+          },
+          {
+            "turn": 3,
+            "name": "压力震荡",
+            "damage": 1200,
+            "range_pattern": "global_player",
+            "add_player_overload": 1000,
             "friendly_fire": false
           }
         ]

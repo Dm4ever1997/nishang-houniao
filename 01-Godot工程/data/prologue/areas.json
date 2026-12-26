@@ -1677,6 +1677,472 @@
       ],
       "optional_battles": [],
       "event_anchors": []
+    },
+    {
+      "id": "venus_cloud",
+      "code": "V1",
+      "floor": "V1",
+      "short_name": "浮空锚站甲板",
+      "name": "金星 · 浮空锚站甲板",
+      "subtitle": "熔压",
+      "scene": "res://src/prologue/scenes/areas/venus_cloud.tscn",
+      "background": "res://assets/prologue/map/venus_cloud/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          300,
+          820
+        ],
+        "from_anchor": [
+          1680,
+          820
+        ]
+      },
+      "next": [
+        "venus_anchor"
+      ],
+      "can_return": true,
+      "can_return_from": [
+        "venus_anchor"
+      ],
+      "bgm": "venus_ambient",
+      "ambient": "venus_ambient",
+      "exits": [
+        {
+          "id": "V1-16",
+          "target_area": "venus_anchor",
+          "target_spawn": "from_cloud",
+          "position": [
+            1840,
+            800
+          ],
+          "requires_flag": "ch2_v1_door_open",
+          "unlock_hint": "先击退甲板上的压力阀机，打开耐压隔舱门",
+          "label": "前往：压力阀廊",
+          "direction": "right",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "V1-01",
+          "type": "venus_log",
+          "label": "气闸对接",
+          "position": [
+            330,
+            640
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v1_airlock",
+          "sets_flag": "ch2_v1_airlock"
+        },
+        {
+          "id": "V1-02",
+          "type": "venus_log",
+          "label": "压力表",
+          "position": [
+            620,
+            600
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v1_gauge",
+          "sets_flag": "ch2_v1_gauge",
+          "requires": [
+            "ch2_v1_airlock"
+          ]
+        },
+        {
+          "id": "V1-03",
+          "type": "venus_log",
+          "label": "旧通信机",
+          "position": [
+            900,
+            590
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v1_comms",
+          "sets_flag": "ch2_v1_comms",
+          "requires": [
+            "ch2_v1_airlock"
+          ]
+        },
+        {
+          "id": "V1-04",
+          "type": "venus_log",
+          "label": "云海观测窗",
+          "position": [
+            1180,
+            560
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v1_observe",
+          "sets_flag": "ch2_v1_observe",
+          "requires": [
+            "ch2_v1_airlock"
+          ]
+        },
+        {
+          "id": "V1-05",
+          "type": "venus_log",
+          "label": "废弃补给舱",
+          "position": [
+            760,
+            900
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v1_supply",
+          "sets_flag": "ch2_v1_supply",
+          "requires": [
+            "ch2_v1_airlock"
+          ]
+        },
+        {
+          "id": "V1-06",
+          "type": "venus_log",
+          "label": "加油口",
+          "position": [
+            1060,
+            900
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v1_fuel",
+          "sets_flag": "ch2_v1_fuel",
+          "requires": [
+            "ch2_v1_airlock"
+          ]
+        },
+        {
+          "id": "V1-07",
+          "type": "venus_battle",
+          "label": "压力阀机",
+          "position": [
+            1460,
+            760
+          ],
+          "trigger": "proximity",
+          "battle_id": "V1-01",
+          "dialogue_id": "d_v1_valves_pre",
+          "requires": [
+            "ch2_v1_airlock",
+            "ch2_v1_gauge",
+            "ch2_v1_fuel"
+          ]
+        },
+        {
+          "id": "V1-08",
+          "type": "venus_battle",
+          "label": "熔炉机（可选）",
+          "position": [
+            600,
+            990
+          ],
+          "trigger": "interact",
+          "battle_id": "V1-O1",
+          "dialogue_id": "d_v1_furnace_pre",
+          "requires": [
+            "ch2_v1_supply"
+          ]
+        },
+        {
+          "id": "V1-09",
+          "type": "venus_battle",
+          "label": "回收机兵（可选）",
+          "position": [
+            1500,
+            600
+          ],
+          "trigger": "interact",
+          "battle_id": "V1-O2",
+          "dialogue_id": "d_v1_recycler_pre",
+          "requires": [
+            "ch2_v1_comms"
+          ]
+        },
+        {
+          "id": "V1-10",
+          "type": "venus_crew",
+          "label": "苗岚",
+          "position": [
+            450,
+            900
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v1_miao",
+          "sets_flag": "ch2_crew_miao",
+          "requires": [
+            "ch2_v1_airlock"
+          ]
+        },
+        {
+          "id": "V1-11",
+          "type": "venus_crew",
+          "label": "伊内斯",
+          "position": [
+            920,
+            1000
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v1_ines",
+          "sets_flag": "ch2_crew_ines",
+          "requires": [
+            "ch2_v1_supply"
+          ]
+        },
+        {
+          "id": "V1-12",
+          "type": "venus_crew",
+          "label": "托马",
+          "position": [
+            220,
+            960
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v1_toma_deck",
+          "sets_flag": "ch2_crew_toma_deck"
+        },
+        {
+          "id": "V1-13",
+          "type": "venus_crew",
+          "label": "7",
+          "position": [
+            1020,
+            660
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v1_seven",
+          "sets_flag": "ch2_crew_seven",
+          "requires": [
+            "ch2_v1_comms"
+          ]
+        },
+        {
+          "id": "V1-14",
+          "type": "venus_gather",
+          "label": "旧电池",
+          "position": [
+            1300,
+            980
+          ],
+          "trigger": "interact",
+          "resource_id": "old_battery",
+          "amount": 1
+        },
+        {
+          "id": "V1-15",
+          "type": "venus_gather",
+          "label": "线圈",
+          "position": [
+            1640,
+            960
+          ],
+          "trigger": "interact",
+          "resource_id": "coil",
+          "amount": 1
+        }
+      ],
+      "optional_battles": [
+        "V1-O1",
+        "V1-O2"
+      ],
+      "event_anchors": []
+    },
+    {
+      "id": "venus_anchor",
+      "code": "V2",
+      "floor": "V2",
+      "short_name": "压力阀廊 · 旧锚",
+      "name": "金星 · 锚站 A-1 内部",
+      "subtitle": "熔压",
+      "scene": "res://src/prologue/scenes/areas/venus_anchor.tscn",
+      "background": "res://assets/prologue/map/venus_anchor/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "from_cloud",
+      "spawns": {
+        "from_cloud": [
+          240,
+          840
+        ],
+        "start": [
+          240,
+          840
+        ]
+      },
+      "next": [
+        "venus_cloud"
+      ],
+      "can_return": true,
+      "can_return_from": [
+        "venus_cloud"
+      ],
+      "bgm": "venus_ambient",
+      "ambient": "venus_ambient",
+      "exits": [
+        {
+          "id": "V2-00",
+          "target_area": "venus_cloud",
+          "target_spawn": "from_anchor",
+          "position": [
+            110,
+            860
+          ],
+          "requires_flag": "",
+          "unlock_hint": "",
+          "label": "返回：浮空锚站甲板",
+          "direction": "left",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "V2-01",
+          "type": "venus_log",
+          "label": "旧维修牌",
+          "position": [
+            420,
+            640
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v2_corridor",
+          "sets_flag": "ch2_v2_hint_read"
+        },
+        {
+          "id": "V2-02",
+          "type": "venus_valves",
+          "label": "三阀配平站",
+          "position": [
+            720,
+            600
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v2_valves_intro"
+        },
+        {
+          "id": "V2-03",
+          "type": "venus_log",
+          "label": "压力控制室终端",
+          "position": [
+            1080,
+            600
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v2_control",
+          "sets_flag": "ch2_312_seg1",
+          "requires": [
+            "ch2_valves_balanced"
+          ]
+        },
+        {
+          "id": "V2-04",
+          "type": "venus_log",
+          "label": "两层旧日志",
+          "position": [
+            1280,
+            620
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v2_logs",
+          "sets_flag": "ch2_v2_logs",
+          "requires": [
+            "ch2_valves_balanced"
+          ]
+        },
+        {
+          "id": "V2-05",
+          "type": "venus_unlock_pressure",
+          "label": "压力调节模块",
+          "position": [
+            1080,
+            840
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v2_regulator",
+          "requires": [
+            "ch2_312_seg1"
+          ]
+        },
+        {
+          "id": "V2-06",
+          "type": "venus_battle",
+          "label": "旧锚 A-1 核心台",
+          "position": [
+            1600,
+            680
+          ],
+          "trigger": "proximity",
+          "battle_id": "V2-BOSS",
+          "dialogue_id": "d_v2_boss_pre",
+          "requires": [
+            "ch2_pressure_unlocked"
+          ]
+        },
+        {
+          "id": "V2-07",
+          "type": "venus_decide",
+          "label": "锚站主控台",
+          "position": [
+            1380,
+            880
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v4_decide"
+        },
+        {
+          "id": "V2-10",
+          "type": "venus_crew",
+          "label": "观测廊 · 418",
+          "position": [
+            560,
+            900
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v2_name_book",
+          "sets_flag": "ch2_crew_418_book",
+          "requires": [
+            "ch2_312_seg1"
+          ]
+        },
+        {
+          "id": "V2-11",
+          "type": "venus_crew",
+          "label": "7",
+          "position": [
+            1430,
+            700
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v2_seven_names",
+          "sets_flag": "ch2_crew_seven_names",
+          "requires": [
+            "ch2_v2_logs"
+          ]
+        },
+        {
+          "id": "V2-12",
+          "type": "venus_crew",
+          "label": "老陈",
+          "position": [
+            860,
+            900
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_v2_chen_tag",
+          "sets_flag": "ch2_crew_chen_tag",
+          "requires": [
+            "ch2_v2_logs"
+          ]
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
     }
   ]
 }

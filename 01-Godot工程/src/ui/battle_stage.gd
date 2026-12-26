@@ -38,6 +38,8 @@ const BG_GRID: Dictionary = {
 	"bg_prologue_p6_launch": { "tl": Vector2(0.10, 0.52), "tr": Vector2(0.90, 0.52), "bl": Vector2(0.03, 0.67), "br": Vector2(0.97, 0.67), "v": [0.0, 0.30, 0.63, 1.0] },
 	# 第一章《赤沙》S1 乌托邦平原战斗底图（开阔沙地）
 	"bg_mars_utopia": { "tl": Vector2(0.10, 0.52), "tr": Vector2(0.90, 0.52), "bl": Vector2(0.03, 0.70), "br": Vector2(0.97, 0.70), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第二章《熔压》金星浮空锚站 A-1 战斗底图
+	"bg_venus_anchor_2d": { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] },
 }
 const BG_GRID_DEFAULT: Dictionary = { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] }
 
@@ -55,6 +57,10 @@ const UNIT_HEIGHT_SCALE: Dictionary = {
 	"boss_sweeper": 1.04,
 	"boss_arbiter": 1.10,
 	"boss_smelter": 1.12,
+	"venus_pressure_valve": 0.90,
+	"venus_furnace_unit": 0.96,
+	"venus_recycler": 0.88,
+	"boss_a1": 1.12,
 }
 
 var _state: BattleState = null
@@ -543,8 +549,7 @@ func sync_from_state(
 	for e: Dictionary in state.get_alive_enemies():
 		if bool(e.get("planned_pursuit", false)):
 			continue
-		var edef: Dictionary = state.gd.get_enemy(str(e.get("enemy_id", "")))
-		var acts: Array = edef.get("actions", []) as Array
+		var acts: Array = state.get_enemy_actions(e)
 		if acts.is_empty():
 			continue
 		var act: Dictionary = acts[int(e.get("action_index", 0)) % acts.size()] as Dictionary

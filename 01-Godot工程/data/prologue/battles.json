@@ -360,6 +360,161 @@
         }
       ],
       "reward_skill_points": 12
+    },
+    {
+      "id": "V1-01",
+      "name": "压力阀机",
+      "area": "venus_cloud",
+      "hotspot_id": "V1-07",
+      "optional": false,
+      "encounter_id": "v1_valve_pair",
+      "core_id": "furnace",
+      "seed": 39901,
+      "objective_label": "目标：击退甲板上的两台压力阀机",
+      "battle_opts": {
+        "weather_pool_override": "venus_pool",
+        "backdrop_override": "res://assets/art/backgrounds/bg_venus_anchor_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch2_v1_valves_won",
+      "reward_key": "V1_01",
+      "reward_cards": [
+        "vacuum_cavity"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 0,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "v1_highp",
+          "text": "「高压」星象：气压 ×200%、热能 ×150%，每出一张牌过载 +5%"
+        },
+        {
+          "id": "v1_push",
+          "text": "压力阀机会把你推开一格；注意站位，别被推进火格"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "V1-O1",
+      "name": "熔炉机（可选）",
+      "area": "venus_cloud",
+      "hotspot_id": "V1-08",
+      "optional": true,
+      "encounter_id": "v1_furnace",
+      "core_id": "furnace",
+      "seed": 39911,
+      "objective_label": "目标：熄灭补给舱后的熔炉机",
+      "battle_opts": {
+        "weather_pool_override": "venus_pool",
+        "backdrop_override": "res://assets/art/backgrounds/bg_venus_anchor_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch2_v1_furnace_won",
+      "reward_key": "V1_O1",
+      "reward_cards": [
+        "pressure_valve"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 0,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "v1_furnace",
+          "text": "熔炉机抗热能、会补盾；先打掉护盾，再压它"
+        }
+      ],
+      "reward_skill_points": 4
+    },
+    {
+      "id": "V1-O2",
+      "name": "夜城回收机兵（可选）",
+      "area": "venus_cloud",
+      "hotspot_id": "V1-09",
+      "optional": true,
+      "encounter_id": "v1_recyclers",
+      "core_id": "furnace",
+      "seed": 39912,
+      "objective_label": "目标：击退锚站外沿的回收机兵",
+      "battle_opts": {
+        "weather_pool_override": "venus_pool",
+        "backdrop_override": "res://assets/art/backgrounds/bg_venus_anchor_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch2_v1_recyclers_won",
+      "reward_key": "V1_O2",
+      "reward_cards": [],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 40,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "v1_recycler",
+          "text": "回收机兵弱电磁、抗动能；它们会贴脸切割"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "V2-BOSS",
+      "name": "旧锚 A-1",
+      "area": "venus_anchor",
+      "hotspot_id": "V2-06",
+      "optional": false,
+      "encounter_id": "v2_boss_a1",
+      "core_id": "furnace",
+      "seed": 39921,
+      "objective_label": "目标：让旧锚 A-1 停下来",
+      "battle_opts": {
+        "weather_pool_override": "venus_boss_pool",
+        "backdrop_override": "res://assets/art/backgrounds/bg_venus_anchor_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch2_boss_a1_won",
+      "reward_key": "V2_BOSS",
+      "reward_cards": [
+        "sonic_cannon",
+        "asphyxia_field"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 0,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "v2_weak",
+          "text": "旧锚 A-1 弱气压、抗动能；星象固定为「高压」"
+        },
+        {
+          "id": "v2_phase",
+          "text": "HP 降到 50% 以下进入「泄压」：每回合末压碎你 25% 的护盾，蒸汽冲击无视护盾"
+        }
+      ],
+      "reward_skill_points": 10
     }
   ]
 }

@@ -54,6 +54,30 @@
       "title": "播种机 A-7",
       "line": "钻头还在转，红沙从冰下喷出来。关掉它——在它把自己也埋掉之前。",
       "boss": true
+    },
+    "V1-01": {
+      "eyebrow": "CHAPTER 2 // VENUS // ANCHOR DECK",
+      "title": "压力阀机",
+      "line": "两台压力阀机从检修槽里升起来，把 K-7 当成了一处泄漏。",
+      "boss": false
+    },
+    "V1-O1": {
+      "eyebrow": "OPTIONAL // SUPPLY POD",
+      "title": "熔炉机",
+      "line": "炉膛还在烧。它守着那几箱旧零件，不肯让开。",
+      "boss": false
+    },
+    "V1-O2": {
+      "eyebrow": "OPTIONAL // NIGHT CITY SALVAGE",
+      "title": "回收机兵",
+      "line": "夜城回收队的机兵正在拆锚站。它们的回收指令里，没有「放行」。",
+      "boss": false
+    },
+    "V2-BOSS": {
+      "eyebrow": "CHAPTER 2 // VENUS // OLD ANCHOR A-1",
+      "title": "旧锚 A-1",
+      "line": "压力环亮起来了。它只会做一件事——锚住。在它泄压之前，让它停下。",
+      "boss": true
     }
   }
 }

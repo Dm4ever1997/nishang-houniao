@@ -48,6 +48,13 @@ const CARD_ART_ALIASES: Dictionary = {
 	"asphyxia_field": "spread",
 }
 
+const UNIT_ART_FALLBACKS: Dictionary = {
+	"venus_pressure_valve": "steam_walker",
+	"venus_furnace_unit": "mars_maintenance",
+	"venus_recycler": "riot_unit",
+	"boss_a1": "boss_smelter",
+}
+
 ## 元素徽章图标（res://assets/icons/elem_<id>.png）。后续三系图标由美术线并行产出，缺失时返回 null 走矢量兜底。
 const ELEMENT_ICON_IDS: Dictionary = {
 	"kinetic": "elem_kinetic",
@@ -139,9 +146,14 @@ static func _ensure_frame_layout_loaded() -> void:
 static func get_backdrop_for_encounter(gd: GameData, encounter_id: String, backdrop_override: String = "") -> Texture2D:
 	if backdrop_override != "":
 		var ov_path: String = backdrop_override if backdrop_override.begins_with("res://") else ("res://assets/prologue/battle_bg/%s.png" % backdrop_override)
-		var ov_tex: Texture2D = _load_tex(ov_path)
-		if ov_tex != null:
-			return ov_tex
+		if ResourceLoader.exists(ov_path) or FileAccess.file_exists(ov_path):
+			var ov_tex: Texture2D = _load_tex(ov_path)
+			if ov_tex != null:
+				return ov_tex
+		if ov_path.contains("bg_venus_anchor_2d"):
+			var v_fb: Texture2D = _load_tex("res://assets/art/backgrounds/bg_zone2_smelter_2d.png")
+			if v_fb != null:
+				return v_fb
 	var edef: Dictionary = gd.get_encounter(encounter_id) if gd != null else {}
 	var zone: int = int(roundf(float(edef.get("zone", 1))))
 	var pool: String = str(edef.get("weather_pool", ""))
@@ -161,7 +173,14 @@ static func get_unit_texture(kind: String, def_id: String) -> Texture2D:
 		return _load_tex("res://assets/art/units/obstacle_%s.png" % def_id)
 	if kind == "summon":
 		return _load_tex("res://assets/art/units/summon_%s.png" % def_id)
-	return _load_tex("res://assets/art/units/%s.png" % def_id)
+	var unit_path: String = "res://assets/art/units/%s.png" % def_id
+	if ResourceLoader.exists(unit_path) or FileAccess.file_exists(unit_path):
+		var utex: Texture2D = _load_tex(unit_path)
+		if utex != null:
+			return utex
+	if UNIT_ART_FALLBACKS.has(def_id):
+		return _load_tex("res://assets/art/units/%s.png" % str(UNIT_ART_FALLBACKS[def_id]))
+	return null
 
 
 static func get_unit_meta(kind: String, def_id: String) -> Dictionary:

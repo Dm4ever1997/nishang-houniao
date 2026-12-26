@@ -28,6 +28,9 @@ const AREA_SCENES: Dictionary = {
 	"m1_utopia": "res://src/prologue/scenes/areas/m1_utopia.tscn",
 	"m2_valles": "res://src/prologue/scenes/areas/m2_valles.tscn",
 	"m3_polar": "res://src/prologue/scenes/areas/m3_polar.tscn",
+	# 第二章《熔压》· 金星
+	"venus_cloud": "res://src/prologue/scenes/areas/venus_cloud.tscn",
+	"venus_anchor": "res://src/prologue/scenes/areas/venus_anchor.tscn",
 }
 
 var gd: GameData = null
@@ -51,6 +54,7 @@ var star_map: PrologueStarMapOverlay = null
 var clue_board: PrologueClueBoard = null
 var wiring_puzzle: PrologueWiringPuzzle = null
 var terminal_puzzle: PrologueTerminalPuzzle = null
+var venus_valve_puzzle: VenusValvePuzzleUI = null
 var shop_recovery: PrologueShopRecoveryModal = null
 var skill_tree: PrologueSkillTreeModal = null
 var crafting_modal: PrologueCraftingModal = null
@@ -189,6 +193,7 @@ func _build_ui_layers() -> void:
 	star_map.name = "StarMapOverlay"
 	star_map.z_index = Z_WORLD_MAP
 	star_map.closed.connect(_on_star_map_closed)
+	star_map.world_enter_requested.connect(_on_star_map_world_enter)
 	ui_layer.add_child(star_map)
 
 	clue_board = PrologueClueBoard.new()
@@ -217,6 +222,15 @@ func _build_ui_layers() -> void:
 	terminal_puzzle.puzzle_solved.connect(_on_terminal_solved)
 	terminal_puzzle.closed.connect(_on_modal_closed)
 	ui_layer.add_child(terminal_puzzle)
+
+	venus_valve_puzzle = VenusValvePuzzleUI.new()
+	venus_valve_puzzle.name = "VenusValvePuzzle"
+	venus_valve_puzzle.z_index = Z_PUZZLE
+	venus_valve_puzzle.valve_clicked_sfx.connect(func() -> void: audio.play_sfx("ui_click", -10.0))
+	venus_valve_puzzle.steam_hiss_sfx.connect(func() -> void: audio.play_sfx("pressure_hiss", -6.0))
+	venus_valve_puzzle.puzzle_solved.connect(_on_venus_valves_solved)
+	venus_valve_puzzle.closed.connect(_on_modal_closed)
+	ui_layer.add_child(venus_valve_puzzle)
 
 	skill_tree = PrologueSkillTreeModal.new()
 	skill_tree.name = "SkillTreeModal"
@@ -276,6 +290,7 @@ func _build_ui_layers() -> void:
 	chapter_end_overlay.name = "ChapterEndOverlay"
 	chapter_end_overlay.z_index = Z_ENDING
 	chapter_end_overlay.return_to_title_pressed.connect(_on_chapter_end_return_title)
+	chapter_end_overlay.next_chapter_pressed.connect(_on_chapter_end_next_chapter)
 	ui_layer.add_child(chapter_end_overlay)
 
 	# Full-screen 3s battle lead-in / "暂时安全了" outro (reused by every battle).
@@ -463,7 +478,9 @@ func _on_title_continue() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if p_state.load_game():
 		if p_state.prologue_complete:
-			if p_state.is_flag_true("mars_chapter_started") or p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_"):
+			if p_state.is_flag_true("ch2_venus_started") or p_state.current_area.begins_with("venus_"):
+				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
+			elif p_state.is_flag_true("mars_chapter_started") or p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_"):
 				# 第一章进行中 / S1 已完成：直接回到火星当前进度
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
 			else:
@@ -583,6 +600,13 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	if area_id == "m3_polar" and not p_state.is_flag_true("m3_intro_shown"):
 		p_state.set_flag("m3_intro_shown", true)
 		_play_dialogue_id("d_m3_start")
+	# 第二章《熔压》首次进入
+	if area_id == "venus_cloud" and not p_state.is_flag_true("ch2_v1_intro_shown"):
+		p_state.set_flag("ch2_v1_intro_shown", true)
+		_play_dialogue_id("d_v1_start")
+	if area_id == "venus_anchor" and not p_state.is_flag_true("ch2_v2_intro_shown"):
+		p_state.set_flag("ch2_v2_intro_shown", true)
+		_play_dialogue_id("d_v2_start")
 	return true
 
 
@@ -806,6 +830,20 @@ func _handle_hotspot(hotspot_id: String, meta: Dictionary) -> void:
 			_handle_mars_gather(hotspot_id, meta)
 		"mars_workbench":
 			_handle_mars_workbench()
+		"venus_log":
+			_handle_venus_log(hotspot_id, meta)
+		"venus_crew":
+			_handle_venus_crew(hotspot_id, meta)
+		"venus_gather":
+			_handle_mars_gather(hotspot_id, meta)
+		"venus_battle":
+			_handle_venus_battle(hotspot_id, meta)
+		"venus_valves":
+			_handle_venus_valves(meta)
+		"venus_unlock_pressure":
+			_handle_venus_unlock_pressure(meta)
+		"venus_decide":
+			_handle_venus_decide()
 	_refresh_area_and_hud()
 
 
@@ -975,6 +1013,34 @@ func _on_chapter_end_return_title() -> void:
 	show_title()
 
 
+func _on_chapter_end_next_chapter() -> void:
+	audio.play_sfx("ui_click", -8.0)
+	if chapter_end_overlay != null:
+		chapter_end_overlay.visible = false
+	if p_state != null and p_state.is_flag_true("m5_complete") and not p_state.is_flag_true("ch2_venus_complete"):
+		await _enter_venus_chapter_with_comic()
+	else:
+		show_title()
+
+
+func _enter_venus_chapter_with_comic() -> void:
+	_hide_all_modals()
+	title_overlay.visible = false
+	if chapter_end_overlay != null:
+		chapter_end_overlay.visible = false
+	if p_state != null:
+		p_state.set_busy(true)
+	await _play_comic_file("res://data/prologue/comics/venus_arrival.json", true)
+	if not is_inside_tree():
+		return
+	if p_state != null:
+		p_state.set_busy(false)
+		p_state.set_flag("ch2_venus_started", true)
+		p_state.save_game()
+	_enter_gameplay_area("venus_cloud", "start")
+	audio.set_external_music_active(false, 0.5)
+
+
 func _open_chapter_end_overlay() -> void:
 	_hide_all_modals()
 	hud.visible = false
@@ -982,7 +1048,112 @@ func _open_chapter_end_overlay() -> void:
 	if audio != null:
 		audio.set_ending_music()
 	if chapter_end_overlay != null:
-		chapter_end_overlay.open_ending("新历 398 年，冬。\n离开火星。\n船上七个人。\n\n下一站：金星。")
+		chapter_end_overlay.open_ending(
+			"新历 398 年，冬。\n离开火星。\n船上七个人。\n\n下一站：金星。",
+			"第一章《赤沙》 · 完",
+			"CHAPTER 1 // CHISHA",
+			"启程 · 金星《熔压》"
+		)
+
+
+func _open_venus_chapter_end_overlay() -> void:
+	_hide_all_modals()
+	hud.visible = false
+	_in_gameplay = false
+	if audio != null:
+		audio.set_ending_music()
+	if chapter_end_overlay != null:
+		chapter_end_overlay.open_ending(
+			"新历 399 年，春。\n离开金星硫酸云海。\n航线：木星轨道导航站 → 太阳系外缘节点。\n\n下一站：比邻星 b。",
+			"第二章《熔压》 · 完",
+			"CHAPTER 2 // RONGYA",
+			""
+		)
+
+
+# ---------------------------------------------------------------------------
+# 第二章《熔压》· 金星
+# ---------------------------------------------------------------------------
+
+func _handle_venus_log(hotspot_id: String, meta: Dictionary) -> void:
+	if p_state.current_area == "venus_cloud" and hotspot_id != "V1-01" and not p_state.is_flag_true("ch2_v1_airlock"):
+		hud.show_toast("先检查气闸对接环。")
+		return
+	if p_state.current_area == "venus_anchor" and hotspot_id in ["V2-03", "V2-04"] and not p_state.is_flag_true("ch2_valves_balanced"):
+		hud.show_toast("先在三阀配平站调平压力，打开控制室。")
+		return
+	var sf: String = str(meta.get("sets_flag", ""))
+	if sf != "":
+		p_state.set_flag(sf, true)
+	var dlg_id: String = str(meta.get("dialogue_id", ""))
+	if dlg_id != "":
+		_play_dialogue_id(dlg_id)
+	p_state.save_game()
+	_refresh_area_and_hud()
+
+
+func _handle_venus_crew(hotspot_id: String, meta: Dictionary) -> void:
+	_handle_venus_log(hotspot_id, meta)
+
+
+func _handle_venus_battle(_hotspot_id: String, meta: Dictionary) -> void:
+	var bid: String = str(meta.get("battle_id", ""))
+	if bid == "" or p_state.is_battle_won(bid):
+		return
+	if bid == "V1-01":
+		if not (p_state.is_flag_true("ch2_v1_airlock") and p_state.is_flag_true("ch2_v1_gauge") and p_state.is_flag_true("ch2_v1_fuel")):
+			hud.show_toast("先检查气闸、压力表和加油口。")
+			return
+	elif bid == "V1-O1" and not p_state.is_flag_true("ch2_v1_supply"):
+		hud.show_toast("先检查废弃补给舱。")
+		return
+	elif bid == "V1-O2" and not p_state.is_flag_true("ch2_v1_comms"):
+		hud.show_toast("先监听旧通信机。")
+		return
+	elif bid == "V2-BOSS" and not p_state.is_flag_true("ch2_pressure_unlocked"):
+		hud.show_toast("先在压力控制室接入压力调节模块。")
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "")))
+
+
+func _handle_venus_valves(meta: Dictionary) -> void:
+	if p_state.is_flag_true("ch2_valves_balanced"):
+		_open_venus_valves_puzzle()
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_v2_valves_intro")))
+
+
+func _open_venus_valves_puzzle() -> void:
+	if venus_valve_puzzle == null:
+		return
+	p_state.set_busy(true)
+	venus_valve_puzzle.open_puzzle(p_state)
+
+
+func _on_venus_valves_solved(_res: Dictionary) -> void:
+	audio.play_sfx("pressure_hiss", -5.0)
+	audio.play_sfx("term_unlock", -6.0)
+	hud.show_toast("三阀配平完成！压力控制室已解锁。")
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id("d_v2_valves_done")
+
+
+func _handle_venus_unlock_pressure(meta: Dictionary) -> void:
+	if not p_state.is_flag_true("ch2_312_seg1"):
+		hud.show_toast("先读取控制室终端里 312 的录音。")
+		return
+	if p_state.is_flag_true("ch2_pressure_unlocked"):
+		return
+	_pending_post_dialogue_action = "ch2_unlock_pressure"
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_v2_regulator")))
+
+
+func _handle_venus_decide() -> void:
+	if not p_state.is_battle_won("V2-BOSS"):
+		hud.show_toast("先停下旧锚 A-1。")
+		return
+	_play_dialogue_id("d_v4_decide")
 
 
 func _mars_element_label(elem_id: String) -> String:
@@ -1284,6 +1455,38 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		p_state.set_flag("chapter1_done", true)
 		p_state.save_game()
 		_open_chapter_end_overlay()
+	elif dialogue_id == "d_v4_decide":
+		if choice_id == "stay":
+			p_state.set_flag("ch2_stay_seen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_v4_stay")
+		elif choice_id == "leave":
+			p_state.set_flag("ch2_depart_chosen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_v4_leave")
+		else:
+			_play_dialogue_id("d_v4_decide")
+		return
+	elif dialogue_id == "d_v4_stay":
+		p_state.set_busy(false)
+		if hud != null:
+			hud.set_dialogue_focus(false)
+			hud.show_toast("云上定居点日志已记录。主线仍需返回主控台选择「启程」。", 3.6)
+		_refresh_area_and_hud()
+		return
+	elif dialogue_id == "d_v4_leave":
+		p_state.set_flag("ch2_venus_complete", true)
+		p_state.save_game()
+		_open_venus_chapter_end_overlay()
+		return
+	elif post_act == "ch2_unlock_pressure":
+		p_state.claim_ch2_pressure_unlock()
+		p_state.save_game()
+		audio.play_sfx("pressure_thump", -5.0)
+		audio.play_sfx("synth_ok", -6.0)
+		hud.show_toast("解锁新元素：气压（键 5）。获得 4 张核心气压牌！", 4.5)
+		_refresh_area_and_hud()
+		return
 	elif post_act == "p3_after_bridge_meet":
 		if player != null and current_area != null:
 			player.teleport_to(current_area.get_spawn_position("after_bridge"), "right")
@@ -1329,6 +1532,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			return
 		elif pid == "p5_terminal":
 			_open_terminal_puzzle()
+			return
+		elif pid == "venus_valves":
+			_open_venus_valves_puzzle()
 			return
 	if _pending_clue_tutorial:
 		_pending_clue_tutorial = false
@@ -1714,10 +1920,19 @@ func _on_star_map_requested() -> void:
 		return
 	audio.play_sfx("ui_click", -10.0)
 	world_map.visible = false
-	# 第一章节完成旗标：第一章通关后火星亮；S5 启程后金星亮
-	star_map.set_unlocked_flags({ "chapter1_done": true, "m5_complete": p_state.is_flag_true("m5_complete") })
+	# 章节完成旗标：火星亮；S5 启程后金星亮；第二章完成后比邻星 b 亮
+	star_map.set_unlocked_flags({
+		"chapter1_done": true,
+		"m5_complete": p_state.is_flag_true("m5_complete"),
+		"ch2_venus_complete": p_state.is_flag_true("ch2_venus_complete"),
+	})
 	star_map.open_map()
 	audio.set_star_map_active(true)
+
+
+func _on_star_map_world_enter(world_id: String) -> void:
+	if world_id == "venus":
+		await _enter_venus_chapter_with_comic()
 
 
 func _on_star_map_closed() -> void:
@@ -1725,8 +1940,10 @@ func _on_star_map_closed() -> void:
 	audio.set_star_map_active(false)
 	if p_state == null or p_data == null:
 		return
-	# 火星章节：星图关闭后不回夜城 6 区图（它不是火星地图）
-	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_"):
+	# 火星 / 金星章节：星图关闭后不回夜城 6 区图
+	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_"):
+		if not _is_any_modal_open() and not _in_battle:
+			p_state.set_busy(false)
 		return
 	var obj_pos: Vector2 = current_area.get_active_objective_target(p_state) if current_area != null else Vector2(-1.0, -1.0)
 	world_map.open_map(p_state, p_data, _compute_objective_text(), obj_pos, false)
@@ -1734,6 +1951,14 @@ func _on_star_map_closed() -> void:
 
 func _on_hud_world_map_requested() -> void:
 	if _in_battle or _is_transitioning:
+		return
+	# 金星章节：按 M 打开星域总图，可查看已解锁的比邻星 b / 金星落点
+	if p_state != null and p_state.current_area.begins_with("venus_"):
+		if star_map != null and star_map.visible:
+			star_map.close_map()
+		elif not _is_any_modal_open():
+			p_state.set_busy(true)
+			_on_star_map_requested()
 		return
 	# 火星章节：夜城地图（6 区）不适用于火星，S1 切片先不打开；等火星全图做出来再接
 	if p_state != null and (p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_")):
@@ -1876,6 +2101,20 @@ func _start_prologue_battle(battle_id: String) -> void:
 			_start_tutorial_sequence("tut_battle_first", _build_tutorial_battle_steps(scr))
 			return
 
+	# 金星解锁气压后的可选单步引导（指向元素栏第 5 格，可跳过）
+	if tutorial_overlay != null and p_state.is_flag_true("ch2_pressure_unlocked") and not p_state.has_seen_hint("tut_pressure_5") and p_state.has_seen_hint("tut_battle_first"):
+		var scr_p: BattleScreen = battle_bridge.get_active_screen()
+		if scr_p != null:
+			_start_tutorial_sequence("tut_pressure_5", [{
+				"text": "气压接进切换台了，就是第 5 格。按 5 切过去，用击退和窒息打乱它们的站位。",
+				"voice": "res://assets/prologue/voice/lines/tut_pressure_5_0.mp3",
+				"wait": "both",
+				"keys": [KEY_5, KEY_KP_5],
+				"holes": func() -> Array: return _tutorial_battle_hole(scr_p, "shift_pressure"),
+				"panel": "top",
+			}])
+			return
+
 	# Show first-time non-blocking teaching hint if unseen
 	var hints: Array = req.get("teaching_hints", []) as Array
 	for h_raw: Variant in hints:
@@ -1937,6 +2176,16 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 		post_dlg = "d_m2_after_battle"
 	elif battle_id == "M3-01":
 		post_dlg = "d_m3_after_battle"
+	elif battle_id == "V1-01":
+		p_state.set_flag("ch2_v1_door_open", true)
+		p_state.save_game()
+		post_dlg = "d_v1_after_battle"
+	elif battle_id == "V1-O1":
+		hud.show_toast("熄灭熔炉机！获得气压卡：泄压阀。")
+	elif battle_id == "V1-O2":
+		post_dlg = "d_v1_toma_confession"
+	elif battle_id == "V2-BOSS":
+		post_dlg = "d_v2_after_boss"
 
 	var sp_gain: int = int(roundf(float(p_data.get_battle(battle_id).get("reward_skill_points", 0))))
 	if sp_gain > 0:
@@ -2124,6 +2373,28 @@ func _compute_objective_text() -> String:
 			if not p_state.is_flag_true("m1_s1_complete"):
 				return "目标：回到 K-7 舱门前，听老陈的检查结论"
 			return "目标：S1 乌托邦平原完成 · 下一段水手谷（待续）"
+		"venus_cloud":
+			if not p_state.is_flag_true("ch2_v1_airlock"):
+				return "目标：检查 K-7 与锚站 A-1 的气闸对接环"
+			if not p_state.is_flag_true("ch2_v1_gauge"):
+				return "目标：查看外甲板主压力表"
+			if not p_state.is_flag_true("ch2_v1_fuel"):
+				return "目标：检查加油口管路"
+			if not p_state.is_battle_won("V1-01"):
+				return "目标：击退甲板上的两台压力阀机"
+			return "目标：从右侧耐压隔舱门进入压力阀廊"
+		"venus_anchor":
+			if not p_state.is_flag_true("ch2_valves_balanced"):
+				return "目标：操作三阀配平站，把三只表调回 50 ± 2"
+			if not p_state.is_flag_true("ch2_312_seg1"):
+				return "目标：进入压力控制室读取 312 的录音"
+			if not p_state.is_flag_true("ch2_pressure_unlocked"):
+				return "目标：接入压力调节模块，解锁气压元素"
+			if not p_state.is_battle_won("V2-BOSS"):
+				return "目标：停下旧锚 A-1 核心"
+			if not p_state.is_flag_true("ch2_venus_complete"):
+				return "目标：在锚站主控台结算（留下 / 启程）"
+			return "目标：第二章《熔压》完成 · 下一站：比邻星 b"
 	return "目标：探索夜城"
 
 
@@ -2135,6 +2406,7 @@ func _is_any_modal_open() -> bool:
 		or clue_board.visible
 		or wiring_puzzle.visible
 		or terminal_puzzle.visible
+		or (venus_valve_puzzle != null and venus_valve_puzzle.visible)
 		or shop_recovery.visible
 		or skill_tree.visible
 		or crafting_modal.visible
@@ -2163,6 +2435,8 @@ func _hide_all_modals() -> void:
 	clue_board.visible = false
 	wiring_puzzle.visible = false
 	terminal_puzzle.visible = false
+	if venus_valve_puzzle != null:
+		venus_valve_puzzle.visible = false
 	shop_recovery.visible = false
 	skill_tree.visible = false
 	crafting_modal.visible = false
@@ -2408,6 +2682,104 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("m3_subglacial_seen", true)
 			_enter_gameplay_area("m3_polar", "from_m2")
 			_start_prologue_battle("M3-01")
+		"venus_comic":
+			p_state.new_game(399001)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			_enter_venus_chapter_with_comic()
+		"venus_cloud":
+			p_state.new_game(399001)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.set_flag("ch2_v1_intro_shown", true)
+			_enter_gameplay_area("venus_cloud", "start")
+		"venus_anchor":
+			p_state.new_game(399001)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.set_flag("ch2_v1_intro_shown", true)
+			p_state.set_flag("ch2_v1_door_open", true)
+			p_state.set_flag("ch2_v2_intro_shown", true)
+			p_state.record_battle_result("V1-01", "victory")
+			_enter_gameplay_area("venus_anchor", "from_cloud")
+		"venus_puzzle":
+			p_state.new_game(399001)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.set_flag("ch2_v1_intro_shown", true)
+			p_state.set_flag("ch2_v1_door_open", true)
+			p_state.set_flag("ch2_v2_intro_shown", true)
+			p_state.record_battle_result("V1-01", "victory")
+			_enter_gameplay_area("venus_anchor", "from_cloud")
+			_open_venus_valves_puzzle()
+		"venus_battle_valve":
+			p_state.new_game(399001)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.set_flag("ch2_v1_intro_shown", true)
+			p_state.set_flag("ch2_v1_airlock", true)
+			p_state.set_flag("ch2_v1_gauge", true)
+			p_state.set_flag("ch2_v1_fuel", true)
+			p_state.mark_hint_seen("tut_battle_first")
+			_enter_gameplay_area("venus_cloud", "start")
+			_start_prologue_battle("V1-01")
+		"venus_boss_a1":
+			p_state.new_game(399001)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.set_flag("ch2_v1_intro_shown", true)
+			p_state.set_flag("ch2_v1_door_open", true)
+			p_state.set_flag("ch2_v2_intro_shown", true)
+			p_state.set_flag("ch2_valves_balanced", true)
+			p_state.set_flag("ch2_312_seg1", true)
+			p_state.record_battle_result("V1-01", "victory")
+			p_state.record_battle_result("V1-O1", "victory")
+			p_state.claim_ch2_pressure_unlock()
+			p_state.mark_hint_seen("tut_battle_first")
+			p_state.mark_hint_seen("tut_pressure_5")
+			_enter_gameplay_area("venus_anchor", "from_cloud")
+			_start_prologue_battle("V2-BOSS")
+		"venus_s4":
+			p_state.new_game(399001)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.set_flag("ch2_v1_intro_shown", true)
+			p_state.set_flag("ch2_v1_door_open", true)
+			p_state.set_flag("ch2_v2_intro_shown", true)
+			p_state.set_flag("ch2_valves_balanced", true)
+			p_state.set_flag("ch2_312_seg1", true)
+			p_state.set_flag("ch2_v2_logs", true)
+			p_state.record_battle_result("V1-01", "victory")
+			p_state.record_battle_result("V1-O1", "victory")
+			p_state.claim_ch2_pressure_unlock()
+			p_state.record_battle_result("V2-BOSS", "victory")
+			_enter_gameplay_area("venus_anchor", "from_cloud")
 		"ending":
 			p_state.new_game(398001)
 			for cid: String in p_data.clue_order:

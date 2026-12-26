@@ -487,6 +487,11 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 		_collect_unique_ids(mars_enc_list, "mars_encounters", enc_ids, errors)
 		_validate_encounter_entries(mars_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
 
+	var venus_enc_list: Array = _get_array(encounters_doc, "venus_encounters")
+	if not venus_enc_list.is_empty():
+		_collect_unique_ids(venus_enc_list, "venus_encounters", enc_ids, errors)
+		_validate_encounter_entries(venus_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
+
 	return errors
 
 
@@ -647,6 +652,9 @@ static func build_game_data(bundle: Dictionary) -> GameData:
 	for menc_raw: Variant in _get_array(encounters_doc, "mars_encounters"):
 		var menc: Dictionary = (menc_raw as Dictionary).duplicate(true)
 		gd.mars_encounters[str(menc["id"])] = menc
+	for venc_raw: Variant in _get_array(encounters_doc, "venus_encounters"):
+		var venc: Dictionary = (venc_raw as Dictionary).duplicate(true)
+		gd.venus_encounters[str(venc["id"])] = venc
 
 	if bundle.has("events") and typeof(bundle["events"]) == TYPE_DICTIONARY:
 		var ev_doc: Dictionary = bundle["events"] as Dictionary

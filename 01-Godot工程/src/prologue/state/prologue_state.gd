@@ -850,6 +850,57 @@ func solve_p5_terminal(password: String) -> Dictionary:
 	}
 
 
+## 第二章金星《熔压》三阀配平计算：返回三只表盘读数（0..100，目标 50±2）。
+## 唯一平衡解：A=2(开), B=1(半开), C=1(半开) -> [50, 50, 50]。
+static func compute_venus_valve_gauges(a: int, b: int, c: int) -> Array[int]:
+	var da: int = clampi(a, 0, 2) - 2
+	var db: int = clampi(b, 0, 2) - 1
+	var dc: int = clampi(c, 0, 2) - 1
+	var g1: int = clampi(50 + da * 12 - db * 8 - dc * 10, 0, 100)
+	var g2: int = clampi(50 + da * 8 + db * 14 - dc * 8, 0, 100)
+	var g3: int = clampi(50 - da * 10 + db * 8 + dc * 14, 0, 100)
+	return [g1, g2, g3]
+
+
+func solve_venus_valves(valves: Dictionary) -> Dictionary:
+	ensure_data_loaded()
+	var a: int = clampi(int(roundf(float(valves.get("A", 0)))), 0, 2)
+	var b: int = clampi(int(roundf(float(valves.get("B", 1)))), 0, 2)
+	var c: int = clampi(int(roundf(float(valves.get("C", 2)))), 0, 2)
+	var gauges: Array[int] = compute_venus_valve_gauges(a, b, c)
+	for g: int in gauges:
+		if g < 48 or g > 52:
+			return {
+				"ok": false,
+				"solved": false,
+				"reason": "unbalanced",
+				"gauges": gauges,
+			}
+	var already: bool = bool(puzzles_solved.get("venus_valves", false))
+	puzzles_solved["venus_valves"] = true
+	set_flag("ch2_valves_balanced", true)
+	return {
+		"ok": true,
+		"solved": true,
+		"already_solved": already,
+		"gauges": gauges,
+	}
+
+
+func claim_ch2_pressure_unlock() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch2_pressure_unlock_reward_key", "CH2_PRESSURE_UNLOCK"))
+	var cards: Array = data.config.get(
+		"ch2_pressure_unlock_cards",
+		["pressure_bullet", "gale_wall", "compressed_chamber", "high_pressure_tank"]
+	) as Array
+	var res: Dictionary = claim_reward_once(key, { "cards": cards })
+	set_flag("ch2_pressure_unlocked", true)
+	return res
+
+
 func is_battle_won(battle_id: String) -> bool:
 	return bool(battles_won.get(battle_id, false))
 

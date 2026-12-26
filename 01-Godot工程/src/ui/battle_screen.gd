@@ -1818,6 +1818,10 @@ func tutorial_rect(key: String) -> Rect2:
 			c = _hand
 		"shift":
 			c = _shift_console
+		"shift_pressure":
+			if _shift_console != null:
+				var p_sw: Control = _shift_console.get_switch_control("pressure")
+				c = p_sw if p_sw != null else _shift_console
 		"end_turn":
 			c = _end_turn_btn
 		"player_info":

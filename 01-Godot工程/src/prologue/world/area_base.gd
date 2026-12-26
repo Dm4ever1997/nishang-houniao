@@ -11,6 +11,8 @@ const MAP_HEIGHT: float = 1080.0
 
 var area_id: String = ""
 var bg_path: String = ""
+var bg_fallback_path: String = ""
+var bg_fallback_tint: Color = Color.WHITE
 var primary_light_pos: Vector2 = Vector2(960.0, 420.0)
 var primary_light_color: Color = Color(1.0, 0.84, 0.56, 0.22)
 var primary_light_radius: float = 420.0
@@ -60,7 +62,12 @@ func build_area() -> void:
 	bg_sprite.centered = false
 	bg_sprite.z_index = -10
 	if bg_path != "":
-		bg_sprite.texture = PrologueTheme.load_tex(bg_path)
+		var full_bg: String = bg_path if bg_path.begins_with("res://") else ("res://assets/prologue/" + bg_path)
+		if ResourceLoader.exists(full_bg) or FileAccess.file_exists(full_bg):
+			bg_sprite.texture = PrologueTheme.load_tex(bg_path)
+		elif bg_fallback_path != "":
+			bg_sprite.texture = PrologueTheme.load_tex_optional(bg_fallback_path)
+			bg_sprite.modulate = bg_fallback_tint
 	add_child(bg_sprite)
 
 	wall_body = StaticBody2D.new()
@@ -349,8 +356,14 @@ func get_minimap_snapshot(p_state: PrologueStateManager) -> Dictionary:
 				kind = "main"
 			"mars_repair", "mars_battle", "mars_finish", "mars_workbench", "mars_decide", "mars_launch", "mars_airlock", "mars_gardener", "mars_log", "mars_unlock_em", "mars_s2_finish", "mars_elevator", "mars_s3_finish":
 				kind = "main"
-			"mars_gather":
+			"mars_gather", "venus_gather":
 				kind = "clue"
+			"venus_log", "venus_battle", "venus_unlock_pressure", "venus_decide":
+				kind = "main"
+			"venus_valves":
+				kind = "puzzle"
+			"venus_crew":
+				kind = "npc"
 			_:
 				kind = "npc"
 		poi_list.append({
@@ -541,6 +554,9 @@ func _process(delta: float) -> void:
 		elif particle_mode == "mist":
 			vx = 18.0
 			vy = -5.0
+		elif particle_mode == "steam":
+			vx = 12.0 + sin(_atmo_t * 1.1 + float(pt["ph"])) * 10.0
+			vy = -22.0
 		pt["x"] = fposmod(float(pt["x"]) + vx * delta, MAP_WIDTH)
 		pt["y"] = fposmod(float(pt["y"]) + vy * delta, MAP_HEIGHT)
 	if lighting_layer != null:
@@ -699,6 +715,8 @@ func _draw_lighting_and_particles() -> void:
 		pcol = Color(0.68, 0.88, 1.0)
 	elif particle_mode == "mist":
 		pcol = Color(0.82, 0.93, 1.0)
+	elif particle_mode == "steam":
+		pcol = Color(0.95, 0.78, 0.44)
 
 	for pt: Dictionary in _particles:
 		var pos: Vector2 = Vector2(float(pt["x"]), float(pt["y"]))
@@ -708,6 +726,8 @@ func _draw_lighting_and_particles() -> void:
 			lighting_layer.draw_line(pos, pos + Vector2(sz * 6.5, -sz * 0.8), Color(pcol.r, pcol.g, pcol.b, a * 0.7), 1.4)
 		elif particle_mode == "mist":
 			lighting_layer.draw_circle(pos, sz * 6.0, Color(pcol.r, pcol.g, pcol.b, a * 0.16))
+		elif particle_mode == "steam":
+			lighting_layer.draw_circle(pos, sz * 5.2, Color(pcol.r, pcol.g, pcol.b, a * 0.18))
 		else:
 			lighting_layer.draw_circle(pos, sz, Color(pcol.r, pcol.g, pcol.b, a))
 

@@ -309,6 +309,9 @@
       "high_pressure": 4,
       "heatwave": 3,
       "aurora": 2
+    },
+    "venus_boss_pool": {
+      "high_pressure": 12
     }
   }
 }

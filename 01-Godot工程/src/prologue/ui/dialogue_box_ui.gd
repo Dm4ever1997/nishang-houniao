@@ -259,17 +259,19 @@ func _show_current_node() -> void:
 	_text_lbl.text = _full_text if _typing_done else ""
 	_refresh_choices_visibility()
 	_fit_box_to_text()
-	_play_line_voice(raw_speaker, pid)
+	_play_line_voice(raw_speaker, pid, bool(nd.get("bank_fallback", true)))
 	node_event_triggered.emit(nd)
 
 
-func _voice_for_node(raw_speaker: String, pid: String) -> AudioStream:
+func _voice_for_node(raw_speaker: String, pid: String, allow_bank: bool = true) -> AudioStream:
 	# 1. Per-line recording generated from dialogues.json: lines/<dialogue>_<node_index>.mp3
 	var line_path: String = "res://assets/prologue/voice/lines/%s_%d.mp3" % [_dialogue_id, _node_idx]
 	if _dialogue_id != "" and ResourceLoader.exists(line_path):
 		var s: AudioStream = load(line_path) as AudioStream
 		if s != null:
 			return s
+	if not allow_bank:
+		return null
 	# 2. Fallback: short fixed voice bank for this character (for lines added later or missings)
 	var bank_id: String = _voice_bank_id(raw_speaker, pid)
 	if bank_id != "":
@@ -292,14 +294,14 @@ func _voice_bank_id(raw_speaker: String, pid: String) -> String:
 	return ""
 
 
-func _play_line_voice(raw_speaker: String, pid: String) -> void:
+func _play_line_voice(raw_speaker: String, pid: String, allow_bank: bool = true) -> void:
 	_has_voice_line = false
 	if _voice_player == null:
 		return
 	_voice_player.stop()
 	if DisplayServer.get_name() == "headless":
 		return
-	var stream: AudioStream = _voice_for_node(raw_speaker, pid)
+	var stream: AudioStream = _voice_for_node(raw_speaker, pid, allow_bank)
 	if stream == null:
 		return
 	_has_voice_line = true

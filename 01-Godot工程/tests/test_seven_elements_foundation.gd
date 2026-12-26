@@ -222,15 +222,27 @@ func test_new_data_tables() -> bool:
 	for core_id: Variant in gd.starter_cores.keys():
 		for cid3: Variant in (gd.starter_cores[core_id].get("starter_deck", []) as Array):
 			assert_true(not PRESSURE_CARDS.has(str(cid3)), "starter %s deck excludes pressure cards" % str(core_id))
-	var prologue_blob: String = ""
-	for fname: String in DirAccess.get_files_at("res://data/prologue"):
-		if fname.ends_with(".json"):
-			prologue_blob += FileAccess.get_file_as_string("res://data/prologue/" + fname)
+	# Prologue / Mars JSONs (before Chapter 2 Venus) do not grant the new pressure cards or new modules
+	var pre_ch2_blob: String = ""
+	var cfg_doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/prologue/config.json")) as Dictionary
+	for ck_var: Variant in cfg_doc.keys():
+		var ck: String = str(ck_var)
+		if not ck.begins_with("ch2_"):
+			pre_ch2_blob += JSON.stringify({ ck: cfg_doc[ck_var] })
+	for fname: String in ["shop.json", "clues.json", "events.json", "synth.json", "skills.json", "crafting.json"]:
+		var fp: String = "res://data/prologue/" + fname
+		if FileAccess.file_exists(fp):
+			pre_ch2_blob += FileAccess.get_file_as_string(fp)
+	var b_doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/prologue/battles.json")) as Dictionary
+	for b_raw: Variant in (b_doc.get("battles", []) as Array):
+		var bd: Dictionary = b_raw as Dictionary
+		if not str(bd.get("id", "")).begins_with("V"):
+			pre_ch2_blob += JSON.stringify(bd)
 	for cid4: String in PRESSURE_CARDS:
-		assert_true(not prologue_blob.contains("\"%s\"" % cid4), "prologue/Mars data does not grant %s yet" % cid4)
+		assert_true(not pre_ch2_blob.contains("\"%s\"" % cid4), "prologue/Mars data does not grant %s yet" % cid4)
 	for mid: String in NEW_MODULES:
 		assert_true(gd.modules.has(mid), "module %s exists" % mid)
-		assert_true(not prologue_blob.contains("\"%s\"" % mid), "prologue/Mars data does not grant module %s yet" % mid)
+		assert_true(not pre_ch2_blob.contains("\"%s\"" % mid), "prologue/Mars data does not grant module %s yet" % mid)
 	return true
 
 
@@ -268,7 +280,29 @@ func test_default_locks_and_unlock() -> bool:
 # ---------------------------------------------------------------------------
 
 func test_pollution_status() -> bool:
-	var eng: BattleEngine = _engine()
+	# Use z1_alley_ambush: enemy 0 = organic raider_unit, enemy 1 = mechanical hound_unit
+	var eng: BattleEngine = BattleEngine.create_battle(gd, "z1_alley_ambush", "furnace", 7001, [], [] as Array[String], { "unlocked_elements": [] })
+	eng.state.current_weather_id = "calm"
+	eng.state.weather_overclock_id = ""
+	eng.state.weather_overclock_turns = 0
+	for ti: int in range(eng.state.grid_size):
+		eng.state.tile_effects[ti] = {}
+	for o: Dictionary in eng.state.obstacles:
+		o["alive"] = false
+	for e: Dictionary in eng.state.enemies:
+		e["hp"] = 6000
+		e["max_hp"] = 6000
+		e["shield"] = 0
+		e["statuses"] = {}
+		e["displaced_this_turn"] = false
+	eng.state.player_tile = 7
+	eng.state.player_hp = 4000
+	eng.state.player_shield = 0
+	eng.state.overload = 0
+	eng.state.ep = 10
+	_clear_hand(eng)
+	eng.drain_visual_events()
+
 	var a: Dictionary = _enemy(eng, 0)
 	eng._apply_pollution(a, 200, 2)
 	assert_eq(eng.pollution_stacks(a), 2, "pollution 2 stacks")
@@ -284,15 +318,18 @@ func test_pollution_status() -> bool:
 	a["shield"] = 1000
 	a["hp"] = 6000
 	b["hp"] = 6000
-	b["is_mechanical"] = true
+	assert_true(eng.state.enemy_is_mechanical(b), "hound_unit is data-tagged mechanical")
+	assert_true(not eng.state.enemy_is_mechanical(a), "raider_unit stays organic (non-mechanical)")
 	eng._settle_end_of_turn()
 	assert_eq(int(a.get("hp", 0)), 5800, "pollution tick 200 ignores shield")
 	assert_eq(int(a.get("shield", 0)), 1000, "shield untouched by pollution")
 	assert_eq(eng.pollution_stacks(a), 4, "pollution decays 1 stack per turn")
 	assert_eq(int(b.get("hp", 0)), 5900, "mechanical enemy takes 50% pollution damage")
 	assert_eq(eng.pollution_tick_damage(b), 100, "pollution_tick_damage helper halves for mechanical")
-	assert_true(eng.state.enemy_is_mechanical(b), "is_mechanical instance flag detected")
-	assert_true(not eng.state.enemy_is_mechanical(a), "non-mechanical by default (existing enemies untouched)")
+	# Instance flag override also marks an organic copy as mechanical
+	var a_override: Dictionary = a.duplicate(true)
+	a_override["is_mechanical"] = true
+	assert_true(eng.state.enemy_is_mechanical(a_override), "is_mechanical instance flag override detected")
 	# Decays away completely
 	for _i: int in range(4):
 		eng._settle_end_of_turn()

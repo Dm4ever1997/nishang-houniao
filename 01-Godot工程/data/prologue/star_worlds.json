@@ -8,7 +8,11 @@
       "sub": "夜城 · 第九层",
       "unlocked_by": "",
       "current": true,
-      "pos3": [-0.32, -0.1, 0.94],
+      "pos3": [
+        -0.32,
+        -0.1,
+        0.94
+      ],
       "color": "#4aa7b8",
       "desc": "新历 398 年，冬。夜城之外，地表被黑暗笼罩。她不是避难所，是一座用灯假装太阳的城。",
       "sprite": "res://assets/prologue/star/earth.png",
@@ -20,26 +24,73 @@
       "sub": "赤沙 · 第一站",
       "unlocked_by": "chapter1_done",
       "current": false,
-      "pos3": [0.62, 0.34, 0.7],
+      "pos3": [
+        0.62,
+        0.34,
+        0.7
+      ],
       "color": "#c06a3b",
       "desc": "红色荒原，大气稀薄，昼夜温差极大。七个人、一艘 K-7，以及一个还没有答案的问题：这里能不能住？",
       "sprite": "res://assets/prologue/star/mars.png",
       "landing_sites": [
-        { "id": "utopia", "name": "乌托邦平原", "desc": "北方大平原，地势平缓，风暴较少。适合第一次降落。" },
-        { "id": "valles", "name": "水手谷", "desc": "巨大的峡谷裂带，深不见底。危险，但值得。" },
-        { "id": "north_cap", "name": "北极冰盖", "desc": "水冰层，极夜与极光。低温会吃掉你的热量。" }
+        {
+          "id": "utopia",
+          "name": "乌托邦平原",
+          "desc": "北方大平原，地势平缓，风暴较少。适合第一次降落。"
+        },
+        {
+          "id": "valles",
+          "name": "水手谷",
+          "desc": "巨大的峡谷裂带，深不见底。危险，但值得。"
+        },
+        {
+          "id": "north_cap",
+          "name": "北极冰盖",
+          "desc": "水冰层，极夜与极光。低温会吃掉你的热量。"
+        }
       ]
     },
     {
       "id": "venus",
       "name": "金星",
-      "sub": "硫与高温 · 下一站",
+      "sub": "熔压 · 第二站",
       "unlocked_by": "m5_complete",
       "current": false,
-      "pos3": [-0.52, 0.26, 0.81],
+      "pos3": [
+        -0.52,
+        0.26,
+        0.81
+      ],
       "color": "#d9a14a",
-      "desc": "浓厚的大气、硫与高温。K-7 的燃料只够到这里。老陈说，得换个打法。",
+      "desc": "50 km 高空硫酸云海，92 bar 高压、约 464°C。耐压浮空锚站 A-1 仍在周期性发信。",
       "sprite": "res://assets/prologue/star/venus.png",
+      "landing_sites": [
+        {
+          "id": "venus_cloud",
+          "name": "浮空锚站甲板",
+          "desc": "高空硫酸云海中的耐压外甲板，K-7 唯一的停靠点。"
+        },
+        {
+          "id": "venus_anchor",
+          "name": "压力阀廊 · 旧锚",
+          "desc": "三阀配平站、压力控制室与旧锚 A-1 核心。"
+        }
+      ]
+    },
+    {
+      "id": "proxima_b",
+      "name": "比邻星 b",
+      "sub": "潮汐锁定 · 第三站",
+      "unlocked_by": "ch2_venus_complete",
+      "current": false,
+      "pos3": [
+        0.22,
+        -0.58,
+        0.78
+      ],
+      "color": "#a85a4a",
+      "desc": "红矮星近轨行星，永昼与永夜分界线上的晨昏带。工牌 E-04 的医疗舱低功耗休眠信号仍在回应。",
+      "sprite": "",
       "landing_sites": []
     }
   ]

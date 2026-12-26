@@ -75,7 +75,7 @@ func test_load_all_and_counts() -> bool:
 	assert_eq(gd.mutations.size(), 10, "10 mutations")
 	assert_eq(gd.modules.size(), 25, "25 modules (incl. magnet_goggles + 8 seven-element modules)")
 	assert_eq(gd.starter_cores.size(), 4, "4 starter cores")
-	assert_eq(gd.enemies.size(), 13, "13 enemies (10 base + mars_sweeper + mars_maintenance + boss_mars_seeder)")
+	assert_eq(gd.enemies.size(), 17, "17 enemies (13 base + 4 Venus: pressure_valve/furnace_unit/recycler/boss_a1)")
 	assert_eq(gd.encounters.size(), 10, "10 encounters")
 	return true
 

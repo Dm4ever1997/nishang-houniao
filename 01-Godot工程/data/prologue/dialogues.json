@@ -1996,6 +1996,1082 @@
           "text": "第一章《赤沙》 完。下一站：金星。"
         }
       ]
+    },
+    {
+      "id": "d_v1_start",
+      "area": "venus_cloud",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "新历 399 年春。金星云层上空，约五十公里。舱外九十二个大气压，四百六十多度。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "下面没有地面。至少没有我们能踩的地面。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "有信号。一下，一下，又一下——像心跳。是锚站 A-1，它还在工作。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "外甲板的压力撑得住。人别乱走，管子别乱碰。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "我们要它里面的第二段星图。在那之前，先让它的压力平衡下来。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v1_airlock",
+      "area": "venus_cloud",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "K-7 的对接环咬上锚站气闸。三道锁舌，只扣上了两道。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "第三道锈死了。……我来，你们别碰。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "你的手在抖。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "不是手。是这块铁皮在抖。它跟我岁数差不多。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v1_gauge",
+      "area": "venus_cloud",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "外甲板的主压力表，指针贴着红线来回摆。表盘下面贴着一张褪色的标签：「排气前，先看三阀。」",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "三阀……压力阀廊在锚站里面。门现在是锁死的。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "那就先把外面这几台机器弄明白。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v1_comms",
+      "area": "venus_cloud",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "一台旧通信机，外壳被硫酸云蚀成了蜂窝。7 把耳机贴了上去。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "这个频段我认得。夜城回收队的，他们也在这片云里，就在锚站外沿。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "他们来干什么？",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "我们比他们早到了，但没早多久。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v1_observe",
+      "area": "venus_cloud",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "云海观测窗。黄褐色的云一层压着一层，看不见底，也看不见太阳。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "旧数据说，很久以前有人想住在云上。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "想过。数据停在那时候，后面就没有了。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "数据里的锚站有灯，有人。我们看见的，只有它自己还在喘气。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v1_supply",
+      "area": "venus_cloud",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "一个废弃补给舱，舱门被焊死了一半。里面还剩几罐没开封的密封口粮。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "别光看，搬。能吃的都搬回船上。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "日期不重要，打开闻一下就知道。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "补给舱后面传来金属摩擦声——有东西在里面转。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v1_fuel",
+      "area": "venus_cloud",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "加油口连着锚站的燃料罐，管子上缠满了一圈圈补焊的铁箍。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "这玩意儿不是给活人修的，是给机器续命的。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "一层焊一层。焊的人换了好几茬，管子还是这一根。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "能加吗？",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "能。加满够到下一站，别指望更远。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v1_valves_pre",
+      "area": "venus_cloud",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "甲板尽头，两台压力阀机从检修槽里升起来，阀口喷出白汽。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "它们在维持锚站的压力。我们一靠近，就被当成了泄漏点。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "那就让它们先停一停。",
+          "bank_fallback": false,
+          "trigger_battle": "V1-01"
+        }
+      ]
+    },
+    {
+      "id": "d_v1_after_battle",
+      "area": "venus_cloud",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "阀机的喷口一个接一个熄掉。右侧的耐压隔舱门「咔」地松开了一道缝。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "门开了。里头就是阀廊。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "走吧。别碰那些还在冒汽的管子。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v1_furnace_pre",
+      "area": "venus_cloud",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "补给舱后面蹲着一台熔炉机，炉膛里还在烧，烧的是什么谁也说不清。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "它在守那几箱旧零件。要拿，就得先把它熄了。",
+          "bank_fallback": false,
+          "trigger_battle": "V1-O1"
+        }
+      ]
+    },
+    {
+      "id": "d_v1_recycler_pre",
+      "area": "venus_cloud",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "回收机兵（通讯）",
+          "portrait_id": "",
+          "text": "回收指令：锚站 A-1 外沿，拆解作业进行中。无关人员立即离开作业区。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "……夜城的编号。七位数，打头是个 9。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "他们不想让我们再往前走。",
+          "bank_fallback": false,
+          "trigger_battle": "V1-O2"
+        }
+      ]
+    },
+    {
+      "id": "d_v1_toma_confession",
+      "area": "venus_cloud",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "回收机兵倒在甲板上，背板的编号还亮着。托马蹲下去，用袖子擦掉了上面的酸灰。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "我以前给它们上过油，知道它们不留活口。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "你以前是……",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "押名单的。那天夜里在第九层外沿拉警戒线，里面出了什么事，没人告诉我们，我们只管站着。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "后来我把编号牌扔进了排水沟。没编号的人，就不用再站岗。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "……现在也不用。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v1_miao",
+      "area": "venus_cloud",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "把手伸出来。……接口温度正常。外面九十二个大气压，你这只手比我还镇定。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "你以前也这样查过我。很小的时候。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "你还记得。那时候我在中层医院，查神经相容。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "有一批筛选结果对不上，我多问了一句。第二天就被调到底层，给人缝伤口。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "不亏。底层的伤口，至少是真的。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v1_ines",
+      "area": "venus_cloud",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "外头四百多度，舱里倒冷得像下层的冬天。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "那年冬天停暖，他把被子全压在孩子们身上。早上起来，他没起来。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "后来我在食堂后门捡剩菜，一锅一锅地喂那群没编号的小崽子——你们俩也在里头。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "记得。你说锅是热的，人就还在。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "锅是热的，就没人能把你从账上抹掉。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v1_toma_deck",
+      "area": "venus_cloud",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "我守门。别问为什么，守惯了。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "外沿那边有动静。不是风。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v1_seven",
+      "area": "venus_cloud",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "别叫我「七号」。七就是七。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "我在第七层废线棚长大。棚里的大孩子都有名字，后来名单上缺人，他们就被叫走了。叫的时候，人家念的是号。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "所以我不要号。号是给人点的。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "那以后，就只叫你七。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v2_start",
+      "area": "venus_anchor",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "锚站 A-1 内部。压力阀廊又窄又长，三根主管道从脚下一直通到尽头的配平站。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "控制室的门是因为三阀失衡才自锁的。把三只表都调回五十，它自己会开。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "拧阀门别图快。快了会喷汽。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v2_corridor",
+      "area": "venus_anchor",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "阀廊墙上挂着一块旧维修牌，钢印上面又被人用刀刻了一行字。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "「三阀失衡时：先关 C，再开 A，最后回 C，按『排气』确认。」",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "刻得很深。刻字的人，一定修过很多次。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v2_valves_intro",
+      "area": "venus_anchor",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "三只阀，三只表。每拧一下，表都往不同的方向跑。别猜，照牌子上的顺序来。",
+          "bank_fallback": false,
+          "trigger_puzzle": "venus_valves"
+        }
+      ]
+    },
+    {
+      "id": "d_v2_valves_done",
+      "area": "venus_anchor",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "三只表的指针一齐落回五十。阀廊尽头传来一声长长的排气，像有人终于松了一口气。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "压力控制室：解锁。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "开了。……这声音，像锚站在叹气。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v2_control",
+      "area": "venus_anchor",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "压力控制室。一台旧终端亮着待机灯，存储里只有一段音频，标记是「312」。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "312……又是他。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "312（旧录音）",
+          "portrait_id": "",
+          "text": "这是第一段。我把它留在这里，留给后面来的人。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "312（旧录音）",
+          "portrait_id": "",
+          "text": "名单上写着十二个名字。没人告诉我们，这十二个名字，是换十二个名字。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "录音到这里断了。终端里只剩一组坐标——第二段导航数据，指向木星轨道。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "……换十二个名字。什么意思？",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "不知道。但他把它留在第二站，就是要我们一站一站往下找。",
+          "bank_fallback": false,
+          "flags_set": {
+            "ch2_312_seg1": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "d_v2_logs",
+      "area": "venus_anchor",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "控制室侧墙。最底下是一层很旧的刻痕，刀口早就钝了，刻的是看不懂的记号和日期。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "刻痕上面钉着一排新得多的工牌。每一张都有编号和名字，有几张被人用红笔划掉了。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "有人来过两次。一次很早，一次……没那么早。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "工牌架最末一格，挂着一张没被划掉的牌子：「E-04 / 林砚 · 勘测员」。背面手写：「跃迁失联，比邻星 b 医疗舱低功耗休眠信号待查。」",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "比邻星 b……第三站。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "待查。也就是说，没人回去查过。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v2_seven_names",
+      "area": "venus_anchor",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "7 蹲在工牌架下面，一张一张地往自己的记忆卡里抄名字，连被划掉的也抄。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "划掉的也抄？",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "他们划掉一个，我就多存一个。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "棚里那些大孩子被叫走的时候，没人记他们的名字。这回我记。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v2_chen_tag",
+      "area": "venus_anchor",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "老陈站在一根主承力柱前，用拇指一遍一遍地蹭焊缝。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "防松焊。三道并排，最后一道往回勾。第三车间的手法，整个夜城只有我们这么焊。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "十年前，我闺女被选进了迁徙名单。发射舱的舱门螺栓，是我亲手拧的。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "后来就来过一张到达通知。冷冰冰的，连她的名字都打错了一个字。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "柱脚的缝里卡着一块铜牌，被酸蚀得坑坑洼洼。老陈把它抠出来，塞进了蓝帽子的内衬里。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "……走吧。别跟她们说。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v2_name_book",
+      "area": "venus_anchor",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "锚站的观测廊。窗外的云慢慢翻滚，像一锅永远烧不开的水。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "我在 K-7 上记了一本东西，管它叫《名字簿》。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "我爸妈欠了光配额被调走以后，就再没有地方写他们的名字。所以我写。见过的人，听过的名字，都写。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "312 也写进去了？",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "写了。还有他说的那十二个——虽然我还不知道是谁。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "……开春了，我们算十八了吧。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "十八岁，在金星的云上，翻一本名字簿。总比被别人从簿子上划掉强。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v2_regulator",
+      "area": "venus_anchor",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "控制室中央，压力调节模块嵌在地板里，外壳上还留着上一个人的手印。{hero}的右臂自己伸了过去。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "【逆熵核心】检测到压力调节模块。适配：完成。新元素：气压。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "等一下——你的核心读数。外面九十二 bar，它一点都没抖。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "墙上那份旧锚的排异曲线是往上翘的，你的是平的。……我记下了，先不说。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "气压能推、能拉，还能把对面憋住。这一站的机器都怕它。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "第五个。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "获得气压牌：气压弹、风壁、压缩腔、高压罐。战斗中按 5 键切换到气压。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v2_boss_pre",
+      "area": "venus_anchor",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "锚站最深处，旧锚 A-1 的核心悬在一圈压力环中间，亮了起来。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "旧锚 A-1",
+          "portrait_id": "",
+          "text": "压力异常。检测到未登记的生命。锚定程序：启动。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "旧锚 A-1",
+          "portrait_id": "",
+          "text": "本站唯一任务：保持锚定。任何改变压力的单位，都视为泄漏。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "它不是坏。它只是只会干这一件事。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "它有两种模式：先锚定，再泄压。泄压的时候，它会把你的护盾一层层压碎。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "那就在它松手之前，让它先停下来。",
+          "bank_fallback": false,
+          "trigger_battle": "V2-BOSS"
+        }
+      ]
+    },
+    {
+      "id": "d_v2_after_boss",
+      "area": "venus_anchor",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "压力环一圈一圈地熄灭。A-1 的核心沉下去，露出底下的数据仓。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "旧锚 A-1",
+          "portrait_id": "",
+          "text": "锚定……解除。数据移交。第二段星图。下一站：木星轨道导航站。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "星图接上了！还有一条航线：从木星轨道导航站，到太阳系外缘节点。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "两层日志、312 的录音、航线——它全交出来了。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "它守了这么久，就是在等有人来接手。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v4_decide",
+      "area": "venus_anchor",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "锚站主控台。A-1 做完最后一次自检，屏幕上跳出一行结算。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "人类在此长期生存：0%。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "没地面，没水，九十二个大气压。这里只能当中继站。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "我还留着一包合成姜粉，本想到了能住的地方，炖第一锅汤用的。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "能种出葱的地方才叫家，这里连锅盖都掀不开。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "留下，还是启程？",
+          "bank_fallback": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "label": "留下"
+        },
+        {
+          "id": "leave",
+          "label": "启程"
+        }
+      ]
+    },
+    {
+      "id": "d_v4_stay",
+      "area": "venus_anchor",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "云上定居点日志。第 12 天，再生氧滤网被酸雾蚀穿。第 19 天，K-7 外壳出现第一道裂纹。第 31 天，最后一罐口粮开封。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "【逆熵核心】生存条件不足。建议：启程。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "我们可以在这里等，等多久都行。可名单不会等。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "……再想想。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_v4_leave",
+      "area": "venus_anchor",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "走。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "在火星的时候，我以为把船上七个人带到能住的地方，就够了。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "可名单一直在开。我们走一站，夜城又往外送走一些人。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "那就别只顾着船上的七个。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "嗯。从这里开始，我来做决定。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "航线定了：先去木星轨道导航站，补完太阳系那段星图，再去太阳系外缘节点。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "燃料加满了，够跳一次。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "K-7 离开锚站，钻出云海。下一站：比邻星 b。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "tut_pressure_5",
+      "area": "venus_anchor",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "bank_fallback": false,
+          "text": "气压接进切换台了，就是第 5 格。按 5 切过去，用击退和窒息打乱它们的站位。"
+        }
+      ]
     }
   ]
 }

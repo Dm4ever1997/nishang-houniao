@@ -381,5 +381,75 @@
       ],
       "obstacles": []
     }
+  ],
+  "venus_encounters": [
+    {
+      "id": "v1_valve_pair",
+      "name": "压力阀机×2",
+      "zone": 1,
+      "tier": "normal",
+      "weather_pool": "venus_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "venus_pressure_valve",
+          "tile": 9
+        },
+        {
+          "enemy_id": "venus_pressure_valve",
+          "tile": 15
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "v1_furnace",
+      "name": "熔炉机",
+      "zone": 1,
+      "tier": "elite",
+      "weather_pool": "venus_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "venus_furnace_unit",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "v1_recyclers",
+      "name": "夜城回收机兵",
+      "zone": 1,
+      "tier": "normal",
+      "weather_pool": "venus_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "venus_recycler",
+          "tile": 9
+        },
+        {
+          "enemy_id": "venus_recycler",
+          "tile": 16
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "v2_boss_a1",
+      "name": "旧锚 A-1",
+      "zone": 1,
+      "tier": "boss",
+      "weather_pool": "venus_boss_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "boss_a1",
+          "tile": 9
+        }
+      ],
+      "obstacles": []
+    }
   ]
 }

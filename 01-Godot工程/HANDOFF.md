@@ -244,7 +244,8 @@ for t in \
   tests/test_prologue_mars_s4_s5.gd \
   tests/test_prologue_mars_skills.gd \
   tests/test_prologue_mars_crafting.gd \
-  tests/test_seven_elements_foundation.gd; do
+  tests/test_seven_elements_foundation.gd \
+  tests/test_prologue_venus.gd; do
   echo "=== $t ==="
   "$GODOT" --headless --path "$PROJ" --script "res://$t" || exit 1
 done

@@ -70,6 +70,7 @@ var _finish_elapsed: float = 0.0
 var _bgm_gain: float = 0.0
 
 var _bg_alpha: float = 0.0
+var _bg_front_tint: Color = Color.WHITE
 var _title_alpha: float = 0.0
 var _ui_time: float = 0.0
 
@@ -220,6 +221,7 @@ func stop() -> void:
 	_data = {}
 	_tex_cache.clear()
 	_bg_alpha = 0.0
+	_bg_front_tint = Color.WHITE
 	_title_alpha = 0.0
 	_shot_elapsed = 0.0
 	_shot_duration = 6.0
@@ -581,10 +583,26 @@ func _get_texture(path: String) -> Texture2D:
 	var texture: Texture2D = null
 	if ResourceLoader.exists(path):
 		texture = ResourceLoader.load(path) as Texture2D
+	elif FileAccess.file_exists(path):
+		var img: Image = Image.load_from_file(ProjectSettings.globalize_path(path))
+		if img != null and not img.is_empty():
+			texture = ImageTexture.create_from_image(img)
 	if texture == null:
 		push_warning("PrologueComicPlayer: 背景图无法加载: %s" % path)
 	_tex_cache[path] = texture
 	return texture
+
+
+func _resolve_scene_bg(scene: Dictionary) -> Dictionary:
+	var primary: String = str(scene.get("bg", ""))
+	if primary != "" and (ResourceLoader.exists(primary) or FileAccess.file_exists(primary)):
+		return { "path": primary, "tint": Color.WHITE }
+	var fallback: String = str(scene.get("bg_fallback", ""))
+	if fallback != "" and (ResourceLoader.exists(fallback) or FileAccess.file_exists(fallback)):
+		var tint_hex: String = str(scene.get("bg_fallback_tint", ""))
+		var tint_col: Color = Color.html(tint_hex) if tint_hex != "" else Color.WHITE
+		return { "path": fallback, "tint": tint_col }
+	return { "path": primary, "tint": Color.WHITE }
 
 
 func _begin_scene(index: int) -> void:
@@ -607,7 +625,8 @@ func _begin_scene(index: int) -> void:
 			_start_finish()
 		return
 
-	_begin_background(str(scene.get("bg", "")))
+	var resolved_bg: Dictionary = _resolve_scene_bg(scene)
+	_begin_background(str(resolved_bg.get("path", "")), resolved_bg.get("tint", Color.WHITE) as Color)
 	_shot = SHOT_PRESETS[index % SHOT_PRESETS.size()]
 	_shot_elapsed = 0.0
 	_shot_duration = 1.0
@@ -619,15 +638,16 @@ func _begin_scene(index: int) -> void:
 	_apply_shot()
 
 
-func _begin_background(path: String) -> void:
+func _begin_background(path: String, tint: Color = Color.WHITE) -> void:
 	var texture: Texture2D = _get_texture(path)
 	var new_front: TextureRect = _bg_back
 	var old_front: TextureRect = _bg_front
+	_bg_front_tint = tint
 	new_front.texture = texture
-	new_front.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	new_front.modulate = Color(tint.r, tint.g, tint.b, 0.0)
 	new_front.z_index = 1
 	old_front.z_index = 0
-	old_front.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	old_front.modulate.a = 1.0
 	_bg_front = new_front
 	_bg_back = old_front
 	_bg_alpha = 0.0
@@ -680,7 +700,8 @@ func _preload_upcoming_assets() -> void:
 	if next_voice != "":
 		_get_audio_stream(next_voice)
 	if _line_index + 1 >= _current_lines.size() and _scene_index + 1 < _scenes.size():
-		_get_texture(str(_scenes[_scene_index + 1].get("bg", "")))
+		var next_bg: Dictionary = _resolve_scene_bg(_scenes[_scene_index + 1])
+		_get_texture(str(next_bg.get("path", "")))
 
 
 func _peek_next_voice_path() -> String:
@@ -786,7 +807,7 @@ func _stop_audio() -> void:
 func _update_fades(delta: float) -> void:
 	if _bg_alpha < 1.0:
 		_bg_alpha = minf(1.0, _bg_alpha + delta / BG_FADE_TIME)
-		_bg_front.modulate.a = _bg_alpha
+		_bg_front.modulate = Color(_bg_front_tint.r, _bg_front_tint.g, _bg_front_tint.b, _bg_alpha)
 	if _title_alpha < 1.0:
 		_title_alpha = minf(1.0, _title_alpha + delta / TITLE_FADE_TIME)
 		_title_box.modulate.a = _title_alpha
