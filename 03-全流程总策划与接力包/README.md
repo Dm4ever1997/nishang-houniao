@@ -1,7 +1,7 @@
 # 《逆熵：候鸟》后续全流程 · 总策划与接力包（2026-12-26）
 
 > 给接手做后续章节（第 2 章金星 → 终章归巢）的人/Agent。
-> 先读 [`START-HERE.md`](START-HERE.md)，再用 AI 的直接读 [`SKILL.md`](SKILL.md)。
+> 先读 [`START-HERE.md`](START-HERE.md)，再用 AI 的直接读 [`SKILL.md`](SKILL.md)；下载链接见 [`DOWNLOAD.md`](DOWNLOAD.md)，给朋友的话见 [`给接手者的话.md`](给接手者的话.md)。
 
 ## 包里有什么
 
