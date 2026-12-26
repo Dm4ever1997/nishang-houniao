@@ -1,0 +1,8 @@
+# Windows 批处理必须保持 CRLF，否则 cmd 在部分系统上会把括号/if 解析坏
+*.bat text eol=crlf
+
+# Windows 构建脚本保持 CRLF，并让编辑器按文本处理
+*.ps1 text eol=crlf
+
+# Godot 的 .import 元数据跨平台统一 LF，避免 Windows 自动转换导致反复改写
+*.import text eol=lf

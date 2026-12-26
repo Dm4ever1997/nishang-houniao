@@ -1,0 +1,60 @@
+{
+  "version": "1.0",
+  "note": "第一章《赤沙》· 电磁元素树（先做 6 个节点；线圈场 / 电磁牵引 / 过载 / 磁暴留待后续星球）",
+  "skills": [
+    {
+      "id": "static_sensitivity",
+      "name": "静电感度",
+      "element": "electromagnetic",
+      "cost": 2,
+      "requires": [],
+      "desc": "入门：带电目标每层电荷的电磁伤害加成 +100%（30% → 130% / 层）。",
+      "effect": { "kind": "charge_dmg_bonus_pct", "value": 100 }
+    },
+    {
+      "id": "insulation",
+      "name": "绝缘",
+      "element": "electromagnetic",
+      "cost": 3,
+      "requires": ["static_sensitivity"],
+      "desc": "每场战斗开始时获得 500 护盾。",
+      "effect": { "kind": "battle_start_shield", "value": 500 }
+    },
+    {
+      "id": "magnetic_deflection",
+      "name": "磁偏转",
+      "element": "electromagnetic",
+      "cost": 3,
+      "requires": ["static_sensitivity"],
+      "desc": "每场战斗开始时获得 1 层闪避。",
+      "effect": { "kind": "battle_start_dodge", "value": 1 }
+    },
+    {
+      "id": "field_awareness",
+      "name": "场感知",
+      "element": "electromagnetic",
+      "cost": 3,
+      "requires": ["static_sensitivity"],
+      "desc": "每回合额外抽 1 张牌。",
+      "effect": { "kind": "bonus_draw_per_turn", "value": 1 }
+    },
+    {
+      "id": "static_chain",
+      "name": "静电链",
+      "element": "electromagnetic",
+      "cost": 5,
+      "requires": ["static_sensitivity"],
+      "desc": "电磁牌命中叠电荷时，相邻 1 格的敌人也叠 1 层电荷。",
+      "effect": { "kind": "charge_chain", "value": 1 }
+    },
+    {
+      "id": "pulse_cannon",
+      "name": "脉冲炮",
+      "element": "electromagnetic",
+      "cost": 8,
+      "requires": ["static_chain", "insulation"],
+      "desc": "所有电磁牌伤害 +20%。",
+      "effect": { "kind": "elem_dmg_bonus_pct", "value": 20 }
+    }
+  ]
+}

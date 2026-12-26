@@ -1,0 +1,80 @@
+{
+  "version": "1.0",
+  "shift_ep_cost": 1,
+  "weak_mult_pct": 150,
+  "resist_mult_pct": 50,
+  "elements": [
+    {
+      "id": "kinetic",
+      "name": "动能",
+      "power_coef_pct": 100,
+      "color": "#58A6FF",
+      "identity": "弹珠撞击 / 位移连击 / 贴脸压制",
+      "trait": {
+        "id": "close_combat",
+        "name": "贴脸压制",
+        "close_bonus_pct": 40,
+        "close_bonus_decay_pct": 20,
+        "desc": "主元素为动能时，己方伤害对相邻目标 +40%；目标每远离 1 格，加成递减 20%（最低 0%）。"
+      },
+      "phase_shift": {
+        "id": "momentum",
+        "name": "冲量",
+        "push_pull_bonus": 1,
+        "collision_mult_pct": 200,
+        "desc": "本回合下 1 张位移牌距离 +1，且本回合所有碰撞伤害 ×200%。"
+      }
+    },
+    {
+      "id": "thermal",
+      "name": "热能",
+      "power_coef_pct": 100,
+      "color": "#FF6B4A",
+      "identity": "灼烧蔓延 / 氧火核爆",
+      "phase_shift": {
+        "id": "flare",
+        "name": "燃跃",
+        "trigger_burn_pct": 100,
+        "next_attack_tile": "fire",
+        "next_attack_tile_turns": 2,
+        "desc": "立即结算 1 次全场点燃伤害（不耗回合），且下 1 张攻击/形态牌命中额外铺火 2 回合。"
+      }
+    },
+    {
+      "id": "gravity",
+      "name": "重力",
+      "power_coef_pct": 100,
+      "color": "#B072FF",
+      "identity": "奇点吸拽 / 破盾压制",
+      "phase_shift": {
+        "id": "collapse_shift",
+        "name": "塌缩",
+        "next_attack_ignore_shield": true,
+        "well_pull_range": 1,
+        "desc": "下 1 张攻击/形态牌完全无视护盾，且场上所有重力井/奇点井将相邻 1 格内敌人吸近 1 格。"
+      }
+    },
+    {
+      "id": "electromagnetic",
+      "name": "电磁",
+      "power_coef_pct": 100,
+      "color": "#3FE0C8",
+      "identity": "静电蓄能 / 磁砂 / 电荷连锁",
+      "trait": {
+        "id": "static_charge",
+        "name": "强起电",
+        "charge_on_hit": 1,
+        "charge_max": 4,
+        "charge_turns": 4,
+        "charge_dmg_pct": 30,
+        "desc": "电磁牌命中时给目标叠 1 层电荷（最多 4 层，持续 4 回合）。目标每有 1 层电荷，受到的电磁伤害 +30%。火星沙尘摩擦起电、放电慢——电荷留得住。"
+      },
+      "phase_shift": {
+        "id": "discharge",
+        "name": "放电",
+        "discharge_dmg_per_stack": 150,
+        "desc": "本回合下 1 张电磁牌命中后，对所有带电荷的敌人额外造成 150×电荷层数 的伤害，并清空其电荷。"
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "battles": {
+    "B01": {
+      "eyebrow": "HOSTILE CONTACT // LOCKDOWN",
+      "title": "遭遇战",
+      "line": "核对组已经封死了东侧通道。再退，418 就过不来。",
+      "boss": false
+    },
+    "B02": {
+      "eyebrow": "HOSTILE CONTACT // FRONT GATE",
+      "title": "遭遇战",
+      "line": "地头蛇堵住了配电箱。先把门口清干净。",
+      "boss": false
+    },
+    "B03": {
+      "eyebrow": "HOSTILE CONTACT // DOCK GUARD",
+      "title": "遭遇战",
+      "line": "守卫机的扫描灯扫过来了。K-7 就在它身后。",
+      "boss": false
+    },
+    "B04": {
+      "eyebrow": "FINAL BLOCKADE // SURVIVE 8 TURNS",
+      "title": "最终阻截",
+      "line": "清道机群已经封死发射台。撑过八回合，K-7 就能点火。",
+      "boss": true
+    },
+    "O01": {
+      "eyebrow": "OPTIONAL // UNSTABLE CARGO",
+      "title": "遭遇战",
+      "line": "这台搬运机已经失控，挡在黑市仓的侧巷里。",
+      "boss": false
+    },
+    "O02": {
+      "eyebrow": "OPTIONAL // DERELICT PATROL",
+      "title": "遭遇战",
+      "line": "废弃巡逻机还亮着红灯。它不会让路。",
+      "boss": false
+    },
+    "M1-01": {
+      "eyebrow": "CHAPTER 1 // UTOPIA PLANITIA",
+      "title": "清扫机",
+      "line": "沙暴逼近。两台旧式清扫机从沙里站起来——它们把 K-7 当成未登记残骸。",
+      "boss": false
+    },
+    "M2-01": {
+      "eyebrow": "CHAPTER 1 // ARES-1 GARDENER",
+      "title": "维护机",
+      "line": "园丁把维护程序打开了——维护机从沙里驶出来，焊臂烧得发红。",
+      "boss": false
+    },
+    "M3-01": {
+      "eyebrow": "CHAPTER 1 // POLAR ICE CAP // A-7",
+      "title": "播种机 A-7",
+      "line": "钻头还在转，红沙从冰下喷出来。关掉它——在它把自己也埋掉之前。",
+      "boss": true
+    }
+  }
+}

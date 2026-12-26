@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "departure",
+  "title": "序章 · 断光",
+  "subtitle": "K-7 离港",
+  "bm": "res://assets/audio/bgm/main_bgm.ogg",
+  "scenes": [
+    {
+      "bg": "res://assets/prologue/comic/departure/02_liftoff.png",
+      "lines": [
+        { "text": "K-7 的引擎点着了。", "voice": "res://assets/prologue/voice/comic/departure_00.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/departure/04_crew.png",
+      "lines": [
+        { "text": "七个人，一座维修艇，一张不完整的地图。", "voice": "res://assets/prologue/voice/comic/departure_01.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/departure/08_leave.png",
+      "lines": [
+        { "text": "身后是夜城。一座用灯假装太阳的城。", "voice": "res://assets/prologue/voice/comic/departure_02.mp3", "hold": 0.32 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/departure/03_launch.png",
+      "lines": [
+        { "text": "前方没有名单，也没有答案。", "voice": "res://assets/prologue/voice/comic/departure_03.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/departure/05_core.png",
+      "lines": [
+        { "text": "417 把父亲留下的核心按在操作台上。", "voice": "res://assets/prologue/voice/comic/departure_04.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/departure/06_system.png",
+      "lines": [
+        { "text": "「导航数据缺失。」", "voice": "res://assets/prologue/voice/comic/departure_05.mp3", "hold": 0.35 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/departure/01_cockpit.png",
+      "lines": [
+        { "text": "「建议：继续前进。」", "voice": "res://assets/prologue/voice/comic/departure_06.mp3", "hold": 0.35 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/departure/07_earth.png",
+      "lines": [
+        { "text": "新历 398 年，冬。他们离开了地球。", "voice": "res://assets/prologue/voice/comic/departure_07.mp3", "hold": 1.00 }
+      ]
+    }
+  ]
+}

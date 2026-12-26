@@ -1,0 +1,1644 @@
+{
+  "version": 1,
+  "engine": "edge-tts",
+  "items": {
+    "assets/prologue/voice/lines/d_p1_leak_1_0.mp3": {
+      "spec_hash": "91c8a9d81116914118c2aeb60019572754891fdccd80a31e5bfbc5a6ad3013f1",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "第一处。冷凝水压回稳，底噪小了一层。",
+      "size": 28224,
+      "generated_at": "2026-12-24T14:06:20+08:00"
+    },
+    "assets/prologue/voice/lines/d_p1_leak_2_0.mp3": {
+      "spec_hash": "72a0728fe73799ed8387c269b530b715b7dd5d0d18d4b65e77a3493b55d32005",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "第二处封紧。这根管子的走向不对——它不是往下排水，是在往高处送。",
+      "size": 42624,
+      "generated_at": "2026-12-24T14:06:21+08:00"
+    },
+    "assets/prologue/voice/lines/d_p1_start_0.mp3": {
+      "spec_hash": "6d2cdfc2867a2ff9262e166976de37f5ec8db7f63759bc5736d7a8bdb7d01dca",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "第九层管廊。工作灯在低频嗡鸣里闪了一下。前方管道有三处漏点等待修补。",
+      "size": 45504,
+      "generated_at": "2026-12-24T14:06:21+08:00"
+    },
+    "assets/prologue/voice/lines/d_p1_box_312_0.mp3": {
+      "spec_hash": "e1be6c5d06db4588dc9417a210fe9bf15ffa22934856851268654655c9edf324",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "褪色封条写着「废弃 · 勿动 / 312 号工程」。撬开铁盒的瞬间，右臂义体骤然发烫。",
+      "size": 46080,
+      "generated_at": "2026-12-24T14:06:23+08:00"
+    },
+    "assets/prologue/voice/lines/d_p1_leak_3_0.mp3": {
+      "spec_hash": "a51d47576a6ed202e1d089cee955419c15a1985ad236bdbdde19771fcd6540da",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "三处都修好了。前面那个封死的分线箱在震动。",
+      "size": 28944,
+      "generated_at": "2026-12-24T14:06:23+08:00"
+    },
+    "assets/prologue/voice/lines/d_p1_box_312_2.mp3": {
+      "spec_hash": "cf4eef6d92ac01a5921f5f4c0e8568c9c1a995f12e934702851e747f5d763dd1",
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "+2%",
+      "pitch": "-16Hz",
+      "text": "【逆熵核心】未登记上行链路。\n来源：天幕方向。\n建议：不要回应。",
+      "size": 43776,
+      "generated_at": "2026-12-24T14:06:26+08:00"
+    },
+    "assets/prologue/voice/lines/d_p1_box_312_1.mp3": {
+      "spec_hash": "09b260a4c03f5247d2bebd9b8d181c62cf817f6d9c7bb2c822578d4f919d6380",
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "+2%",
+      "pitch": "-16Hz",
+      "text": "【逆熵核心】宿主识别完成。\n宿主：417\n绑定者：312\n协议：先保命，后反抗。\n当前状态：休眠解除，功能受限。\n建议：离开当前区域。",
+      "size": 93888,
+      "generated_at": "2026-12-24T14:06:27+08:00"
+    },
+    "assets/prologue/voice/lines/d_p1_box_312_3.mp3": {
+      "spec_hash": "7fd592642dbed7eaa70705c4d5b326969637023634891794125e686355e482fb",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "管廊的灯从远到近逐格熄灭。黑暗深处传来整齐的脚步声，右侧检修门的应急灯亮了起来。",
+      "size": 50400,
+      "generated_at": "2026-12-24T14:06:28+08:00"
+    },
+    "assets/prologue/voice/lines/d_p2_old_li_0.mp3": {
+      "spec_hash": "966bf5d8639cd01d1679e71fb245aab28ede34babbdd68d06ebcffd912ad17e4",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-10%",
+      "pitch": "-8Hz",
+      "text": "417？今天别往东口凑。管理局的人来得比平时早了两个钟头。",
+      "size": 46080,
+      "generated_at": "2026-12-24T14:06:29+08:00"
+    },
+    "assets/prologue/voice/lines/d_p2_old_li_1.mp3": {
+      "spec_hash": "91f51250162b5413d92cd83373b9f211bef8b71955600c19fbdc4c2d24304f00",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-10%",
+      "pitch": "-8Hz",
+      "text": "带队的是凡恩中队长。上回他们封 312 号工程那条旧管线时，也是这副阵仗。",
+      "size": 51984,
+      "generated_at": "2026-12-24T14:06:30+08:00"
+    },
+    "assets/prologue/voice/lines/d_p2_fann_check_0.mp3": {
+      "spec_hash": "7cc2e26893487150110418653777d45fbb17f3805211c2ca90f0b2d3b38067aa",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "站住。修管子的人不会去开 312 号工程的封条。你看见了什么？",
+      "size": 48096,
+      "generated_at": "2026-12-24T14:06:32+08:00"
+    },
+    "assets/prologue/voice/lines/d_p2_quota_board_0.mp3": {
+      "spec_hash": "08ed1c9d42ef8f9c06c743e72f2b74756a866afbe0211feede3f9d8eb299a7a9",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "配额公示屏闪烁着暗白光：「每盏灯对应一份配额。灯灭，配额收回。」角落有一行手写批注：灯不是照明，是计数。",
+      "size": 58320,
+      "generated_at": "2026-12-24T14:06:33+08:00"
+    },
+    "assets/prologue/voice/lines/d_p2_fann_check_1.mp3": {
+      "spec_hash": "38a0c11d620974a0879c9fb154d1ceb06cfbe94ec9f9a9cbea2fbc7706aa1e51",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "312 号工程的东西，不该留在一个维修工身上。",
+      "size": 32688,
+      "generated_at": "2026-12-24T14:06:34+08:00"
+    },
+    "assets/prologue/voice/lines/d_p2_fann_check_2.mp3": {
+      "spec_hash": "f0c63e5c4cc3d3b2e12eed449a0e7b5daa29faae77c9f0c2aa8aed12e25e3012",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "把它放下。你叫什么名字？",
+      "size": 22752,
+      "generated_at": "2026-12-24T14:06:35+08:00"
+    },
+    "assets/prologue/voice/lines/d_p2_fann_check_4.mp3": {
+      "spec_hash": "37cf4fd3a38f8ba370008ef36ef8d33166aa06238d3fa60622cf5b74e09ec912",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "这里没有名字。只有编号。——核对组，控制目标，不要损坏核心。",
+      "size": 45504,
+      "generated_at": "2026-12-24T14:06:37+08:00"
+    },
+    "assets/prologue/voice/lines/d_p2_after_b01_0.mp3": {
+      "spec_hash": "2b871a998cbf5dee6fa364f0edbd5b45ac5989cb944fa752cb5449e2d6f5f54e",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "别弄坏核心。上面要的是活的。",
+      "size": 25200,
+      "generated_at": "2026-12-24T14:06:39+08:00"
+    },
+    "assets/prologue/voice/lines/d_p1_tool_cache_0.mp3": {
+      "spec_hash": "3ea2b573a975ae2019e4938a54323a02287b08fe415121ff2ebaac7b74670b93",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "遗落的工具柜里还留着几枚旧光铸片，顺手带走。",
+      "size": 31104,
+      "generated_at": "2026-12-24T14:06:39+08:00"
+    },
+    "assets/prologue/voice/lines/d_p2_fann_check_3.mp3": {
+      "spec_hash": "35f4155e5754516ce1edf0df0d82f0ac1cab3850a2f949ff38cf965ccc64c111",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "……{hero}。编号 417。",
+      "size": 21888,
+      "generated_at": "2026-12-24T14:06:39+08:00"
+    },
+    "assets/prologue/voice/lines/d_p2_after_b01_1.mp3": {
+      "spec_hash": "ad5ace100c5100e106c0d3cc3cb1f6110792874c7a9fe6594723a64a67c32571",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "别追。盒子会自己回到该回的地方。",
+      "size": 26640,
+      "generated_at": "2026-12-24T14:06:40+08:00"
+    },
+    "assets/prologue/voice/lines/d_retry_generic_0.mp3": {
+      "spec_hash": "977ad2b8fc29de4ea90bb6d7326aca9e9ceaab143c838a014a726b41d59add52",
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "+2%",
+      "pitch": "-16Hz",
+      "text": "核心强制接管，意识回滚。——协议：先保命，后反抗。",
+      "size": 38304,
+      "generated_at": "2026-12-24T14:06:40+08:00"
+    },
+    "assets/prologue/voice/lines/d_p2_after_b01_2.mp3": {
+      "spec_hash": "02aaf790805c9927ea9984e54c23a5490a01f9a53fd7231774e129f115933719",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "别停。往东跑。",
+      "size": 15408,
+      "generated_at": "2026-12-24T14:06:40+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_bridge_meet_0.mp3": {
+      "spec_hash": "272cabed058968639443dc575345ee398e5438987e3668b86db48116dc9525f3",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "接着！",
+      "size": 6336,
+      "generated_at": "2026-12-24T14:06:42+08:00"
+    },
+    "assets/prologue/voice/lines/d_retry_generic_1.mp3": {
+      "spec_hash": "02aaf790805c9927ea9984e54c23a5490a01f9a53fd7231774e129f115933719",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "别停。往东跑。",
+      "size": 15408,
+      "generated_at": "2026-12-24T14:06:42+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_bridge_meet_1.mp3": {
+      "spec_hash": "3e731a82ebb6b2f898fb5ea61d5f352cc5bdd9c8aeeb753e8d8efeefa6ccc9dc",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "断桥对面抛来一只沉重的工具包。417 接住的瞬间脚下一滑，一只手牢牢攥住他的小臂，将他拉上东侧钢梁。",
+      "size": 60912,
+      "generated_at": "2026-12-24T14:06:43+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_bridge_meet_2.mp3": {
+      "spec_hash": "6d215368f6006b791a6c15e87ea223acf2ab1a2bc0e148c4c53996f119297b7c",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "你怎么在这儿？",
+      "size": 11520,
+      "generated_at": "2026-12-24T14:06:44+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_bridge_meet_3.mp3": {
+      "spec_hash": "b088c0b306f83ae61bbdf3b2d34b8416270536b7bf0fc01c0bf36179d75a4ef6",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "我一直在找你。漏了三处，你一处没少修。——你还记得我的名字吗？",
+      "size": 38160,
+      "generated_at": "2026-12-24T14:06:44+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_bridge_meet_6.mp3": {
+      "spec_hash": "ea3a41d173795fedbd42ed2f7aa0f730a085c031e303fdbaabeaaafb558dd16d",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "我没有爸。",
+      "size": 10512,
+      "generated_at": "2026-12-24T14:06:46+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_bridge_meet_5.mp3": {
+      "spec_hash": "f83735960370b86eb93c7605b9bf94eb90f0e727ccb3486f3b673988261d3010",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "等等，你怀里那个盒子……312。那是你爸的号。",
+      "size": 30096,
+      "generated_at": "2026-12-24T14:06:46+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_bridge_meet_8.mp3": {
+      "spec_hash": "98d88bd6ecee48a8160aa68113fbebfb9dc322b18ebdafbadcac5e84acbc4ea3",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "官方记录上，312 一家三口，全部注销。",
+      "size": 26640,
+      "generated_at": "2026-12-24T14:06:48+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_bridge_meet_4.mp3": {
+      "spec_hash": "5266b358d3395963b414cba9aa1aa24a3963e8bb36e581e7165c82fd92dfdd5e",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "{guide}。那你以后别叫编号了，{hero}。",
+      "size": 25200,
+      "generated_at": "2026-12-24T14:06:49+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_bridge_meet_9.mp3": {
+      "spec_hash": "6304dd99cba040a3a5649a7cae2d192e314441e24311aa3189e27e194350823f",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "……那我算什么？",
+      "size": 10944,
+      "generated_at": "2026-12-24T14:06:50+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_bridge_meet_10.mp3": {
+      "spec_hash": "9408c70b680739983c7104bc083264a7395459aae8bea2db9518a79a818cb5ae",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "你算漏了。",
+      "size": 8640,
+      "generated_at": "2026-12-24T14:06:51+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_sky_observation_1.mp3": {
+      "spec_hash": "d581b3e448925263eda58d05766377d66669102d37213eed50664a141a18421c",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "星星。",
+      "size": 9072,
+      "generated_at": "2026-12-24T14:06:54+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_sky_observation_0.mp3": {
+      "spec_hash": "10e4c27c3521e8c637b8bf97ca51402e1851b4fa4d5dac2c1607d2b505954968",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "你看上面。",
+      "size": 8784,
+      "generated_at": "2026-12-24T14:06:56+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_sky_observation_3.mp3": {
+      "spec_hash": "2a3ff395b27807e8971ce3d223c8a3190343b15a8ad6ada769526b17e53696ae",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "那是什么？",
+      "size": 9792,
+      "generated_at": "2026-12-24T14:06:58+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_sky_observation_2.mp3": {
+      "spec_hash": "a06fae65aa265246a8e899d1472174196ee5c7f5603f3238292a4b8c2339e3f9",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "它每三十秒亮一次。星星不会这样。",
+      "size": 22896,
+      "generated_at": "2026-12-24T14:06:58+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_clue_tutorial_0.mp3": {
+      "spec_hash": "9d0bb21c7a655deafb922e4912574d107ce25c9b37a6cb8492ddfab64a7682f1",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "你手里的不是正文。是能拼的东西。按 Tab 打开线索板，把 312 号封条、核心启动记录和回收优先级放在一起看看。",
+      "size": 70416,
+      "generated_at": "2026-12-24T14:07:03+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_sky_observation_4.mp3": {
+      "spec_hash": "3865f6d1b5889a12d207d46fa3be3bf7e005e646d43c7473e75dbac8c1e6a1dc",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "不知道。像一面墙。",
+      "size": 16560,
+      "generated_at": "2026-12-24T14:07:04+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_scope_0.mp3": {
+      "spec_hash": "eb698885de0b95a1c614f31f54a57d73dc4eeb7dfcdb5121ee204474150000b9",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "透过废弃观测镜，天幕边缘可见十二个等距节点，每三十秒同步闪光一次。标牌注记：未登记信号（外频中继）。",
+      "size": 58896,
+      "generated_at": "2026-12-24T14:07:04+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_ines_0.mp3": {
+      "spec_hash": "06f2488c431ce726446c0dec8dd6c9ffa8b144e73f13cb2573408da84c2332f2",
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "-2%",
+      "pitch": "-4Hz",
+      "text": "一锅饭配几勺，上面定。我们不缺人，缺的是配额。",
+      "size": 34128,
+      "generated_at": "2026-12-24T14:07:05+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_ines_1.mp3": {
+      "spec_hash": "8c83acd065b6c82e93c80b9fed61252b7fe842107c04fde6d2af68dfc1fb6b72",
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "-2%",
+      "pitch": "-4Hz",
+      "text": "你那份先吃。别死在这儿。",
+      "size": 19296,
+      "generated_at": "2026-12-24T14:07:06+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_miao_0.mp3": {
+      "spec_hash": "f5ba912687fc94993060508bfe7d97173396ce05ffb62937a699459fd7c2d984",
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "+4%",
+      "pitch": "+2Hz",
+      "text": "你的旧伤不像爆炸伤。像手术后长出来的。",
+      "size": 27648,
+      "generated_at": "2026-12-24T14:07:07+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_miao_1.mp3": {
+      "spec_hash": "ac9646041b734bbd96017f75b3b40f3bd7f451313aa35369081c8a53eef9b081",
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "+4%",
+      "pitch": "+2Hz",
+      "text": "别乱动它。它比你听话。",
+      "size": 18144,
+      "generated_at": "2026-12-24T14:07:08+08:00"
+    },
+    "assets/prologue/voice/lines/d_p3_bridge_meet_7.mp3": {
+      "spec_hash": "17cf83b6f86be21762972a4c11435acac345cc0449b0371d8565e33ea07a5946",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "你有。你三岁那年，第九层出了一次「管线爆炸」。整层烧了七户。",
+      "size": 40464,
+      "generated_at": "2026-12-24T14:07:08+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_ambush_0.mp3": {
+      "spec_hash": "eae27343b9c782782cca535108adadcd2ff29bfff413182ef912db7cdce80d51",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-2%",
+      "pitch": "-10Hz",
+      "text": "拿了货就想从正门走？今天这批补给，我们老大要了。",
+      "size": 38736,
+      "generated_at": "2026-12-24T14:07:10+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_supplies_0.mp3": {
+      "spec_hash": "fd6cfed08a5fc58b3a13cef6656a252be22557a385a7a05c62552b3102379508",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "氧气罐两具、燃料棒四根、生物材料一份，货架上的清单全齐了。可以去正门汇合。",
+      "size": 49824,
+      "generated_at": "2026-12-24T14:07:11+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_after_b02_0.mp3": {
+      "spec_hash": "8fd4a88b09d0a4d776c0f002a0584c33f1070f62097bf9fe89b10a008a97fe45",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "pitch": "-18Hz",
+      "text": "动静不小。正门封死了，得走后仓的服务电梯。过来，我有些东西给你看。",
+      "size": 49104,
+      "generated_at": "2026-12-24T14:07:12+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_seven_main_1.mp3": {
+      "spec_hash": "d014dc009a7e96734d08d9440fbce72f7e84840ab873915d58a9b94c074a0fff",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "pitch": "-18Hz",
+      "text": "312 号工程，负责人 312，监督……凡恩。",
+      "size": 33696,
+      "generated_at": "2026-12-24T14:07:14+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_seven_main_0.mp3": {
+      "spec_hash": "6cd2fbaa3983f8ce7fd8e4309cf9fffd27d8a17782eb6e4f2b322f40fc49ebdb",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "pitch": "-18Hz",
+      "text": "这城的网只往一个方向流：往上收。不是往外发。",
+      "size": 33984,
+      "generated_at": "2026-12-24T14:07:15+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_seven_main_2.mp3": {
+      "spec_hash": "5d7ad0b4a0b039bc54d83eeedb9d0bd7e5be31a1fff1292b86f54bac078e6044",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "pitch": "-18Hz",
+      "text": "你爸是给人干活的人。凡恩是看着人干活的人。",
+      "size": 30816,
+      "generated_at": "2026-12-24T14:07:16+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_ambush_1.mp3": {
+      "spec_hash": "8d16de1a7e3d8a76e285e3218ac1fa142bc6f6ada90ebb15fc87aa343cb21bb4",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "同一个人，换个主元素，效果完全不同。注意看他们怕什么。",
+      "size": 34272,
+      "generated_at": "2026-12-24T14:07:20+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_seven_listen_1.mp3": {
+      "spec_hash": "bd17ba1aabfe5630986d121b8231ab16e54f6591163ab5f920a10c7a84692700",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "耳机里溢出失真的低频杂音，勉强辨认出几个断裂音节：保留地 / 第七号 / 接收 / 配额。来源指向天幕上方。",
+      "size": 57744,
+      "generated_at": "2026-12-24T14:07:22+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_seven_main_3.mp3": {
+      "spec_hash": "5b47b06d0a8a756d0ae6088ee9fafda4616bb1e21217ef9c7514690205175ec1",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "pitch": "-18Hz",
+      "text": "服务电梯要电。配电箱在后仓。你要是不想被关在这儿，就去把线接上。",
+      "size": 47376,
+      "generated_at": "2026-12-24T14:07:22+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_poster_0.mp3": {
+      "spec_hash": "b2a6f95d5b4e4fd1387d4b5dcae096b75e3d8df78f7042bdb9f31d98e3893ba2",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "泛黄的迁徙宣传单写着：「名单内人员将迁往新家园。夜城将作为保留地继续存在。」背面有人写了一行字：他们不带你走。",
+      "size": 59760,
+      "generated_at": "2026-12-24T14:07:26+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_shop_0.mp3": {
+      "spec_hash": "b0079be2cc9d5c4b39f89c1c4abfd354066d045735467934df45dad4a04a71f5",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-6%",
+      "pitch": "-6Hz",
+      "text": "要卡？光铸点。别问新货，我今天只摆这四张。",
+      "size": 40752,
+      "generated_at": "2026-12-24T14:07:29+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_seven_recovery_0.mp3": {
+      "spec_hash": "bfcab34c710b4c151bbadf5271841bb9578a82fec8b33b8f8d1ead4983ec85af",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "pitch": "-18Hz",
+      "text": "你漏的东西我可以捞回来。别问怎么捞的。",
+      "size": 27792,
+      "generated_at": "2026-12-24T14:07:30+08:00"
+    },
+    "assets/prologue/voice/lines/d_p5_chen_0.mp3": {
+      "spec_hash": "0c021d8a956b64de116cc3437531dd0357631c82d73a68749f3161d418d45f9b",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-4Hz",
+      "text": "312 不是修管子的。他修的是我们头顶那一层。",
+      "size": 32544,
+      "generated_at": "2026-12-24T14:07:31+08:00"
+    },
+    "assets/prologue/voice/lines/d_p5_chen_1.mp3": {
+      "spec_hash": "049af9f48021224c1b96626ac63b4eae4cba1f58d88f2991060e0f788c7d5f0e",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-4Hz",
+      "text": "这排船架停过十几艘 K 系维修艇，能点得着火的，只剩 K-7 这一艘。",
+      "size": 42768,
+      "generated_at": "2026-12-24T14:07:35+08:00"
+    },
+    "assets/prologue/voice/lines/d_p5_toma_0.mp3": {
+      "spec_hash": "64436ea24fe9b3a130a15813cb28f9dab8f94a27cad19e9dab9c77847c80fb85",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "+2%",
+      "pitch": "-2Hz",
+      "text": "凡恩的编号在治安队里是「牧栏」。别指望他会按规矩留情。",
+      "size": 36432,
+      "generated_at": "2026-12-24T14:07:37+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_seven_listen_0.mp3": {
+      "spec_hash": "2469de8939b1d13a0027f75a68cbf8fff89540ef9e62f38a861442dd85da2e69",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "pitch": "-18Hz",
+      "text": "我截到一段外频。听不懂，频率和你的右臂很接近。你要听吗？",
+      "size": 41904,
+      "generated_at": "2026-12-24T14:07:37+08:00"
+    },
+    "assets/prologue/voice/lines/d_p5_toma_1.mp3": {
+      "spec_hash": "d2537671d99d26eba05170929dedafb73f9e75143cd86d7a89e599d73985775e",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "+2%",
+      "pitch": "-2Hz",
+      "text": "真要把 K-7 开出去，先把船坞终端解开。",
+      "size": 26784,
+      "generated_at": "2026-12-24T14:07:39+08:00"
+    },
+    "assets/prologue/voice/lines/d_p5_terminal_intro_0.mp3": {
+      "spec_hash": "735202313020c5639618a62c97b5e7ef9f28d878e3dc3513e1d46614f3131625",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-6%",
+      "pitch": "-14Hz",
+      "text": "[载具绑定] 请输入宿主编号。\n提示：312 号工程 · 第七号。",
+      "size": 38736,
+      "generated_at": "2026-12-24T14:07:41+08:00"
+    },
+    "assets/prologue/voice/lines/d_p5_k7_inspect_0.mp3": {
+      "spec_hash": "844bfdf8d800785b165cb01ca8d9d4636f0ece62dd61ce0d455828ed99f0330b",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "K-7 艇身有一道老焊痕。三十个座位，挤一挤能把我们七个人都装下。",
+      "size": 41472,
+      "generated_at": "2026-12-24T14:07:42+08:00"
+    },
+    "assets/prologue/voice/lines/d_p5_k7_inspect_1.mp3": {
+      "spec_hash": "cc6205bedf52436a7e9f286b234b8a45479ef7bc8d699502edc32f9891dcaae1",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "能飞吗？",
+      "size": 10368,
+      "generated_at": "2026-12-24T14:07:42+08:00"
+    },
+    "assets/prologue/voice/lines/d_p5_guard_alert_0.mp3": {
+      "spec_hash": "1405ca94beecdc38cc500a6afecadc050ddedc54493086b5a28a20fadbb53e5c",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "船位闸锁解除的同时，两台守卫机被警报唤醒，封住了登船跳板。",
+      "size": 33840,
+      "generated_at": "2026-12-24T14:07:44+08:00"
+    },
+    "assets/prologue/voice/lines/d_p5_after_b03_0.mp3": {
+      "spec_hash": "54e6dd0942b86ecf9ce7481f6fe49abc09b7b3390c685704ae5587583eb14fe6",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "守卫机停了。通往第五层发射台的升降机亮了——触发最终阻截前都能随时折返第八层黑市仓补给，缺什么现在回八层补也来得及。",
+      "size": 74592,
+      "generated_at": "2026-12-24T14:07:48+08:00"
+    },
+    "assets/prologue/voice/lines/d_p4_wiring_intro_0.mp3": {
+      "spec_hash": "206e5904c99e3fefe931c012f78af8d9626b75f33c4faf5ce7661479f05e0823",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "pitch": "-18Hz",
+      "text": "三个端口：照明、动力、门禁。别接反——红的是灯，不是门。",
+      "size": 43344,
+      "generated_at": "2026-12-24T14:07:49+08:00"
+    },
+    "assets/prologue/voice/lines/d_p5_upgrade_0.mp3": {
+      "spec_hash": "27145d6b7062a35a2d95a8956bccacecb0fad829d1f59200437007f35bb3ee49",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "船坞工作台里留着一枚旧扩容模块。接进核心后，每回合上限多出一格余熵。",
+      "size": 46800,
+      "generated_at": "2026-12-24T14:07:50+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_pre_supply_0.mp3": {
+      "spec_hash": "088ae0891169b6bafa2dfb51b32e76cdb0f24a22b3730575296878b0582447b8",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "压缩氧气两罐、过载线圈、坍缩协议都在这里，全装进你的核心。",
+      "size": 37296,
+      "generated_at": "2026-12-24T14:07:51+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_fann_showdown_0.mp3": {
+      "spec_hash": "ee702fa29f90e8674c8776e6daa50ce41601bb8c94a6c5f698480f2ac28ce710",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "417。",
+      "size": 10656,
+      "generated_at": "2026-12-24T14:07:53+08:00"
+    },
+    "assets/prologue/voice/lines/d_p5_k7_inspect_2.mp3": {
+      "spec_hash": "08dd3c4a1701d300085294affeee809e42ed1be414698dd049e2c8596c5b7f0e",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "只要主引擎没被拆，就能飞。",
+      "size": 17712,
+      "generated_at": "2026-12-24T14:07:54+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_fann_showdown_1.mp3": {
+      "spec_hash": "b6aba27dc11be1533aa6ef2e6eff5f9b721f652438d7d9e86d001c7a60ed7877",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "盒子在你身上。我读得到它的信号。",
+      "size": 27216,
+      "generated_at": "2026-12-24T14:07:55+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_fann_showdown_2.mp3": {
+      "spec_hash": "6c1ce7c9f440bb83bff3112c519879f125d5fda56bf557899b1d45f8f243409e",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "我不知道里面是什么。",
+      "size": 14400,
+      "generated_at": "2026-12-24T14:07:56+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_fann_showdown_3.mp3": {
+      "spec_hash": "8638e1a4fa00c66e26dc5db2dfeee93a5369cf98cea7ecb81d0271b57206c71f",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "那更省事。知道的人，处理起来要解释。",
+      "size": 29520,
+      "generated_at": "2026-12-24T14:07:57+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_fann_showdown_4.mp3": {
+      "spec_hash": "38a0c11d620974a0879c9fb154d1ceb06cfbe94ec9f9a9cbea2fbc7706aa1e51",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "312 号工程的东西，不该留在一个维修工身上。",
+      "size": 32688,
+      "generated_at": "2026-12-24T14:07:57+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_fann_showdown_6.mp3": {
+      "spec_hash": "0b55e0234ad41cf439ec3ebc554069f7ae612d6c3ebe537faaa8d6711efcbb3a",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "替这座城。替上面。替还活着的人。",
+      "size": 31104,
+      "generated_at": "2026-12-24T14:07:58+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_fann_showdown_5.mp3": {
+      "spec_hash": "356729d86743955f3163fc869ad5b58f0ec359c5c2287194bef7999a5dabfb4f",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "你到底在替谁做事？",
+      "size": 14256,
+      "generated_at": "2026-12-24T14:07:58+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_fann_showdown_7.mp3": {
+      "spec_hash": "f9f3b4ebaf3262ede274805df854656ccb44d49456f8173d9f6b0787fc280ec7",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "上面是谁？",
+      "size": 10224,
+      "generated_at": "2026-12-24T14:08:00+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_fann_showdown_8.mp3": {
+      "spec_hash": "c767434387a7d3b7b83ebe2af401b21080baabdef8cf3873b6f687e0dcf601f5",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "你父亲没来得及告诉你？那就别知道了。活得久一点，对你比较好。",
+      "size": 45072,
+      "generated_at": "2026-12-24T14:08:00+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_after_b04_0.mp3": {
+      "spec_hash": "40ee2562d73f0d6e2cde07e46460807ae9c0b099b27ee67f206acd1cced2102d",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "第八回合结束，K-7 主引擎爆出白焰，发射台外闸在巨响中缓缓升起。",
+      "size": 38592,
+      "generated_at": "2026-12-24T14:08:01+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_after_b04_1.mp3": {
+      "spec_hash": "024550d797c3db793592e420a981d3eb08f32ab635b3248ea33d4fd4fe3a181c",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "让开。一架维修艇，跑不远。",
+      "size": 26640,
+      "generated_at": "2026-12-24T14:08:02+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_pre_supply_1.mp3": {
+      "spec_hash": "c78a0af3d23f9060f9e7be968ab36d2f47d5f054be9328b2fb55e0cf9fbeb7b8",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "K-7 预燃需要时间。前面不需要把他们全打光——撑过 8 回合，闸门一开我们就走。",
+      "size": 46512,
+      "generated_at": "2026-12-24T14:08:03+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_after_b04_2.mp3": {
+      "spec_hash": "6477703fd55c527394bbb0feb7e06932251fe21bc17f5ace012ce002d0474d1c",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "你父亲以为把你藏在下面，上面就看不见你。天真。",
+      "size": 35424,
+      "generated_at": "2026-12-24T14:08:03+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_takeoff_0.mp3": {
+      "spec_hash": "dbf9db9603872db1a1dda677640aac9474e95eb04e85c4fb0e54e7f33eed9360",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "他们没拦。",
+      "size": 8784,
+      "generated_at": "2026-12-24T14:08:04+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_takeoff_1.mp3": {
+      "spec_hash": "9ae002d2913280e24e35e0e72b6d52f986f3d9e9c02d22020fe0a9f391549203",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "……嗯。",
+      "size": 11232,
+      "generated_at": "2026-12-24T14:08:05+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_ending_credits_0.mp3": {
+      "spec_hash": "76da9078ab4452b51acca2272ba8a0eb71f35394c9c6bfbbb7512865f75dae6b",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "新历 398 年，冬。\n417 离开地球。\n船上七个人。\n他不知道要去哪儿。",
+      "size": 49968,
+      "generated_at": "2026-12-24T14:08:06+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_ending_credits_1.mp3": {
+      "spec_hash": "153724401b46fceb57484f39f9f473706c087c90753ad530e9d0e9bef1cfbd1c",
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "+2%",
+      "pitch": "-16Hz",
+      "text": "【逆熵核心】宿主存活。\n【逆熵核心】外频信标：已记录。\n【逆熵核心】导航数据缺失。\n【逆熵核心】建议：继续前进。",
+      "size": 70272,
+      "generated_at": "2026-12-24T14:08:07+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_ending_credits_2.mp3": {
+      "spec_hash": "f270f361bc4ce9014017ed1af2d083ea5c7f6e6a47d34f6e13ebb1449ade8579",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "序章 · 完\n下一站：火星（本阶段未开放）",
+      "size": 21888,
+      "generated_at": "2026-12-24T14:08:08+08:00"
+    },
+    "assets/prologue/voice/lines/d_p6_takeoff_2.mp3": {
+      "spec_hash": "f7fec80fdb344d22b2882bb74ec1672424ae292e3999f14c78416074e6df6120",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "你父亲留了东西给你。今天只是第一片。",
+      "size": 24192,
+      "generated_at": "2026-12-24T14:08:10+08:00"
+    },
+    "assets/prologue/voice/lines/d_b1_child_1.mp3": {
+      "spec_hash": "90599400e03326b8f862fbcc8adcfbc8d2be9fab273d4ca877a75d280028ec57",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "你在数什么？",
+      "size": 11952,
+      "generated_at": "2026-12-24T14:08:11+08:00"
+    },
+    "assets/prologue/voice/lines/d_b1_child_3.mp3": {
+      "spec_hash": "f9f3b4ebaf3262ede274805df854656ccb44d49456f8173d9f6b0787fc280ec7",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "上面是谁？",
+      "size": 10224,
+      "generated_at": "2026-12-24T14:08:12+08:00"
+    },
+    "assets/prologue/voice/lines/d_b1_child_2.mp3": {
+      "spec_hash": "d2a8f85a08e70a1333290e3ec7131b6a9cf0a7c0c7d2d9b9f64747cf6531f6cb",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+2%",
+      "pitch": "+2Hz",
+      "text": "数星星。妈妈说那是星星。可星星不会灭。灯灭一盏，上面就少一个人。",
+      "size": 49104,
+      "generated_at": "2026-12-24T14:08:12+08:00"
+    },
+    "assets/prologue/voice/lines/d_b1_radio_0.mp3": {
+      "spec_hash": "252082aec5b141bfb8548daf6a9f6a02777addd081bae70db68ff93c3b7aad0c",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+0%",
+      "pitch": "-4Hz",
+      "text": "……第七次配额公示……名单内人员请于三日内至上层报到……保留地物资按灯发放……",
+      "size": 40464,
+      "generated_at": "2026-12-24T14:08:15+08:00"
+    },
+    "assets/prologue/voice/lines/d_b1_child_0.mp3": {
+      "spec_hash": "1bad466c952bb18cc29d77baf1f1eb1c0fe3e740dac36b30533e232f69a2576b",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+2%",
+      "pitch": "+2Hz",
+      "text": "一、二、三……今天又灭了三盏。",
+      "size": 21600,
+      "generated_at": "2026-12-24T14:08:15+08:00"
+    },
+    "assets/prologue/voice/lines/d_b1_radio_1.mp3": {
+      "spec_hash": "4d6a2b7eaf8d8282ac733eba35d7ed8d8e2ef27766e34eb01cac78424f3eebc3",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "……保留地？",
+      "size": 9936,
+      "generated_at": "2026-12-24T14:08:16+08:00"
+    },
+    "assets/prologue/voice/lines/d_b1_radio_2.mp3": {
+      "spec_hash": "849a13458525db9d5880decba16f7bb7acfe75e21d247e87bef0545f5a404e21",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "杂音猛地截断，喇叭重新放起轻快的夜城宣传曲。",
+      "size": 27504,
+      "generated_at": "2026-12-24T14:08:17+08:00"
+    },
+    "assets/prologue/voice/lines/d_c1_meteor_0.mp3": {
+      "spec_hash": "b073ab91e9943a4eddf293fb8a81cfd3dddb8e9e26c263eff3e2edac2d4133f7",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "……它回来了。同一条线。",
+      "size": 18144,
+      "generated_at": "2026-12-24T14:08:18+08:00"
+    },
+    "assets/prologue/voice/lines/d_c1_meteor_1.mp3": {
+      "spec_hash": "61fd19715a43fd8b8c31d5069e142236016af81f4636d0b171676741291d2dbe",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "它走的是维护轨。",
+      "size": 11952,
+      "generated_at": "2026-12-24T14:08:19+08:00"
+    },
+    "assets/prologue/voice/lines/d_c1_meteor_2.mp3": {
+      "spec_hash": "256371f56e3916894542a58dcec830f247c9f9e79e7ca9fa739aa3006e9c79c5",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "维护什么？",
+      "size": 10368,
+      "generated_at": "2026-12-24T14:08:19+08:00"
+    },
+    "assets/prologue/voice/lines/d_c1_worker_0.mp3": {
+      "spec_hash": "91b6543c3fee94663cd76c7e763aa0edf41660df80fe58662b73cf86a8bca1d8",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-2%",
+      "pitch": "-6Hz",
+      "text": "第九层天幕校准，亮度下调；封闭继续。",
+      "size": 24336,
+      "generated_at": "2026-12-24T14:08:21+08:00"
+    },
+    "assets/prologue/voice/lines/d_b1_child_4.mp3": {
+      "spec_hash": "ea1c436d2022855b9aa1805f88dd2ec29284290b4733333bc8e9e297de3f49f8",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+2%",
+      "pitch": "+2Hz",
+      "text": "不知道。广播里说的。——给你，背面画着一排灯。",
+      "size": 32400,
+      "generated_at": "2026-12-24T14:08:21+08:00"
+    },
+    "assets/prologue/voice/lines/d_c1_worker_2.mp3": {
+      "spec_hash": "2545f18fc3ae1e47c2f9dffc927e80984a9e090e4e3b9430b714f81d330baa8f",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-2%",
+      "pitch": "-6Hz",
+      "text": "不是我在修。是上面的人在修我们。",
+      "size": 23184,
+      "generated_at": "2026-12-24T14:08:22+08:00"
+    },
+    "assets/prologue/voice/lines/d_c1_worker_1.mp3": {
+      "spec_hash": "bfac7e17c3aed0093a6f607433605d657bce88193722561f091d149fde6cc136",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "你在修什么？",
+      "size": 10944,
+      "generated_at": "2026-12-24T14:08:23+08:00"
+    },
+    "assets/prologue/voice/lines/d_c1_meteor_3.mp3": {
+      "spec_hash": "88ddc68915e1f0aeccec5920e75d551cad94614d9ce7a24fa28575e896479175",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "天幕。别抬头太久，巡逻会看光点。",
+      "size": 25776,
+      "generated_at": "2026-12-24T14:08:24+08:00"
+    },
+    "assets/prologue/voice/lines/d_d1_broker_0.mp3": {
+      "spec_hash": "0d4e9b109174da7d1237d30e6dc5b6a4f0756546efc64f2c273ad7354e5344f0",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-2%",
+      "pitch": "-2Hz",
+      "text": "买星星吗？真正的星星。",
+      "size": 21168,
+      "generated_at": "2026-12-24T14:08:25+08:00"
+    },
+    "assets/prologue/voice/lines/d_c1_worker_3.mp3": {
+      "spec_hash": "35a1f80eb8fa5007d3b448fcdcc49d4a554fff2b53a6e7f4b1af42e747a8aaa2",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "扩音器里混进一段外频噪声，和核心的提示音完全同频。",
+      "size": 31392,
+      "generated_at": "2026-12-24T14:08:25+08:00"
+    },
+    "assets/prologue/voice/lines/d_d1_broker_1.mp3": {
+      "spec_hash": "fa963ed0444735483b593947243b9c553f4d72104b8dda48004a97bc466138cc",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "夜城上面有星星？",
+      "size": 13824,
+      "generated_at": "2026-12-24T14:08:26+08:00"
+    },
+    "assets/prologue/voice/lines/d_d1_broker_2.mp3": {
+      "spec_hash": "ed1fa60c487ed591675f99d7f7599befffac716b49c8c50bdcffc577b035ca78",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-2%",
+      "pitch": "-2Hz",
+      "text": "原来有。后来有人把星图买走了，只留下灯。",
+      "size": 32688,
+      "generated_at": "2026-12-24T14:08:27+08:00"
+    },
+    "assets/prologue/voice/lines/d_d1_broker_3.mp3": {
+      "spec_hash": "304bed872b8ac13daab5f99c2bd618217c28786b391d484a183e59137192c87b",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "谁买的？",
+      "size": 10368,
+      "generated_at": "2026-12-24T14:08:27+08:00"
+    },
+    "assets/prologue/voice/lines/d_d1_broker_4.mp3": {
+      "spec_hash": "26b783cdfddb2f53449e0f80737480beb70bec2f9c694b28d1931aa8486fb709",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-2%",
+      "pitch": "-2Hz",
+      "text": "上面。可能是管理——可能是别的什么。拿着吧，他们不带你走。",
+      "size": 44064,
+      "generated_at": "2026-12-24T14:08:28+08:00"
+    },
+    "assets/prologue/voice/lines/d_d1_terminal_1.mp3": {
+      "spec_hash": "f842a861e8a652757a8d928b74bdca60a39f05396c9d3a4a33fdc70af6af8c58",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "屏幕闪了两下，跳出一行本机日志：信号来自天幕上方。",
+      "size": 29376,
+      "generated_at": "2026-12-24T14:08:28+08:00"
+    },
+    "assets/prologue/voice/lines/d_d1_terminal_0.mp3": {
+      "spec_hash": "cb8ee6717d2cc0d89b8ecd5e72611e5414c5d6676625b062773a09f5c9d675dc",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-6%",
+      "pitch": "-14Hz",
+      "text": "……外频信标……保留地……第七号……接收……",
+      "size": 23472,
+      "generated_at": "2026-12-24T14:08:29+08:00"
+    },
+    "assets/prologue/voice/lines/d_e1_log_0.mp3": {
+      "spec_hash": "f5318c8263714dd5db2abf8262429ab8d838606f74b20c3339caabe1b9ded124",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-6%",
+      "pitch": "-14Hz",
+      "text": "运输任务：第九层 → 上层。回程：无。",
+      "size": 27072,
+      "generated_at": "2026-12-24T14:08:30+08:00"
+    },
+    "assets/prologue/voice/lines/d_d1_terminal_2.mp3": {
+      "spec_hash": "3c541efaada8e59abec0e0ee2d5cf201798aa26478990f946a36664d53ac40e6",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "……那是什么语言？",
+      "size": 11088,
+      "generated_at": "2026-12-24T14:08:30+08:00"
+    },
+    "assets/prologue/voice/lines/d_e1_log_1.mp3": {
+      "spec_hash": "ee3e8490ee1f310a61e478c119254b2cb0f4b3292579dfcc30bfce7fb7459310",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "+6%",
+      "pitch": "-10Hz",
+      "text": "一行手写字留在座椅背上：他们说上面有配额，有空气。我们没见到。座椅下还有一罐未拆封的氧气。",
+      "size": 55296,
+      "generated_at": "2026-12-24T14:08:30+08:00"
+    },
+    "assets/prologue/voice/lines/d_e1_dockhand_0.mp3": {
+      "spec_hash": "6a9548e50bc4ed2697ec4d3764f7045750daecce83d0ce4fc8d2b58ed3243a30",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-6%",
+      "pitch": "-10Hz",
+      "text": "第七号……别让他们找到你……",
+      "size": 15696,
+      "generated_at": "2026-12-24T14:08:31+08:00"
+    },
+    "assets/prologue/voice/lines/d_e1_dockhand_1.mp3": {
+      "spec_hash": "062a1742222af1726fda0448bff46923f08f2158d35f982c865b9fbfe8051a7f",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "你说什么？",
+      "size": 10224,
+      "generated_at": "2026-12-24T14:08:32+08:00"
+    },
+    "assets/prologue/voice/lines/d_e1_dockhand_2.mp3": {
+      "spec_hash": "8cf4302a18bd8f55f47d13d317a3c1e98546cb0958c8dc844bc471ab5a2c77ad",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-6%",
+      "pitch": "-10Hz",
+      "text": "啊？我说……船要修。哪艘？都一样。这根旧燃料棒你拿去。",
+      "size": 47088,
+      "generated_at": "2026-12-24T14:08:33+08:00"
+    },
+    "assets/prologue/voice/comic/opening_00.mp3": {
+      "spec_hash": "8eafa81a01b6a8592676300132875330892b150415c509f2e796665e5b7a749f",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "新历 398 年。夜城封顶后的第三百九十七年。",
+      "size": 36864,
+      "generated_at": "2026-12-24T14:08:33+08:00"
+    },
+    "assets/prologue/voice/comic/opening_01.mp3": {
+      "spec_hash": "94300ec8e069a33c6b237778e0e5a3c963fa0067fb284ac9905e90f691bc17c0",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "太阳早已不再升起。人们靠灯活着。",
+      "size": 26352,
+      "generated_at": "2026-12-24T14:08:34+08:00"
+    },
+    "assets/prologue/voice/comic/opening_03.mp3": {
+      "spec_hash": "d3cd063d7186d70c0fc32502f6c6261f6e13970aea26559d8546efa6844687ba",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "上层的命令，落到下层，就成了今天的配额。",
+      "size": 27504,
+      "generated_at": "2026-12-24T14:08:35+08:00"
+    },
+    "assets/prologue/voice/comic/opening_02.mp3": {
+      "spec_hash": "dc6b22caee109a340706a9024aaed6021fbebde18f91cc3e29be1b9d4889b09c",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "灯按层分配，按名单开关。",
+      "size": 19584,
+      "generated_at": "2026-12-24T14:08:35+08:00"
+    },
+    "assets/prologue/voice/comic/opening_04.mp3": {
+      "spec_hash": "8dd9fe3aa4481762314b91b7202933ad4df04988efcd9d0b064dda83d80a7dd3",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "在第九层，人没有名字，只有一个编号。",
+      "size": 23904,
+      "generated_at": "2026-12-24T14:08:36+08:00"
+    },
+    "assets/prologue/voice/comic/opening_06.mp3": {
+      "spec_hash": "4a144f232a5c24b93b4c4fbb5288acd27438057ceb4ed44587ccc0a282354b42",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "有人还醒着。",
+      "size": 10368,
+      "generated_at": "2026-12-24T14:08:37+08:00"
+    },
+    "assets/prologue/voice/comic/opening_05.mp3": {
+      "spec_hash": "e9daf32bd9e84e5b211e78eeed52334a0661af49b29a4ef2a7993c858ac774db",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "每天的口粮、每夜的照明，都写在同一张表上。",
+      "size": 27792,
+      "generated_at": "2026-12-24T14:08:37+08:00"
+    },
+    "assets/prologue/voice/comic/opening_07.mp3": {
+      "spec_hash": "2b498f64cf51e76e37dbe994f5d2473e8c65e09c986bc274bfbb1e8563c6f415",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "他在修一根不该漏的管子。",
+      "size": 17424,
+      "generated_at": "2026-12-24T14:08:37+08:00"
+    },
+    "assets/prologue/voice/comic/departure_00.mp3": {
+      "spec_hash": "5448888d2ae05442a34a00fc0fbc6c2c73a84b4f7fb6ce0db0cee5e15bcea02e",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "K-7 的引擎点着了。",
+      "size": 16560,
+      "generated_at": "2026-12-24T14:08:38+08:00"
+    },
+    "assets/prologue/voice/comic/departure_02.mp3": {
+      "spec_hash": "d0290e3b84f7a7d5eabec558273e748ceb45457388fb0d2422439866a70f3525",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "身后是夜城。一座用灯假装太阳的城。",
+      "size": 28368,
+      "generated_at": "2026-12-24T14:08:39+08:00"
+    },
+    "assets/prologue/voice/comic/departure_01.mp3": {
+      "spec_hash": "4bd0a0db584aa08a8186b7f10751182363f85bc8eb14ce9efdac22efe124feb3",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "七个人，一座维修艇，一张不完整的地图。",
+      "size": 26640,
+      "generated_at": "2026-12-24T14:08:39+08:00"
+    },
+    "assets/prologue/voice/comic/departure_05.mp3": {
+      "spec_hash": "a8fa24ef6862826b17d6d5fa519be52cf1ab8eda3b9a4d52a1e4c6eded7e5ae6",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "「导航数据缺失。」",
+      "size": 12240,
+      "generated_at": "2026-12-24T14:08:40+08:00"
+    },
+    "assets/prologue/voice/comic/departure_04.mp3": {
+      "spec_hash": "4964e22d9633ba9df5d23daa55bf8cc88c8d89062bea8cf419240e6672583029",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "417 把父亲留下的核心按在操作台上。",
+      "size": 27216,
+      "generated_at": "2026-12-24T14:08:40+08:00"
+    },
+    "assets/prologue/voice/comic/departure_03.mp3": {
+      "spec_hash": "a4e8ea1d9f92260fcdd9d698faaae338588f2dbb8662a40a599baea2aebc6311",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "前方没有名单，也没有答案。",
+      "size": 17712,
+      "generated_at": "2026-12-24T14:08:41+08:00"
+    },
+    "assets/prologue/voice/comic/departure_06.mp3": {
+      "spec_hash": "8d3ac42b04ccf3804fd67a4d77cb1f3a1ab789ae910e26bcb87070fc02f9d30c",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "「建议：继续前进。」",
+      "size": 12960,
+      "generated_at": "2026-12-24T14:08:42+08:00"
+    },
+    "assets/prologue/voice/comic/mars_00.mp3": {
+      "spec_hash": "9027ed51290f26189f1827bd2f64b6db07c237d4bf38ad600e7e0ddd21a68889",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "四十一天。",
+      "size": 9648,
+      "generated_at": "2026-12-24T14:08:42+08:00"
+    },
+    "assets/prologue/voice/comic/departure_07.mp3": {
+      "spec_hash": "f11257691280c686265f6ced529b77ff585ebf3e0c4f24f918a892e1e1f18962",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "新历 398 年，冬。他们离开了地球。",
+      "size": 32256,
+      "generated_at": "2026-12-24T14:08:42+08:00"
+    },
+    "assets/prologue/voice/comic/mars_02.mp3": {
+      "spec_hash": "93a4ff7ae762b84b1b097437b466d48e6c736f1ba8bfde128b71198163296dd1",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "燃料只够再飞一次。氧气只够撑两天。",
+      "size": 29088,
+      "generated_at": "2026-12-24T14:08:44+08:00"
+    },
+    "assets/prologue/voice/comic/mars_01.mp3": {
+      "spec_hash": "30469824fc54454b36efcf3d77b1b6aa924a4ff35022b9606db7abcd4ab9cdbb",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "K-7 落进了火星的红色荒原。",
+      "size": 21024,
+      "generated_at": "2026-12-24T14:08:44+08:00"
+    },
+    "assets/prologue/voice/comic/mars_03.mp3": {
+      "spec_hash": "943ba2123ae0045d74ca8102e2487bf1bf35760c77e7b79992f0a5937a9d5f74",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "这是他们离开地球后的第一颗星球。",
+      "size": 21456,
+      "generated_at": "2026-12-24T14:08:44+08:00"
+    },
+    "assets/prologue/voice/comic/mars_05.mp3": {
+      "spec_hash": "facf43307863122d60cefd711779d543d790e9bdc17d7373cad9c0c7eba9f73e",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "「这里，能不能住？」",
+      "size": 12528,
+      "generated_at": "2026-12-24T14:08:46+08:00"
+    },
+    "assets/prologue/voice/comic/mars_04.mp3": {
+      "spec_hash": "d1989d15785941bb64efb746434b14ba234ca5d96dfe95fcb5f2adbfd671acda",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "也是有人第一次问出那个问题——",
+      "size": 17280,
+      "generated_at": "2026-12-24T14:08:46+08:00"
+    },
+    "assets/prologue/voice/comic/mars_06.mp3": {
+      "spec_hash": "9260e59661e66267fde686d1fc3686728b6d35388d125b0a1c2a09c3fe516cd5",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-5Hz",
+      "text": "第一站 · 火星《赤沙》 · 待续",
+      "size": 19152,
+      "generated_at": "2026-12-24T14:08:46+08:00"
+    },
+    "assets/prologue/voice/battle/b01.mp3": {
+      "spec_hash": "b8e27ac87a69498ca1a40ce7bb1cd4a8f7e0b80574e16d45d311be64e06996f8",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-4%",
+      "pitch": "-3Hz",
+      "text": "核对组已经封死了东侧通道。再退，418 就过不来。",
+      "size": 38880,
+      "generated_at": "2026-12-24T14:08:48+08:00"
+    },
+    "assets/prologue/voice/battle/b02.mp3": {
+      "spec_hash": "e77f285fffcd85a7aa7c7ff231bacd787ad49c784e59dda13daee185dead281d",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-4%",
+      "pitch": "-3Hz",
+      "text": "地头蛇堵住了配电箱。先把门口清干净。",
+      "size": 27648,
+      "generated_at": "2026-12-24T14:08:48+08:00"
+    },
+    "assets/prologue/voice/battle/battle_end_safe.mp3": {
+      "spec_hash": "929658bdc48567b28c5f66ad1a8181905395a1be49f450d9b51fac4368b8f30a",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-8%",
+      "pitch": "-3Hz",
+      "text": "唉……暂时安全了。",
+      "size": 18144,
+      "generated_at": "2026-12-24T14:08:50+08:00"
+    },
+    "assets/prologue/voice/battle/b04.mp3": {
+      "spec_hash": "52609de15fc3330d3a41330df69d2dfd627bf63c8e1b169813fdb36045baa4c2",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-4%",
+      "pitch": "-3Hz",
+      "text": "闸门已经打开，但清道机群不会让路。撑住——八回合后，K-7 就能点火。",
+      "size": 51408,
+      "generated_at": "2026-12-24T14:08:50+08:00"
+    },
+    "assets/prologue/voice/battle/b03.mp3": {
+      "spec_hash": "6f940bbb54e1dbb69219f9f961318e367a46459d74ed870ece7d1668eb725b1b",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-4%",
+      "pitch": "-3Hz",
+      "text": "守卫机的扫描灯扫过来了。K-7 就在它身后。",
+      "size": 34416,
+      "generated_at": "2026-12-24T14:08:51+08:00"
+    },
+    "assets/prologue/voice/banks/417_0.mp3": {
+      "spec_hash": "a94a35155e21bd884346433f59b4072d46fc2a7bbf8423026a16031ebff829a4",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "编号 417，修了这么些年的管子。这双手除了拧螺丝，好像什么也干不好。",
+      "size": 44640,
+      "generated_at": "2026-12-24T14:08:52+08:00"
+    },
+    "assets/prologue/voice/banks/417_1.mp3": {
+      "spec_hash": "75c46053c5b51764ab2cfdba9ead9c3ac8feb3c9f2658ee2757635adb048c645",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "别慌。先听水声，再找漏点。管子不会骗人。",
+      "size": 32976,
+      "generated_at": "2026-12-24T14:08:53+08:00"
+    },
+    "assets/prologue/voice/banks/417_2.mp3": {
+      "spec_hash": "e62661b51964152a2f050f116fe607bae4253a2635bc696f8573b70bf68ea8a2",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "+3%",
+      "pitch": "+2Hz",
+      "text": "真要到了那一步，我先挡着。你只管往外跑。",
+      "size": 28368,
+      "generated_at": "2026-12-24T14:08:53+08:00"
+    },
+    "assets/prologue/voice/banks/418_0.mp3": {
+      "spec_hash": "79e9a05bc95b7a5e68c8b435079cd72dd9b7975cc719abe715d5f8d1ed64e343",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "你今天吃得比昨天少。别以为我看不出来。",
+      "size": 24912,
+      "generated_at": "2026-12-24T14:08:59+08:00"
+    },
+    "assets/prologue/voice/banks/fann_0.mp3": {
+      "spec_hash": "6b62dcdd1f8b9c36686c36aa49662b79d1ea206e2d2285bbea43bbb09bc7c260",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "你的编号我记得。它很快会出现在一张注销单上。",
+      "size": 35424,
+      "generated_at": "2026-12-24T14:09:02+08:00"
+    },
+    "assets/prologue/voice/banks/fann_1.mp3": {
+      "spec_hash": "b0144033b04cdf7c436b097aa1534ad0b8fe390cdea3cac385a1b9d567ee0c9c",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "别高估自己的位置。你只是盖子下面的一件东西。",
+      "size": 33696,
+      "generated_at": "2026-12-24T14:09:04+08:00"
+    },
+    "assets/prologue/voice/banks/fann_2.mp3": {
+      "spec_hash": "af3f4b261067fd81756fef9b82cd4b0f3f11e1988c12590e49737aa06917fae9",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-4%",
+      "pitch": "-8Hz",
+      "text": "夜城的灯是我在管。你连一盏都点不亮。",
+      "size": 31536,
+      "generated_at": "2026-12-24T14:09:06+08:00"
+    },
+    "assets/prologue/voice/banks/seven_0.mp3": {
+      "spec_hash": "6c6a6d8d48740d3f32c01d0398c48b3167483634287fe527ac4871312b161e3c",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "pitch": "-18Hz",
+      "text": "记录已写入本地节点。检索者：7。访问级别：受限。",
+      "size": 42192,
+      "generated_at": "2026-12-24T14:09:12+08:00"
+    },
+    "assets/prologue/voice/banks/418_2.mp3": {
+      "spec_hash": "53d26e900a218c9540652bdc66a406ae70eb8a0049f317baec16096997a593d9",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "慢一点也没关系。只要还在走，就不算后退。",
+      "size": 27504,
+      "generated_at": "2026-12-24T14:09:19+08:00"
+    },
+    "assets/prologue/voice/banks/418_1.mp3": {
+      "spec_hash": "6760fa1df0a0c47ee6353fc978a60d47eb3c79336e9d0ee6b938ef5f7ab9a427",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+5%",
+      "pitch": "+3Hz",
+      "text": "上层换岗在整点。要动，就趁那几分钟。",
+      "size": 27072,
+      "generated_at": "2026-12-24T14:09:20+08:00"
+    },
+    "assets/prologue/voice/banks/chen_0.mp3": {
+      "spec_hash": "f5281846e49eab34a955c0bca48dc468bc3404aa9cfdb9c9392e5c10dad20e63",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-4Hz",
+      "text": "K 系的船，骨头还硬。别嫌它旧。",
+      "size": 25056,
+      "generated_at": "2026-12-24T14:09:21+08:00"
+    },
+    "assets/prologue/voice/banks/seven_2.mp3": {
+      "spec_hash": "a4ade7c5aefc7e851dbb1359f0a98838933c1a2673f7c0845351afa943028aa5",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "pitch": "-18Hz",
+      "text": "删除不会让记录消失。它只是换了一个我看得到的地方。",
+      "size": 35856,
+      "generated_at": "2026-12-24T14:09:23+08:00"
+    },
+    "assets/prologue/voice/banks/chen_1.mp3": {
+      "spec_hash": "236ba0467ef88f48c53db1acfc1f624dbf394473feb1745cb1c8541f694ae2db",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-4Hz",
+      "text": "修船和修人一个道理。先别让它漏，再谈飞。",
+      "size": 31392,
+      "generated_at": "2026-12-24T14:09:23+08:00"
+    },
+    "assets/prologue/voice/banks/chen_2.mp3": {
+      "spec_hash": "8d03ad3dafcab2f313ff337078e818402724785b6eaeda3d9fb3ac6e6d62d560",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-8%",
+      "pitch": "-4Hz",
+      "text": "我见过太多人急着起飞，最后都没离地。",
+      "size": 25632,
+      "generated_at": "2026-12-24T14:09:24+08:00"
+    },
+    "assets/prologue/voice/banks/toma_0.mp3": {
+      "spec_hash": "bbf523c70794e07783a93d5c6c8c6fe682bee88ec3d452bc174e5b3aa5caad29",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "+2%",
+      "pitch": "-2Hz",
+      "text": "治安队的巡逻图不是秘密，只是没人敢看。",
+      "size": 25200,
+      "generated_at": "2026-12-24T14:09:25+08:00"
+    },
+    "assets/prologue/voice/banks/seven_1.mp3": {
+      "spec_hash": "29c033fb79e9ac94ef8a5ee46a5e6c6f6e3c71deb75fb38960dd652871bc2208",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "pitch": "-18Hz",
+      "text": "你的呼吸频率比平时高百分之十七。需要提醒时，我会提醒。",
+      "size": 40320,
+      "generated_at": "2026-12-24T14:09:25+08:00"
+    },
+    "assets/prologue/voice/banks/toma_1.mp3": {
+      "spec_hash": "485cdbb5f4f13484a460cfcf97268a5b3db5a37b544a3d84bbec3ebd866e2ebb",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "+2%",
+      "pitch": "-2Hz",
+      "text": "凡恩那个番号，你听见就该绕路。",
+      "size": 21888,
+      "generated_at": "2026-12-24T14:09:26+08:00"
+    },
+    "assets/prologue/voice/banks/ines_0.mp3": {
+      "spec_hash": "1ac75e4cf10b16c4c74b17b19a939e3c857236e1c34d8a6242efe34465e5931c",
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "-2%",
+      "pitch": "-4Hz",
+      "text": "饭要趁热吃。凉了，配额也不会多给你一勺。",
+      "size": 29088,
+      "generated_at": "2026-12-24T14:09:27+08:00"
+    },
+    "assets/prologue/voice/banks/toma_2.mp3": {
+      "spec_hash": "fc4923e400ea0f561a4cbbe198939412dd0f35a8da90070ee9d4aaf521af3da6",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "+2%",
+      "pitch": "-2Hz",
+      "text": "船坞的门要开，得先让终端认你。",
+      "size": 22464,
+      "generated_at": "2026-12-24T14:09:27+08:00"
+    },
+    "assets/prologue/voice/banks/ines_1.mp3": {
+      "spec_hash": "1da5d58bc429374b125efaa8921bbb2cf3ad29adabbe61044b608d880100a8dd",
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "-2%",
+      "pitch": "-4Hz",
+      "text": "别管上面写什么。今天你站在我这儿，就有你一口。",
+      "size": 30960,
+      "generated_at": "2026-12-24T14:09:27+08:00"
+    },
+    "assets/prologue/voice/banks/ines_2.mp3": {
+      "spec_hash": "3ee201cce18d8869676db48b4f999c591c61c392a2b7eaea18b1542112b7cce0",
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "-2%",
+      "pitch": "-4Hz",
+      "text": "挑食的人活不长。这里没有什么可挑的。",
+      "size": 26928,
+      "generated_at": "2026-12-24T14:09:28+08:00"
+    },
+    "assets/prologue/voice/banks/miao_1.mp3": {
+      "spec_hash": "919b837fa3fee8692c2843c73c3d28868a102552a5a66d3e7efffd46a850892a",
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "+4%",
+      "pitch": "+2Hz",
+      "text": "你的心跳比昨天稳。好事。",
+      "size": 20592,
+      "generated_at": "2026-12-24T14:09:29+08:00"
+    },
+    "assets/prologue/voice/banks/miao_0.mp3": {
+      "spec_hash": "6dbcbbe56b734c366fa970f0255baf265c732d6c1c85de801c88f8e56a4a4c40",
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "+4%",
+      "pitch": "+2Hz",
+      "text": "伤口结痂的时候最痒。忍住，别挠。",
+      "size": 25488,
+      "generated_at": "2026-12-24T14:09:29+08:00"
+    },
+    "assets/prologue/voice/banks/miao_2.mp3": {
+      "spec_hash": "30e2106551e5f39224f05e83185208a95f6ee56e4ac46c4684ef966bde39efda",
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "+4%",
+      "pitch": "+2Hz",
+      "text": "药不多。省着用，也省着伤。",
+      "size": 21024,
+      "generated_at": "2026-12-24T14:09:30+08:00"
+    },
+    "assets/prologue/voice/banks/old_li_1.mp3": {
+      "spec_hash": "aba9035f1f8ddcb24ca6c9ac3bb38fdfc13fb62c9ef9219d223dd53013dae259",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-10%",
+      "pitch": "-8Hz",
+      "text": "我守了二十年门，看着他们把人一个个记在本子上。",
+      "size": 30240,
+      "generated_at": "2026-12-24T14:09:31+08:00"
+    },
+    "assets/prologue/voice/banks/old_li_0.mp3": {
+      "spec_hash": "68ddee3f48e6edc019f453bde8c6afd2b1a18d6ceb43d5b7d21c0632267020ca",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-10%",
+      "pitch": "-8Hz",
+      "text": "东口今天不开。别问是谁定的，问了也不开。",
+      "size": 30672,
+      "generated_at": "2026-12-24T14:09:31+08:00"
+    },
+    "assets/prologue/voice/banks/old_li_2.mp3": {
+      "spec_hash": "af8c37137ecaaae2d548581db5124030a6a3a8fa40c1858086bee625cd5cf6c4",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-10%",
+      "pitch": "-8Hz",
+      "text": "夜里听见脚步别开门。听清楚了再开。",
+      "size": 28224,
+      "generated_at": "2026-12-24T14:09:32+08:00"
+    },
+    "assets/prologue/voice/banks/merchant_1.mp3": {
+      "spec_hash": "ca626b1ec8ae014e62870f350bcdb7fdf7bcb20f7ea19d4e2ed250adbe6ae01a",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-6%",
+      "pitch": "-6Hz",
+      "text": "有的东西今天有、明天没有。想要的，别等。",
+      "size": 31392,
+      "generated_at": "2026-12-24T14:09:33+08:00"
+    },
+    "assets/prologue/voice/banks/merchant_0.mp3": {
+      "spec_hash": "5d8f81f56a87e58e1ea44146e9512b254586dcbe30a849cfbd5c6b02bc4359fd",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-6%",
+      "pitch": "-6Hz",
+      "text": "消息和货一样明码标价。你带够了吗？",
+      "size": 28944,
+      "generated_at": "2026-12-24T14:09:35+08:00"
+    },
+    "assets/prologue/voice/banks/merchant_2.mp3": {
+      "spec_hash": "dde829b4865cb869e89b375959827538ec54af8de597f058a1dff29c04f90db2",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-6%",
+      "pitch": "-6Hz",
+      "text": "我只做买卖，不站队。上面下面的人，都来过我这儿。",
+      "size": 34416,
+      "generated_at": "2026-12-24T14:09:36+08:00"
+    },
+    "assets/prologue/voice/banks/child_1.mp3": {
+      "spec_hash": "a5603bdc5b9ee2e3d764b6b855815cb1ad9d422f5999e461adf047307daffc3d",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+2%",
+      "pitch": "+2Hz",
+      "text": "我数到一百的时候，第一百零一盏没有亮。",
+      "size": 22608,
+      "generated_at": "2026-12-24T14:09:36+08:00"
+    },
+    "assets/prologue/voice/banks/worker_0.mp3": {
+      "spec_hash": "a0de49ee28013e510281c6520bf5ff8a917eae65a58b1313f8302454700edfbd",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-2%",
+      "pitch": "-6Hz",
+      "text": "管子修得再好，也得有人肯开灯。",
+      "size": 19296,
+      "generated_at": "2026-12-24T14:09:38+08:00"
+    },
+    "assets/prologue/voice/banks/child_2.mp3": {
+      "spec_hash": "46dcf79a011d5622d12e10ec10de3fab869cc09734b2359d157f22f9925f7d2b",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+2%",
+      "pitch": "+2Hz",
+      "text": "他们说上面有糖。可上去了的人，都没有下来过。",
+      "size": 30384,
+      "generated_at": "2026-12-24T14:09:39+08:00"
+    },
+    "assets/prologue/voice/banks/worker_1.mp3": {
+      "spec_hash": "0e034401af5545eb2c7ccf33b2b4cfbe45eb585c14edb8a943ab33c53e790d78",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-2%",
+      "pitch": "-6Hz",
+      "text": "上面让修什么就修什么。别问这管子通到哪儿。",
+      "size": 28656,
+      "generated_at": "2026-12-24T14:09:39+08:00"
+    },
+    "assets/prologue/voice/banks/worker_2.mp3": {
+      "spec_hash": "a929ba9166b788ed7d1389f5c77b58a1a938e8e1806ec9966f81140bc17ba8ca",
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-2%",
+      "pitch": "-6Hz",
+      "text": "船也好，管子也好，修好了总归是要给人用的。",
+      "size": 26496,
+      "generated_at": "2026-12-24T14:09:42+08:00"
+    },
+    "assets/prologue/voice/banks/child_0.mp3": {
+      "spec_hash": "79a74c916fae4d93fd0bc9bcc8a8dfe33b0e4adb88a119a178a376fd5c7d83a9",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "+2%",
+      "pitch": "+2Hz",
+      "text": "你今天带糖了吗？没带的话，光也行。",
+      "size": 24912,
+      "generated_at": "2026-12-24T14:09:45+08:00"
+    }
+  }
+}

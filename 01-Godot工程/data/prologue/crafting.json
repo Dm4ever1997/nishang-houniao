@@ -1,0 +1,37 @@
+{
+  "version": "1.0",
+  "note": "第一章《赤沙》· 火星资源与 3 个配方（磁选护目镜 / 磁砂护盾 / 水氧燃料包）",
+  "resources": [
+    { "id": "iron_dust", "name": "氧化铁粉尘", "desc": "火星沙丘里的磁性沙尘，做磁砂护盾与磁选护目镜。" },
+    { "id": "coil", "name": "线圈", "desc": "旧太阳能板与磁选机房里拆下来的铜线圈。" },
+    { "id": "old_battery", "name": "旧电池", "desc": "前哨储物柜里翻出来的旧电池，还带一点电。" },
+    { "id": "water_ice", "name": "水冰", "desc": "北极冰盖下取出的水冰，能制水、制氧、制燃料。" },
+    { "id": "dry_ice", "name": "干冰", "desc": "冰下湖旁边的干冰，可以补进补给。" }
+  ],
+  "recipes": [
+    {
+      "id": "magnet_goggles",
+      "name": "磁选护目镜",
+      "desc": "装备：沙暴「视距归零」时远程攻击牌仍然可用。",
+      "cost": { "iron_dust": 2, "coil": 1 },
+      "output": { "kind": "module", "id": "magnet_goggles" },
+      "once": true
+    },
+    {
+      "id": "magnet_sand_shield",
+      "name": "磁砂护盾",
+      "desc": "卡牌：1 费获得 900 护盾；沙暴中仍可打出。",
+      "cost": { "iron_dust": 2, "old_battery": 1 },
+      "output": { "kind": "card", "id": "magnet_sand_shield" },
+      "once": false
+    },
+    {
+      "id": "supply_pack",
+      "name": "水 / 氧 / 燃料包",
+      "desc": "补给：氧气罐 ×1、燃料棒 ×1。",
+      "cost": { "water_ice": 2, "dry_ice": 1 },
+      "output": { "kind": "supplies", "value": { "oxygen": 1, "fuel": 1 } },
+      "once": false
+    }
+  ]
+}

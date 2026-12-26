@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "opening",
+  "title": "序章 · 断光",
+  "subtitle": "新历 398 年 · 夜城",
+  "bm": "res://assets/audio/bgm/main_bgm.ogg",
+  "scenes": [
+    {
+      "bg": "res://assets/prologue/comic/opening/01_ruins.png",
+      "lines": [
+        { "text": "新历 398 年。夜城封顶后的第三百九十七年。", "voice": "res://assets/prologue/voice/comic/opening_00.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/opening/02_city.png",
+      "lines": [
+        { "text": "太阳早已不再升起。人们靠灯活着。", "voice": "res://assets/prologue/voice/comic/opening_01.mp3", "hold": 0.28 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/opening/03_dispatch.png",
+      "lines": [
+        { "text": "灯按层分配，按名单开关。", "voice": "res://assets/prologue/voice/comic/opening_02.mp3", "hold": 0.25 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/opening/04_admin.png",
+      "lines": [
+        { "text": "上层的命令，落到下层，就成了今天的配额。", "voice": "res://assets/prologue/voice/comic/opening_03.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/opening/05_id.png",
+      "lines": [
+        { "text": "在第九层，人没有名字，只有一个编号。", "voice": "res://assets/prologue/voice/comic/opening_04.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/opening/06_ration.png",
+      "lines": [
+        { "text": "每天的口粮、每夜的照明，都写在同一张表上。", "voice": "res://assets/prologue/voice/comic/opening_05.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/opening/07_lamp.png",
+      "lines": [
+        { "text": "有人还醒着。", "voice": "res://assets/prologue/voice/comic/opening_06.mp3", "hold": 0.35 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/opening/08_dark.png",
+      "lines": [
+        { "text": "他在修一根不该漏的管子。", "voice": "res://assets/prologue/voice/comic/opening_07.mp3", "hold": 1.00 }
+      ]
+    }
+  ]
+}

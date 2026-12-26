@@ -1,0 +1,687 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""《逆熵-候鸟》语音生成器（v0.8 混编方案）。
+
+音色规矩（2026-12-24 作者要求）：
+  * 4 个“独占”音色互不重合、也不给任何普通 NPC：
+      - 417             BreezeBlue 男主·417      voc_548ttgz4v6pd
+      - 418 / 通讯器     BreezeBlue 女主·418      voc_rw3gy8k6ea72
+      - 旁白/系统/终端    BreezeBlue 夜城旁白·男声 voc_dbcqe5r7ua5a
+      - 凡恩 / 通讯器     BreezeBlue 深思先生      voc_reys5un5t4ed
+  * 普通 NPC 与 7 用“预设音色”：BreezeBlue 中文预设（专业翻译官/香农小姐）
+    加 edge-tts 中文 preset（云健/云扬/云希/云晓/云夏/晓晓），靠 rate/pitch 与
+    ffmpeg 降调区分，不再清一色旁白音色。
+  * 417/418 逐句语气：每条 417/418 台词在 TONES 里单独写语气提示（结合语境），
+    与基础人设 instruction 一起送给 BreezeBlue；不再只用一条通用提示。
+  * 动态漫旁白统一“夜城旁白·男声”（voc_dbcqe5r7ua5a）。
+口语规则：{hero}/{guide} 读成“你”；编号读中文（四一七/三一二）；去掉方括号前缀与动作括号。
+旁白/系统类保留原“夜城旁白”音色；只对动态漫文件裁首尾静音（让对白更连贯）。
+
+用法：
+  python tools/voice/generate_voice_breeze.py                 # 只补未生成/音色过期的
+  python tools/voice/generate_voice_breeze.py --force          # 全部重生成
+  python tools/voice/generate_voice_breeze.py --only dialogues comics
+  python tools/voice/generate_voice_breeze.py --ids d_p2_fann_check_3,opening_00
+  python tools/voice/generate_voice_breeze.py --dry-run
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import concurrent.futures
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+import wave
+from datetime import datetime
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8")
+
+try:
+    import edge_tts
+except Exception:  # noqa: BLE001
+    edge_tts = None
+
+KEY = os.environ.get("BREEZE_API_KEY", "")  # 公开副本不携带密钥；向作者要 key，或设置环境变量 BREEZE_API_KEY
+API = "https://api.breeze.blue/v1/text-to-speech/%s/stream?output_format=mp3"
+
+# BreezeBlue 音色（417 / 418 / 旁白 / 凡恩 独占；门房老李/老板/苗岚 用预设）
+VOICES = {
+    "hero": "voc_548ttgz4v6pd",
+    "guide": "voc_rw3gy8k6ea72",
+    "narr": "voc_dbcqe5r7ua5a",
+    "fann": "voc_reys5un5t4ed",
+    "translator": "voc_cc9mhfrqw4z2",
+    "xiangnong": "voc_b86bfwct4cjn",
+}
+VOICE_NAMES = {
+    "hero": "男主·417",
+    "guide": "女主·418",
+    "narr": "夜城旁白·男声",
+    "fann": "深思先生（凡恩独占）",
+    "translator": "专业翻译官（中文·预设）",
+    "xiangnong": "香农小姐（清冷·预设）",
+}
+BREEZE_SPEED = {
+    "hero": 0.94,
+    "guide": 0.97,
+    "narr": 0.95,
+    "fann": 0.93,
+    "translator": 0.86,
+    "xiangnong": 0.90,
+}
+BREEZE_PITCH = {
+    "hero": 0.97,
+    "guide": 0.98,
+    "narr": 0.97,
+    "fann": 0.88,
+    "translator": 0.86,
+    "xiangnong": 0.98,
+}
+
+# edge-tts 预设音色（普通 NPC / 7；不与上面 4 个独占音色重合）
+EDGE_VOICES = {
+    "seven": {
+        "voice": "zh-CN-YunxiNeural", "rate": "+5%", "pitch": "+4Hz", "post": 1.03,
+        "display": "云希·少年男声（Edge 预设）",
+        "desc": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
+    },
+    "chen": {
+        "voice": "zh-CN-YunjianNeural", "rate": "-8%", "pitch": "-14Hz", "post": 0.90,
+        "display": "云健·老年男声（Edge 预设）",
+        "desc": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
+    },
+    "toma": {
+        "voice": "zh-CN-YunyangNeural", "rate": "-4%", "pitch": "-8Hz", "post": 0.95,
+        "display": "云扬·中年男声（Edge 预设）",
+        "desc": "三十多岁的男人，压低声音，警惕、阴沉。",
+    },
+    "broker": {
+        "voice": "zh-CN-YunxiNeural", "rate": "-2%", "pitch": "-4Hz", "post": 0.93,
+        "display": "云希·成年男声（Edge 预设）",
+        "desc": "三十多岁的黑市情报商，油滑、压低声音、话里有话。",
+    },
+    "worker": {
+        "voice": "zh-CN-YunxiNeural", "rate": "+4%", "pitch": "-8Hz", "post": 0.97,
+        "display": "云希·维修工（Edge 预设）",
+        "desc": "三十多岁的维修工，随意、粗糙一点。",
+    },
+    "dockhand": {
+        "voice": "zh-CN-YunyangNeural", "rate": "-4%", "pitch": "-10Hz", "post": 0.88,
+        "display": "云扬·老船工（Edge 预设）",
+        "desc": "五十岁上下的船工，声音沙哑、慢。",
+    },
+    "thug": {
+        "voice": "zh-CN-YunjianNeural", "rate": "+6%", "pitch": "-4Hz", "post": 0.84,
+        "display": "云健·粗野男声（Edge 预设）",
+        "desc": "三十多岁的黑市地头蛇，粗鲁、不耐烦、带点嘲讽。",
+    },
+    "ines": {
+        "voice": "zh-CN-XiaoxiaoNeural", "rate": "-6%", "pitch": "-12Hz", "post": 0.92,
+        "display": "晓晓·中年女声（Edge 预设）",
+        "desc": "五十岁上下的厨娘，声音压低、粗一点，不耐烦但有点暖。",
+    },
+    "child": {
+        "voice": "zh-CN-YunxiaNeural", "rate": "+0%", "pitch": "+0Hz", "post": 1.08,
+        "display": "云夏·童声（Edge 预设）",
+        "desc": "十岁上下的小孩，声音细、怯，短句。",
+    },
+    "gardener": {
+        "voice": "zh-CN-YunyangNeural", "rate": "-22%", "pitch": "-22Hz", "post": 0.80,
+        "display": "云扬·旧主机（慢·平·Edge 预设）",
+        "desc": "老式环境控制主机的合成语音：声音很慢、很平，像放了很久的唱片，没有情绪起伏，不要播音腔。",
+    },
+}
+
+# 角色 -> (引擎, 音色 key)
+SPEAKER_ROUTE = {
+    "417": ("breeze", "hero"), "7": ("edge", "seven"),
+    "418": ("breeze", "guide"), "418（通讯器）": ("breeze", "guide"),
+    "凡恩": ("breeze", "fann"), "凡恩（通讯器）": ("breeze", "fann"),
+    "旁白": ("breeze", "narr"), "系统": ("breeze", "narr"), "逆熵核心": ("breeze", "narr"),
+    "旧终端": ("breeze", "narr"), "废弃终端": ("breeze", "narr"), "空船日志": ("breeze", "narr"),
+    "喇叭": ("breeze", "narr"),
+    "门房老李": ("breeze", "translator"), "老板": ("breeze", "translator"),
+    "苗岚": ("breeze", "xiangnong"),
+    "老陈": ("edge", "chen"), "托马": ("edge", "toma"), "情报商": ("edge", "broker"),
+    "维修工": ("edge", "worker"), "船工": ("edge", "dockhand"), "地头蛇": ("edge", "thug"),
+    "伊内斯": ("edge", "ines"), "孩子": ("edge", "child"),
+    "园丁": ("edge", "gardener"),
+}
+
+BREEZE_INSTRUCTIONS = {
+    "417": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。"
+           "语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
+    "418": "十七岁少女，冷静、专注、可靠。语速平稳，带一点疲惫。"
+           "不要甜，不要卖萌，不要播音腔，不要刻意压低做作。",
+    "418（通讯器）": "十七岁少女，通过通讯器说话，冷静、简短、可靠；声音带一点电流感，不要甜，不要喊。",
+    "凡恩": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。"
+            "不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+    "凡恩（通讯器）": "四十岁上下的男人，通过通讯器说话，声音低沉、冷淡、有压迫感，带一点电流感；不要激昂。",
+    "系统": "冷静、克制的系统播报，语速平稳，像深夜回忆往事，不要播音腔，不要激昂。",
+    "逆熵核心": "冷静、克制的系统播报，语速平稳，带一点机械感，不要播音腔。",
+    "旧终端": "老旧的终端录音，机械、断续，带一点电流感。",
+    "废弃终端": "老旧的终端录音，机械、断续，带一点电流感。",
+    "空船日志": "老旧的终端录音，机械、断续，带一点电流感。",
+    "喇叭": "老旧的广播喇叭，机械、断续，带一点电流感。",
+    "门房老李": "六十岁上下的门房，声音沙哑、慢，见惯事，带点疲惫。",
+    "老板": "四十多岁的黑市老板，压低声音，精明、不耐烦。",
+    "苗岚": "三十多岁的女医生，冷静、疲惫、干脆，不拖泥带水。",
+}
+DEFAULT_BREEZE_INSTRUCTION = "沉稳、克制的男声旁白，像深夜回忆往事。语速中等偏慢，停顿自然，不要拖长音，不要播音腔，不要激昂。"
+
+# 417 / 418 逐句语气（在基础人设之上叠加；由文本语境逐句写，不靠一条通用提示）。
+TONES = {
+    # ---- 417 ----
+    "d_p1_leak_1_0": "边干活边低声汇报，平静、专注，像自言自语，句号处轻停。",
+    "d_p1_leak_2_0": "前半句专注紧固，破折号后转为发现异常的警惕，声音压低，最后半句放慢。",
+    "d_p1_leak_3_0": "先松一口气，随后注意到分线箱在震动，末句压低、带疑虑。",
+    "d_p1_tool_cache_0": "随口一说，轻描淡写，不兴奋。",
+    "d_p2_fann_check_3": "先报名字，再顿一下收住；声音不高但倔，带戒备，不要吼。",
+    "d_p3_bridge_meet_2": "意外见到对方，惊讶但压着，短促疑问。",
+    "d_p3_bridge_meet_6": "短促否认，声音更低更硬，像把话咬断；不要喊。",
+    "d_p3_bridge_meet_9": "迟疑、发虚，像问自己，最后微微放慢。",
+    "d_p3_sky_observation_1": "仰头看天，很轻的两个字，带一点惊叹。",
+    "d_p3_sky_observation_3": "警觉起来，压低声音发问。",
+    "d_p4_supplies_0": "边清点边报数，务实、利落，按顿号停顿。",
+    "d_p5_k7_inspect_1": "简短一问，带期待又克制。",
+    "d_p5_upgrade_0": "说明性的口吻，平静，略微好奇。",
+    "d_p6_fann_showdown_2": "面对凡恩，警惕、克制，声音压着不示弱。",
+    "d_p6_fann_showdown_5": "逼问，声音冷下去，重音落在“替谁做事”。",
+    "d_p6_fann_showdown_7": "短促、压低，追问，带最后一点硬气。",
+    "d_p6_takeoff_1": "疲惫地应一声，很轻，像还在消化刚才的事。",
+    "d_b1_child_1": "对孩子说话，放软一点，好奇，低声。",
+    "d_b1_child_3": "追问，警惕，压低。",
+    "d_b1_radio_1": "迟疑地重复这个词，声音轻，带不确定。",
+    "d_c1_meteor_0": "盯着天空低声自语，带不安，句间停顿。",
+    "d_c1_meteor_2": "随口追问，轻微疑惑。",
+    "d_c1_worker_1": "平常搭话，好奇，不用力。",
+    "d_d1_broker_1": "半信半疑，像听到一个荒唐的说法。",
+    "d_d1_broker_3": "追问，压低，警惕。",
+    "d_d1_terminal_2": "被屏幕上的东西惊到，声音发轻、发疑。",
+    "d_e1_dockhand_1": "没听清，追问，稍急。",
+    "b01": "开战前快速判断，压低但坚定；“418 就过不来”半句急一点。",
+    "b02": "冷静判断，干脆，不拖。",
+    "b03": "紧张但压着，提醒；“就在它身后”稍快。",
+    "b04": "沉住气的战前动员，节奏稳；“撑住”加重，最后“点火”带信念。",
+    "battle_end_safe": "先轻轻叹一口气，再低声说，疲惫、脱力；不要欢快。",
+    "417_0": "自嘲、疲惫、声音低，像随口说给工具听。",
+    "417_1": "安慰别人，稳、慢，带一点可靠。",
+    "417_2": "认真、压低声，带一点决绝；不要喊。",
+    "mars_09": "低头看义体，迟疑、压低，像也没弄明白。",
+    "mars_14": "闷声嘴硬，短，带点心虚。",
+    "mars_16": "先顿一下再回嘴，嘴硬但更没底气。",
+    # ---- 418 ----
+    "d_p2_after_b01_2": "通讯器里传来的短句，急切但控制，别喊。",
+    "d_retry_generic_1": "通讯器里传来的短句，短促、压着急。",
+    "d_p3_bridge_meet_0": "短促一声提醒，声音扬起来但没有尖叫。",
+    "d_p3_bridge_meet_3": "前半句平静叙述，破折号后转成认真发问，放慢。",
+    "d_p3_bridge_meet_4": "先报自己的名字，再认真地说出后半句；语气克制、不煽情。",
+    "d_p3_bridge_meet_5": "发现盒子时的意外，压低声音，边说边想。",
+    "d_p3_bridge_meet_7": "认真、克制地讲事实，语速平稳；提到“管线爆炸”稍沉。",
+    "d_p3_bridge_meet_8": "像念记录，平静，字字清楚。",
+    "d_p3_bridge_meet_10": "三个字，平静但笃定，稍作停顿。",
+    "d_p3_sky_observation_0": "提醒对方抬头，轻，短。",
+    "d_p3_sky_observation_2": "解释，平静，带一点不解。",
+    "d_p3_sky_observation_4": "轻声说出判断，带不确定，不要吓人。",
+    "d_p3_clue_tutorial_0": "讲解操作，清楚、耐心但不啰嗦；Tab 不读成英文重音，顺口即可。",
+    "d_p4_ambush_1": "战斗教学，提醒，干脆，节奏快一点。",
+    "d_p5_k7_inspect_0": "边看船边说，平静带一点希望。",
+    "d_p5_k7_inspect_2": "简短、肯定，干脆。",
+    "d_p5_after_b03_0": "说明路线，清楚、稳妥；长句中间换气，不赶。",
+    "d_p6_pre_supply_0": "清点物资，利落，简短。",
+    "d_p6_pre_supply_1": "认真交代战术，语速平稳；“撑过八回合”加重。",
+    "d_p6_takeoff_0": "意外地轻，带一点不敢相信。",
+    "d_p6_takeoff_2": "转述父亲的话，放轻、放慢，带一点温度但不要甜。",
+    "d_c1_meteor_1": "观察后判断，平静。",
+    "d_c1_meteor_3": "提醒，压低；“别抬头太久”稍快。",
+    "418_0": "关心但嘴硬，平静，不要甜。",
+    "418_1": "干脆、低声、可靠。",
+    "418_2": "柔和一点，稳，不甜。",
+    "mars_05": "冷静陈述事实，干脆，语速平稳。",
+    "mars_21": "冷静指导，短句利落；先解释，再三下短命令。",
+    # ---- 第一章 S1 乌托邦平原 ----
+    "d_m1_start_1": "刚踩上沙地，脚下一轻，压低声音，意外但克制。",
+    "d_m1_start_2": "冷静解释低重力，语速平稳；“沙下面有冰，也有空的”稍放慢。",
+    "d_m1_gear_1": "看着陷进沙里的起落架，疲惫、皱眉，陈述。",
+    "d_m1_gear_ok_0": "松了口气，但仍带点警惕；“但能看见”稍轻。",
+    "d_m1_gear_ok_2": "被老陈呛了一句，有点不服又心虚，压低嘟囔。",
+    "d_m1_intake_1": "蹲在进气口前，烦躁但克制。",
+    "d_m1_intake_ok_0": "被沙喷了一脸，先愣一下再无奈地自嘲。",
+    "d_m1_ice_1": "发现冰层，轻微意外，短句。",
+    "d_m1_ice_ok_0": "看着冰化开，专注、带一点希望。",
+    "d_m1_ice_ok_1": "提醒，平静、干脆。",
+    "d_m1_ice_ok_2": "被戳穿，嘴硬，压低嘟囔。",
+    "d_m1_antenna_1": "听到 7 的话，疑惑，低声追问。",
+    "d_m1_sweeper_1": "突然警觉，急促提醒，但别喊破音。",
+    "d_m1_after_battle_1": "严肃、平静地转述 7 的信号，“在等我们”放慢。",
+    "d_m1_after_battle_2": "安静下来，像给自己定了个目标，轻声、坚定。",
+    "d_m1_s1_end_1": "轻声重复自己的话，疲惫但坚定。",
+    "tut_p1_move_0": "讲解操作，平静、清楚、稍慢；不要在字母上加重音，顺口带过。",
+    "tut_p1_move_1": "引导式提问，轻一点；E 不读成重音。",
+    "tut_p1_clue_0": "讲解操作，清楚、耐心但不啰嗦；Tab 顺口带过。",
+    "tut_p1_clue_1": "讲解界面，平稳、清楚。",
+    "tut_p1_clue_2": "交代下一步，清楚、稳妥，句间稍停。",
+    "tut_clue_synth_0": "一步步引导，语速稳、咬字清楚，不要赶。",
+    "tut_clue_synth_1": "短句，清楚。",
+    "tut_clue_synth_2": "短句，清楚。",
+    "tut_clue_synth_3": "轻快一点，但仍然克制。",
+    "tut_battle_0": "战斗教学，冷静、清楚；先压住节奏，后半句稍快。",
+    "tut_battle_1": "讲解，平稳、明确；最后半句放慢一点。",
+    "tut_battle_2": "讲解操作，清楚、不催。",
+    "tut_battle_3": "讲解操作，节奏平稳；分号后稍停。",
+    "tut_battle_4": "提醒，清楚；最后一句稍微压低。",
+}
+
+# 语音文本与字幕文本不同的特例（字幕保留名字占位；配音读顺口的版本）。
+TTS_OVERRIDES = {
+    "d_p3_bridge_meet_4": "那以后别叫编号了。",
+    "d_p2_fann_check_3": "这是我的名字，编号 四一七。",
+}
+
+SRC_RATE = 24000
+FFMPEG = os.environ.get("FFMPEG", "ffmpeg")
+
+
+def clean_text(s: str) -> str:
+    """把文本转成适合 TTS 的口语。"""
+    s = s.replace("{hero}", "你").replace("{guide}", "你")
+    out, depth = [], 0
+    for ch in s:
+        if ch in "（(":
+            depth += 1
+            continue
+        if ch in "）)":
+            depth = max(0, depth - 1)
+            continue
+        if depth == 0:
+            out.append(ch)
+    s = "".join(out)
+    s = s.replace("【逆熵核心】", "").replace("【系统】", "")
+    s = s.replace("「", "").replace("」", "").replace("『", "").replace("』", "")
+    s = s.replace("“", "").replace("”", "").replace("‘", "").replace("’", "")
+    s = s.replace("——", "，").replace("……", "，").replace("…", "，").replace("—", "，")
+    s = s.replace("384 年", "三百八十四年").replace("384年", "三百八十四年")
+    s = s.replace("397 年", "三百九十七年").replace("397年", "三百九十七年")
+    s = s.replace("398 年", "三百九十八年").replace("398年", "三百九十八年")
+    s = s.replace("47 号", "四十七号").replace("47号", "四十七号")
+    s = s.replace("12℃", "十二摄氏度").replace("12 ℃", "十二摄氏度").replace("℃", "摄氏度")
+    s = s.replace("L1", "L一")
+    s = s.replace("×1.5", "一点五倍").replace("×0.5", "零点五倍").replace("×2", "两倍")
+    s = s.replace("+30%", "加百分之三十").replace("+2", "加二").replace("+4", "加四")
+    s = s.replace("1~4", "一到四")
+    s = s.replace("1 熵", "一熵").replace("6 费", "六费")
+    s = s.replace("K-7", "K七").replace("K 系", "K系")
+    s = s.replace("「7」", "七")
+    s = s.replace("417", "四一七").replace("418", "四一八").replace("312", "三一二")
+    s = s.replace("\r\n", "，").replace("\n", "，").replace("\r", "，")
+    s = re.sub(r"(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])", "", s)
+    s = re.sub(r"\s+", " ", s)
+    for _ in range(4):
+        s = s.replace("。，", "。").replace("，。", "。").replace("，，", "，").replace("；，", "；")
+    s = s.replace("，！", "！").replace("，？", "？")
+    return s.strip().strip("，")
+
+
+def route_for(who: str) -> tuple[str, str]:
+    return SPEAKER_ROUTE.get(who, ("breeze", "narr"))
+
+
+def tone_for(job_id: str) -> str:
+    return TONES.get(job_id, "")
+
+
+def breeze_instruction_for(who: str, job_id: str) -> str:
+    base = BREEZE_INSTRUCTIONS.get(who, DEFAULT_BREEZE_INSTRUCTION)
+    tone = tone_for(job_id)
+    if tone:
+        return base + " 【这一句的语气】" + tone
+    return base
+
+
+def split_chunks(text: str, max_len: int = 38) -> list[str]:
+    """长句按句号/问号/感叹号/分号拆；单句还长就按逗号拆。"""
+    parts = re.split(r"(?<=[。！？；])", text)
+    chunks, cur = [], ""
+    for p in parts:
+        if len(cur) + len(p) <= max_len:
+            cur += p
+        else:
+            if cur:
+                chunks.append(cur)
+            if len(p) > max_len:
+                subs = re.split(r"(?<=[，、])", p)
+                cur2 = ""
+                for sp in subs:
+                    if len(cur2) + len(sp) <= max_len:
+                        cur2 += sp
+                    else:
+                        if cur2:
+                            chunks.append(cur2)
+                        cur2 = sp
+                cur = cur2
+            else:
+                cur = p
+    if cur:
+        chunks.append(cur)
+    return [c for c in chunks if c.strip()]
+
+
+def breeze_chunk(text: str, voice_id: str, instruction: str, speed: float, out_mp3: Path, retries: int = 3) -> bool:
+    body = {
+        "text": text,
+        "language_code": "zh",
+        "instructions": instruction,
+        "voice_settings": {"speed": speed, "volume": 1.0},
+    }
+    raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(
+        API % voice_id, data=raw,
+        headers={"xi-api-key": KEY, "content-type": "application/json"}, method="POST",
+    )
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = resp.read()
+            if len(data) >= 500:
+                out_mp3.write_bytes(data)
+                return True
+            print("  Breeze TTS too small:", len(data), text[:24])
+        except urllib.error.HTTPError as exc:
+            print("  Breeze HTTP", exc.code, text[:24])
+        except Exception as exc:  # noqa: BLE001
+            print("  Breeze error:", type(exc).__name__, str(exc)[:70], text[:24])
+        time.sleep(3 + attempt * 4)
+    return False
+
+
+def edge_chunk(text: str, spec: dict, out_mp3: Path, retries: int = 3) -> bool:
+    if edge_tts is None:
+        print("  edge_tts not installed")
+        return False
+    for attempt in range(retries):
+        try:
+            comm = edge_tts.Communicate(text, spec["voice"], rate=spec["rate"], pitch=spec["pitch"])
+            asyncio.run(comm.save(str(out_mp3)))
+            if out_mp3.exists() and out_mp3.stat().st_size >= 500:
+                return True
+            print("  Edge TTS too small:", text[:24])
+        except Exception as exc:  # noqa: BLE001
+            print("  Edge error:", type(exc).__name__, str(exc)[:70], text[:24])
+        time.sleep(3 + attempt * 3)
+    return False
+
+
+def ffmpeg_run(args: list[str]) -> bool:
+    r = subprocess.run([FFMPEG, *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        print("  ffmpeg failed:", " ".join(r.args[-6:]), r.stderr.strip()[:200])
+        return False
+    return True
+
+
+def postprocess(src_mp3: Path, dst_mp3: Path, pitch_factor: float, trim: bool = False) -> bool:
+    """降调（保留语速）+ 高通/齿音衰减/轻压缩/响度归一，输出 24k mono mp3。"""
+    f = pitch_factor
+    af = (
+        "aresample=%d," % SRC_RATE
+        + "asetrate=%d*%.4f,aresample=%d,atempo=%.6f," % (SRC_RATE, f, SRC_RATE, 1.0 / f)
+    )
+    if trim:
+        af += (
+            "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-40dB,"
+            "areverse,silenceremove=start_periods=1:start_silence=0.04:start_threshold=-40dB,areverse,"
+        )
+    af += (
+        "highpass=f=70,equalizer=f=4800:t=q:w=0.8:g=-2,"
+        "acompressor=threshold=-18dB:ratio=2.5:attack=10:release=220,"
+        "loudnorm=I=-16:TP=-1.5:LRA=11"
+    )
+    return ffmpeg_run([
+        "-y", "-i", str(src_mp3), "-af", af, "-ar", "24000", "-ac", "1",
+        "-codec:a", "libmp3lame", "-b:a", "128k", str(dst_mp3), "-loglevel", "error",
+    ])
+
+
+def synth_full(text: str, synth_chunk, pitch_factor: float, dst: Path, trim: bool = False) -> bool:
+    """长句按标点拆段合成后拼成一个 mp3；单句直接合成。"""
+    chunks = split_chunks(text)
+    with tempfile.TemporaryDirectory() as td:
+        td_path = Path(td)
+        parts_wav: list[Path] = []
+        for k, ch in enumerate(chunks):
+            part_mp3 = td_path / ("part%d.mp3" % k)
+            part_wav = td_path / ("part%d.wav" % k)
+            if not synth_chunk(ch, part_mp3):
+                return False
+            if not ffmpeg_run(["-y", "-i", str(part_mp3), "-ar", str(SRC_RATE), "-ac", "1",
+                               "-c:a", "pcm_s16le", str(part_wav), "-loglevel", "error"]):
+                return False
+            parts_wav.append(part_wav)
+        joined = td_path / "joined.wav"
+        with wave.open(str(joined), "wb") as out:
+            for i, p in enumerate(parts_wav):
+                with wave.open(str(p), "rb") as w:
+                    if i == 0:
+                        out.setparams(w.getparams())
+                    out.writeframes(w.readframes(w.getnframes()))
+        joined_mp3 = td_path / "joined.mp3"
+        if not ffmpeg_run(["-y", "-i", str(joined), "-codec:a", "libmp3lame", "-b:a", "128k",
+                           str(joined_mp3), "-loglevel", "error"]):
+            return False
+        return postprocess(joined_mp3, dst, pitch_factor, trim)
+
+
+def mp3_duration(path: Path) -> float:
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                            "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
+                           capture_output=True, text=True, timeout=20)
+        return float(r.stdout.strip().splitlines()[0])
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
+def project_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+
+def load_manifest(root: Path) -> dict:
+    return json.loads((root / "data/prologue/voice_manifest.json").read_text(encoding="utf-8"))
+
+
+def res_to_path(root: Path, res: str) -> Path:
+    return root / res.replace("res://", "")
+
+
+def jobs_from_manifest(manifest: dict) -> list[dict]:
+    jobs: list[dict] = []
+    for section, kind, default_speaker in (
+        ("dialogues", "dialogue", ""), ("comics", "comic", "旁白"),
+        ("battle", "battle", "417"), ("banks", "bank", ""),
+    ):
+        for e in manifest.get(section, []):
+            jobs.append({
+                "section": section, "id": e["id"],
+                "speaker": e.get("speaker", default_speaker),
+                "text": e.get("text", ""), "path": e.get("path", ""), "kind": kind,
+                "provider": e.get("provider", ""),
+            })
+    return jobs
+
+
+def desired_meta(who: str, job_id: str, text: str) -> dict:
+    engine, key = route_for(who)
+    if engine == "breeze":
+        instr = breeze_instruction_for(who, job_id)
+        return {
+            "engine": "breeze", "provider": "breeze", "voice": VOICE_NAMES[key],
+            "breeze_voice_id": VOICES[key], "breeze_instructions": instr,
+            "tone": tone_for(job_id), "pitch_factor": BREEZE_PITCH.get(key, 0.97),
+        }
+    spec = EDGE_VOICES[key]
+    return {
+        "engine": "edge", "provider": "edge",
+        "voice": spec["display"], "edge_voice": spec["voice"],
+        "edge_rate": spec["rate"], "edge_pitch": spec["pitch"],
+        "pitch_factor": spec["post"], "tone": tone_for(job_id),
+        "edge_instructions": spec["desc"],
+    }
+
+
+def entry_matches_job(e: dict, meta: dict, text: str) -> bool:
+    if str(e.get("provider", "")) != meta["provider"]:
+        return False
+    if str(e.get("text", "")) != text:
+        return False
+    for k in ("voice", "pitch_factor", "breeze_voice_id", "breeze_instructions",
+              "edge_voice", "edge_rate", "edge_pitch", "tone", "edge_instructions"):
+        if k in meta and e.get(k) != meta[k]:
+            return False
+    return True
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="序章语音生成器（BreezeBlue 主角 + 预设 NPC 混编）")
+    ap.add_argument("--force", action="store_true", help="全部重生成")
+    ap.add_argument("--only", nargs="*", default=None, help="只处理 dialogues / comics / battle / banks")
+    ap.add_argument("--ids", default="", help="只处理指定 id（逗号分隔）")
+    ap.add_argument("--workers", type=int, default=3, help="并发合成数（默认 3）")
+    ap.add_argument("--dry-run", action="store_true", help="只打印任务，不合成")
+    args = ap.parse_args()
+
+    root = project_root()
+    manifest = load_manifest(root)
+    jobs = jobs_from_manifest(manifest)
+    only = set(args.only) if args.only else None
+    ids = {x.strip() for x in args.ids.split(",") if x.strip()}
+    if only:
+        jobs = [j for j in jobs if j["section"] in only]
+    if ids:
+        jobs = [j for j in jobs if j["id"] in ids]
+
+    entries: dict[str, dict] = {}
+    for section in ("dialogues", "comics", "battle", "banks"):
+        for e in manifest.get(section, []):
+            entries[e["id"]] = e
+
+    print("工程:", root)
+    print("任务:", len(jobs))
+    if args.dry_run:
+        for j in jobs[:25]:
+            engine, key = route_for(j["speaker"])
+            name = VOICE_NAMES[key] if engine == "breeze" else EDGE_VOICES[key]["display"]
+            t = TTS_OVERRIDES.get(j["id"], j["text"])
+            print(" ", j["section"], j["id"], "|", j["speaker"], "|", engine, "|", name, "|", clean_text(t)[:40])
+        return 0
+
+    generated = skipped = failed = 0
+    t0 = time.time()
+    pending: list[dict] = []
+    for j in jobs:
+        dst = res_to_path(root, j["path"])
+        meta = desired_meta(j["speaker"], j["id"], j["text"])
+        e = entries.get(j["id"], {})
+        if (not args.force and dst.exists() and dst.stat().st_size > 500
+                and entry_matches_job(e, meta, j["text"])):
+            skipped += 1
+            continue
+        text = clean_text(TTS_OVERRIDES.get(j["id"], j["text"]))
+        if not text:
+            skipped += 1
+            continue
+        pending.append(j)
+    print("待合成:", len(pending), "跳过:", skipped, "并发:", args.workers)
+
+    def run_job(j: dict) -> tuple[dict, bool]:
+        dst = res_to_path(root, j["path"])
+        who = j["speaker"]
+        engine, key = route_for(who)
+        text = clean_text(TTS_OVERRIDES.get(j["id"], j["text"]))
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        trim = (j["kind"] == "comic")
+        if engine == "breeze":
+            instr = breeze_instruction_for(who, j["id"])
+            print("GEN", j["id"], "|", who, "| BREEZE", key, "|", text[:30], flush=True)
+            ok = synth_full(
+                text,
+                lambda ch, out: breeze_chunk(ch, VOICES[key], instr, BREEZE_SPEED.get(key, 0.95), out),
+                BREEZE_PITCH.get(key, 0.97), dst, trim,
+            )
+        else:
+            spec = EDGE_VOICES[key]
+            print("GEN", j["id"], "|", who, "| EDGE", spec["voice"], "|", text[:30], flush=True)
+            ok = synth_full(
+                text,
+                lambda ch, out: edge_chunk(ch, spec, out),
+                spec["post"], dst, trim,
+            )
+        return j, ok
+
+    if pending:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as ex:
+            futures = [ex.submit(run_job, j) for j in pending]
+            for fut in concurrent.futures.as_completed(futures):
+                j, ok = fut.result()
+                e = entries.get(j["id"])
+                if ok and e is not None:
+                    meta = desired_meta(j["speaker"], j["id"], j["text"])
+                    for k in ("breeze_voice_id", "breeze_instructions", "edge_voice",
+                              "edge_rate", "edge_pitch", "edge_instructions"):
+                        e.pop(k, None)
+                    for k, v in meta.items():
+                        if k != "engine":
+                            e[k] = v
+                    e["duration_s"] = round(mp3_duration(res_to_path(root, j["path"])), 2)
+                    generated += 1
+                    print("OK", j["id"], e["duration_s"], "s", flush=True)
+                else:
+                    failed += 1
+                    print("FAIL", j["id"], flush=True)
+
+    manifest["engine"] = "breeze-blue + edge-tts presets (hybrid)"
+    manifest["engine_note"] = (
+        "v0.8 混编方案：417=voc_548ttgz4v6pd；418=voc_rw3gy8k6ea72；旁白/系统=voc_dbcqe5r7ua5a；"
+        "凡恩=voc_reys5un5t4ed（独占）；普通 NPC 用 BreezeBlue 中文预设（翻译官/香农小姐）与 "
+        "edge-tts 中文预设（云健/云扬/云希/晓晓/云夏），详见 speakers 与 tools/voice/generate_voice_breeze.py。"
+    )
+    manifest["tones_note"] = "417/418 的逐句语气提示见 tools/voice/generate_voice_breeze.py 的 TONES 字典；每条生成的 manifest 条目带有 tone 字段。"
+    manifest["voice_rules_note"] = "独占音色（417、418、旁白、凡恩）不得与任何普通 NPC 重合。"
+    manifest["generated_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
+    # 语音总表，方便核对独占关系
+    speakers = {}
+    for e in manifest["dialogues"] + manifest["battle"] + manifest["banks"] + manifest["comics"]:
+        sp = str(e.get("speaker", "旁白"))
+        speakers.setdefault(sp, set()).add(str(e.get("voice", "")))
+    manifest["speakers"] = {k: sorted(v) for k, v in sorted(speakers.items())}
+    manifest["counts"] = {
+        "dialogues": len(manifest["dialogues"]),
+        "comics": len(manifest["comics"]),
+        "battle": len(manifest["battle"]),
+        "banks": len(manifest["banks"]),
+    }
+    manifest["counts"]["total"] = sum(manifest["counts"].values())
+    (root / "data/prologue/voice_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    report = {
+        "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "engine": manifest["engine"],
+        "generated": generated, "skipped": skipped, "failed": failed,
+        "elapsed_seconds": round(time.time() - t0, 1),
+    }
+    (root / "tools/voice/voice_breeze_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("DONE", report)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

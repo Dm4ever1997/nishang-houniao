@@ -1,0 +1,1682 @@
+{
+  "version": 1,
+  "areas": [
+    {
+      "id": "p1_pipe",
+      "code": "P1",
+      "floor": "9F",
+      "short_name": "管廊",
+      "name": "第九层 · 管廊",
+      "subtitle": "断光",
+      "scene": "res://src/prologue/scenes/areas/p1_pipe.tscn",
+      "background": "res://assets/prologue/map/p1_pipe/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          180,
+          855
+        ],
+        "from_p2": [
+          1625,
+          555
+        ]
+      },
+      "next": [
+        "p2_homes"
+      ],
+      "can_return": false,
+      "can_return_from": [
+        "p2_homes"
+      ],
+      "bgm": "",
+      "ambient": "pipe_drip",
+      "exits": [
+        {
+          "id": "P1-06",
+          "target_area": "p2_homes",
+          "target_spawn": "from_p1",
+          "position": [
+            1765,
+            545
+          ],
+          "requires_flag": "p1_box_opened",
+          "unlock_hint": "需修补 3 处漏点并开启 312 号分线箱",
+          "label": "前往：聚居区 (9F)",
+          "direction": "right",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "P1-01",
+          "type": "spawn_tutorial",
+          "label": "工作平台",
+          "position": [
+            180,
+            855
+          ],
+          "trigger": "auto",
+          "dialogue_id": "d_p1_start"
+        },
+        {
+          "id": "P1-02",
+          "type": "leak",
+          "label": "漏点 1",
+          "position": [
+            465,
+            865
+          ],
+          "trigger": "interact",
+          "leak_index": 1,
+          "dialogue_id": "d_p1_leak_1"
+        },
+        {
+          "id": "P1-03",
+          "type": "leak",
+          "label": "漏点 2",
+          "position": [
+            785,
+            865
+          ],
+          "trigger": "interact",
+          "leak_index": 2,
+          "dialogue_id": "d_p1_leak_2"
+        },
+        {
+          "id": "P1-04",
+          "type": "leak",
+          "label": "漏点 3",
+          "position": [
+            1070,
+            505
+          ],
+          "trigger": "interact",
+          "leak_index": 3,
+          "requires_leaks": 2,
+          "dialogue_id": "d_p1_leak_3"
+        },
+        {
+          "id": "P1-05",
+          "type": "story_box",
+          "label": "封死的分线箱",
+          "position": [
+            1490,
+            560
+          ],
+          "trigger": "interact",
+          "requires_leaks": 3,
+          "dialogue_id": "d_p1_box_312",
+          "give_clues": [
+            "C01",
+            "C02",
+            "C03"
+          ],
+          "sets_flag": "p1_box_opened"
+        },
+        {
+          "id": "P1-06",
+          "type": "exit",
+          "label": "检修门（前往聚居区）",
+          "position": [
+            1765,
+            545
+          ],
+          "trigger": "interact",
+          "requires_flag": "p1_box_opened",
+          "transition_to": "p2_homes"
+        },
+        {
+          "id": "P1-07",
+          "type": "optional_cache",
+          "label": "遗落工具柜",
+          "position": [
+            1155,
+            965
+          ],
+          "trigger": "interact",
+          "reward_key": "P1_TOOL_CACHE",
+          "reward_shards": 10,
+          "dialogue_id": "d_p1_tool_cache"
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
+    },
+    {
+      "id": "p2_homes",
+      "code": "P2",
+      "floor": "9F",
+      "short_name": "聚居区",
+      "name": "第九层 · 聚居区",
+      "subtitle": "核对",
+      "scene": "res://src/prologue/scenes/areas/p2_homes.tscn",
+      "background": "res://assets/prologue/map/p2_homes/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          215,
+          875
+        ],
+        "from_p1": [
+          215,
+          875
+        ],
+        "from_p3": [
+          1665,
+          375
+        ],
+        "retry_b01": [
+          1240,
+          740
+        ]
+      },
+      "next": [
+        "p3_bridge"
+      ],
+      "can_return": true,
+      "can_return_from": [
+        "p3_bridge"
+      ],
+      "return_target": "p1_pipe",
+      "bgm": "",
+      "ambient": "homes_hum",
+      "exits": [
+        {
+          "id": "P2-01",
+          "target_area": "p1_pipe",
+          "target_spawn": "from_p2",
+          "position": [
+            80,
+            875
+          ],
+          "requires_flag": "p1_box_opened",
+          "unlock_hint": "需开启管廊检修门",
+          "label": "返回：管廊 (9F)",
+          "direction": "left",
+          "one_way": false,
+          "confirm_no_return": false
+        },
+        {
+          "id": "P2-05",
+          "target_area": "p3_bridge",
+          "target_spawn": "from_p2",
+          "position": [
+            1665,
+            245
+          ],
+          "requires_flag": "p2_battle1_won",
+          "unlock_hint": "需突破东口凡恩核对组",
+          "label": "前往：断桥 (9F)",
+          "direction": "up",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "P2-01",
+          "type": "exit",
+          "label": "窄巷检修门（返回管廊）",
+          "position": [
+            80,
+            875
+          ],
+          "trigger": "interact",
+          "requires_flag": "p1_box_opened",
+          "transition_to": "p1_pipe"
+        },
+        {
+          "id": "P2-02",
+          "type": "npc",
+          "label": "门房老李",
+          "position": [
+            760,
+            825
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_p2_old_li",
+          "sets_flag": "npc_li_talked"
+        },
+        {
+          "id": "P2-03",
+          "type": "event_anchor",
+          "label": "侧巷偶遇点",
+          "position": [
+            545,
+            550
+          ],
+          "trigger": "proximity",
+          "anchor_id": "B1"
+        },
+        {
+          "id": "P2-04",
+          "type": "story_battle",
+          "label": "凡恩封锁点",
+          "position": [
+            1385,
+            650
+          ],
+          "trigger": "proximity",
+          "dialogue_id": "d_p2_fann_check",
+          "battle_id": "B01",
+          "post_battle_dialogue_id": "d_p2_after_b01"
+        },
+        {
+          "id": "P2-05",
+          "type": "exit",
+          "label": "东侧通道（前往断桥）",
+          "position": [
+            1665,
+            245
+          ],
+          "trigger": "interact",
+          "requires_flag": "p2_battle1_won",
+          "transition_to": "p3_bridge"
+        },
+        {
+          "id": "P2-06",
+          "type": "clue_object",
+          "label": "配额公示屏",
+          "position": [
+            1075,
+            800
+          ],
+          "trigger": "interact",
+          "clue_id": "C05",
+          "dialogue_id": "d_p2_quota_board"
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": [
+        "B1"
+      ]
+    },
+    {
+      "id": "p3_bridge",
+      "code": "P3",
+      "floor": "9F",
+      "short_name": "断桥",
+      "name": "第九层 · 断桥",
+      "subtitle": "会合",
+      "scene": "res://src/prologue/scenes/areas/p3_bridge.tscn",
+      "background": "res://assets/prologue/map/p3_bridge/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          215,
+          845
+        ],
+        "from_p2": [
+          215,
+          845
+        ],
+        "after_bridge": [
+          1175,
+          600
+        ],
+        "from_p4": [
+          1650,
+          365
+        ]
+      },
+      "next": [
+        "p4_market"
+      ],
+      "can_return": true,
+      "can_return_from": [
+        "p4_market"
+      ],
+      "return_target": "p2_homes",
+      "bgm": "",
+      "ambient": "bridge_wind",
+      "exits": [
+        {
+          "id": "P3-01",
+          "target_area": "p2_homes",
+          "target_spawn": "from_p3",
+          "position": [
+            175,
+            965
+          ],
+          "requires_flag": "p2_battle1_won",
+          "unlock_hint": "需从聚居区东口打通通路",
+          "label": "返回：聚居区 (9F)",
+          "direction": "down",
+          "one_way": false,
+          "confirm_no_return": false
+        },
+        {
+          "id": "P3-06",
+          "target_area": "p4_market",
+          "target_spawn": "from_p3",
+          "position": [
+            1735,
+            245
+          ],
+          "requires_flag": "p3_bridge_crossed",
+          "unlock_hint": "需在断桥与 418 会合并渡过断口",
+          "label": "升降机 → 8F 黑市仓",
+          "direction": "up",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "P3-01",
+          "type": "exit",
+          "label": "西侧坡道（返回聚居区）",
+          "position": [
+            175,
+            965
+          ],
+          "trigger": "interact",
+          "requires_flag": "p2_battle1_won",
+          "transition_to": "p2_homes"
+        },
+        {
+          "id": "P3-02",
+          "type": "clue_object",
+          "label": "天幕观测点",
+          "position": [
+            1175,
+            600
+          ],
+          "trigger": "auto_after_bridge",
+          "requires_flag": "p3_bridge_crossed",
+          "clue_id": "C06",
+          "dialogue_id": "d_p3_sky_observation",
+          "sets_flag": "p3_sky_seen"
+        },
+        {
+          "id": "P3-03",
+          "type": "story_event",
+          "label": "断桥桥头",
+          "position": [
+            760,
+            595
+          ],
+          "trigger": "proximity",
+          "dialogue_id": "d_p3_bridge_meet",
+          "sets_flag": "p3_bridge_crossed"
+        },
+        {
+          "id": "P3-04",
+          "type": "npc",
+          "label": "418",
+          "position": [
+            1340,
+            595
+          ],
+          "trigger": "interact",
+          "requires_flag": "p3_bridge_crossed",
+          "dialogue_id": "d_p3_clue_tutorial"
+        },
+        {
+          "id": "P3-05",
+          "type": "clue_object",
+          "label": "高处观测镜",
+          "position": [
+            1685,
+            575
+          ],
+          "trigger": "interact",
+          "requires_flag": "p3_bridge_crossed",
+          "clue_id": "C12",
+          "dialogue_id": "d_p3_scope"
+        },
+        {
+          "id": "P3-06",
+          "type": "exit",
+          "label": "货梯（前往黑市仓）",
+          "position": [
+            1735,
+            245
+          ],
+          "trigger": "interact",
+          "requires_flag": "p3_bridge_crossed",
+          "transition_to": "p4_market"
+        },
+        {
+          "id": "P3-C1",
+          "type": "event_anchor",
+          "label": "东平台偶遇点",
+          "position": [
+            1610,
+            745
+          ],
+          "trigger": "proximity",
+          "requires_flag": "p3_bridge_crossed",
+          "anchor_id": "C1"
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": [
+        "C1"
+      ]
+    },
+    {
+      "id": "p4_market",
+      "code": "P4",
+      "floor": "8F",
+      "short_name": "黑市仓",
+      "name": "第八层 · 黑市仓",
+      "subtitle": "补给",
+      "scene": "res://src/prologue/scenes/areas/p4_market.tscn",
+      "background": "res://assets/prologue/map/p4_market/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          265,
+          760
+        ],
+        "from_p3": [
+          265,
+          760
+        ],
+        "from_p5": [
+          1600,
+          285
+        ],
+        "retry_b02": [
+          1340,
+          775
+        ],
+        "retry_o01": [
+          290,
+          420
+        ]
+      },
+      "next": [
+        "p5_dock"
+      ],
+      "can_return": true,
+      "can_return_from": [
+        "p5_dock"
+      ],
+      "return_target": "p3_bridge",
+      "bgm": "",
+      "ambient": "market_bustle",
+      "exits": [
+        {
+          "id": "P4-01",
+          "target_area": "p3_bridge",
+          "target_spawn": "from_p4",
+          "position": [
+            240,
+            870
+          ],
+          "requires_flag": "p3_bridge_crossed",
+          "unlock_hint": "需由第九层断桥货梯下行至此",
+          "label": "升降机 ← 9F 断桥",
+          "direction": "down",
+          "one_way": false,
+          "confirm_no_return": false
+        },
+        {
+          "id": "P4-09",
+          "target_area": "p5_dock",
+          "target_spawn": "from_p4",
+          "position": [
+            1745,
+            260
+          ],
+          "requires_flag": "p4_lift_powered",
+          "unlock_hint": "需完成后仓配电箱接线通电",
+          "label": "服务电梯 → 7F 旧船坞",
+          "direction": "up",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "P4-01",
+          "type": "exit",
+          "label": "黑市货梯（返回断桥）",
+          "position": [
+            240,
+            870
+          ],
+          "trigger": "interact",
+          "requires_flag": "p3_bridge_crossed",
+          "transition_to": "p3_bridge"
+        },
+        {
+          "id": "P4-02",
+          "type": "npc",
+          "label": "伊内斯",
+          "position": [
+            520,
+            750
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_p4_ines"
+        },
+        {
+          "id": "P4-03",
+          "type": "npc_main",
+          "label": "7",
+          "position": [
+            745,
+            750
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_p4_seven_main",
+          "optional_listen_dialogue_id": "d_p4_seven_listen",
+          "clue_id": "C07",
+          "optional_clue_id": "C09"
+        },
+        {
+          "id": "P4-04",
+          "type": "npc",
+          "label": "苗岚",
+          "position": [
+            960,
+            750
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_p4_miao"
+        },
+        {
+          "id": "P4-05",
+          "type": "supply_shelf",
+          "label": "补给货架",
+          "position": [
+            885,
+            845
+          ],
+          "trigger": "interact",
+          "reward_key": "P4_SUPPLIES",
+          "reward_supplies": {
+            "oxygen": 2,
+            "fuel": 4,
+            "biomaterial": 1
+          },
+          "dialogue_id": "d_p4_supplies"
+        },
+        {
+          "id": "P4-06",
+          "type": "story_battle",
+          "label": "黑市正门",
+          "position": [
+            1465,
+            710
+          ],
+          "trigger": "proximity",
+          "requires_supplies": true,
+          "dialogue_id": "d_p4_ambush",
+          "battle_id": "B02",
+          "post_battle_dialogue_id": "d_p4_after_b02"
+        },
+        {
+          "id": "P4-07",
+          "type": "puzzle",
+          "label": "后仓配电箱",
+          "position": [
+            1485,
+            285
+          ],
+          "trigger": "interact",
+          "requires_flag": "p4_puzzle_available",
+          "puzzle_id": "p4_wiring",
+          "dialogue_id": "d_p4_wiring_intro"
+        },
+        {
+          "id": "P4-09",
+          "type": "exit",
+          "label": "服务电梯（往返旧船坞）",
+          "position": [
+            1745,
+            260
+          ],
+          "trigger": "interact",
+          "requires_flag": "p4_lift_powered",
+          "transition_to": "p5_dock"
+        },
+        {
+          "id": "P4-10",
+          "type": "optional_battle",
+          "label": "失控搬运机",
+          "position": [
+            435,
+            285
+          ],
+          "trigger": "proximity",
+          "battle_id": "O01"
+        },
+        {
+          "id": "P4-11",
+          "type": "event_anchor",
+          "label": "旧货摊偶遇点",
+          "position": [
+            615,
+            845
+          ],
+          "trigger": "proximity",
+          "anchor_id": "D1"
+        },
+        {
+          "id": "P4-12",
+          "type": "clue_object",
+          "label": "迁徙宣传单",
+          "position": [
+            1055,
+            745
+          ],
+          "trigger": "interact",
+          "clue_id": "C11",
+          "dialogue_id": "d_p4_poster"
+        },
+        {
+          "id": "P4-13",
+          "type": "recovery",
+          "label": "7 的数据回收",
+          "position": [
+            745,
+            750
+          ],
+          "trigger": "interact",
+          "requires_flag": "p4_c07",
+          "dialogue_id": "d_p4_seven_recovery"
+        },
+        {
+          "id": "P4-14",
+          "type": "shop",
+          "label": "黑市老板（固定兑换）",
+          "position": [
+            1170,
+            750
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_p4_shop"
+        }
+      ],
+      "optional_battles": [
+        {
+          "battle_id": "O01",
+          "hotspot_id": "P4-10",
+          "position": [
+            435,
+            285
+          ],
+          "enemy_label": "失控搬运机"
+        }
+      ],
+      "event_anchors": [
+        "D1"
+      ]
+    },
+    {
+      "id": "p5_dock",
+      "code": "P5",
+      "floor": "7F",
+      "short_name": "旧船坞",
+      "name": "第七层 · 旧船坞",
+      "subtitle": "船坞",
+      "scene": "res://src/prologue/scenes/areas/p5_dock.tscn",
+      "background": "res://assets/prologue/map/p5_dock/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "from_p4",
+      "spawns": {
+        "from_p4": [
+          305,
+          835
+        ],
+        "start": [
+          305,
+          835
+        ],
+        "from_p6": [
+          1705,
+          475
+        ],
+        "retry_b03": [
+          1140,
+          855
+        ],
+        "retry_o02": [
+          275,
+          560
+        ]
+      },
+      "next": [
+        "p6_launch"
+      ],
+      "can_return": true,
+      "can_return_from": [
+        "p6_launch"
+      ],
+      "return_target": "p4_market",
+      "bgm": "",
+      "ambient": "dock_echo",
+      "exits": [
+        {
+          "id": "P5-01",
+          "target_area": "p4_market",
+          "target_spawn": "from_p5",
+          "position": [
+            165,
+            835
+          ],
+          "requires_flag": "p4_lift_powered",
+          "unlock_hint": "需先为黑市后仓服务电梯供电",
+          "label": "服务电梯 ← 8F 黑市仓",
+          "direction": "left",
+          "one_way": false,
+          "confirm_no_return": false
+        },
+        {
+          "id": "P5-08",
+          "target_area": "p6_launch",
+          "target_spawn": "from_p5",
+          "position": [
+            1705,
+            340
+          ],
+          "requires_flag": "p5_battle3_won",
+          "unlock_hint": "需解锁旧终端(417)并击败船坞守卫机",
+          "label": "升降机 → 5F 发射台",
+          "direction": "up",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "P5-01",
+          "type": "exit",
+          "label": "服务电梯（返回黑市仓）",
+          "position": [
+            165,
+            835
+          ],
+          "trigger": "interact",
+          "requires_flag": "p4_lift_powered",
+          "transition_to": "p4_market"
+        },
+        {
+          "id": "P5-02",
+          "type": "npc",
+          "label": "老陈",
+          "position": [
+            585,
+            818
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_p5_chen"
+        },
+        {
+          "id": "P5-03",
+          "type": "npc",
+          "label": "托马",
+          "position": [
+            825,
+            735
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_p5_toma"
+        },
+        {
+          "id": "P5-04",
+          "type": "event_anchor",
+          "label": "空船偶遇点",
+          "position": [
+            790,
+            636
+          ],
+          "trigger": "proximity",
+          "anchor_id": "E1"
+        },
+        {
+          "id": "P5-05",
+          "type": "puzzle",
+          "label": "旧终端",
+          "position": [
+            935,
+            805
+          ],
+          "trigger": "interact",
+          "puzzle_id": "p5_terminal",
+          "dialogue_id": "d_p5_terminal_intro",
+          "give_clues": [
+            "C08",
+            "C10"
+          ]
+        },
+        {
+          "id": "P5-06",
+          "type": "story_event",
+          "label": "K-7 船位",
+          "position": [
+            1310,
+            650
+          ],
+          "trigger": "interact",
+          "requires_flag": "p5_terminal_unlocked",
+          "dialogue_id": "d_p5_k7_inspect"
+        },
+        {
+          "id": "P5-07",
+          "type": "story_battle",
+          "label": "船坞守卫机",
+          "position": [
+            1345,
+            845
+          ],
+          "trigger": "proximity",
+          "requires_flag": "p5_terminal_unlocked",
+          "dialogue_id": "d_p5_guard_alert",
+          "battle_id": "B03",
+          "post_battle_dialogue_id": "d_p5_after_b03"
+        },
+        {
+          "id": "P5-08",
+          "type": "exit",
+          "label": "发射台升降机（前往发射台）",
+          "position": [
+            1705,
+            340
+          ],
+          "trigger": "interact",
+          "requires_flag": "p5_battle3_won",
+          "transition_to": "p6_launch"
+        },
+        {
+          "id": "P5-09",
+          "type": "optional_battle",
+          "label": "废弃巡逻机",
+          "position": [
+            280,
+            390
+          ],
+          "trigger": "proximity",
+          "battle_id": "O02"
+        },
+        {
+          "id": "P5-10",
+          "type": "upgrade_bench",
+          "label": "船坞工作台（模块改造）",
+          "position": [
+            1110,
+            865
+          ],
+          "trigger": "interact",
+          "requires_flag": "p5_terminal_unlocked",
+          "reward_key": "P5_UPGRADE",
+          "reward_module": "entropy_expander",
+          "dialogue_id": "d_p5_upgrade"
+        }
+      ],
+      "optional_battles": [
+        {
+          "battle_id": "O02",
+          "hotspot_id": "P5-09",
+          "position": [
+            280,
+            390
+          ],
+          "enemy_label": "废弃巡逻机"
+        }
+      ],
+      "event_anchors": [
+        "E1"
+      ]
+    },
+    {
+      "id": "p6_launch",
+      "code": "P6",
+      "floor": "5F",
+      "short_name": "发射台",
+      "name": "第五层 · 发射台",
+      "subtitle": "核对员 / 起飞",
+      "scene": "res://src/prologue/scenes/areas/p6_launch.tscn",
+      "background": "res://assets/prologue/map/p6_launch/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          350,
+          885
+        ],
+        "from_p5": [
+          350,
+          885
+        ],
+        "retry_b04": [
+          930,
+          685
+        ]
+      },
+      "next": [],
+      "can_return": true,
+      "can_return_from": [],
+      "return_target": "p5_dock",
+      "bgm": "",
+      "ambient": "launch_charge",
+      "exits": [
+        {
+          "id": "P6-01",
+          "target_area": "p5_dock",
+          "target_spawn": "from_p6",
+          "position": [
+            215,
+            885
+          ],
+          "requires_flag": "p5_battle3_won",
+          "blocked_by_flag": "p6_boss_won",
+          "unlock_hint": "K-7 引擎已点火，无法再退回船坞",
+          "label": "升降机 ← 7F 旧船坞",
+          "direction": "left",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "P6-01",
+          "type": "exit",
+          "label": "发射台升降机（返回旧船坞整备）",
+          "position": [
+            215,
+            885
+          ],
+          "trigger": "interact",
+          "requires_flag": "p5_battle3_won",
+          "transition_to": "p5_dock"
+        },
+        {
+          "id": "P6-02",
+          "type": "story_supply",
+          "label": "418 与队伍",
+          "position": [
+            735,
+            765
+          ],
+          "trigger": "proximity",
+          "dialogue_id": "d_p6_pre_supply",
+          "reward_key": "P6_PRE_SUPPLY"
+        },
+        {
+          "id": "P6-03",
+          "type": "story_battle",
+          "label": "发射台闸门（凡恩）",
+          "position": [
+            1120,
+            625
+          ],
+          "trigger": "proximity",
+          "dialogue_id": "d_p6_fann_showdown",
+          "battle_id": "B04",
+          "post_battle_dialogue_id": "d_p6_after_b04"
+        },
+        {
+          "id": "P6-04",
+          "type": "gate",
+          "label": "发射台闸门",
+          "position": [
+            1120,
+            625
+          ],
+          "trigger": "auto",
+          "requires_flag": "p6_boss_won"
+        },
+        {
+          "id": "P6-05",
+          "type": "story_ending",
+          "label": "K-7 舱门",
+          "position": [
+            1385,
+            625
+          ],
+          "trigger": "interact",
+          "requires_flag": "p6_boss_won",
+          "dialogue_id": "d_p6_takeoff"
+        },
+        {
+          "id": "P6-06",
+          "type": "ending",
+          "label": "起飞收束",
+          "position": [
+            1475,
+            505
+          ],
+          "trigger": "auto",
+          "requires_flag": "p6_boss_won",
+          "dialogue_id": "d_p6_ending_credits",
+          "sets_flag": "prologue_complete"
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
+    },
+    {
+      "id": "m1_utopia",
+      "code": "M1",
+      "floor": "M1",
+      "short_name": "乌托邦平原",
+      "name": "火星 · 乌托邦平原",
+      "subtitle": "赤沙",
+      "scene": "res://src/prologue/scenes/areas/m1_utopia.tscn",
+      "background": "res://assets/prologue/map/m1_utopia/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          1180,
+          700
+        ],
+        "from_s2": [
+          1300,
+          700
+        ]
+      },
+      "next": [],
+      "can_return": false,
+      "can_return_from": [],
+      "bgm": "",
+      "ambient": "mars_wind",
+      "exits": [
+        {
+          "id": "M1-08",
+          "target_area": "m2_valles",
+          "target_spawn": "from_m1",
+          "position": [
+            1300,
+            700
+          ],
+          "requires_flag": "m1_s1_complete",
+          "unlock_hint": "先完成 S1：三处修复、7 的天线、击退清扫机，并回到 K-7 舱门",
+          "label": "前往：水手谷 · 阿瑞斯-1",
+          "direction": "right",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "M1-02",
+          "type": "mars_repair",
+          "label": "起落架",
+          "position": [
+            700,
+            660
+          ],
+          "trigger": "interact",
+          "repair_kind": "gear",
+          "requires_element": "gravity",
+          "dialogue_id": "d_m1_gear"
+        },
+        {
+          "id": "M1-03",
+          "type": "mars_repair",
+          "label": "进气口",
+          "position": [
+            1000,
+            700
+          ],
+          "trigger": "interact",
+          "repair_kind": "intake",
+          "requires_element": "kinetic",
+          "dialogue_id": "d_m1_intake"
+        },
+        {
+          "id": "M1-04",
+          "type": "mars_repair",
+          "label": "冰层",
+          "position": [
+            1580,
+            790
+          ],
+          "trigger": "interact",
+          "repair_kind": "ice",
+          "requires_element": "thermal",
+          "dialogue_id": "d_m1_ice"
+        },
+        {
+          "id": "M1-05",
+          "type": "npc",
+          "label": "7 号 / 旧天线",
+          "position": [
+            650,
+            800
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_m1_antenna",
+          "sets_flag": "m1_antenna_found"
+        },
+        {
+          "id": "M1-06",
+          "type": "mars_battle",
+          "label": "清扫机",
+          "position": [
+            960,
+            840
+          ],
+          "trigger": "proximity",
+          "battle_id": "M1-01",
+          "dialogue_id": "d_m1_sweeper"
+        },
+        {
+          "id": "M1-07",
+          "type": "mars_finish",
+          "label": "K-7 舱门",
+          "position": [
+            1180,
+            700
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_m1_s1_end"
+        },
+        {
+          "id": "M1-08",
+          "type": "exit",
+          "label": "前往：水手谷 · 阿瑞斯-1",
+          "position": [
+            1300,
+            700
+          ],
+          "trigger": "interact",
+          "requires_flag": "m1_s1_complete",
+          "dialogue_id": ""
+        },
+        {
+          "id": "M1-09",
+          "type": "mars_gather",
+          "label": "氧化铁粉尘",
+          "position": [
+            640,
+            1000
+          ],
+          "trigger": "interact",
+          "resource_id": "iron_dust",
+          "amount": 1
+        },
+        {
+          "id": "M1-10",
+          "type": "mars_gather",
+          "label": "氧化铁粉尘",
+          "position": [
+            1560,
+            1000
+          ],
+          "trigger": "interact",
+          "resource_id": "iron_dust",
+          "amount": 1
+        },
+        {
+          "id": "M1-11",
+          "type": "mars_gather",
+          "label": "旧电池",
+          "position": [
+            600,
+            760
+          ],
+          "trigger": "interact",
+          "resource_id": "old_battery",
+          "amount": 1
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
+    },
+    {
+      "id": "m2_valles",
+      "code": "M2",
+      "floor": "M2",
+      "short_name": "阿瑞斯-1",
+      "name": "火星 · 水手谷 · 阿瑞斯-1",
+      "subtitle": "赤沙",
+      "scene": "res://src/prologue/scenes/areas/m2_valles.tscn",
+      "background": "res://assets/prologue/map/m2_valles/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "from_m1",
+      "spawns": {
+        "from_m1": [
+          300,
+          820
+        ],
+        "start": [
+          300,
+          820
+        ],
+        "from_s3": [
+          640,
+          880
+        ]
+      },
+      "next": [
+        "m1_utopia"
+      ],
+      "can_return": true,
+      "can_return_from": [
+        "m1_utopia"
+      ],
+      "bgm": "",
+      "ambient": "mars_wind",
+      "exits": [
+        {
+          "id": "M2-00",
+          "target_area": "m1_utopia",
+          "target_spawn": "from_s2",
+          "position": [
+            140,
+            860
+          ],
+          "requires_flag": "",
+          "unlock_hint": "",
+          "label": "返回：乌托邦平原",
+          "direction": "left",
+          "one_way": false,
+          "confirm_no_return": false
+        },
+        {
+          "id": "M2-09",
+          "target_area": "m3_polar",
+          "target_spawn": "from_m2",
+          "position": [
+            330,
+            940
+          ],
+          "requires_flag": "m2_s2_complete",
+          "unlock_hint": "先完成 S2：气闸、园丁、维护机，再接入电磁线圈",
+          "label": "前往：北极冰盖",
+          "direction": "down",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "M2-01",
+          "type": "mars_airlock",
+          "label": "气闸门",
+          "position": [
+            460,
+            760
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_m2_airlock"
+        },
+        {
+          "id": "M2-02",
+          "type": "mars_gardener",
+          "label": "园丁",
+          "position": [
+            820,
+            600
+          ],
+          "trigger": "proximity",
+          "dialogue_id": "d_m2_gardener"
+        },
+        {
+          "id": "M2-03",
+          "type": "mars_log",
+          "label": "园丁的日志",
+          "position": [
+            1040,
+            620
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_m2_logs",
+          "sets_flag": "m2_logs_read"
+        },
+        {
+          "id": "M2-04",
+          "type": "mars_log",
+          "label": "温室",
+          "position": [
+            1320,
+            600
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_m2_greenhouse",
+          "sets_flag": "m2_greenhouse_seen"
+        },
+        {
+          "id": "M2-05",
+          "type": "mars_unlock_em",
+          "label": "电磁线圈",
+          "position": [
+            1180,
+            840
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_m2_coil"
+        },
+        {
+          "id": "M2-06",
+          "type": "mars_battle",
+          "label": "维护机",
+          "position": [
+            1480,
+            840
+          ],
+          "trigger": "proximity",
+          "battle_id": "M2-01",
+          "dialogue_id": "d_m2_gardener_2"
+        },
+        {
+          "id": "M2-07",
+          "type": "mars_log",
+          "label": "主控室终端",
+          "position": [
+            900,
+            860
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_m2_briefing",
+          "sets_flag": "m2_briefing_read"
+        },
+        {
+          "id": "M2-08",
+          "type": "mars_s2_finish",
+          "label": "前哨出口",
+          "position": [
+            640,
+            880
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_m2_s2_end"
+        },
+        {
+          "id": "M2-09",
+          "type": "exit",
+          "label": "前往：北极冰盖",
+          "position": [
+            330,
+            940
+          ],
+          "trigger": "interact",
+          "requires_flag": "m2_s2_complete",
+          "dialogue_id": ""
+        },
+        {
+          "id": "M2-10",
+          "type": "mars_decide",
+          "label": "前哨结算台",
+          "position": [
+            1000,
+            720
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_m4_decide"
+        },
+        {
+          "id": "M2-11",
+          "type": "mars_launch",
+          "label": "登舰 · K-7 驾驶舱",
+          "position": [
+            1400,
+            950
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_m5_k7"
+        },
+        {
+          "id": "M2-12",
+          "type": "mars_workbench",
+          "label": "前哨工作台",
+          "position": [
+            1180,
+            980
+          ],
+          "trigger": "interact"
+        },
+        {
+          "id": "M2-13",
+          "type": "mars_gather",
+          "label": "氧化铁粉尘",
+          "position": [
+            300,
+            700
+          ],
+          "trigger": "interact",
+          "resource_id": "iron_dust",
+          "amount": 1
+        },
+        {
+          "id": "M2-14",
+          "type": "mars_gather",
+          "label": "氧化铁粉尘",
+          "position": [
+            1560,
+            720
+          ],
+          "trigger": "interact",
+          "resource_id": "iron_dust",
+          "amount": 1
+        },
+        {
+          "id": "M2-15",
+          "type": "mars_gather",
+          "label": "线圈",
+          "position": [
+            1300,
+            960
+          ],
+          "trigger": "interact",
+          "resource_id": "coil",
+          "amount": 1
+        },
+        {
+          "id": "M2-16",
+          "type": "mars_gather",
+          "label": "旧电池",
+          "position": [
+            520,
+            1000
+          ],
+          "trigger": "interact",
+          "resource_id": "old_battery",
+          "amount": 1
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
+    },
+    {
+      "id": "m3_polar",
+      "code": "M3",
+      "floor": "M3",
+      "short_name": "北极冰盖",
+      "name": "火星 · 北极冰盖",
+      "subtitle": "赤沙",
+      "scene": "res://src/prologue/scenes/areas/m3_polar.tscn",
+      "background": "res://assets/prologue/map/m3_polar/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "from_m2",
+      "spawns": {
+        "from_m2": [
+          260,
+          840
+        ],
+        "start": [
+          260,
+          840
+        ]
+      },
+      "next": [
+        "m2_valles"
+      ],
+      "can_return": true,
+      "can_return_from": [
+        "m2_valles"
+      ],
+      "bgm": "",
+      "ambient": "mars_wind",
+      "exits": [
+        {
+          "id": "M3-00",
+          "target_area": "m2_valles",
+          "target_spawn": "from_s3",
+          "position": [
+            120,
+            900
+          ],
+          "requires_flag": "",
+          "unlock_hint": "",
+          "label": "返回：阿瑞斯-1",
+          "direction": "left",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "M3-01",
+          "type": "mars_repair",
+          "label": "冰桥",
+          "position": [
+            560,
+            800
+          ],
+          "trigger": "interact",
+          "repair_kind": "bridge",
+          "requires_element": "gravity",
+          "dialogue_id": "d_m3_bridge"
+        },
+        {
+          "id": "M3-02",
+          "type": "mars_elevator",
+          "label": "钻井平台电梯",
+          "position": [
+            900,
+            640
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_m3_elevator"
+        },
+        {
+          "id": "M3-03",
+          "type": "mars_log",
+          "label": "冰下湖",
+          "position": [
+            1180,
+            760
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_m3_subglacial",
+          "sets_flag": "m3_subglacial_seen"
+        },
+        {
+          "id": "M3-04",
+          "type": "mars_battle",
+          "label": "播种机 A-7",
+          "position": [
+            1520,
+            700
+          ],
+          "trigger": "proximity",
+          "battle_id": "M3-01",
+          "dialogue_id": "d_m3_seeder"
+        },
+        {
+          "id": "M3-05",
+          "type": "mars_s3_finish",
+          "label": "平台喇叭",
+          "position": [
+            900,
+            520
+          ],
+          "trigger": "interact",
+          "dialogue_id": "d_m3_s3_end"
+        },
+        {
+          "id": "M3-06",
+          "type": "mars_gather",
+          "label": "水冰",
+          "position": [
+            450,
+            700
+          ],
+          "trigger": "interact",
+          "resource_id": "water_ice",
+          "amount": 1
+        },
+        {
+          "id": "M3-07",
+          "type": "mars_gather",
+          "label": "水冰",
+          "position": [
+            950,
+            700
+          ],
+          "trigger": "interact",
+          "resource_id": "water_ice",
+          "amount": 1
+        },
+        {
+          "id": "M3-08",
+          "type": "mars_gather",
+          "label": "水冰",
+          "position": [
+            1250,
+            950
+          ],
+          "trigger": "interact",
+          "resource_id": "water_ice",
+          "amount": 1
+        },
+        {
+          "id": "M3-09",
+          "type": "mars_gather",
+          "label": "干冰",
+          "position": [
+            700,
+            950
+          ],
+          "trigger": "interact",
+          "resource_id": "dry_ice",
+          "amount": 1
+        },
+        {
+          "id": "M3-10",
+          "type": "mars_gather",
+          "label": "干冰",
+          "position": [
+            1350,
+            700
+          ],
+          "trigger": "interact",
+          "resource_id": "dry_ice",
+          "amount": 1
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
+    }
+  ]
+}

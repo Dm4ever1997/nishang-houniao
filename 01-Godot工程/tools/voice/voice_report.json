@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-12-24T14:10:28+08:00",
+  "scope": [
+    "banks",
+    "battle",
+    "comics",
+    "dialogues"
+  ],
+  "counts": {
+    "dialogues": 118,
+    "comics": 23,
+    "battle": 5,
+    "banks": 36
+  },
+  "results": {
+    "generated": 0,
+    "skipped_same_spec": 182,
+    "conflicts_not_overwritten": 0,
+    "not_selected": 0,
+    "failed": 0,
+    "extra_retry_attempts": 0
+  },
+  "failures": [],
+  "conflicts": [],
+  "missing": [],
+  "too_small": [],
+  "manifest_issues": [],
+  "sources_changed_during_run": [],
+  "elapsed_seconds": 0.0,
+  "generated_files": []
+}

@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "id": "mars_prelude",
+  "title": "火星 · 赤沙",
+  "subtitle": "序 · 四十一天",
+  "bm": "res://assets/audio/bgm/main_bgm.ogg",
+  "source": "依据 2026-12-21 设计稿《逆熵：候鸟》第二章《赤沙》故事稿「序·四十一天」与全流程 S0；本动态漫同时用作序章结局后的下一站衔接与第二章《赤沙》的正式开场。",
+  "scenes": [
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_01_space.png",
+      "lines": [
+        { "text": "新历 398 年，冬。", "voice": "res://assets/prologue/voice/comic/mars_00.mp3", "hold": 0.15 },
+        { "text": "离开地球第四十一天。", "voice": "res://assets/prologue/voice/comic/mars_01.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_02_cabin.png",
+      "lines": [
+        { "text": "K-7 的驾驶舱，窄得像一条走廊。三十个座位，坐了七个人。", "voice": "res://assets/prologue/voice/comic/mars_02.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_03_mars_window.png",
+      "lines": [
+        { "text": "舷窗外是火星。暗红色，边缘有一圈很薄的亮。", "voice": "res://assets/prologue/voice/comic/mars_03.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_04_fuel.png",
+      "lines": [
+        { "text": "主引擎的氢够到火星，不够到金星。要么落，要么漂。", "voice": "res://assets/prologue/voice/comic/mars_04.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_05_guide.png",
+      "lines": [
+        { "text": "火星有冰。有水就有氧，有氧就有氢。", "voice": "res://assets/prologue/voice/comic/mars_05.mp3", "hold": 0.28 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_06_toma.png",
+      "lines": [
+        { "text": "大气只有地球的千分之六。风一大，沙子进引擎，我们就不是落，是砸。", "voice": "res://assets/prologue/voice/comic/mars_06.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_07_seven.png",
+      "lines": [
+        { "text": "……前哨信号。很久以前的老频段，还在响。", "voice": "res://assets/prologue/voice/comic/mars_07.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_08_miao.png",
+      "lines": [
+        { "text": "你的义体在发热。核心在吸什么？", "voice": "res://assets/prologue/voice/comic/mars_08.mp3", "hold": 0.15 },
+        { "text": "不知道。它从刚才开始就一直在响。", "voice": "res://assets/prologue/voice/comic/mars_09.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_09_nav.png",
+      "lines": [
+        { "text": "最近可着陆点：火星，乌托邦平原。着陆窗口：十一分钟。沙暴：接近中。", "voice": "res://assets/prologue/voice/comic/mars_10.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_10_throttle.png",
+      "lines": [
+        { "text": "417 推杆。K-7 扎进大气。", "voice": "res://assets/prologue/voice/comic/mars_11.mp3", "hold": 0.15 },
+        { "text": "沙粒打在船壳上，像有人在敲。", "voice": "res://assets/prologue/voice/comic/mars_12.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_11_turbulence.png",
+      "lines": [
+        { "text": "稳住。别跟它较劲。", "voice": "res://assets/prologue/voice/comic/mars_13.mp3", "hold": 0.08 },
+        { "text": "我没较劲。", "voice": "res://assets/prologue/voice/comic/mars_14.mp3", "hold": 0.08 },
+        { "text": "你手在抖。", "voice": "res://assets/prologue/voice/comic/mars_15.mp3", "hold": 0.08 },
+        { "text": "……那是它抖。", "voice": "res://assets/prologue/voice/comic/mars_16.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_12_touchdown.png",
+      "lines": [
+        { "text": "起落架砸进沙里，船身猛地一歪。", "voice": "res://assets/prologue/voice/comic/mars_17.mp3", "hold": 0.15 },
+        { "text": "引擎停了。沙粒还在打船壳，一下，一下，慢慢变轻。", "voice": "res://assets/prologue/voice/comic/mars_18.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_13_system.png",
+      "lines": [
+        { "text": "着陆成功。船体受损三处。主引擎进沙。建议：先修船，再找水。", "voice": "res://assets/prologue/voice/comic/mars_19.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_14_exit.png",
+      "lines": [
+        { "text": "舱门打开，风灌进来。417 踩上沙地，脚下一轻，差点跳起来。", "voice": "res://assets/prologue/voice/comic/mars_20.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_15_lowg.png",
+      "lines": [
+        { "text": "这里只有地球的三分之一重。跳。别跳太远，沙下面有冰，也有空的。", "voice": "res://assets/prologue/voice/comic/mars_21.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_16_k7_sand.png",
+      "lines": [
+        { "text": "K-7 歪在沙里，起落架陷进沙丘，进气口被沙堵死。", "voice": "res://assets/prologue/voice/comic/mars_22.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_17_dust_wall.png",
+      "lines": [
+        { "text": "远处，一道暗红色的尘幕贴着地面推过来。", "voice": "res://assets/prologue/voice/comic/mars_23.mp3", "hold": 0.15 },
+        { "text": "沙暴还有二十分钟到。我们得在这之前，把进气口清出来。", "voice": "res://assets/prologue/voice/comic/mars_24.mp3", "hold": 0.30 }
+      ]
+    },
+    {
+      "bg": "res://assets/prologue/comic/mars/m2_18_end.png",
+      "lines": [
+        { "text": "第一站，火星。先修船，再找水。", "voice": "res://assets/prologue/voice/comic/mars_25.mp3", "hold": 1.00 }
+      ]
+    }
+  ]
+}

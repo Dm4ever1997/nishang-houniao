@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "note": "星域总图数据：与 M 夜城地图共用。地球=当前序章，火星=第一章后解锁；后续章节直接往 worlds 里追加。",
+  "worlds": [
+    {
+      "id": "earth",
+      "name": "地球",
+      "sub": "夜城 · 第九层",
+      "unlocked_by": "",
+      "current": true,
+      "pos3": [-0.32, -0.1, 0.94],
+      "color": "#4aa7b8",
+      "desc": "新历 398 年，冬。夜城之外，地表被黑暗笼罩。她不是避难所，是一座用灯假装太阳的城。",
+      "sprite": "res://assets/prologue/star/earth.png",
+      "landing_sites": []
+    },
+    {
+      "id": "mars",
+      "name": "火星",
+      "sub": "赤沙 · 第一站",
+      "unlocked_by": "chapter1_done",
+      "current": false,
+      "pos3": [0.62, 0.34, 0.7],
+      "color": "#c06a3b",
+      "desc": "红色荒原，大气稀薄，昼夜温差极大。七个人、一艘 K-7，以及一个还没有答案的问题：这里能不能住？",
+      "sprite": "res://assets/prologue/star/mars.png",
+      "landing_sites": [
+        { "id": "utopia", "name": "乌托邦平原", "desc": "北方大平原，地势平缓，风暴较少。适合第一次降落。" },
+        { "id": "valles", "name": "水手谷", "desc": "巨大的峡谷裂带，深不见底。危险，但值得。" },
+        { "id": "north_cap", "name": "北极冰盖", "desc": "水冰层，极夜与极光。低温会吃掉你的热量。" }
+      ]
+    },
+    {
+      "id": "venus",
+      "name": "金星",
+      "sub": "硫与高温 · 下一站",
+      "unlocked_by": "m5_complete",
+      "current": false,
+      "pos3": [-0.52, 0.26, 0.81],
+      "color": "#d9a14a",
+      "desc": "浓厚的大气、硫与高温。K-7 的燃料只够到这里。老陈说，得换个打法。",
+      "sprite": "res://assets/prologue/star/venus.png",
+      "landing_sites": []
+    }
+  ]
+}
