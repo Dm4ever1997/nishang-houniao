@@ -360,9 +360,28 @@ func _run_all() -> void:
 			if str(e.get("chapter", "")) == "ch02_venus":
 				ch2_voices.append(e)
 	assert_eq(ch2_voices.size(), 49, "voice_manifest has 49 CH02 entries")
-	var exclusive_ids: Array[String] = ["voc_548ttgz4v6pd", "voc_rw3gy8k6ea72", "voc_dbcqe5r7ua5a", "voc_reys5un5t4ed"]
-	var ordinary_npcs: Array[String] = ["7", "老陈", "托马", "伊内斯", "苗岚", "回收机兵（通讯）"]
-	var breeze_kept: int = 0
+	var exclusive_ids: Array[String] = [
+		"voc_548ttgz4v6pd", "voc_rw3gy8k6ea72", "voc_dbcqe5r7ua5a",
+		"voc_xwmjujhpvdat", "voc_x7jzrjq348nv", "voc_r56mm3qf8mav",
+		"voc_u93rq7pk78pz", "voc_fsx7vwbfax8y", "voc_xyatp4cmsvxx",
+		"voc_u2s8fspdxs9a",
+	]
+	var expected_speaker_voice: Dictionary = {
+		"417": "voc_548ttgz4v6pd",
+		"418": "voc_rw3gy8k6ea72",
+		"旁白": "voc_dbcqe5r7ua5a",
+		"系统": "voc_dbcqe5r7ua5a",
+		"旧锚 A-1": "voc_dbcqe5r7ua5a",
+		"老陈": "voc_xwmjujhpvdat",
+		"托马": "voc_x7jzrjq348nv",
+		"伊内斯": "voc_r56mm3qf8mav",
+		"苗岚": "voc_u93rq7pk78pz",
+		"7": "voc_fsx7vwbfax8y",
+		"312（旧录音）": "voc_xyatp4cmsvxx",
+	}
+	var minor_npcs: Array[String] = ["回收机兵（通讯）"]
+	var breeze_genuine: int = 0
+	var fallback_left: int = 0
 	for ve: Dictionary in ch2_voices:
 		var vp_path: String = str(ve.get("path", ""))
 		assert_true(FileAccess.file_exists(vp_path), "voice mp3 exists: %s" % vp_path)
@@ -372,12 +391,20 @@ func _run_all() -> void:
 			vf.close()
 		assert_true(flen > 1024, "voice mp3 > 1KB: %s (%d)" % [ve.get("id", ""), flen])
 		assert_true(float(ve.get("duration_s", 0.0)) > 0.3, "voice duration_s > 0.3: %s" % ve.get("id", ""))
-		if str(ve.get("provider", "")) == "edge_breeze_fallback":
-			assert_true(str(ve.get("breeze_voice_id", "")) != "", "breeze_voice_id preserved on %s" % ve.get("id", ""))
-			breeze_kept += 1
-		if ordinary_npcs.has(str(ve.get("speaker", ""))):
-			assert_true(not exclusive_ids.has(str(ve.get("breeze_voice_id", ""))), "no exclusive voice leaked to NPC %s" % ve.get("speaker", ""))
-	assert_eq(breeze_kept, 36, "all 36 Breeze-targeted CH02 lines preserve breeze_voice_id")
+		var prov: String = str(ve.get("provider", ""))
+		var vid: String = str(ve.get("breeze_voice_id", ""))
+		var spk: String = str(ve.get("speaker", ""))
+		if prov == "breeze":
+			assert_true(vid != "", "breeze_voice_id recorded on %s" % ve.get("id", ""))
+			breeze_genuine += 1
+		elif prov.find("fallback") != -1:
+			fallback_left += 1
+		if expected_speaker_voice.has(spk):
+			assert_eq(vid, str(expected_speaker_voice[spk]), "exclusive voice id for %s (%s)" % [spk, ve.get("id", "")])
+		if minor_npcs.has(spk):
+			assert_true(not exclusive_ids.has(vid), "no exclusive voice leaked to minor NPC %s" % spk)
+	assert_eq(breeze_genuine, 49, "all 49 CH02 lines use genuine BreezeBlue provider")
+	assert_eq(fallback_left, 0, "zero fallback entries remaining in CH02")
 
 	# ------------------------------------------------------------------
 	# 6. venus_ambient.ogg 与气压 SFX

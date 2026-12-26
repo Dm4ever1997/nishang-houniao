@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""《逆熵-候鸟》语音生成器（v0.8 混编方案）。
+"""《逆熵-候鸟》语音生成器（v0.9 10独占音色 + 预设混编方案）。
 
-音色规矩（2026-12-24 作者要求）：
-  * 4 个“独占”音色互不重合、也不给任何普通 NPC：
-      - 417             BreezeBlue 男主·417      voc_548ttgz4v6pd
-      - 418 / 通讯器     BreezeBlue 女主·418      voc_rw3gy8k6ea72
-      - 旁白/系统/终端    BreezeBlue 夜城旁白·男声 voc_dbcqe5r7ua5a
-      - 凡恩 / 通讯器     BreezeBlue 深思先生      voc_reys5un5t4ed
-  * 普通 NPC 与 7 用“预设音色”：BreezeBlue 中文预设（专业翻译官/香农小姐）
-    加 edge-tts 中文 preset（云健/云扬/云希/云晓/云夏/晓晓），靠 rate/pitch 与
-    ffmpeg 降调区分，不再清一色旁白音色。
-  * 417/418 逐句语气：每条 417/418 台词在 TONES 里单独写语气提示（结合语境），
+音色规矩（2026-12-27 升级至 10 独占个人音色）：
+  * 10 个“独占” BreezeBlue 个人音色互不重合、也不给任何普通 NPC/杂兵：
+      - 417                 BreezeBlue 男主·417          voc_548ttgz4v6pd
+      - 418 / 通讯器         BreezeBlue 女主·418          voc_rw3gy8k6ea72
+      - 旁白/系统/终端/AI     BreezeBlue 夜城旁白·男声     voc_dbcqe5r7ua5a
+      - 老陈（陈守义）        BreezeBlue 老陈·陈守义       voc_xwmjujhpvdat
+      - 托马                 BreezeBlue 托马·机械师       voc_x7jzrjq348nv
+      - 伊内斯               BreezeBlue 伊内斯·厨娘       voc_r56mm3qf8mav
+      - 苗岚                 BreezeBlue 苗岚·医生         voc_u93rq7pk78pz
+      - 7                   BreezeBlue 七·黑客少年       voc_fsx7vwbfax8y
+      - 312 / 顾长明 / 旧录音 BreezeBlue 三一二·顾长明     voc_xyatp4cmsvxx
+      - 凡恩 / 通讯器        BreezeBlue 凡恩·隐藏之王     voc_u2s8fspdxs9a
+  * 普通 NPC / 回收机兵通讯继续使用非独占预设音色：BreezeBlue 中文预设
+    （专业翻译官 voc_cc9mhfrqw4z2 / 香农小姐 voc_b86bfwct4cjn）或 edge-tts 中文预设
+    （云健/云扬/云希/云夏/晓晓），绝不复用上述 10 个独占音色。
+  * 417/418 及核心角色逐句语气：在 TONES 里单独写语气提示（结合语境），
     与基础人设 instruction 一起送给 BreezeBlue；不再只用一条通用提示。
   * 动态漫旁白统一“夜城旁白·男声”（voc_dbcqe5r7ua5a）。
 口语规则：{hero}/{guide} 读成“你”；编号读中文（四一七/三一二）；去掉方括号前缀与动作括号。
@@ -52,38 +58,66 @@ except Exception:  # noqa: BLE001
 KEY = os.environ.get("BREEZE_API_KEY", "")  # 公开副本不携带密钥；向作者要 key，或设置环境变量 BREEZE_API_KEY
 API = "https://api.breeze.blue/v1/text-to-speech/%s/stream?output_format=mp3"
 
-# BreezeBlue 音色（417 / 418 / 旁白 / 凡恩 独占；门房老李/老板/苗岚 用预设）
+# BreezeBlue 音色（10 个核心角色独占个人音色 + 2 个非独占中文预设给普通 NPC/回收机兵）
 VOICES = {
     "hero": "voc_548ttgz4v6pd",
     "guide": "voc_rw3gy8k6ea72",
     "narr": "voc_dbcqe5r7ua5a",
-    "fann": "voc_reys5un5t4ed",
+    "chen": "voc_xwmjujhpvdat",
+    "toma": "voc_x7jzrjq348nv",
+    "ines": "voc_r56mm3qf8mav",
+    "miao": "voc_u93rq7pk78pz",
+    "seven": "voc_fsx7vwbfax8y",
+    "v312": "voc_xyatp4cmsvxx",
+    "fann": "voc_u2s8fspdxs9a",
     "translator": "voc_cc9mhfrqw4z2",
     "xiangnong": "voc_b86bfwct4cjn",
+    "recycler": "voc_cc9mhfrqw4z2",
 }
 VOICE_NAMES = {
     "hero": "男主·417",
     "guide": "女主·418",
     "narr": "夜城旁白·男声",
-    "fann": "深思先生（凡恩独占）",
+    "chen": "老陈·陈守义",
+    "toma": "托马·机械师",
+    "ines": "伊内斯·厨娘",
+    "miao": "苗岚·医生",
+    "seven": "七·黑客少年",
+    "v312": "三一二·顾长明",
+    "fann": "凡恩·隐藏之王",
     "translator": "专业翻译官（中文·预设）",
     "xiangnong": "香农小姐（清冷·预设）",
+    "recycler": "专业翻译官（回收机兵通讯·预设）",
 }
 BREEZE_SPEED = {
     "hero": 0.94,
     "guide": 0.97,
     "narr": 0.95,
+    "chen": 0.92,
+    "toma": 0.95,
+    "ines": 0.95,
+    "miao": 0.95,
+    "seven": 1.02,
+    "v312": 0.92,
     "fann": 0.93,
     "translator": 0.86,
     "xiangnong": 0.90,
+    "recycler": 0.94,
 }
 BREEZE_PITCH = {
     "hero": 0.97,
     "guide": 0.98,
     "narr": 0.97,
-    "fann": 0.88,
+    "chen": 0.97,
+    "toma": 0.98,
+    "ines": 0.98,
+    "miao": 0.99,
+    "seven": 1.00,
+    "v312": 0.98,
+    "fann": 0.97,
     "translator": 0.86,
     "xiangnong": 0.98,
+    "recycler": 0.80,
 }
 
 # edge-tts 预设音色（普通 NPC / 7；不与上面 4 个独占音色重合）
@@ -189,22 +223,25 @@ EDGE_FALLBACK_FOR_BREEZE = {
 
 # 角色 -> (引擎, 音色 key)
 SPEAKER_ROUTE = {
-    "417": ("breeze", "hero"), "7": ("edge", "seven"),
+    "417": ("breeze", "hero"),
     "418": ("breeze", "guide"), "418（通讯器）": ("breeze", "guide"),
-    "凡恩": ("breeze", "fann"), "凡恩（通讯器）": ("breeze", "fann"),
     "旁白": ("breeze", "narr"), "系统": ("breeze", "narr"), "逆熵核心": ("breeze", "narr"),
     "旧终端": ("breeze", "narr"), "废弃终端": ("breeze", "narr"), "空船日志": ("breeze", "narr"),
-    "喇叭": ("breeze", "narr"),
+    "喇叭": ("breeze", "narr"), "旧锚 A-1": ("breeze", "narr"),
+    "老陈": ("breeze", "chen"),
+    "托马": ("breeze", "toma"),
+    "伊内斯": ("breeze", "ines"),
+    "苗岚": ("breeze", "miao"),
+    "7": ("breeze", "seven"),
+    "312": ("breeze", "v312"), "312（旧终端）": ("breeze", "v312"),
+    "312（旧录音）": ("breeze", "v312"), "顾长明": ("breeze", "v312"),
+    "凡恩": ("breeze", "fann"), "凡恩（通讯器）": ("breeze", "fann"),
+    # 普通杂兵 / 回收机兵通讯走非独占预设（绝不复用上述 10 个独占音色）
     "门房老李": ("breeze", "translator"), "老板": ("breeze", "translator"),
-    "苗岚": ("breeze", "xiangnong"),
-    "老陈": ("edge", "chen"), "托马": ("edge", "toma"), "情报商": ("edge", "broker"),
-    "维修工": ("edge", "worker"), "船工": ("edge", "dockhand"), "地头蛇": ("edge", "thug"),
-    "伊内斯": ("edge", "ines"), "孩子": ("edge", "child"),
-    "园丁": ("edge", "gardener"),
-    # 第二章金星《熔压》：旧锚 AI 与 312 旧录音复用旁白音色（不新开独占音色）；回收机兵用普通预设
-    "旧锚 A-1": ("breeze", "narr"),
-    "312（旧录音）": ("breeze", "narr"),
-    "回收机兵（通讯）": ("edge", "recycler"),
+    "回收机兵（通讯）": ("breeze", "recycler"),
+    "情报商": ("edge", "broker"), "维修工": ("edge", "worker"),
+    "船工": ("edge", "dockhand"), "地头蛇": ("edge", "thug"),
+    "孩子": ("edge", "child"), "园丁": ("edge", "gardener"),
 }
 
 BREEZE_INSTRUCTIONS = {
@@ -213,9 +250,17 @@ BREEZE_INSTRUCTIONS = {
     "418": "十七岁少女，冷静、专注、可靠。语速平稳，带一点疲惫。"
            "不要甜，不要卖萌，不要播音腔，不要刻意压低做作。",
     "418（通讯器）": "十七岁少女，通过通讯器说话，冷静、简短、可靠；声音带一点电流感，不要甜，不要喊。",
-    "凡恩": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。"
-            "不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
-    "凡恩（通讯器）": "四十岁上下的男人，通过通讯器说话，声音低沉、冷淡、有压迫感，带一点电流感；不要激昂。",
+    "老陈": "六十岁夜城底层老管线修船工，低沉沙哑带烟熏粗粝与岁月疲惫，语速偏慢停顿自然，话里藏着倔劲和护短的暖意，不要激昂，不要播音腔。",
+    "托马": "三十五岁前治安队机械师，中低男声，干练克制略微沙哑偏冷，习惯压低音量说话，带警觉与隐约愧疚的沉重感，不要激昂，不要播音腔。",
+    "伊内斯": "五十岁底层公共食堂厨娘，偏低厚实的中年女声，略带生活磨损的沙哑烟火气，嘴硬心软踏实有力量，不要娇气，不要播音腔。",
+    "苗岚": "四十岁神经义体兼容科女医生，清冷沉稳熟女普通话声线，声音偏低略带连轴值班的疲惫，吐字干脆临床克制，不要甜腻，不要播音腔。",
+    "7": "十九岁下城区黑客少年，偏清瘦略带一点沙哑的少年男声，语速偏快机灵带刺与防备感，绝不像小孩也不女性化，不要播音腔。",
+    "312": "四十二岁夜城高级工程师、主角父亲，清瘦沉静的中年男声，带着长年潜伏的疲惫、极度清醒的克制与留给孩子最后一点温柔决绝，不要激昂，不要播音腔。",
+    "顾长明": "四十二岁夜城高级工程师、主角父亲，清瘦沉静的中年男声，带着长年潜伏的疲惫、极度清醒的克制与留给孩子最后一点温柔决绝，不要激昂，不要播音腔。",
+    "312（旧终端）": "四十二岁主角父亲留在旧终端里的磁带录音：清瘦沉静的中年男声，疲惫压低声音、极度清醒克制并带留给后来人的温柔决绝，微微沙哑带磁带感，不要激昂，不要播音腔。",
+    "312（旧录音）": "四十二岁主角父亲留在旧终端里的磁带录音：清瘦沉静的中年男声，疲惫压低声音、极度清醒克制并带留给后来人的温柔决绝，微微沙哑带磁带感，不要激昂，不要播音腔。",
+    "凡恩": "四十五岁外形的四百年布局者，低沉磁润从容冷淡的中年男声，语速平稳带居高临下的压迫感，越平静越令人发冷，不要脸谱化恶棍，不要播音腔。",
+    "凡恩（通讯器）": "四十五岁外形的四百年布局者，通过通讯器说话，低沉磁润从容冷淡带居高临下的压迫感与轻微电流感，越平静越令人发冷，不要激昂，不要播音腔。",
     "系统": "冷静、克制的系统播报，语速平稳，像深夜回忆往事，不要播音腔，不要激昂。",
     "逆熵核心": "冷静、克制的系统播报，语速平稳，带一点机械感，不要播音腔。",
     "旧终端": "老旧的终端录音，机械、断续，带一点电流感。",
@@ -224,9 +269,8 @@ BREEZE_INSTRUCTIONS = {
     "喇叭": "老旧的广播喇叭，机械、断续，带一点电流感。",
     "门房老李": "六十岁上下的门房，声音沙哑、慢，见惯事，带点疲惫。",
     "老板": "四十多岁的黑市老板，压低声音，精明、不耐烦。",
-    "苗岚": "三十多岁的女医生，冷静、疲惫、干脆，不拖泥带水。",
     "旧锚 A-1": "老旧浮空锚站的工业人工智能播报：沉稳低沉、平直缓慢、略带金属回声与低通失真感，不要激昂，不要播音腔。",
-    "312（旧录音）": "磁带老化后的男声旧录音：疲惫、压低声音、带着秘密与克制，微微沙哑，像在给多年后来人留话，不要激昂。",
+    "回收机兵（通讯）": "夜城回收机兵的机械通讯广播：冰冷、平直、无情绪起伏、带低沉金属感，短句干脆，不要播音腔。",
 }
 DEFAULT_BREEZE_INSTRUCTION = "沉稳、克制的男声旁白，像深夜回忆往事。语速中等偏慢，停顿自然，不要拖长音，不要播音腔，不要激昂。"
 
@@ -795,12 +839,14 @@ def main() -> int:
 
     manifest["engine"] = "breeze-blue + edge-tts presets (hybrid)"
     manifest["engine_note"] = (
-        "v0.8 混编方案：417=voc_548ttgz4v6pd；418=voc_rw3gy8k6ea72；旁白/系统=voc_dbcqe5r7ua5a；"
-        "凡恩=voc_reys5un5t4ed（独占）；普通 NPC 用 BreezeBlue 中文预设（翻译官/香农小姐）与 "
+        "v0.9 10独占音色方案：417=voc_548ttgz4v6pd；418=voc_rw3gy8k6ea72；旁白/系统/旧锚AI=voc_dbcqe5r7ua5a；"
+        "老陈=voc_xwmjujhpvdat；托马=voc_x7jzrjq348nv；伊内斯=voc_r56mm3qf8mav；苗岚=voc_u93rq7pk78pz；"
+        "7=voc_fsx7vwbfax8y；312/顾长明=voc_xyatp4cmsvxx；凡恩=voc_u2s8fspdxs9a；"
+        "普通杂兵/回收机兵通讯用 BreezeBlue 中文非独占预设（voc_cc9mhfrqw4z2/voc_b86bfwct4cjn）与 "
         "edge-tts 中文预设（云健/云扬/云希/晓晓/云夏），详见 speakers 与 tools/voice/generate_voice_breeze.py。"
     )
-    manifest["tones_note"] = "417/418 的逐句语气提示见 tools/voice/generate_voice_breeze.py 的 TONES 字典；每条生成的 manifest 条目带有 tone 字段。"
-    manifest["voice_rules_note"] = "独占音色（417、418、旁白、凡恩）不得与任何普通 NPC 重合。"
+    manifest["tones_note"] = "417/418 及核心角色的逐句语气提示见 tools/voice/generate_voice_breeze.py 的 TONES 字典；每条生成的 manifest 条目带有 tone 字段。"
+    manifest["voice_rules_note"] = "10 个独占音色（417、418、旁白、老陈、托马、伊内斯、苗岚、7、312、凡恩）不得与任何普通 NPC/杂兵重合。"
     manifest["generated_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
     # 语音总表，方便核对独占关系
     speakers = {}
