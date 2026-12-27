@@ -3,7 +3,7 @@
   "project": "逆熵-候鸟",
   "scope": "prologue",
   "engine": "breeze-blue + edge-tts presets (hybrid)",
-  "generated_at": "2026-12-27T13:36:28+08:00",
+  "generated_at": "2026-12-27T17:41:30+08:00",
   "generator": "tools/voice/generate_voice.py",
   "counts": {
     "dialogues": 430,
@@ -305,18 +305,18 @@
       "text": "站住。修管子的人不会去开 312 号工程的封条。你看见了什么？",
       "spoken_text": "站住。修管子的人不会去开 三一二 号工程的封条。你看见了什么？",
       "speaker": "凡恩",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "dialogue_id": "d_p2_fann_check",
       "node_index": 0,
       "portrait_id": "fann",
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 7.35
+      "duration_s": 9.75,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。"
     },
     {
       "id": "d_p2_fann_check_1",
@@ -324,18 +324,18 @@
       "text": "312 号工程的东西，不该留在一个维修工身上。",
       "spoken_text": "三一二 号工程的东西，不该留在一个维修工身上。",
       "speaker": "凡恩",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "dialogue_id": "d_p2_fann_check",
       "node_index": 1,
       "portrait_id": "fann",
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.24
+      "duration_s": 4.98,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。"
     },
     {
       "id": "d_p2_fann_check_2",
@@ -343,18 +343,18 @@
       "text": "把它放下。你叫什么名字？",
       "spoken_text": "把它放下。你叫什么名字？",
       "speaker": "凡恩",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "dialogue_id": "d_p2_fann_check",
       "node_index": 2,
       "portrait_id": "fann",
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 2.45
+      "duration_s": 3.71,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。"
     },
     {
       "id": "d_p2_fann_check_3",
@@ -381,18 +381,18 @@
       "text": "这里没有名字。只有编号。——核对组，控制目标，不要损坏核心。",
       "spoken_text": "这里没有名字。只有编号。——核对组，控制目标，不要损坏核心。",
       "speaker": "凡恩",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "dialogue_id": "d_p2_fann_check",
       "node_index": 4,
       "portrait_id": "fann",
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 7.56
+      "duration_s": 10.42,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。"
     },
     {
       "id": "d_p2_after_b01_0",
@@ -400,18 +400,18 @@
       "text": "别弄坏核心。上面要的是活的。",
       "spoken_text": "别弄坏核心。上面要的是活的。",
       "speaker": "凡恩",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "dialogue_id": "d_p2_after_b01",
       "node_index": 0,
       "portrait_id": "fann",
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.32
+      "duration_s": 3.88,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。"
     },
     {
       "id": "d_p2_after_b01_1",
@@ -419,18 +419,18 @@
       "text": "别追。盒子会自己回到该回的地方。",
       "spoken_text": "别追。盒子会自己回到该回的地方。",
       "speaker": "凡恩",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "dialogue_id": "d_p2_after_b01",
       "node_index": 1,
       "portrait_id": "fann",
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.16
+      "duration_s": 4.2,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。"
     },
     {
       "id": "d_p2_after_b01_2",
@@ -837,20 +837,18 @@
       "text": "一锅饭配几勺，上面定。我们不缺人，缺的是配额。",
       "spoken_text": "一锅饭配几勺，上面定。我们不缺人，缺的是配额。",
       "speaker": "伊内斯",
-      "voice": "晓晓·中年女声（Edge 预设）",
+      "voice": "伊内斯·厨娘",
       "rate": "-2%",
       "pitch": "-4Hz",
       "dialogue_id": "d_p4_ines",
       "node_index": 0,
       "portrait_id": "ines",
-      "provider": "edge",
-      "pitch_factor": 0.92,
-      "edge_voice": "zh-CN-XiaoxiaoNeural",
-      "edge_rate": "-6%",
-      "edge_pitch": "-12Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "五十岁上下的厨娘，声音压低、粗一点，不耐烦但有点暖。",
-      "duration_s": 5.98
+      "duration_s": 4.99,
+      "breeze_voice_id": "voc_gfnujayzu94r",
+      "breeze_instructions": "五十五岁白发硬朗的底层食堂厨娘，低沉温厚的年长女中低音，带生活烟火气与踏实母性暖意，说话直爽利落、嘴硬心软，不要年轻娇气，不要播音腔。"
     },
     {
       "id": "d_p4_ines_1",
@@ -858,20 +856,18 @@
       "text": "你那份先吃。别死在这儿。",
       "spoken_text": "你那份先吃。别死在这儿。",
       "speaker": "伊内斯",
-      "voice": "晓晓·中年女声（Edge 预设）",
+      "voice": "伊内斯·厨娘",
       "rate": "-2%",
       "pitch": "-4Hz",
       "dialogue_id": "d_p4_ines",
       "node_index": 1,
       "portrait_id": "ines",
-      "provider": "edge",
-      "pitch_factor": 0.92,
-      "edge_voice": "zh-CN-XiaoxiaoNeural",
-      "edge_rate": "-6%",
-      "edge_pitch": "-12Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "五十岁上下的厨娘，声音压低、粗一点，不耐烦但有点暖。",
-      "duration_s": 3.44
+      "duration_s": 2.46,
+      "breeze_voice_id": "voc_gfnujayzu94r",
+      "breeze_instructions": "五十五岁白发硬朗的底层食堂厨娘，低沉温厚的年长女中低音，带生活烟火气与踏实母性暖意，说话直爽利落、嘴硬心软，不要年轻娇气，不要播音腔。"
     },
     {
       "id": "d_p4_miao_0",
@@ -879,18 +875,18 @@
       "text": "你的旧伤不像爆炸伤。像手术后长出来的。",
       "spoken_text": "你的旧伤不像爆炸伤。像手术后长出来的。",
       "speaker": "苗岚",
-      "voice": "香农小姐（清冷·预设）",
+      "voice": "苗岚·医生",
       "rate": "+4%",
       "pitch": "+2Hz",
       "dialogue_id": "d_p4_miao",
       "node_index": 0,
       "portrait_id": "miao",
       "provider": "breeze",
-      "pitch_factor": 0.98,
-      "breeze_voice_id": "voc_b86bfwct4cjn",
-      "breeze_instructions": "三十多岁的女医生，冷静、疲惫、干脆，不拖泥带水。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.95
+      "duration_s": 4.54,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "d_p4_miao_1",
@@ -898,18 +894,18 @@
       "text": "别乱动它。它比你听话。",
       "spoken_text": "别乱动它。它比你听话。",
       "speaker": "苗岚",
-      "voice": "香农小姐（清冷·预设）",
+      "voice": "苗岚·医生",
       "rate": "+4%",
       "pitch": "+2Hz",
       "dialogue_id": "d_p4_miao",
       "node_index": 1,
       "portrait_id": "miao",
       "provider": "breeze",
-      "pitch_factor": 0.98,
-      "breeze_voice_id": "voc_b86bfwct4cjn",
-      "breeze_instructions": "三十多岁的女医生，冷静、疲惫、干脆，不拖泥带水。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 2.53
+      "duration_s": 2.56,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "d_p4_supplies_0",
@@ -976,20 +972,18 @@
       "text": "动静不小。正门封死了，得走后仓的服务电梯。过来，我有些东西给你看。",
       "spoken_text": "动静不小。正门封死了，得走后仓的服务电梯。过来，我有些东西给你看。",
       "speaker": "7",
-      "voice": "云希·少年男声（Edge 预设）",
+      "voice": "七·黑客少年",
       "rate": "-5%",
       "pitch": "-18Hz",
       "dialogue_id": "d_p4_after_b02",
       "node_index": 0,
       "portrait_id": "seven",
-      "provider": "edge",
-      "pitch_factor": 1.03,
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 7.37
+      "duration_s": 5.78,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_p4_seven_main_0",
@@ -997,20 +991,18 @@
       "text": "这城的网只往一个方向流：往上收。不是往外发。",
       "spoken_text": "这城的网只往一个方向流：往上收。不是往外发。",
       "speaker": "7",
-      "voice": "云希·少年男声（Edge 预设）",
+      "voice": "七·黑客少年",
       "rate": "-5%",
       "pitch": "-18Hz",
       "dialogue_id": "d_p4_seven_main",
       "node_index": 0,
       "portrait_id": "seven",
-      "provider": "edge",
-      "pitch_factor": 1.03,
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 5.28
+      "duration_s": 4.82,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_p4_seven_main_1",
@@ -1018,20 +1010,18 @@
       "text": "312 号工程，负责人 312，监督……凡恩。",
       "spoken_text": "三一二 号工程，负责人 三一二，监督……凡恩。",
       "speaker": "7",
-      "voice": "云希·少年男声（Edge 预设）",
+      "voice": "七·黑客少年",
       "rate": "-5%",
       "pitch": "-18Hz",
       "dialogue_id": "d_p4_seven_main",
       "node_index": 1,
       "portrait_id": "seven",
-      "provider": "edge",
-      "pitch_factor": 1.03,
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 4.75
+      "duration_s": 4.53,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_p4_seven_main_2",
@@ -1039,20 +1029,18 @@
       "text": "你爸是给人干活的人。凡恩是看着人干活的人。",
       "spoken_text": "你爸是给人干活的人。凡恩是看着人干活的人。",
       "speaker": "7",
-      "voice": "云希·少年男声（Edge 预设）",
+      "voice": "七·黑客少年",
       "rate": "-5%",
       "pitch": "-18Hz",
       "dialogue_id": "d_p4_seven_main",
       "node_index": 2,
       "portrait_id": "seven",
-      "provider": "edge",
-      "pitch_factor": 1.03,
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 4.37
+      "duration_s": 3.26,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_p4_seven_main_3",
@@ -1060,20 +1048,18 @@
       "text": "服务电梯要电。配电箱在后仓。你要是不想被关在这儿，就去把线接上。",
       "spoken_text": "服务电梯要电。配电箱在后仓。你要是不想被关在这儿，就去把线接上。",
       "speaker": "7",
-      "voice": "云希·少年男声（Edge 预设）",
+      "voice": "七·黑客少年",
       "rate": "-5%",
       "pitch": "-18Hz",
       "dialogue_id": "d_p4_seven_main",
       "node_index": 3,
       "portrait_id": "seven",
-      "provider": "edge",
-      "pitch_factor": 1.03,
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 7.23
+      "duration_s": 4.43,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_p4_seven_listen_0",
@@ -1081,20 +1067,18 @@
       "text": "我截到一段外频。听不懂，频率和你的右臂很接近。你要听吗？",
       "spoken_text": "我截到一段外频。听不懂，频率和你的右臂很接近。你要听吗？",
       "speaker": "7",
-      "voice": "云希·少年男声（Edge 预设）",
+      "voice": "七·黑客少年",
       "rate": "-5%",
       "pitch": "-18Hz",
       "dialogue_id": "d_p4_seven_listen",
       "node_index": 0,
       "portrait_id": "seven",
-      "provider": "edge",
-      "pitch_factor": 1.03,
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 6.48
+      "duration_s": 4.43,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_p4_seven_listen_1",
@@ -1121,20 +1105,18 @@
       "text": "你漏的东西我可以捞回来。别问怎么捞的。",
       "spoken_text": "你漏的东西我可以捞回来。别问怎么捞的。",
       "speaker": "7",
-      "voice": "云希·少年男声（Edge 预设）",
+      "voice": "七·黑客少年",
       "rate": "-5%",
       "pitch": "-18Hz",
       "dialogue_id": "d_p4_seven_recovery",
       "node_index": 0,
       "portrait_id": "seven",
-      "provider": "edge",
-      "pitch_factor": 1.03,
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 4.25
+      "duration_s": 2.16,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_p4_poster_0",
@@ -1180,20 +1162,18 @@
       "text": "三个端口：照明、动力、门禁。别接反——红的是灯，不是门。",
       "spoken_text": "三个端口：照明、动力、门禁。别接反——红的是灯，不是门。",
       "speaker": "7",
-      "voice": "云希·少年男声（Edge 预设）",
+      "voice": "七·黑客少年",
       "rate": "-5%",
       "pitch": "-18Hz",
       "dialogue_id": "d_p4_wiring_intro",
       "node_index": 0,
       "portrait_id": "seven",
-      "provider": "edge",
-      "pitch_factor": 1.03,
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 7.13
+      "duration_s": 4.84,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_p5_chen_0",
@@ -1201,20 +1181,18 @@
       "text": "312 不是修管子的。他修的是我们头顶那一层。",
       "spoken_text": "三一二 不是修管子的。他修的是我们头顶那一层。",
       "speaker": "老陈",
-      "voice": "云健·老年男声（Edge 预设）",
+      "voice": "老陈·陈守义",
       "rate": "-8%",
       "pitch": "-4Hz",
       "dialogue_id": "d_p5_chen",
       "node_index": 0,
       "portrait_id": "chen",
-      "provider": "edge",
-      "pitch_factor": 0.9,
-      "edge_voice": "zh-CN-YunjianNeural",
-      "edge_rate": "-8%",
-      "edge_pitch": "-14Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
-      "duration_s": 5.77
+      "duration_s": 5.49,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_p5_chen_1",
@@ -1222,20 +1200,18 @@
       "text": "这排船架停过十几艘 K 系维修艇，能点得着火的，只剩 K-7 这一艘。",
       "spoken_text": "这排船架停过十几艘 K 系维修艇，能点得着火的，只剩 K七 这一艘。",
       "speaker": "老陈",
-      "voice": "云健·老年男声（Edge 预设）",
+      "voice": "老陈·陈守义",
       "rate": "-8%",
       "pitch": "-4Hz",
       "dialogue_id": "d_p5_chen",
       "node_index": 1,
       "portrait_id": "chen",
-      "provider": "edge",
-      "pitch_factor": 0.9,
-      "edge_voice": "zh-CN-YunjianNeural",
-      "edge_rate": "-8%",
-      "edge_pitch": "-14Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
-      "duration_s": 7.85
+      "duration_s": 7.2,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_p5_toma_0",
@@ -1243,20 +1219,18 @@
       "text": "凡恩的编号在治安队里是「牧栏」。别指望他会按规矩留情。",
       "spoken_text": "凡恩的编号在治安队里是「牧栏」。别指望他会按规矩留情。",
       "speaker": "托马",
-      "voice": "云扬·中年男声（Edge 预设）",
+      "voice": "托马·机械师",
       "rate": "+2%",
       "pitch": "-2Hz",
       "dialogue_id": "d_p5_toma",
       "node_index": 0,
       "portrait_id": "toma",
-      "provider": "edge",
-      "pitch_factor": 0.95,
-      "edge_voice": "zh-CN-YunyangNeural",
-      "edge_rate": "-4%",
-      "edge_pitch": "-8Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "三十多岁的男人，压低声音，警惕、阴沉。",
-      "duration_s": 5.81
+      "duration_s": 4.22,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
     {
       "id": "d_p5_toma_1",
@@ -1264,20 +1238,18 @@
       "text": "真要把 K-7 开出去，先把船坞终端解开。",
       "spoken_text": "真要把 K七 开出去，先把船坞终端解开。",
       "speaker": "托马",
-      "voice": "云扬·中年男声（Edge 预设）",
+      "voice": "托马·机械师",
       "rate": "+2%",
       "pitch": "-2Hz",
       "dialogue_id": "d_p5_toma",
       "node_index": 1,
       "portrait_id": "toma",
-      "provider": "edge",
-      "pitch_factor": 0.95,
-      "edge_voice": "zh-CN-YunyangNeural",
-      "edge_rate": "-4%",
-      "edge_pitch": "-8Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "三十多岁的男人，压低声音，警惕、阴沉。",
-      "duration_s": 4.11
+      "duration_s": 2.8,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
     {
       "id": "d_p5_terminal_intro_0",
@@ -1456,18 +1428,18 @@
       "text": "417。",
       "spoken_text": "四一七。",
       "speaker": "凡恩",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "dialogue_id": "d_p6_fann_showdown",
       "node_index": 0,
       "portrait_id": "fann",
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 1.27
+      "duration_s": 2.0,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。"
     },
     {
       "id": "d_p6_fann_showdown_1",
@@ -1475,18 +1447,18 @@
       "text": "盒子在你身上。我读得到它的信号。",
       "spoken_text": "盒子在你身上。我读得到它的信号。",
       "speaker": "凡恩",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "dialogue_id": "d_p6_fann_showdown",
       "node_index": 1,
       "portrait_id": "fann",
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.59
+      "duration_s": 3.87,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。"
     },
     {
       "id": "d_p6_fann_showdown_2",
@@ -1513,18 +1485,18 @@
       "text": "那更省事。知道的人，处理起来要解释。",
       "spoken_text": "那更省事。知道的人，处理起来要解释。",
       "speaker": "凡恩",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "dialogue_id": "d_p6_fann_showdown",
       "node_index": 3,
       "portrait_id": "fann",
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.5
+      "duration_s": 4.91,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。"
     },
     {
       "id": "d_p6_fann_showdown_4",
@@ -1532,18 +1504,18 @@
       "text": "312 号工程的东西，不该留在一个维修工身上。",
       "spoken_text": "三一二 号工程的东西，不该留在一个维修工身上。",
       "speaker": "凡恩",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "dialogue_id": "d_p6_fann_showdown",
       "node_index": 4,
       "portrait_id": "fann",
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 4.25
+      "duration_s": 4.97,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。"
     },
     {
       "id": "d_p6_fann_showdown_5",
@@ -1570,18 +1542,18 @@
       "text": "替这座城。替上面。替还活着的人。",
       "spoken_text": "替这座城。替上面。替还活着的人。",
       "speaker": "凡恩",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "dialogue_id": "d_p6_fann_showdown",
       "node_index": 6,
       "portrait_id": "fann",
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 4.69
+      "duration_s": 6.55,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。"
     },
     {
       "id": "d_p6_fann_showdown_7",
@@ -1608,18 +1580,18 @@
       "text": "你父亲没来得及告诉你？那就别知道了。活得久一点，对你比较好。",
       "spoken_text": "你父亲没来得及告诉你？那就别知道了。活得久一点，对你比较好。",
       "speaker": "凡恩",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "dialogue_id": "d_p6_fann_showdown",
       "node_index": 8,
       "portrait_id": "fann",
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 6.69
+      "duration_s": 7.44,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。"
     },
     {
       "id": "d_p6_after_b04_0",
@@ -1646,18 +1618,18 @@
       "text": "让开。一架维修艇，跑不远。",
       "spoken_text": "让开。一架维修艇，跑不远。",
       "speaker": "凡恩（通讯器）",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "dialogue_id": "d_p6_after_b04",
       "node_index": 1,
       "portrait_id": "fann",
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，通过通讯器说话，声音低沉、冷淡、有压迫感，带一点电流感；不要激昂。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.26
+      "duration_s": 3.29,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，通过通讯器说话，深沉醇厚光滑的贵族男低中音，冰冷克制从容威严、带轻微电流感，越平静越令人发冷，不要激昂，不要播音腔。"
     },
     {
       "id": "d_p6_after_b04_2",
@@ -1665,18 +1637,18 @@
       "text": "你父亲以为把你藏在下面，上面就看不见你。天真。",
       "spoken_text": "你父亲以为把你藏在下面，上面就看不见你。天真。",
       "speaker": "凡恩（通讯器）",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "dialogue_id": "d_p6_after_b04",
       "node_index": 2,
       "portrait_id": "fann",
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，通过通讯器说话，声音低沉、冷淡、有压迫感，带一点电流感；不要激昂。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 4.02
+      "duration_s": 5.84,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，通过通讯器说话，深沉醇厚光滑的贵族男低中音，冰冷克制从容威严、带轻微电流感，越平静越令人发冷，不要激昂，不要播音腔。"
     },
     {
       "id": "d_p6_takeoff_0",
@@ -2423,15 +2395,13 @@
       "portrait_id": "seven",
       "dialogue_id": "d_m1_start",
       "node_index": 3,
-      "provider": "edge",
-      "voice": "云希·少年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
-      "pitch_factor": 1.03,
+      "provider": "breeze",
+      "voice": "七·黑客少年",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 9.07
+      "duration_s": 6.01,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_m1_gear_0",
@@ -2493,15 +2463,13 @@
       "portrait_id": "chen",
       "dialogue_id": "d_m1_gear_ok",
       "node_index": 1,
-      "provider": "edge",
-      "voice": "云健·老年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunjianNeural",
-      "edge_rate": "-8%",
-      "edge_pitch": "-14Hz",
-      "pitch_factor": 0.9,
+      "provider": "breeze",
+      "voice": "老陈·陈守义",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
-      "duration_s": 4.01
+      "duration_s": 3.85,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_m1_gear_ok_2",
@@ -2682,15 +2650,13 @@
       "portrait_id": "seven",
       "dialogue_id": "d_m1_antenna",
       "node_index": 0,
-      "provider": "edge",
-      "voice": "云希·少年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
-      "pitch_factor": 1.03,
+      "provider": "breeze",
+      "voice": "七·黑客少年",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 6.58
+      "duration_s": 4.83,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_m1_antenna_1",
@@ -2718,15 +2684,13 @@
       "portrait_id": "seven",
       "dialogue_id": "d_m1_antenna",
       "node_index": 2,
-      "provider": "edge",
-      "voice": "云希·少年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
-      "pitch_factor": 1.03,
+      "provider": "breeze",
+      "voice": "七·黑客少年",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 1.85
+      "duration_s": 1.28,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_m1_sweeper_0",
@@ -2737,15 +2701,13 @@
       "portrait_id": "seven",
       "dialogue_id": "d_m1_sweeper",
       "node_index": 0,
-      "provider": "edge",
-      "voice": "云希·少年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
-      "pitch_factor": 1.03,
+      "provider": "breeze",
+      "voice": "七·黑客少年",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 4.2
+      "duration_s": 3.26,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_m1_sweeper_1",
@@ -2773,15 +2735,13 @@
       "portrait_id": "chen",
       "dialogue_id": "d_m1_after_battle",
       "node_index": 0,
-      "provider": "edge",
-      "voice": "云健·老年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunjianNeural",
-      "edge_rate": "-8%",
-      "edge_pitch": "-14Hz",
-      "pitch_factor": 0.9,
+      "provider": "breeze",
+      "voice": "老陈·陈守义",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
-      "duration_s": 9.68
+      "duration_s": 8.32,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_m1_after_battle_1",
@@ -2877,15 +2837,13 @@
       "portrait_id": "seven",
       "dialogue_id": "d_m2_start",
       "node_index": 1,
-      "provider": "edge",
-      "voice": "云希·少年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
-      "pitch_factor": 1.03,
+      "provider": "breeze",
+      "voice": "七·黑客少年",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 8.31
+      "duration_s": 6.16,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_m2_start_2",
@@ -3148,15 +3106,13 @@
       "portrait_id": "seven",
       "dialogue_id": "d_m2_logs",
       "node_index": 5,
-      "provider": "edge",
-      "voice": "云希·少年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
-      "pitch_factor": 1.03,
+      "provider": "breeze",
+      "voice": "七·黑客少年",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 2.76
+      "duration_s": 1.46,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_m2_greenhouse_0",
@@ -3168,12 +3124,12 @@
       "dialogue_id": "d_m2_greenhouse",
       "node_index": 0,
       "provider": "breeze",
-      "voice": "香农小姐（清冷·预设）",
-      "breeze_voice_id": "voc_b86bfwct4cjn",
-      "breeze_instructions": "三十多岁的女医生，冷静、疲惫、干脆，不拖泥带水。",
+      "voice": "苗岚·医生",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 3.89
+      "pitch_factor": 1.0,
+      "duration_s": 5.12,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "d_m2_greenhouse_1",
@@ -3271,15 +3227,13 @@
       "portrait_id": "seven",
       "dialogue_id": "d_m2_briefing",
       "node_index": 3,
-      "provider": "edge",
-      "voice": "云希·少年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
-      "pitch_factor": 1.03,
+      "provider": "breeze",
+      "voice": "七·黑客少年",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 5.4
+      "duration_s": 5.54,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_m2_briefing_4",
@@ -3498,15 +3452,13 @@
       "portrait_id": "seven",
       "dialogue_id": "d_m2_gardener_2",
       "node_index": 3,
-      "provider": "edge",
-      "voice": "云希·少年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
-      "pitch_factor": 1.03,
+      "provider": "breeze",
+      "voice": "七·黑客少年",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 1.78
+      "duration_s": 1.86,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_m2_after_battle_0",
@@ -3574,15 +3526,13 @@
       "portrait_id": "chen",
       "dialogue_id": "d_m2_after_battle",
       "node_index": 3,
-      "provider": "edge",
-      "voice": "云健·老年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunjianNeural",
-      "edge_rate": "-8%",
-      "edge_pitch": "-14Hz",
-      "pitch_factor": 0.9,
+      "provider": "breeze",
+      "voice": "老陈·陈守义",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
-      "duration_s": 5.43
+      "duration_s": 5.38,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_m2_after_battle_4",
@@ -3678,15 +3628,13 @@
       "portrait_id": "seven",
       "dialogue_id": "d_m3_start",
       "node_index": 1,
-      "provider": "edge",
-      "voice": "云希·少年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
-      "pitch_factor": 1.03,
+      "provider": "breeze",
+      "voice": "七·黑客少年",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 5.5
+      "duration_s": 5.23,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_m3_start_2",
@@ -3697,15 +3645,13 @@
       "portrait_id": "toma",
       "dialogue_id": "d_m3_start",
       "node_index": 2,
-      "provider": "edge",
-      "voice": "云扬·中年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunyangNeural",
-      "edge_rate": "-4%",
-      "edge_pitch": "-8Hz",
-      "pitch_factor": 0.95,
+      "provider": "breeze",
+      "voice": "托马·机械师",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "三十多岁的男人，压低声音，警惕、阴沉。",
-      "duration_s": 4.73
+      "duration_s": 3.3,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
     {
       "id": "d_m3_start_3",
@@ -3716,15 +3662,13 @@
       "portrait_id": "seven",
       "dialogue_id": "d_m3_start",
       "node_index": 3,
-      "provider": "edge",
-      "voice": "云希·少年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
-      "pitch_factor": 1.03,
+      "provider": "breeze",
+      "voice": "七·黑客少年",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 4.51
+      "duration_s": 3.02,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_m3_start_4",
@@ -3837,15 +3781,13 @@
       "portrait_id": "seven",
       "dialogue_id": "d_m3_elevator",
       "node_index": 0,
-      "provider": "edge",
-      "voice": "云希·少年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
-      "pitch_factor": 1.03,
+      "provider": "breeze",
+      "voice": "七·黑客少年",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 4.25
+      "duration_s": 4.05,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_m3_elevator_1",
@@ -3856,15 +3798,13 @@
       "portrait_id": "toma",
       "dialogue_id": "d_m3_elevator",
       "node_index": 1,
-      "provider": "edge",
-      "voice": "云扬·中年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunyangNeural",
-      "edge_rate": "-4%",
-      "edge_pitch": "-8Hz",
-      "pitch_factor": 0.95,
+      "provider": "breeze",
+      "voice": "托马·机械师",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "三十多岁的男人，压低声音，警惕、阴沉。",
-      "duration_s": 3.51
+      "duration_s": 2.23,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
     {
       "id": "d_m3_elevator_2",
@@ -3875,15 +3815,13 @@
       "portrait_id": "chen",
       "dialogue_id": "d_m3_elevator",
       "node_index": 2,
-      "provider": "edge",
-      "voice": "云健·老年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunjianNeural",
-      "edge_rate": "-8%",
-      "edge_pitch": "-14Hz",
-      "pitch_factor": 0.9,
+      "provider": "breeze",
+      "voice": "老陈·陈守义",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
-      "duration_s": 4.66
+      "duration_s": 3.59,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_m3_elevator_3",
@@ -3912,12 +3850,12 @@
       "dialogue_id": "d_m3_subglacial",
       "node_index": 0,
       "provider": "breeze",
-      "voice": "香农小姐（清冷·预设）",
-      "breeze_voice_id": "voc_b86bfwct4cjn",
-      "breeze_instructions": "三十多岁的女医生，冷静、疲惫、干脆，不拖泥带水。",
+      "voice": "苗岚·医生",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 5.13
+      "pitch_factor": 1.0,
+      "duration_s": 4.14,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "d_m3_subglacial_1",
@@ -3929,12 +3867,12 @@
       "dialogue_id": "d_m3_subglacial",
       "node_index": 1,
       "provider": "breeze",
-      "voice": "香农小姐（清冷·预设）",
-      "breeze_voice_id": "voc_b86bfwct4cjn",
-      "breeze_instructions": "三十多岁的女医生，冷静、疲惫、干脆，不拖泥带水。",
+      "voice": "苗岚·医生",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 3.69
+      "pitch_factor": 1.0,
+      "duration_s": 3.81,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "d_m3_subglacial_2",
@@ -4123,15 +4061,13 @@
       "portrait_id": "seven",
       "dialogue_id": "d_m3_after_battle",
       "node_index": 5,
-      "provider": "edge",
-      "voice": "云希·少年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
-      "pitch_factor": 1.03,
+      "provider": "breeze",
+      "voice": "七·黑客少年",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 5.52
+      "duration_s": 3.81,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_m3_after_battle_6",
@@ -4227,15 +4163,13 @@
       "portrait_id": "chen",
       "dialogue_id": "d_m4_decide",
       "node_index": 2,
-      "provider": "edge",
-      "voice": "云健·老年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunjianNeural",
-      "edge_rate": "-8%",
-      "edge_pitch": "-14Hz",
-      "pitch_factor": 0.9,
+      "provider": "breeze",
+      "voice": "老陈·陈守义",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
-      "duration_s": 9.99
+      "duration_s": 7.12,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_m4_decide_3",
@@ -4246,15 +4180,13 @@
       "portrait_id": "chen",
       "dialogue_id": "d_m4_decide",
       "node_index": 3,
-      "provider": "edge",
-      "voice": "云健·老年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunjianNeural",
-      "edge_rate": "-8%",
-      "edge_pitch": "-14Hz",
-      "pitch_factor": 0.9,
+      "provider": "breeze",
+      "voice": "老陈·陈守义",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
-      "duration_s": 3.87
+      "duration_s": 3.23,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_m4_decide_4",
@@ -4653,15 +4585,13 @@
       "portrait_id": "seven",
       "dialogue_id": "d_m4_after",
       "node_index": 9,
-      "provider": "edge",
-      "voice": "云希·少年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
-      "pitch_factor": 1.03,
+      "provider": "breeze",
+      "voice": "七·黑客少年",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 1.99
+      "duration_s": 2.39,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_m4_after_10",
@@ -4775,12 +4705,12 @@
       "dialogue_id": "d_m5_k7",
       "node_index": 1,
       "provider": "breeze",
-      "voice": "香农小姐（清冷·预设）",
-      "breeze_voice_id": "voc_b86bfwct4cjn",
-      "breeze_instructions": "三十多岁的女医生，冷静、疲惫、干脆，不拖泥带水。",
+      "voice": "苗岚·医生",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 2.01
+      "pitch_factor": 1.0,
+      "duration_s": 2.06,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "d_m5_k7_2",
@@ -4809,12 +4739,12 @@
       "dialogue_id": "d_m5_k7",
       "node_index": 3,
       "provider": "breeze",
-      "voice": "香农小姐（清冷·预设）",
-      "breeze_voice_id": "voc_b86bfwct4cjn",
-      "breeze_instructions": "三十多岁的女医生，冷静、疲惫、干脆，不拖泥带水。",
+      "voice": "苗岚·医生",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 1.01
+      "pitch_factor": 1.0,
+      "duration_s": 1.03,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "d_m5_k7_4",
@@ -4842,15 +4772,13 @@
       "portrait_id": "chen",
       "dialogue_id": "d_m5_k7",
       "node_index": 5,
-      "provider": "edge",
-      "voice": "云健·老年男声（Edge 预设）",
-      "edge_voice": "zh-CN-YunjianNeural",
-      "edge_rate": "-8%",
-      "edge_pitch": "-14Hz",
-      "pitch_factor": 0.9,
+      "provider": "breeze",
+      "voice": "老陈·陈守义",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
-      "duration_s": 7.18
+      "duration_s": 5.03,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_m5_k7_6",
@@ -5218,9 +5146,9 @@
       "chapter": "ch02_venus",
       "pitch_factor": 1.0,
       "tone": "耳机里捕捉到周期性信号，带点惊喜但迅速压稳。",
-      "duration_s": 6.09,
-      "breeze_voice_id": "voc_fsx7vwbfax8y",
-      "breeze_instructions": "十九岁下城区黑客少年，偏清瘦略带一点沙哑的少年男声，语速偏快机灵带刺与防备感，绝不像小孩也不女性化，不要播音腔。 【这一句的语气】耳机里捕捉到周期性信号，带点惊喜但迅速压稳。"
+      "duration_s": 5.85,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。 【这一句的语气】耳机里捕捉到周期性信号，带点惊喜但迅速压稳。"
     },
     {
       "id": "d_v1_start_4",
@@ -5252,11 +5180,11 @@
       "portrait_id": "chen",
       "provider": "breeze",
       "chapter": "ch02_venus",
-      "pitch_factor": 0.97,
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 4.93,
-      "breeze_voice_id": "voc_xwmjujhpvdat",
-      "breeze_instructions": "六十岁夜城底层老管线修船工，低沉沙哑带烟熏粗粝与岁月疲惫，语速偏慢停顿自然，话里藏着倔劲和护短的暖意，不要激昂，不要播音腔。"
+      "duration_s": 4.78,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_v1_comms_3",
@@ -5288,11 +5216,11 @@
       "portrait_id": "toma",
       "provider": "breeze",
       "chapter": "ch02_venus",
-      "pitch_factor": 0.98,
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.19,
-      "breeze_voice_id": "voc_x7jzrjq348nv",
-      "breeze_instructions": "三十五岁前治安队机械师，中低男声，干练克制略微沙哑偏冷，习惯压低音量说话，带警觉与隐约愧疚的沉重感，不要激昂，不要播音腔。"
+      "duration_s": 2.65,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
     {
       "id": "d_v1_toma_confession_3",
@@ -5306,11 +5234,11 @@
       "portrait_id": "toma",
       "provider": "breeze",
       "chapter": "ch02_venus",
-      "pitch_factor": 0.98,
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 9.72,
-      "breeze_voice_id": "voc_x7jzrjq348nv",
-      "breeze_instructions": "三十五岁前治安队机械师，中低男声，干练克制略微沙哑偏冷，习惯压低音量说话，带警觉与隐约愧疚的沉重感，不要激昂，不要播音腔。"
+      "duration_s": 7.38,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
     {
       "id": "d_v1_miao_3",
@@ -5324,11 +5252,11 @@
       "portrait_id": "miao",
       "provider": "breeze",
       "chapter": "ch02_venus",
-      "pitch_factor": 0.99,
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 7.05,
-      "breeze_voice_id": "voc_u93rq7pk78pz",
-      "breeze_instructions": "四十岁神经义体兼容科女医生，清冷沉稳熟女普通话声线，声音偏低略带连轴值班的疲惫，吐字干脆临床克制，不要甜腻，不要播音腔。"
+      "duration_s": 6.63,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "d_v1_miao_4",
@@ -5342,11 +5270,11 @@
       "portrait_id": "miao",
       "provider": "breeze",
       "chapter": "ch02_venus",
-      "pitch_factor": 0.99,
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.6,
-      "breeze_voice_id": "voc_u93rq7pk78pz",
-      "breeze_instructions": "四十岁神经义体兼容科女医生，清冷沉稳熟女普通话声线，声音偏低略带连轴值班的疲惫，吐字干脆临床克制，不要甜腻，不要播音腔。"
+      "duration_s": 3.63,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "d_v1_ines_2",
@@ -5360,11 +5288,11 @@
       "portrait_id": "ines",
       "provider": "breeze",
       "chapter": "ch02_venus",
-      "pitch_factor": 0.98,
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 6.62,
-      "breeze_voice_id": "voc_r56mm3qf8mav",
-      "breeze_instructions": "五十岁底层公共食堂厨娘，偏低厚实的中年女声，略带生活磨损的沙哑烟火气，嘴硬心软踏实有力量，不要娇气，不要播音腔。"
+      "duration_s": 7.95,
+      "breeze_voice_id": "voc_gfnujayzu94r",
+      "breeze_instructions": "五十五岁白发硬朗的底层食堂厨娘，低沉温厚的年长女中低音，带生活烟火气与踏实母性暖意，说话直爽利落、嘴硬心软，不要年轻娇气，不要播音腔。"
     },
     {
       "id": "d_v1_ines_4",
@@ -5378,11 +5306,11 @@
       "portrait_id": "ines",
       "provider": "breeze",
       "chapter": "ch02_venus",
-      "pitch_factor": 0.98,
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.59,
-      "breeze_voice_id": "voc_r56mm3qf8mav",
-      "breeze_instructions": "五十岁底层公共食堂厨娘，偏低厚实的中年女声，略带生活磨损的沙哑烟火气，嘴硬心软踏实有力量，不要娇气，不要播音腔。"
+      "duration_s": 3.54,
+      "breeze_voice_id": "voc_gfnujayzu94r",
+      "breeze_instructions": "五十五岁白发硬朗的底层食堂厨娘，低沉温厚的年长女中低音，带生活烟火气与踏实母性暖意，说话直爽利落、嘴硬心软，不要年轻娇气，不要播音腔。"
     },
     {
       "id": "d_v1_seven_1",
@@ -5398,9 +5326,9 @@
       "chapter": "ch02_venus",
       "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 8.5,
-      "breeze_voice_id": "voc_fsx7vwbfax8y",
-      "breeze_instructions": "十九岁下城区黑客少年，偏清瘦略带一点沙哑的少年男声，语速偏快机灵带刺与防备感，绝不像小孩也不女性化，不要播音腔。"
+      "duration_s": 7.72,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_v1_seven_2",
@@ -5416,9 +5344,9 @@
       "chapter": "ch02_venus",
       "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 2.4,
-      "breeze_voice_id": "voc_fsx7vwbfax8y",
-      "breeze_instructions": "十九岁下城区黑客少年，偏清瘦略带一点沙哑的少年男声，语速偏快机灵带刺与防备感，绝不像小孩也不女性化，不要播音腔。"
+      "duration_s": 2.49,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_v1_valves_pre_2",
@@ -5504,11 +5432,11 @@
       "portrait_id": "",
       "provider": "breeze",
       "chapter": "ch02_venus",
-      "pitch_factor": 0.98,
+      "pitch_factor": 1.0,
       "tone": "旧录音开始，疲惫、低沉、缓慢，像在暗处留话。",
-      "duration_s": 4.74,
-      "breeze_voice_id": "voc_xyatp4cmsvxx",
-      "breeze_instructions": "四十二岁主角父亲留在旧终端里的磁带录音：清瘦沉静的中年男声，疲惫压低声音、极度清醒克制并带留给后来人的温柔决绝，微微沙哑带磁带感，不要激昂，不要播音腔。 【这一句的语气】旧录音开始，疲惫、低沉、缓慢，像在暗处留话。"
+      "duration_s": 5.38,
+      "breeze_voice_id": "voc_37rfhedn863n",
+      "breeze_instructions": "四十二岁主角父亲留在旧终端里的磁带录音：温和疲惫的中低男声，压低声音、带轻柔气声与清醒哀伤，温柔而决绝，略带旧磁带质感，不要激昂，不要播音腔。 【这一句的语气】旧录音开始，疲惫、低沉、缓慢，像在暗处留话。"
     },
     {
       "id": "d_v2_control_3",
@@ -5522,11 +5450,11 @@
       "portrait_id": "",
       "provider": "breeze",
       "chapter": "ch02_venus",
-      "pitch_factor": 0.98,
+      "pitch_factor": 1.0,
       "tone": "核心揭示句：放慢语速，声音更沉，「换十二个名字」逐字清楚，克制而冷。",
-      "duration_s": 8.59,
-      "breeze_voice_id": "voc_xyatp4cmsvxx",
-      "breeze_instructions": "四十二岁主角父亲留在旧终端里的磁带录音：清瘦沉静的中年男声，疲惫压低声音、极度清醒克制并带留给后来人的温柔决绝，微微沙哑带磁带感，不要激昂，不要播音腔。 【这一句的语气】核心揭示句：放慢语速，声音更沉，「换十二个名字」逐字清楚，克制而冷。"
+      "duration_s": 7.46,
+      "breeze_voice_id": "voc_37rfhedn863n",
+      "breeze_instructions": "四十二岁主角父亲留在旧终端里的磁带录音：温和疲惫的中低男声，压低声音、带轻柔气声与清醒哀伤，温柔而决绝，略带旧磁带质感，不要激昂，不要播音腔。 【这一句的语气】核心揭示句：放慢语速，声音更沉，「换十二个名字」逐字清楚，克制而冷。"
     },
     {
       "id": "d_v2_control_6",
@@ -5576,11 +5504,11 @@
       "portrait_id": "miao",
       "provider": "breeze",
       "chapter": "ch02_venus",
-      "pitch_factor": 0.99,
+      "pitch_factor": 1.0,
       "tone": "作为医生发现反常数据，微微一顿，克制地压低声音。",
-      "duration_s": 6.05,
-      "breeze_voice_id": "voc_u93rq7pk78pz",
-      "breeze_instructions": "四十岁神经义体兼容科女医生，清冷沉稳熟女普通话声线，声音偏低略带连轴值班的疲惫，吐字干脆临床克制，不要甜腻，不要播音腔。 【这一句的语气】作为医生发现反常数据，微微一顿，克制地压低声音。"
+      "duration_s": 6.2,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。 【这一句的语气】作为医生发现反常数据，微微一顿，克制地压低声音。"
     },
     {
       "id": "d_v2_regulator_4",
@@ -5650,9 +5578,9 @@
       "chapter": "ch02_venus",
       "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 2.01,
-      "breeze_voice_id": "voc_fsx7vwbfax8y",
-      "breeze_instructions": "十九岁下城区黑客少年，偏清瘦略带一点沙哑的少年男声，语速偏快机灵带刺与防备感，绝不像小孩也不女性化，不要播音腔。"
+      "duration_s": 2.25,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_v2_chen_tag_2",
@@ -5666,11 +5594,11 @@
       "portrait_id": "chen",
       "provider": "breeze",
       "chapter": "ch02_venus",
-      "pitch_factor": 0.97,
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 8.14,
-      "breeze_voice_id": "voc_xwmjujhpvdat",
-      "breeze_instructions": "六十岁夜城底层老管线修船工，低沉沙哑带烟熏粗粝与岁月疲惫，语速偏慢停顿自然，话里藏着倔劲和护短的暖意，不要激昂，不要播音腔。"
+      "duration_s": 7.45,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_v2_chen_tag_3",
@@ -5684,11 +5612,11 @@
       "portrait_id": "chen",
       "provider": "breeze",
       "chapter": "ch02_venus",
-      "pitch_factor": 0.97,
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 8.85,
-      "breeze_voice_id": "voc_xwmjujhpvdat",
-      "breeze_instructions": "六十岁夜城底层老管线修船工，低沉沙哑带烟熏粗粝与岁月疲惫，语速偏慢停顿自然，话里藏着倔劲和护短的暖意，不要激昂，不要播音腔。"
+      "duration_s": 6.86,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_v2_name_book_2",
@@ -5846,11 +5774,11 @@
       "portrait_id": "ines",
       "provider": "breeze",
       "chapter": "ch02_venus",
-      "pitch_factor": 0.98,
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.84,
-      "breeze_voice_id": "voc_r56mm3qf8mav",
-      "breeze_instructions": "五十岁底层公共食堂厨娘，偏低厚实的中年女声，略带生活磨损的沙哑烟火气，嘴硬心软踏实有力量，不要娇气，不要播音腔。"
+      "duration_s": 4.89,
+      "breeze_voice_id": "voc_gfnujayzu94r",
+      "breeze_instructions": "五十五岁白发硬朗的底层食堂厨娘，低沉温厚的年长女中低音，带生活烟火气与踏实母性暖意，说话直爽利落、嘴硬心软，不要年轻娇气，不要播音腔。"
     },
     {
       "id": "d_v4_stay_2",
@@ -5990,11 +5918,11 @@
       "portrait_id": "chen",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_xwmjujhpvdat",
-      "breeze_instructions": "六十岁夜城底层老管线修船工，低沉沙哑带烟熏粗粝与岁月疲惫，语速偏慢停顿自然，话里藏着倔劲和护短的暖意，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.97,
-      "duration_s": 9.77
+      "pitch_factor": 1.0,
+      "duration_s": 7.88,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_p3_monitor_1",
@@ -6026,11 +5954,11 @@
       "portrait_id": "seven",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_fsx7vwbfax8y",
-      "breeze_instructions": "十九岁下城区黑客少年，偏清瘦略带一点沙哑的少年男声，语速偏快机灵带刺与防备感，绝不像小孩也不女性化，不要播音腔。",
       "tone": "",
       "pitch_factor": 1.0,
-      "duration_s": 8.33
+      "duration_s": 5.96,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_p3_vent_1",
@@ -6062,11 +5990,11 @@
       "portrait_id": "seven",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_fsx7vwbfax8y",
-      "breeze_instructions": "十九岁下城区黑客少年，偏清瘦略带一点沙哑的少年男声，语速偏快机灵带刺与防备感，绝不像小孩也不女性化，不要播音腔。",
       "tone": "",
       "pitch_factor": 1.0,
-      "duration_s": 5.69
+      "duration_s": 5.7,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_p3_camp_1",
@@ -6080,11 +6008,11 @@
       "portrait_id": "toma",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_x7jzrjq348nv",
-      "breeze_instructions": "三十五岁前治安队机械师，中低男声，干练克制略微沙哑偏冷，习惯压低音量说话，带警觉与隐约愧疚的沉重感，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 6.5
+      "pitch_factor": 1.0,
+      "duration_s": 6.21,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
     {
       "id": "d_p3_gate_0",
@@ -6170,11 +6098,11 @@
       "portrait_id": "seven",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_fsx7vwbfax8y",
-      "breeze_instructions": "十九岁下城区黑客少年，偏清瘦略带一点沙哑的少年男声，语速偏快机灵带刺与防备感，绝不像小孩也不女性化，不要播音腔。",
       "tone": "",
       "pitch_factor": 1.0,
-      "duration_s": 5.45
+      "duration_s": 5.21,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_p3_toma_0",
@@ -6188,11 +6116,11 @@
       "portrait_id": "toma",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_x7jzrjq348nv",
-      "breeze_instructions": "三十五岁前治安队机械师，中低男声，干练克制略微沙哑偏冷，习惯压低音量说话，带警觉与隐约愧疚的沉重感，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 7.18
+      "pitch_factor": 1.0,
+      "duration_s": 7.29,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
     {
       "id": "d_p3_seven_0",
@@ -6206,11 +6134,11 @@
       "portrait_id": "seven",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_fsx7vwbfax8y",
-      "breeze_instructions": "十九岁下城区黑客少年，偏清瘦略带一点沙哑的少年男声，语速偏快机灵带刺与防备感，绝不像小孩也不女性化，不要播音腔。",
       "tone": "",
       "pitch_factor": 1.0,
-      "duration_s": 5.95
+      "duration_s": 5.84,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_p3_ines_0",
@@ -6224,11 +6152,11 @@
       "portrait_id": "ines",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_r56mm3qf8mav",
-      "breeze_instructions": "五十岁底层公共食堂厨娘，偏低厚实的中年女声，略带生活磨损的沙哑烟火气，嘴硬心软踏实有力量，不要娇气，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 6.77
+      "pitch_factor": 1.0,
+      "duration_s": 7.72,
+      "breeze_voice_id": "voc_gfnujayzu94r",
+      "breeze_instructions": "五十五岁白发硬朗的底层食堂厨娘，低沉温厚的年长女中低音，带生活烟火气与踏实母性暖意，说话直爽利落、嘴硬心软，不要年轻娇气，不要播音腔。"
     },
     {
       "id": "d_p3_base_start_0",
@@ -6296,11 +6224,11 @@
       "portrait_id": "miao",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_u93rq7pk78pz",
-      "breeze_instructions": "四十岁神经义体兼容科女医生，清冷沉稳熟女普通话声线，声音偏低略带连轴值班的疲惫，吐字干脆临床克制，不要甜腻，不要播音腔。 【这一句的语气】临床抢救式的冷峻与紧迫，报完生命体征后略微压低声音，清晰有力。",
       "tone": "临床抢救式的冷峻与紧迫，报完生命体征后略微压低声音，清晰有力。",
-      "pitch_factor": 0.99,
-      "duration_s": 15.48
+      "pitch_factor": 1.0,
+      "duration_s": 16.8,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。 【这一句的语气】临床抢救式的冷峻与紧迫，报完生命体征后略微压低声音，清晰有力。"
     },
     {
       "id": "d_p3_linyan_rescue_2",
@@ -6314,11 +6242,11 @@
       "portrait_id": "chen",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_xwmjujhpvdat",
-      "breeze_instructions": "六十岁夜城底层老管线修船工，低沉沙哑带烟熏粗粝与岁月疲惫，语速偏慢停顿自然，话里藏着倔劲和护短的暖意，不要激昂，不要播音腔。 【这一句的语气】敲击铅门后缓慢开口，声音沙哑厚重，抛给听者最尖锐的现实质问。",
       "tone": "敲击铅门后缓慢开口，声音沙哑厚重，抛给听者最尖锐的现实质问。",
-      "pitch_factor": 0.97,
-      "duration_s": 14.69
+      "pitch_factor": 1.0,
+      "duration_s": 11.47,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。 【这一句的语气】敲击铅门后缓慢开口，声音沙哑厚重，抛给听者最尖锐的现实质问。"
     },
     {
       "id": "d_p3_linyan_rescue_3",
@@ -6332,11 +6260,11 @@
       "portrait_id": "linyan",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_bhb3j9r3hjfx",
-      "breeze_instructions": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。 【这一句的语气】刚复温靠在支架上，声音微哑但吐字极稳、极冷静，最后一句「是零」干脆落定。",
       "tone": "刚复温靠在支架上，声音微哑但吐字极稳、极冷静，最后一句「是零」干脆落定。",
-      "pitch_factor": 0.98,
-      "duration_s": 17.98
+      "pitch_factor": 1.0,
+      "duration_s": 16.69,
+      "breeze_voice_id": "voc_mbxnyzdjwqv9",
+      "breeze_instructions": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。 【这一句的语气】刚复温靠在支架上，声音微哑但吐字极稳、极冷静，最后一句「是零」干脆落定。"
     },
     {
       "id": "d_p3_linyan_rescue_4",
@@ -6368,11 +6296,11 @@
       "portrait_id": "linyan",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_bhb3j9r3hjfx",
-      "breeze_instructions": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。 【这一句的语气】摩挲着工牌沉默半拍，带着被时代甩下七年的复杂与克制，最后诚恳道谢。",
       "tone": "摩挲着工牌沉默半拍，带着被时代甩下七年的复杂与克制，最后诚恳道谢。",
-      "pitch_factor": 0.98,
-      "duration_s": 10.13
+      "pitch_factor": 1.0,
+      "duration_s": 9.38,
+      "breeze_voice_id": "voc_mbxnyzdjwqv9",
+      "breeze_instructions": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。 【这一句的语气】摩挲着工牌沉默半拍，带着被时代甩下七年的复杂与克制，最后诚恳道谢。"
     },
     {
       "id": "d_p3_linyan_rescue_6",
@@ -6404,11 +6332,11 @@
       "portrait_id": "linyan",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_bhb3j9r3hjfx",
-      "breeze_instructions": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 8.28
+      "pitch_factor": 1.0,
+      "duration_s": 7.8,
+      "breeze_voice_id": "voc_mbxnyzdjwqv9",
+      "breeze_instructions": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。"
     },
     {
       "id": "d_p3_312_seg2_1",
@@ -6422,11 +6350,11 @@
       "portrait_id": "",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_xyatp4cmsvxx",
-      "breeze_instructions": "四十二岁主角父亲留在旧终端里的磁带录音：清瘦沉静的中年男声，疲惫压低声音、极度清醒克制并带留给后来人的温柔决绝，微微沙哑带磁带感，不要激昂，不要播音腔。 【这一句的语气】312 留下的加密磁带录音：低沉缓慢、「更安静的牧场」咬字清冷而沉重。",
       "tone": "312 留下的加密磁带录音：低沉缓慢、「更安静的牧场」咬字清冷而沉重。",
-      "pitch_factor": 0.98,
-      "duration_s": 5.5
+      "pitch_factor": 1.0,
+      "duration_s": 5.05,
+      "breeze_voice_id": "voc_37rfhedn863n",
+      "breeze_instructions": "四十二岁主角父亲留在旧终端里的磁带录音：温和疲惫的中低男声，压低声音、带轻柔气声与清醒哀伤，温柔而决绝，略带旧磁带质感，不要激昂，不要播音腔。 【这一句的语气】312 留下的加密磁带录音：低沉缓慢、「更安静的牧场」咬字清冷而沉重。"
     },
     {
       "id": "d_p3_312_seg2_2",
@@ -6476,11 +6404,11 @@
       "portrait_id": "miao",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_u93rq7pk78pz",
-      "breeze_instructions": "四十岁神经义体兼容科女医生，清冷沉稳熟女普通话声线，声音偏低略带连轴值班的疲惫，吐字干脆临床克制，不要甜腻，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.99,
-      "duration_s": 8.78
+      "pitch_factor": 1.0,
+      "duration_s": 9.31,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "d_p3_boss_pre_0",
@@ -6566,11 +6494,11 @@
       "portrait_id": "chen",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_xwmjujhpvdat",
-      "breeze_instructions": "六十岁夜城底层老管线修船工，低沉沙哑带烟熏粗粝与岁月疲惫，语速偏慢停顿自然，话里藏着倔劲和护短的暖意，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.97,
-      "duration_s": 10.7
+      "pitch_factor": 1.0,
+      "duration_s": 9.23,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_p3_418_book_0",
@@ -6620,11 +6548,11 @@
       "portrait_id": "linyan",
       "provider": "breeze",
       "chapter": "ch03_proxima",
-      "breeze_voice_id": "voc_bhb3j9r3hjfx",
-      "breeze_instructions": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 9.55
+      "pitch_factor": 1.0,
+      "duration_s": 8.56,
+      "breeze_voice_id": "voc_mbxnyzdjwqv9",
+      "breeze_instructions": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。"
     },
     {
       "id": "d_p3_s4_leave_0",
@@ -6670,11 +6598,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_start_1.mp3",
       "provider": "breeze",
       "voice": "林砚·勘测员",
-      "breeze_voice_id": "voc_bhb3j9r3hjfx",
-      "breeze_instructions": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。 【这一句的语气】冷静客观的动力学判断，吐字清晰、克制。",
       "tone": "冷静客观的动力学判断，吐字清晰、克制。",
-      "pitch_factor": 0.98,
-      "duration_s": 8.39
+      "pitch_factor": 1.0,
+      "duration_s": 7.53,
+      "breeze_voice_id": "voc_mbxnyzdjwqv9",
+      "breeze_instructions": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。 【这一句的语气】冷静客观的动力学判断，吐字清晰、克制。"
     },
     {
       "id": "d_c4_start_2",
@@ -6702,11 +6630,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_dock_0.mp3",
       "provider": "breeze",
       "voice": "老陈·陈守义",
-      "breeze_voice_id": "voc_xwmjujhpvdat",
-      "breeze_instructions": "六十岁夜城底层老管线修船工，低沉沙哑带烟熏粗粝与岁月疲惫，语速偏慢停顿自然，话里藏着倔劲和护短的暖意，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.97,
-      "duration_s": 10.23
+      "pitch_factor": 1.0,
+      "duration_s": 9.65,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_c4_dock_1",
@@ -6734,11 +6662,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_chen_0.mp3",
       "provider": "breeze",
       "voice": "老陈·陈守义",
-      "breeze_voice_id": "voc_xwmjujhpvdat",
-      "breeze_instructions": "六十岁夜城底层老管线修船工，低沉沙哑带烟熏粗粝与岁月疲惫，语速偏慢停顿自然，话里藏着倔劲和护短的暖意，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.97,
-      "duration_s": 11.36
+      "pitch_factor": 1.0,
+      "duration_s": 10.95,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_c4_deflector_log_0",
@@ -6750,11 +6678,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_deflector_log_0.mp3",
       "provider": "breeze",
       "voice": "七·黑客少年",
-      "breeze_voice_id": "voc_fsx7vwbfax8y",
-      "breeze_instructions": "十九岁下城区黑客少年，偏清瘦略带一点沙哑的少年男声，语速偏快机灵带刺与防备感，绝不像小孩也不女性化，不要播音腔。",
       "tone": "",
       "pitch_factor": 1.0,
-      "duration_s": 6.68
+      "duration_s": 6.86,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_c4_deflector_log_1",
@@ -6766,11 +6694,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_deflector_log_1.mp3",
       "provider": "breeze",
       "voice": "林砚·勘测员",
-      "breeze_voice_id": "voc_bhb3j9r3hjfx",
-      "breeze_instructions": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。 【这一句的语气】报偏转器序列二一三时清晰稳重，像在航图台核对数据。",
       "tone": "报偏转器序列二一三时清晰稳重，像在航图台核对数据。",
-      "pitch_factor": 0.98,
-      "duration_s": 13.27
+      "pitch_factor": 1.0,
+      "duration_s": 12.6,
+      "breeze_voice_id": "voc_mbxnyzdjwqv9",
+      "breeze_instructions": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。 【这一句的语气】报偏转器序列二一三时清晰稳重，像在航图台核对数据。"
     },
     {
       "id": "d_c4_deflector_log_2",
@@ -6814,11 +6742,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_puzzle_done_0.mp3",
       "provider": "breeze",
       "voice": "林砚·勘测员",
-      "breeze_voice_id": "voc_bhb3j9r3hjfx",
-      "breeze_instructions": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 6.26
+      "pitch_factor": 1.0,
+      "duration_s": 5.32,
+      "breeze_voice_id": "voc_mbxnyzdjwqv9",
+      "breeze_instructions": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。"
     },
     {
       "id": "d_c4_puzzle_done_1",
@@ -6846,11 +6774,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_toma_0.mp3",
       "provider": "breeze",
       "voice": "托马·机械师",
-      "breeze_voice_id": "voc_x7jzrjq348nv",
-      "breeze_instructions": "三十五岁前治安队机械师，中低男声，干练克制略微沙哑偏冷，习惯压低音量说话，带警觉与隐约愧疚的沉重感，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 9.31
+      "pitch_factor": 1.0,
+      "duration_s": 8.2,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
     {
       "id": "d_c4_ines_0",
@@ -6862,11 +6790,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_ines_0.mp3",
       "provider": "breeze",
       "voice": "伊内斯·厨娘",
-      "breeze_voice_id": "voc_r56mm3qf8mav",
-      "breeze_instructions": "五十岁底层公共食堂厨娘，偏低厚实的中年女声，略带生活磨损的沙哑烟火气，嘴硬心软踏实有力量，不要娇气，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 9.13
+      "pitch_factor": 1.0,
+      "duration_s": 10.27,
+      "breeze_voice_id": "voc_gfnujayzu94r",
+      "breeze_instructions": "五十五岁白发硬朗的底层食堂厨娘，低沉温厚的年长女中低音，带生活烟火气与踏实母性暖意，说话直爽利落、嘴硬心软，不要年轻娇气，不要播音腔。"
     },
     {
       "id": "d_c4_sweepers_pre_0",
@@ -6910,11 +6838,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_after_sweepers_0.mp3",
       "provider": "breeze",
       "voice": "老陈·陈守义",
-      "breeze_voice_id": "voc_xwmjujhpvdat",
-      "breeze_instructions": "六十岁夜城底层老管线修船工，低沉沙哑带烟熏粗粝与岁月疲惫，语速偏慢停顿自然，话里藏着倔劲和护短的暖意，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.97,
-      "duration_s": 8.67
+      "pitch_factor": 1.0,
+      "duration_s": 6.67,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_c4_reclaimer_pre_0",
@@ -6942,11 +6870,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_reclaimer_pre_1.mp3",
       "provider": "breeze",
       "voice": "托马·机械师",
-      "breeze_voice_id": "voc_x7jzrjq348nv",
-      "breeze_instructions": "三十五岁前治安队机械师，中低男声，干练克制略微沙哑偏冷，习惯压低音量说话，带警觉与隐约愧疚的沉重感，不要激昂，不要播音腔。 【这一句的语气】立刻识破来者身份，压低声线、警觉而干脆。",
       "tone": "立刻识破来者身份，压低声线、警觉而干脆。",
-      "pitch_factor": 0.98,
-      "duration_s": 7.28
+      "pitch_factor": 1.0,
+      "duration_s": 9.14,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。 【这一句的语气】立刻识破来者身份，压低声线、警觉而干脆。"
     },
     {
       "id": "d_c4_toma_reclaimer_0",
@@ -6958,11 +6886,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_toma_reclaimer_0.mp3",
       "provider": "breeze",
       "voice": "托马·机械师",
-      "breeze_voice_id": "voc_x7jzrjq348nv",
-      "breeze_instructions": "三十五岁前治安队机械师，中低男声，干练克制略微沙哑偏冷，习惯压低音量说话，带警觉与隐约愧疚的沉重感，不要激昂，不要播音腔。 【这一句的语气】沉静可靠，带着前安保的担当，把外舱守备揽下来。",
       "tone": "沉静可靠，带着前安保的担当，把外舱守备揽下来。",
-      "pitch_factor": 0.98,
-      "duration_s": 10.5
+      "pitch_factor": 1.0,
+      "duration_s": 9.64,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。 【这一句的语气】沉静可靠，带着前安保的担当，把外舱守备揽下来。"
     },
     {
       "id": "d_c4_surface_start_0",
@@ -7022,11 +6950,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_linyan_survey_0.mp3",
       "provider": "breeze",
       "voice": "林砚·勘测员",
-      "breeze_voice_id": "voc_bhb3j9r3hjfx",
-      "breeze_instructions": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。 【这一句的语气】用客观撞击数据下冷峻结论，尾句落得克制而实在。",
       "tone": "用客观撞击数据下冷峻结论，尾句落得克制而实在。",
-      "pitch_factor": 0.98,
-      "duration_s": 12.98
+      "pitch_factor": 1.0,
+      "duration_s": 13.24,
+      "breeze_voice_id": "voc_mbxnyzdjwqv9",
+      "breeze_instructions": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。 【这一句的语气】用客观撞击数据下冷峻结论，尾句落得克制而实在。"
     },
     {
       "id": "d_c4_linyan_survey_1",
@@ -7038,11 +6966,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_linyan_survey_1.mp3",
       "provider": "breeze",
       "voice": "苗岚·医生",
-      "breeze_voice_id": "voc_u93rq7pk78pz",
-      "breeze_instructions": "四十岁神经义体兼容科女医生，清冷沉稳熟女普通话声线，声音偏低略带连轴值班的疲惫，吐字干脆临床克制，不要甜腻，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.99,
-      "duration_s": 6.62
+      "pitch_factor": 1.0,
+      "duration_s": 7.95,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "d_c4_two_layers_0",
@@ -7054,11 +6982,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_two_layers_0.mp3",
       "provider": "breeze",
       "voice": "老陈·陈守义",
-      "breeze_voice_id": "voc_xwmjujhpvdat",
-      "breeze_instructions": "六十岁夜城底层老管线修船工，低沉沙哑带烟熏粗粝与岁月疲惫，语速偏慢停顿自然，话里藏着倔劲和护短的暖意，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.97,
-      "duration_s": 13.24
+      "pitch_factor": 1.0,
+      "duration_s": 14.22,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_c4_two_layers_1",
@@ -7070,11 +6998,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_two_layers_1.mp3",
       "provider": "breeze",
       "voice": "七·黑客少年",
-      "breeze_voice_id": "voc_fsx7vwbfax8y",
-      "breeze_instructions": "十九岁下城区黑客少年，偏清瘦略带一点沙哑的少年男声，语速偏快机灵带刺与防备感，绝不像小孩也不女性化，不要播音腔。",
       "tone": "",
       "pitch_factor": 1.0,
-      "duration_s": 7.33
+      "duration_s": 6.71,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_c4_seven_0",
@@ -7086,11 +7014,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_seven_0.mp3",
       "provider": "breeze",
       "voice": "七·黑客少年",
-      "breeze_voice_id": "voc_fsx7vwbfax8y",
-      "breeze_instructions": "十九岁下城区黑客少年，偏清瘦略带一点沙哑的少年男声，语速偏快机灵带刺与防备感，绝不像小孩也不女性化，不要播音腔。",
       "tone": "",
       "pitch_factor": 1.0,
-      "duration_s": 9.28
+      "duration_s": 8.48,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_c4_miao_0",
@@ -7102,11 +7030,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_miao_0.mp3",
       "provider": "breeze",
       "voice": "苗岚·医生",
-      "breeze_voice_id": "voc_u93rq7pk78pz",
-      "breeze_instructions": "四十岁神经义体兼容科女医生，清冷沉稳熟女普通话声线，声音偏低略带连轴值班的疲惫，吐字干脆临床克制，不要甜腻，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.99,
-      "duration_s": 7.27
+      "pitch_factor": 1.0,
+      "duration_s": 7.95,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "d_c4_312_seg3_0",
@@ -7118,11 +7046,11 @@
       "path": "res://assets/prologue/voice/lines/d_c4_312_seg3_0.mp3",
       "provider": "breeze",
       "voice": "三一二·顾长明",
-      "breeze_voice_id": "voc_xyatp4cmsvxx",
-      "breeze_instructions": "四十二岁主角父亲留在旧终端里的磁带录音：清瘦沉静的中年男声，疲惫压低声音、极度清醒克制并带留给后来人的温柔决绝，微微沙哑带磁带感，不要激昂，不要播音腔。 【这一句的语气】312 留下的磁带录音：低沉缓慢，「名单不是地图，是交货单」逐字沉重清冷。",
       "tone": "312 留下的磁带录音：低沉缓慢，「名单不是地图，是交货单」逐字沉重清冷。",
-      "pitch_factor": 0.98,
-      "duration_s": 11.6
+      "pitch_factor": 1.0,
+      "duration_s": 11.99,
+      "breeze_voice_id": "voc_37rfhedn863n",
+      "breeze_instructions": "四十二岁主角父亲留在旧终端里的磁带录音：温和疲惫的中低男声，压低声音、带轻柔气声与清醒哀伤，温柔而决绝，略带旧磁带质感，不要激昂，不要播音腔。 【这一句的语气】312 留下的磁带录音：低沉缓慢，「名单不是地图，是交货单」逐字沉重清冷。"
     },
     {
       "id": "d_c4_312_seg3_1",
@@ -7246,11 +7174,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_start_1.mp3",
       "provider": "breeze",
       "voice": "林砚·勘测员",
-      "breeze_voice_id": "voc_bhb3j9r3hjfx",
-      "breeze_instructions": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。 【这一句的语气】刚获准恢复外勤，声线平稳笃定，客观交代地热裂隙风险。",
       "tone": "刚获准恢复外勤，声线平稳笃定，客观交代地热裂隙风险。",
-      "pitch_factor": 0.98,
-      "duration_s": 9.69
+      "pitch_factor": 1.0,
+      "duration_s": 8.16,
+      "breeze_voice_id": "voc_mbxnyzdjwqv9",
+      "breeze_instructions": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。 【这一句的语气】刚获准恢复外勤，声线平稳笃定，客观交代地热裂隙风险。"
     },
     {
       "id": "d_t5_start_2",
@@ -7278,11 +7206,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_landing_0.mp3",
       "provider": "breeze",
       "voice": "老陈·陈守义",
-      "breeze_voice_id": "voc_xwmjujhpvdat",
-      "breeze_instructions": "六十岁夜城底层老管线修船工，低沉沙哑带烟熏粗粝与岁月疲惫，语速偏慢停顿自然，话里藏着倔劲和护短的暖意，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.97,
-      "duration_s": 13.35
+      "pitch_factor": 1.0,
+      "duration_s": 10.95,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_t5_landing_1",
@@ -7310,11 +7238,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_fissure_0.mp3",
       "provider": "breeze",
       "voice": "林砚·勘测员",
-      "breeze_voice_id": "voc_bhb3j9r3hjfx",
-      "breeze_instructions": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。 【这一句的语气】地质勘测员的客观条理口吻，讲干热岩和裂隙热伤时吐字清楚。",
       "tone": "地质勘测员的客观条理口吻，讲干热岩和裂隙热伤时吐字清楚。",
-      "pitch_factor": 0.98,
-      "duration_s": 13.32
+      "pitch_factor": 1.0,
+      "duration_s": 11.88,
+      "breeze_voice_id": "voc_mbxnyzdjwqv9",
+      "breeze_instructions": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。 【这一句的语气】地质勘测员的客观条理口吻，讲干热岩和裂隙热伤时吐字清楚。"
     },
     {
       "id": "d_t5_fissure_1",
@@ -7358,11 +7286,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_chen_0.mp3",
       "provider": "breeze",
       "voice": "老陈·陈守义",
-      "breeze_voice_id": "voc_xwmjujhpvdat",
-      "breeze_instructions": "六十岁夜城底层老管线修船工，低沉沙哑带烟熏粗粝与岁月疲惫，语速偏慢停顿自然，话里藏着倔劲和护短的暖意，不要激昂，不要播音腔。 【这一句的语气】摸着烤蓝铁管低声断言，沙哑厚重，「热站也烧不出家」落得实在。",
       "tone": "摸着烤蓝铁管低声断言，沙哑厚重，「热站也烧不出家」落得实在。",
-      "pitch_factor": 0.97,
-      "duration_s": 10.35
+      "pitch_factor": 1.0,
+      "duration_s": 8.12,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。 【这一句的语气】摸着烤蓝铁管低声断言，沙哑厚重，「热站也烧不出家」落得实在。"
     },
     {
       "id": "d_t5_ines_0",
@@ -7374,11 +7302,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_ines_0.mp3",
       "provider": "breeze",
       "voice": "伊内斯·厨娘",
-      "breeze_voice_id": "voc_r56mm3qf8mav",
-      "breeze_instructions": "五十岁底层公共食堂厨娘，偏低厚实的中年女声，略带生活磨损的沙哑烟火气，嘴硬心软踏实有力量，不要娇气，不要播音腔。 【这一句的语气】递凉茶盐片时的烟火气与实在劲，带一点不耐烦的暖意。",
       "tone": "递凉茶盐片时的烟火气与实在劲，带一点不耐烦的暖意。",
-      "pitch_factor": 0.98,
-      "duration_s": 7.63
+      "pitch_factor": 1.0,
+      "duration_s": 9.54,
+      "breeze_voice_id": "voc_gfnujayzu94r",
+      "breeze_instructions": "五十五岁白发硬朗的底层食堂厨娘，低沉温厚的年长女中低音，带生活烟火气与踏实母性暖意，说话直爽利落、嘴硬心软，不要年轻娇气，不要播音腔。 【这一句的语气】递凉茶盐片时的烟火气与实在劲，带一点不耐烦的暖意。"
     },
     {
       "id": "d_t5_toma_0",
@@ -7390,11 +7318,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_toma_0.mp3",
       "provider": "breeze",
       "voice": "托马·机械师",
-      "breeze_voice_id": "voc_x7jzrjq348nv",
-      "breeze_instructions": "三十五岁前治安队机械师，中低男声，干练克制略微沙哑偏冷，习惯压低音量说话，带警觉与隐约愧疚的沉重感，不要激昂，不要播音腔。 【这一句的语气】替队友压好面罩后的沉静可靠，说到回收机时压低警戒。",
       "tone": "替队友压好面罩后的沉静可靠，说到回收机时压低警戒。",
-      "pitch_factor": 0.98,
-      "duration_s": 11.95
+      "pitch_factor": 1.0,
+      "duration_s": 10.46,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。 【这一句的语气】替队友压好面罩后的沉静可靠，说到回收机时压低警戒。"
     },
     {
       "id": "d_t5_patrols_pre_0",
@@ -7470,11 +7398,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_recycler_pre_1.mp3",
       "provider": "breeze",
       "voice": "托马·机械师",
-      "breeze_voice_id": "voc_x7jzrjq348nv",
-      "breeze_instructions": "三十五岁前治安队机械师，中低男声，干练克制略微沙哑偏冷，习惯压低音量说话，带警觉与隐约愧疚的沉重感，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 7.57
+      "pitch_factor": 1.0,
+      "duration_s": 6.55,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
     {
       "id": "d_t5_toma_recycler_0",
@@ -7486,11 +7414,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_toma_recycler_0.mp3",
       "provider": "breeze",
       "voice": "托马·机械师",
-      "breeze_voice_id": "voc_x7jzrjq348nv",
-      "breeze_instructions": "三十五岁前治安队机械师，中低男声，干练克制略微沙哑偏冷，习惯压低音量说话，带警觉与隐约愧疚的沉重感，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 7.63
+      "pitch_factor": 1.0,
+      "duration_s": 8.02,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
     {
       "id": "d_t5_station_start_0",
@@ -7518,11 +7446,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_station_start_1.mp3",
       "provider": "breeze",
       "voice": "林砚·勘测员",
-      "breeze_voice_id": "voc_bhb3j9r3hjfx",
-      "breeze_instructions": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 7.78
+      "pitch_factor": 1.0,
+      "duration_s": 7.7,
+      "breeze_voice_id": "voc_mbxnyzdjwqv9",
+      "breeze_instructions": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。"
     },
     {
       "id": "d_t5_manual_0",
@@ -7534,11 +7462,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_manual_0.mp3",
       "provider": "breeze",
       "voice": "林砚·勘测员",
-      "breeze_voice_id": "voc_bhb3j9r3hjfx",
-      "breeze_instructions": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。 【这一句的语气】核对手册数据报出四二一序列，冷静有条理。",
       "tone": "核对手册数据报出四二一序列，冷静有条理。",
-      "pitch_factor": 0.98,
-      "duration_s": 11.69
+      "pitch_factor": 1.0,
+      "duration_s": 11.11,
+      "breeze_voice_id": "voc_mbxnyzdjwqv9",
+      "breeze_instructions": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。 【这一句的语气】核对手册数据报出四二一序列，冷静有条理。"
     },
     {
       "id": "d_t5_manual_1",
@@ -7582,11 +7510,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_puzzle_done_0.mp3",
       "provider": "breeze",
       "voice": "老陈·陈守义",
-      "breeze_voice_id": "voc_xwmjujhpvdat",
-      "breeze_instructions": "六十岁夜城底层老管线修船工，低沉沙哑带烟熏粗粝与岁月疲惫，语速偏慢停顿自然，话里藏着倔劲和护短的暖意，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.97,
-      "duration_s": 9.71
+      "pitch_factor": 1.0,
+      "duration_s": 8.31,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "d_t5_puzzle_done_1",
@@ -7630,11 +7558,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_miao_0.mp3",
       "provider": "breeze",
       "voice": "苗岚·医生",
-      "breeze_voice_id": "voc_u93rq7pk78pz",
-      "breeze_instructions": "四十岁神经义体兼容科女医生，清冷沉稳熟女普通话声线，声音偏低略带连轴值班的疲惫，吐字干脆临床克制，不要甜腻，不要播音腔。 【这一句的语气】临床医生的克制与不动声色，把异常悄悄记下、压住不说。",
       "tone": "临床医生的克制与不动声色，把异常悄悄记下、压住不说。",
-      "pitch_factor": 0.99,
-      "duration_s": 9.54
+      "pitch_factor": 1.0,
+      "duration_s": 9.63,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。 【这一句的语气】临床医生的克制与不动声色，把异常悄悄记下、压住不说。"
     },
     {
       "id": "d_t5_seven_0",
@@ -7646,11 +7574,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_seven_0.mp3",
       "provider": "breeze",
       "voice": "七·黑客少年",
-      "breeze_voice_id": "voc_fsx7vwbfax8y",
-      "breeze_instructions": "十九岁下城区黑客少年，偏清瘦略带一点沙哑的少年男声，语速偏快机灵带刺与防备感，绝不像小孩也不女性化，不要播音腔。 【这一句的语气】翻出三百年底层日志后的冷峻，语速稍快但字字清楚。",
       "tone": "翻出三百年底层日志后的冷峻，语速稍快但字字清楚。",
       "pitch_factor": 1.0,
-      "duration_s": 7.93
+      "duration_s": 10.38,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。 【这一句的语气】翻出三百年底层日志后的冷峻，语速稍快但字字清楚。"
     },
     {
       "id": "d_t5_linyan_0",
@@ -7662,11 +7590,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_linyan_0.mp3",
       "provider": "breeze",
       "voice": "林砚·勘测员",
-      "breeze_voice_id": "voc_bhb3j9r3hjfx",
-      "breeze_instructions": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。 【这一句的语气】客观剖析百分之十四宜居度的干涸陷阱，冷静克制。",
       "tone": "客观剖析百分之十四宜居度的干涸陷阱，冷静克制。",
-      "pitch_factor": 0.98,
-      "duration_s": 12.54
+      "pitch_factor": 1.0,
+      "duration_s": 11.13,
+      "breeze_voice_id": "voc_mbxnyzdjwqv9",
+      "breeze_instructions": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。 【这一句的语气】客观剖析百分之十四宜居度的干涸陷阱，冷静克制。"
     },
     {
       "id": "d_t5_312_seg4_0",
@@ -7678,11 +7606,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_312_seg4_0.mp3",
       "provider": "breeze",
       "voice": "三一二·顾长明",
-      "breeze_voice_id": "voc_xyatp4cmsvxx",
-      "breeze_instructions": "四十二岁主角父亲留在旧终端里的磁带录音：清瘦沉静的中年男声，疲惫压低声音、极度清醒克制并带留给后来人的温柔决绝，微微沙哑带磁带感，不要激昂，不要播音腔。 【这一句的语气】312 留下的磁带录音：低沉缓慢，「同一张单子上的下一行」清冷沉重。",
       "tone": "312 留下的磁带录音：低沉缓慢，「同一张单子上的下一行」清冷沉重。",
-      "pitch_factor": 0.98,
-      "duration_s": 10.54
+      "pitch_factor": 1.0,
+      "duration_s": 9.66,
+      "breeze_voice_id": "voc_37rfhedn863n",
+      "breeze_instructions": "四十二岁主角父亲留在旧终端里的磁带录音：温和疲惫的中低男声，压低声音、带轻柔气声与清醒哀伤，温柔而决绝，略带旧磁带质感，不要激昂，不要播音腔。 【这一句的语气】312 留下的磁带录音：低沉缓慢，「同一张单子上的下一行」清冷沉重。"
     },
     {
       "id": "d_t5_312_seg4_1",
@@ -7694,11 +7622,11 @@
       "path": "res://assets/prologue/voice/lines/d_t5_312_seg4_1.mp3",
       "provider": "breeze",
       "voice": "七·黑客少年",
-      "breeze_voice_id": "voc_fsx7vwbfax8y",
-      "breeze_instructions": "十九岁下城区黑客少年，偏清瘦略带一点沙哑的少年男声，语速偏快机灵带刺与防备感，绝不像小孩也不女性化，不要播音腔。",
       "tone": "",
       "pitch_factor": 1.0,
-      "duration_s": 5.78
+      "duration_s": 5.4,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "d_t5_312_seg4_2",
@@ -8176,18 +8104,16 @@
       "text": "主引擎的氢够到火星，不够到金星。要么落，要么漂。",
       "spoken_text": "主引擎的氢够到火星，不够到金星。要么落，要么漂。",
       "speaker": "老陈",
-      "voice": "云健·老年男声（Edge 预设）",
+      "voice": "老陈·陈守义",
       "comic_id": "mars_prelude",
       "scene_index": 3,
       "line_index": 0,
-      "provider": "edge",
-      "pitch_factor": 0.9,
-      "edge_voice": "zh-CN-YunjianNeural",
-      "edge_rate": "-8%",
-      "edge_pitch": "-14Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
-      "duration_s": 5.74
+      "duration_s": 5.76,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "mars_05",
@@ -8212,18 +8138,16 @@
       "text": "大气只有地球的千分之六。风一大，沙子进引擎，我们就不是落，是砸。",
       "spoken_text": "大气只有地球的千分之六。风一大，沙子进引擎，我们就不是落，是砸。",
       "speaker": "托马",
-      "voice": "云扬·中年男声（Edge 预设）",
+      "voice": "托马·机械师",
       "comic_id": "mars_prelude",
       "scene_index": 5,
       "line_index": 0,
-      "provider": "edge",
-      "pitch_factor": 0.95,
-      "edge_voice": "zh-CN-YunyangNeural",
-      "edge_rate": "-4%",
-      "edge_pitch": "-8Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "三十多岁的男人，压低声音，警惕、阴沉。",
-      "duration_s": 6.31
+      "duration_s": 6.23,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
     {
       "id": "mars_07",
@@ -8231,18 +8155,16 @@
       "text": "……前哨信号。很久以前的老频段，还在响。",
       "spoken_text": "……前哨信号。很久以前的老频段，还在响。",
       "speaker": "7",
-      "voice": "云希·少年男声（Edge 预设）",
+      "voice": "七·黑客少年",
       "comic_id": "mars_prelude",
       "scene_index": 6,
       "line_index": 0,
-      "provider": "edge",
-      "pitch_factor": 1.03,
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.55,
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。"
+      "duration_s": 3.04,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "mars_08",
@@ -8250,16 +8172,16 @@
       "text": "你的义体在发热。核心在吸什么？",
       "spoken_text": "你的义体在发热。核心在吸什么？",
       "speaker": "苗岚",
-      "voice": "香农小姐（清冷·预设）",
+      "voice": "苗岚·医生",
       "comic_id": "mars_prelude",
       "scene_index": 7,
       "line_index": 0,
       "provider": "breeze",
-      "pitch_factor": 0.98,
-      "breeze_voice_id": "voc_b86bfwct4cjn",
-      "breeze_instructions": "三十多岁的女医生，冷静、疲惫、干脆，不拖泥带水。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.47
+      "duration_s": 3.21,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "mars_09",
@@ -8335,18 +8257,16 @@
       "text": "稳住。别跟它较劲。",
       "spoken_text": "稳住。别跟它较劲。",
       "speaker": "老陈",
-      "voice": "云健·老年男声（Edge 预设）",
+      "voice": "老陈·陈守义",
       "comic_id": "mars_prelude",
       "scene_index": 10,
       "line_index": 0,
-      "provider": "edge",
-      "pitch_factor": 0.9,
-      "edge_voice": "zh-CN-YunjianNeural",
-      "edge_rate": "-8%",
-      "edge_pitch": "-14Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
-      "duration_s": 2.22
+      "duration_s": 1.81,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "mars_14",
@@ -8371,18 +8291,16 @@
       "text": "你手在抖。",
       "spoken_text": "你手在抖。",
       "speaker": "老陈",
-      "voice": "云健·老年男声（Edge 预设）",
+      "voice": "老陈·陈守义",
       "comic_id": "mars_prelude",
       "scene_index": 10,
       "line_index": 2,
-      "provider": "edge",
-      "pitch_factor": 0.9,
-      "edge_voice": "zh-CN-YunjianNeural",
-      "edge_rate": "-8%",
-      "edge_pitch": "-14Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
-      "duration_s": 0.99
+      "duration_s": 0.96,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "mars_16",
@@ -8526,18 +8444,16 @@
       "text": "沙暴还有二十分钟到。我们得在这之前，把进气口清出来。",
       "spoken_text": "沙暴还有二十分钟到。我们得在这之前，把进气口清出来。",
       "speaker": "7",
-      "voice": "云希·少年男声（Edge 预设）",
+      "voice": "七·黑客少年",
       "comic_id": "mars_prelude",
       "scene_index": 16,
       "line_index": 1,
-      "provider": "edge",
-      "pitch_factor": 1.03,
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 4.44
+      "duration_s": 4.4,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "mars_25",
@@ -8898,11 +8814,11 @@
       "path": "res://assets/prologue/voice/comic/tauceti_04.mp3",
       "provider": "breeze",
       "voice": "林砚·勘测员",
-      "breeze_voice_id": "voc_bhb3j9r3hjfx",
-      "breeze_instructions": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 7.01
+      "pitch_factor": 1.0,
+      "duration_s": 7.94,
+      "breeze_voice_id": "voc_mbxnyzdjwqv9",
+      "breeze_instructions": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。"
     },
     {
       "id": "tauceti_05",
@@ -8988,11 +8904,11 @@
       "path": "res://assets/prologue/voice/comic/teegarden_04.mp3",
       "provider": "breeze",
       "voice": "林砚·勘测员",
-      "breeze_voice_id": "voc_bhb3j9r3hjfx",
-      "breeze_instructions": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。",
       "tone": "",
-      "pitch_factor": 0.98,
-      "duration_s": 9.05
+      "pitch_factor": 1.0,
+      "duration_s": 8.92,
+      "breeze_voice_id": "voc_mbxnyzdjwqv9",
+      "breeze_instructions": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。"
     },
     {
       "id": "teegarden_05",
@@ -9245,7 +9161,7 @@
       "text": "你的编号我记得。它很快会出现在一张注销单上。",
       "spoken_text": "你的编号我记得。它很快会出现在一张注销单上。",
       "speaker": "凡恩",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "portrait_id": "fann",
@@ -9254,11 +9170,11 @@
         "凡恩"
       ],
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 4.54
+      "duration_s": 5.08,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。"
     },
     {
       "id": "fann_1",
@@ -9266,7 +9182,7 @@
       "text": "别高估自己的位置。你只是盖子下面的一件东西。",
       "spoken_text": "别高估自己的位置。你只是盖子下面的一件东西。",
       "speaker": "凡恩",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "portrait_id": "fann",
@@ -9275,11 +9191,11 @@
         "凡恩"
       ],
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.85
+      "duration_s": 6.29,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。"
     },
     {
       "id": "fann_2",
@@ -9287,7 +9203,7 @@
       "text": "夜城的灯是我在管。你连一盏都点不亮。",
       "spoken_text": "夜城的灯是我在管。你连一盏都点不亮。",
       "speaker": "凡恩",
-      "voice": "深思先生（凡恩独占）",
+      "voice": "凡恩·隐藏之王",
       "rate": "-4%",
       "pitch": "-8Hz",
       "portrait_id": "fann",
@@ -9296,11 +9212,11 @@
         "凡恩"
       ],
       "provider": "breeze",
-      "pitch_factor": 0.88,
-      "breeze_voice_id": "voc_reys5un5t4ed",
-      "breeze_instructions": "四十岁上下的男人，声音低沉、平稳、冷淡，带一点居高临下的压迫感，像是在宣读别人的命运。不要激昂，不要播音腔，不要恶狠狠，越平静越危险。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 4.26
+      "duration_s": 5.67,
+      "breeze_voice_id": "voc_z62npu3sytxz",
+      "breeze_instructions": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。"
     },
     {
       "id": "seven_0",
@@ -9308,7 +9224,7 @@
       "text": "记录已写入本地节点。检索者：7。访问级别：受限。",
       "spoken_text": "记录已写入本地节点。检索者：7。访问级别：受限。",
       "speaker": "7",
-      "voice": "云希·少年男声（Edge 预设）",
+      "voice": "七·黑客少年",
       "rate": "-5%",
       "pitch": "-18Hz",
       "portrait_id": "seven",
@@ -9316,14 +9232,12 @@
       "characters": [
         "7"
       ],
-      "provider": "edge",
-      "pitch_factor": 1.03,
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 6.79
+      "duration_s": 3.67,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "seven_1",
@@ -9331,7 +9245,7 @@
       "text": "你的呼吸频率比平时高百分之十七。需要提醒时，我会提醒。",
       "spoken_text": "你的呼吸频率比平时高百分之十七。需要提醒时，我会提醒。",
       "speaker": "7",
-      "voice": "云希·少年男声（Edge 预设）",
+      "voice": "七·黑客少年",
       "rate": "-5%",
       "pitch": "-18Hz",
       "portrait_id": "seven",
@@ -9339,14 +9253,12 @@
       "characters": [
         "7"
       ],
-      "provider": "edge",
-      "pitch_factor": 1.03,
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 6.17
+      "duration_s": 3.8,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "seven_2",
@@ -9354,7 +9266,7 @@
       "text": "删除不会让记录消失。它只是换了一个我看得到的地方。",
       "spoken_text": "删除不会让记录消失。它只是换了一个我看得到的地方。",
       "speaker": "7",
-      "voice": "云希·少年男声（Edge 预设）",
+      "voice": "七·黑客少年",
       "rate": "-5%",
       "pitch": "-18Hz",
       "portrait_id": "seven",
@@ -9362,14 +9274,12 @@
       "characters": [
         "7"
       ],
-      "provider": "edge",
-      "pitch_factor": 1.03,
-      "edge_voice": "zh-CN-YunxiNeural",
-      "edge_rate": "+5%",
-      "edge_pitch": "+4Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "十九岁少年，机灵、语速偏快、带一点防备，不要播音腔。",
-      "duration_s": 5.43
+      "duration_s": 3.67,
+      "breeze_voice_id": "voc_dmygncacknrm",
+      "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
     {
       "id": "chen_0",
@@ -9377,7 +9287,7 @@
       "text": "K 系的船，骨头还硬。别嫌它旧。",
       "spoken_text": "K 系的船，骨头还硬。别嫌它旧。",
       "speaker": "老陈",
-      "voice": "云健·老年男声（Edge 预设）",
+      "voice": "老陈·陈守义",
       "rate": "-8%",
       "pitch": "-4Hz",
       "portrait_id": "chen",
@@ -9385,14 +9295,12 @@
       "characters": [
         "老陈"
       ],
-      "provider": "edge",
-      "pitch_factor": 0.9,
-      "edge_voice": "zh-CN-YunjianNeural",
-      "edge_rate": "-8%",
-      "edge_pitch": "-14Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
-      "duration_s": 4.73
+      "duration_s": 3.33,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "chen_1",
@@ -9400,7 +9308,7 @@
       "text": "修船和修人一个道理。先别让它漏，再谈飞。",
       "spoken_text": "修船和修人一个道理。先别让它漏，再谈飞。",
       "speaker": "老陈",
-      "voice": "云健·老年男声（Edge 预设）",
+      "voice": "老陈·陈守义",
       "rate": "-8%",
       "pitch": "-4Hz",
       "portrait_id": "chen",
@@ -9408,14 +9316,12 @@
       "characters": [
         "老陈"
       ],
-      "provider": "edge",
-      "pitch_factor": 0.9,
-      "edge_voice": "zh-CN-YunjianNeural",
-      "edge_rate": "-8%",
-      "edge_pitch": "-14Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
-      "duration_s": 5.98
+      "duration_s": 5.22,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "chen_2",
@@ -9423,7 +9329,7 @@
       "text": "我见过太多人急着起飞，最后都没离地。",
       "spoken_text": "我见过太多人急着起飞，最后都没离地。",
       "speaker": "老陈",
-      "voice": "云健·老年男声（Edge 预设）",
+      "voice": "老陈·陈守义",
       "rate": "-8%",
       "pitch": "-4Hz",
       "portrait_id": "chen",
@@ -9431,14 +9337,12 @@
       "characters": [
         "老陈"
       ],
-      "provider": "edge",
-      "pitch_factor": 0.9,
-      "edge_voice": "zh-CN-YunjianNeural",
-      "edge_rate": "-8%",
-      "edge_pitch": "-14Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "快六十岁的老修船工，声音沉、沙哑、慢，带点倔。",
-      "duration_s": 4.64
+      "duration_s": 5.56,
+      "breeze_voice_id": "voc_mvhtw9vnmsz8",
+      "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。"
     },
     {
       "id": "toma_0",
@@ -9446,7 +9350,7 @@
       "text": "治安队的巡逻图不是秘密，只是没人敢看。",
       "spoken_text": "治安队的巡逻图不是秘密，只是没人敢看。",
       "speaker": "托马",
-      "voice": "云扬·中年男声（Edge 预设）",
+      "voice": "托马·机械师",
       "rate": "+2%",
       "pitch": "-2Hz",
       "portrait_id": "toma",
@@ -9454,14 +9358,12 @@
       "characters": [
         "托马"
       ],
-      "provider": "edge",
-      "pitch_factor": 0.95,
-      "edge_voice": "zh-CN-YunyangNeural",
-      "edge_rate": "-4%",
-      "edge_pitch": "-8Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "三十多岁的男人，压低声音，警惕、阴沉。",
-      "duration_s": 3.84
+      "duration_s": 3.38,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
     {
       "id": "toma_1",
@@ -9469,7 +9371,7 @@
       "text": "凡恩那个番号，你听见就该绕路。",
       "spoken_text": "凡恩那个番号，你听见就该绕路。",
       "speaker": "托马",
-      "voice": "云扬·中年男声（Edge 预设）",
+      "voice": "托马·机械师",
       "rate": "+2%",
       "pitch": "-2Hz",
       "portrait_id": "toma",
@@ -9477,14 +9379,12 @@
       "characters": [
         "托马"
       ],
-      "provider": "edge",
-      "pitch_factor": 0.95,
-      "edge_voice": "zh-CN-YunyangNeural",
-      "edge_rate": "-4%",
-      "edge_pitch": "-8Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "三十多岁的男人，压低声音，警惕、阴沉。",
-      "duration_s": 3.05
+      "duration_s": 2.39,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
     {
       "id": "toma_2",
@@ -9492,7 +9392,7 @@
       "text": "船坞的门要开，得先让终端认你。",
       "spoken_text": "船坞的门要开，得先让终端认你。",
       "speaker": "托马",
-      "voice": "云扬·中年男声（Edge 预设）",
+      "voice": "托马·机械师",
       "rate": "+2%",
       "pitch": "-2Hz",
       "portrait_id": "toma",
@@ -9500,14 +9400,12 @@
       "characters": [
         "托马"
       ],
-      "provider": "edge",
-      "pitch_factor": 0.95,
-      "edge_voice": "zh-CN-YunyangNeural",
-      "edge_rate": "-4%",
-      "edge_pitch": "-8Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "三十多岁的男人，压低声音，警惕、阴沉。",
-      "duration_s": 3.29
+      "duration_s": 2.57,
+      "breeze_voice_id": "voc_fknycf4tmgsc",
+      "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
     {
       "id": "ines_0",
@@ -9515,7 +9413,7 @@
       "text": "饭要趁热吃。凉了，配额也不会多给你一勺。",
       "spoken_text": "饭要趁热吃。凉了，配额也不会多给你一勺。",
       "speaker": "伊内斯",
-      "voice": "晓晓·中年女声（Edge 预设）",
+      "voice": "伊内斯·厨娘",
       "rate": "-2%",
       "pitch": "-4Hz",
       "portrait_id": "ines",
@@ -9523,14 +9421,12 @@
       "characters": [
         "伊内斯"
       ],
-      "provider": "edge",
-      "pitch_factor": 0.92,
-      "edge_voice": "zh-CN-XiaoxiaoNeural",
-      "edge_rate": "-6%",
-      "edge_pitch": "-12Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "五十岁上下的厨娘，声音压低、粗一点，不耐烦但有点暖。",
-      "duration_s": 5.16
+      "duration_s": 4.37,
+      "breeze_voice_id": "voc_gfnujayzu94r",
+      "breeze_instructions": "五十五岁白发硬朗的底层食堂厨娘，低沉温厚的年长女中低音，带生活烟火气与踏实母性暖意，说话直爽利落、嘴硬心软，不要年轻娇气，不要播音腔。"
     },
     {
       "id": "ines_1",
@@ -9538,7 +9434,7 @@
       "text": "别管上面写什么。今天你站在我这儿，就有你一口。",
       "spoken_text": "别管上面写什么。今天你站在我这儿，就有你一口。",
       "speaker": "伊内斯",
-      "voice": "晓晓·中年女声（Edge 预设）",
+      "voice": "伊内斯·厨娘",
       "rate": "-2%",
       "pitch": "-4Hz",
       "portrait_id": "ines",
@@ -9546,14 +9442,12 @@
       "characters": [
         "伊内斯"
       ],
-      "provider": "edge",
-      "pitch_factor": 0.92,
-      "edge_voice": "zh-CN-XiaoxiaoNeural",
-      "edge_rate": "-6%",
-      "edge_pitch": "-12Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "五十岁上下的厨娘，声音压低、粗一点，不耐烦但有点暖。",
-      "duration_s": 5.31
+      "duration_s": 5.38,
+      "breeze_voice_id": "voc_gfnujayzu94r",
+      "breeze_instructions": "五十五岁白发硬朗的底层食堂厨娘，低沉温厚的年长女中低音，带生活烟火气与踏实母性暖意，说话直爽利落、嘴硬心软，不要年轻娇气，不要播音腔。"
     },
     {
       "id": "ines_2",
@@ -9561,7 +9455,7 @@
       "text": "挑食的人活不长。这里没有什么可挑的。",
       "spoken_text": "挑食的人活不长。这里没有什么可挑的。",
       "speaker": "伊内斯",
-      "voice": "晓晓·中年女声（Edge 预设）",
+      "voice": "伊内斯·厨娘",
       "rate": "-2%",
       "pitch": "-4Hz",
       "portrait_id": "ines",
@@ -9569,14 +9463,12 @@
       "characters": [
         "伊内斯"
       ],
-      "provider": "edge",
-      "pitch_factor": 0.92,
-      "edge_voice": "zh-CN-XiaoxiaoNeural",
-      "edge_rate": "-6%",
-      "edge_pitch": "-12Hz",
+      "provider": "breeze",
+      "pitch_factor": 1.0,
       "tone": "",
-      "edge_instructions": "五十岁上下的厨娘，声音压低、粗一点，不耐烦但有点暖。",
-      "duration_s": 4.42
+      "duration_s": 3.23,
+      "breeze_voice_id": "voc_gfnujayzu94r",
+      "breeze_instructions": "五十五岁白发硬朗的底层食堂厨娘，低沉温厚的年长女中低音，带生活烟火气与踏实母性暖意，说话直爽利落、嘴硬心软，不要年轻娇气，不要播音腔。"
     },
     {
       "id": "miao_0",
@@ -9584,7 +9476,7 @@
       "text": "伤口结痂的时候最痒。忍住，别挠。",
       "spoken_text": "伤口结痂的时候最痒。忍住，别挠。",
       "speaker": "苗岚",
-      "voice": "香农小姐（清冷·预设）",
+      "voice": "苗岚·医生",
       "rate": "+4%",
       "pitch": "+2Hz",
       "portrait_id": "miao",
@@ -9593,11 +9485,11 @@
         "苗岚"
       ],
       "provider": "breeze",
-      "pitch_factor": 0.98,
-      "breeze_voice_id": "voc_b86bfwct4cjn",
-      "breeze_instructions": "三十多岁的女医生，冷静、疲惫、干脆，不拖泥带水。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.43
+      "duration_s": 4.95,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "miao_1",
@@ -9605,7 +9497,7 @@
       "text": "你的心跳比昨天稳。好事。",
       "spoken_text": "你的心跳比昨天稳。好事。",
       "speaker": "苗岚",
-      "voice": "香农小姐（清冷·预设）",
+      "voice": "苗岚·医生",
       "rate": "+4%",
       "pitch": "+2Hz",
       "portrait_id": "miao",
@@ -9614,11 +9506,11 @@
         "苗岚"
       ],
       "provider": "breeze",
-      "pitch_factor": 0.98,
-      "breeze_voice_id": "voc_b86bfwct4cjn",
-      "breeze_instructions": "三十多岁的女医生，冷静、疲惫、干脆，不拖泥带水。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 2.37
+      "duration_s": 3.48,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "miao_2",
@@ -9626,7 +9518,7 @@
       "text": "药不多。省着用，也省着伤。",
       "spoken_text": "药不多。省着用，也省着伤。",
       "speaker": "苗岚",
-      "voice": "香农小姐（清冷·预设）",
+      "voice": "苗岚·医生",
       "rate": "+4%",
       "pitch": "+2Hz",
       "portrait_id": "miao",
@@ -9635,11 +9527,11 @@
         "苗岚"
       ],
       "provider": "breeze",
-      "pitch_factor": 0.98,
-      "breeze_voice_id": "voc_b86bfwct4cjn",
-      "breeze_instructions": "三十多岁的女医生，冷静、疲惫、干脆，不拖泥带水。",
+      "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 2.79
+      "duration_s": 4.39,
+      "breeze_voice_id": "voc_vbgpgayg9rmb",
+      "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。"
     },
     {
       "id": "old_li_0",
@@ -9912,11 +9804,11 @@
       "duration_s": 4.76
     }
   ],
-  "engine_note": "v0.9 10独占音色方案：417=voc_548ttgz4v6pd；418=voc_rw3gy8k6ea72；旁白/系统/旧锚AI=voc_dbcqe5r7ua5a；老陈=voc_xwmjujhpvdat；托马=voc_x7jzrjq348nv；伊内斯=voc_r56mm3qf8mav；苗岚=voc_u93rq7pk78pz；7=voc_fsx7vwbfax8y；312/顾长明=voc_xyatp4cmsvxx；凡恩=voc_u2s8fspdxs9a；普通杂兵/回收机兵通讯用 BreezeBlue 中文非独占预设（voc_cc9mhfrqw4z2/voc_b86bfwct4cjn）与 edge-tts 中文预设（云健/云扬/云希/晓晓/云夏），详见 speakers 与 tools/voice/generate_voice_breeze.py。",
+  "engine_note": "v1.0 11独占音色肖像重构方案（Phase 0-B）：417=voc_548ttgz4v6pd；418=voc_rw3gy8k6ea72；旁白/系统/旧锚AI=voc_dbcqe5r7ua5a；老陈=voc_mvhtw9vnmsz8；托马=voc_fknycf4tmgsc；伊内斯=voc_gfnujayzu94r；苗岚=voc_vbgpgayg9rmb；7=voc_dmygncacknrm；312/顾长明=voc_37rfhedn863n；凡恩=voc_z62npu3sytxz；林砚=voc_mbxnyzdjwqv9；普通杂兵/回收机兵通讯用 BreezeBlue 中文非独占预设（voc_cc9mhfrqw4z2/voc_b86bfwct4cjn）与 edge-tts 中文预设（云健/云扬/云希/晓晓/云夏），详见 speakers 与 tools/voice/generate_voice_breeze.py。",
   "breeze_generated_at": "2026-12-24T15:07:35+08:00",
   "provider_note": "全部语音为 BreezeBlue 旧方案（见 tools/voice/generate_voice_breeze.py）；旧 generate_voice.py 为 edge-tts 历史方案，勿再使用。",
   "tones_note": "417/418 及核心角色的逐句语气提示见 tools/voice/generate_voice_breeze.py 的 TONES 字典；每条生成的 manifest 条目带有 tone 字段。",
-  "voice_rules_note": "10 个独占音色（417、418、旁白、老陈、托马、伊内斯、苗岚、7、312、凡恩）不得与任何普通 NPC/杂兵重合。",
+  "voice_rules_note": "11 个独占音色（417、418、旁白、老陈、托马、伊内斯、苗岚、7、312、凡恩、林砚）不得与任何普通 NPC/杂兵重合。",
   "speakers": {
     "312（旧录音）": [
       "三一二·顾长明"
@@ -9931,18 +9823,16 @@
       "女主·418"
     ],
     "7": [
-      "七·黑客少年",
-      "云希·少年男声（Edge 预设）"
+      "七·黑客少年"
     ],
     "伊内斯": [
-      "伊内斯·厨娘",
-      "晓晓·中年女声（Edge 预设）"
+      "伊内斯·厨娘"
     ],
     "凡恩": [
-      "深思先生（凡恩独占）"
+      "凡恩·隐藏之王"
     ],
     "凡恩（通讯器）": [
-      "深思先生（凡恩独占）"
+      "凡恩·隐藏之王"
     ],
     "喇叭": [
       "夜城旁白·男声"
@@ -9966,7 +9856,6 @@
       "云希·成年男声（Edge 预设）"
     ],
     "托马": [
-      "云扬·中年男声（Edge 预设）",
       "托马·机械师"
     ],
     "播种机": [
@@ -10006,15 +9895,13 @@
       "专业翻译官（中文·预设）"
     ],
     "老陈": [
-      "云健·老年男声（Edge 预设）",
       "老陈·陈守义"
     ],
     "船工": [
       "云扬·老船工（Edge 预设）"
     ],
     "苗岚": [
-      "苗岚·医生",
-      "香农小姐（清冷·预设）"
+      "苗岚·医生"
     ],
     "轨道回收机（通讯）": [
       "专业翻译官（回收机兵通讯·预设）"

@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""《逆熵-候鸟》语音生成器（v0.9 10独占音色 + 预设混编方案）。
+"""《逆熵-候鸟》语音生成器（v1.0 11独占音色肖像重构版 + 预设混编方案）。
 
-音色规矩（2026-12-27 升级至 10 独占个人音色）：
-  * 10 个“独占” BreezeBlue 个人音色互不重合、也不给任何普通 NPC/杂兵：
-      - 417                 BreezeBlue 男主·417          voc_548ttgz4v6pd
-      - 418 / 通讯器         BreezeBlue 女主·418          voc_rw3gy8k6ea72
-      - 旁白/系统/终端/AI     BreezeBlue 夜城旁白·男声     voc_dbcqe5r7ua5a
-      - 老陈（陈守义）        BreezeBlue 老陈·陈守义       voc_xwmjujhpvdat
-      - 托马                 BreezeBlue 托马·机械师       voc_x7jzrjq348nv
-      - 伊内斯               BreezeBlue 伊内斯·厨娘       voc_r56mm3qf8mav
-      - 苗岚                 BreezeBlue 苗岚·医生         voc_u93rq7pk78pz
-      - 7                   BreezeBlue 七·黑客少年       voc_fsx7vwbfax8y
-      - 312 / 顾长明 / 旧录音 BreezeBlue 三一二·顾长明     voc_xyatp4cmsvxx
-      - 凡恩 / 通讯器        BreezeBlue 凡恩·隐藏之王     voc_u2s8fspdxs9a
+音色规矩（2026-12-27 Phase 0-B 肖像人设对齐重构，11 独占个人音色）：
+  * 11 个“独占” BreezeBlue 个人音色互不重合、也不给任何普通 NPC/杂兵：
+      - 417                 BreezeBlue 男主·417          voc_548ttgz4v6pd  (原版保留)
+      - 418 / 通讯器         BreezeBlue 女主·418          voc_rw3gy8k6ea72  (原版保留)
+      - 旁白/系统/终端/AI     BreezeBlue 夜城旁白·男声     voc_dbcqe5r7ua5a  (原版保留)
+      - 老陈（陈守义）        BreezeBlue 老陈·陈守义       voc_mvhtw9vnmsz8  (62岁白发老修船工，低沉厚实微哑)
+      - 托马                 BreezeBlue 托马·机械师       voc_fknycf4tmgsc  (35岁刀疤前安保，硬朗干燥中低男声)
+      - 伊内斯               BreezeBlue 伊内斯·厨娘       voc_gfnujayzu94r  (55岁白发食堂厨娘，低沉温厚女中低音)
+      - 苗岚                 BreezeBlue 苗岚·医生         voc_vbgpgayg9rmb  (35岁短发眼镜女医生，清冷稳重女中音)
+      - 7                   BreezeBlue 七·黑客少年       voc_dmygncacknrm  (19岁街头黑客小伙，清朗敏锐青年男声)
+      - 312 / 顾长明 / 旧录音 BreezeBlue 三一二·顾长明     voc_37rfhedn863n  (42岁清瘦工程师父亲，温和疲惫中低男声)
+      - 凡恩 / 通讯器        BreezeBlue 凡恩·隐藏之王     voc_z62npu3sytxz  (48岁银鬓执政官，深沉光滑贵族男低中音)
+      - 林砚 / E-04         BreezeBlue 林砚·勘测员       voc_mbxnyzdjwqv9  (28岁地质勘测员，清澈干练青年男中音)
   * 普通 NPC / 回收机兵通讯继续使用非独占预设音色：BreezeBlue 中文预设
     （专业翻译官 voc_cc9mhfrqw4z2 / 香农小姐 voc_b86bfwct4cjn）或 edge-tts 中文预设
-    （云健/云扬/云希/云夏/晓晓），绝不复用上述 10 个独占音色。
+    （云健/云扬/云希/云夏/晓晓），绝不复用上述 11 个独占音色。
   * 417/418 及核心角色逐句语气：在 TONES 里单独写语气提示（结合语境），
     与基础人设 instruction 一起送给 BreezeBlue；不再只用一条通用提示。
   * 动态漫旁白统一“夜城旁白·男声”（voc_dbcqe5r7ua5a）。
@@ -63,14 +64,14 @@ VOICES = {
     "hero": "voc_548ttgz4v6pd",
     "guide": "voc_rw3gy8k6ea72",
     "narr": "voc_dbcqe5r7ua5a",
-    "chen": "voc_xwmjujhpvdat",
-    "toma": "voc_x7jzrjq348nv",
-    "ines": "voc_r56mm3qf8mav",
-    "miao": "voc_u93rq7pk78pz",
-    "seven": "voc_fsx7vwbfax8y",
-    "v312": "voc_xyatp4cmsvxx",
-    "fann": "voc_u2s8fspdxs9a",
-    "linyan": "voc_bhb3j9r3hjfx",
+    "chen": "voc_mvhtw9vnmsz8",
+    "toma": "voc_fknycf4tmgsc",
+    "ines": "voc_gfnujayzu94r",
+    "miao": "voc_vbgpgayg9rmb",
+    "seven": "voc_dmygncacknrm",
+    "v312": "voc_37rfhedn863n",
+    "fann": "voc_z62npu3sytxz",
+    "linyan": "voc_mbxnyzdjwqv9",
     "translator": "voc_cc9mhfrqw4z2",
     "xiangnong": "voc_b86bfwct4cjn",
     "recycler": "voc_cc9mhfrqw4z2",
@@ -95,14 +96,14 @@ BREEZE_SPEED = {
     "hero": 0.94,
     "guide": 0.97,
     "narr": 0.95,
-    "chen": 0.92,
-    "toma": 0.95,
-    "ines": 0.95,
-    "miao": 0.95,
+    "chen": 0.93,
+    "toma": 0.96,
+    "ines": 0.96,
+    "miao": 0.96,
     "seven": 1.02,
-    "v312": 0.92,
-    "fann": 0.93,
-    "linyan": 0.94,
+    "v312": 0.93,
+    "fann": 0.94,
+    "linyan": 0.96,
     "translator": 0.86,
     "xiangnong": 0.90,
     "recycler": 0.94,
@@ -111,14 +112,14 @@ BREEZE_PITCH = {
     "hero": 0.97,
     "guide": 0.98,
     "narr": 0.97,
-    "chen": 0.97,
-    "toma": 0.98,
-    "ines": 0.98,
-    "miao": 0.99,
+    "chen": 1.00,
+    "toma": 1.00,
+    "ines": 1.00,
+    "miao": 1.00,
     "seven": 1.00,
-    "v312": 0.98,
-    "fann": 0.97,
-    "linyan": 0.98,
+    "v312": 1.00,
+    "fann": 1.00,
+    "linyan": 1.00,
     "translator": 0.86,
     "xiangnong": 0.98,
     "recycler": 0.80,
@@ -233,11 +234,11 @@ SPEAKER_ROUTE = {
     "旧终端": ("breeze", "narr"), "废弃终端": ("breeze", "narr"), "空船日志": ("breeze", "narr"),
     "喇叭": ("breeze", "narr"), "旧锚 A-1": ("breeze", "narr"), "旧基地 B-1": ("breeze", "narr"),
     "清道夫 C-1": ("breeze", "narr"), "灼缘热站 T-1": ("breeze", "narr"),
-    "老陈": ("breeze", "chen"),
+    "老陈": ("breeze", "chen"), "陈守义": ("breeze", "chen"), "老陈（通讯）": ("breeze", "chen"),
     "托马": ("breeze", "toma"),
     "伊内斯": ("breeze", "ines"),
     "苗岚": ("breeze", "miao"),
-    "7": ("breeze", "seven"),
+    "7": ("breeze", "seven"), "七": ("breeze", "seven"),
     "林砚": ("breeze", "linyan"), "E-04": ("breeze", "linyan"),
     "312": ("breeze", "v312"), "312（旧终端）": ("breeze", "v312"),
     "312（旧录音）": ("breeze", "v312"), "顾长明": ("breeze", "v312"),
@@ -258,17 +259,20 @@ BREEZE_INSTRUCTIONS = {
     "418": "十七岁少女，冷静、专注、可靠。语速平稳，带一点疲惫。"
            "不要甜，不要卖萌，不要播音腔，不要刻意压低做作。",
     "418（通讯器）": "十七岁少女，通过通讯器说话，冷静、简短、可靠；声音带一点电流感，不要甜，不要喊。",
-    "老陈": "六十岁夜城底层老管线修船工，低沉沙哑带烟熏粗粝与岁月疲惫，语速偏慢停顿自然，话里藏着倔劲和护短的暖意，不要激昂，不要播音腔。",
-    "托马": "三十五岁前治安队机械师，中低男声，干练克制略微沙哑偏冷，习惯压低音量说话，带警觉与隐约愧疚的沉重感，不要激昂，不要播音腔。",
-    "伊内斯": "五十岁底层公共食堂厨娘，偏低厚实的中年女声，略带生活磨损的沙哑烟火气，嘴硬心软踏实有力量，不要娇气，不要播音腔。",
-    "苗岚": "四十岁神经义体兼容科女医生，清冷沉稳熟女普通话声线，声音偏低略带连轴值班的疲惫，吐字干脆临床克制，不要甜腻，不要播音腔。",
-    "7": "十九岁下城区黑客少年，偏清瘦略带一点沙哑的少年男声，语速偏快机灵带刺与防备感，绝不像小孩也不女性化，不要播音腔。",
-    "312": "四十二岁夜城高级工程师、主角父亲，清瘦沉静的中年男声，带着长年潜伏的疲惫、极度清醒的克制与留给孩子最后一点温柔决绝，不要激昂，不要播音腔。",
-    "顾长明": "四十二岁夜城高级工程师、主角父亲，清瘦沉静的中年男声，带着长年潜伏的疲惫、极度清醒的克制与留给孩子最后一点温柔决绝，不要激昂，不要播音腔。",
-    "312（旧终端）": "四十二岁主角父亲留在旧终端里的磁带录音：清瘦沉静的中年男声，疲惫压低声音、极度清醒克制并带留给后来人的温柔决绝，微微沙哑带磁带感，不要激昂，不要播音腔。",
-    "312（旧录音）": "四十二岁主角父亲留在旧终端里的磁带录音：清瘦沉静的中年男声，疲惫压低声音、极度清醒克制并带留给后来人的温柔决绝，微微沙哑带磁带感，不要激昂，不要播音腔。",
-    "凡恩": "四十五岁外形的四百年布局者，低沉磁润从容冷淡的中年男声，语速平稳带居高临下的压迫感，越平静越令人发冷，不要脸谱化恶棍，不要播音腔。",
-    "凡恩（通讯器）": "四十五岁外形的四百年布局者，通过通讯器说话，低沉磁润从容冷淡带居高临下的压迫感与轻微电流感，越平静越令人发冷，不要激昂，不要播音腔。",
+    "老陈": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。",
+    "陈守义": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。",
+    "老陈（通讯）": "六十二岁白发老修船工，通过通讯器说话，低沉厚实略带烟嗓与轻微电流感，简短实在干脆，不要夸张喘气，不要播音腔。",
+    "托马": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。",
+    "伊内斯": "五十五岁白发硬朗的底层食堂厨娘，低沉温厚的年长女中低音，带生活烟火气与踏实母性暖意，说话直爽利落、嘴硬心软，不要年轻娇气，不要播音腔。",
+    "苗岚": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。",
+    "7": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。",
+    "七": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。",
+    "312": "四十二岁清瘦儒雅的工程师父亲，温和疲惫的中低男声，带轻柔气声与清醒的哀伤，语速舒缓克制、温柔决绝，不要激昂，不要播音腔。",
+    "顾长明": "四十二岁清瘦儒雅的工程师父亲，温和疲惫的中低男声，带轻柔气声与清醒的哀伤，语速舒缓克制、温柔决绝，不要激昂，不要播音腔。",
+    "312（旧终端）": "四十二岁主角父亲留在旧终端里的磁带录音：温和疲惫的中低男声，压低声音、带轻柔气声与清醒哀伤，温柔而决绝，略带旧磁带质感，不要激昂，不要播音腔。",
+    "312（旧录音）": "四十二岁主角父亲留在旧终端里的磁带录音：温和疲惫的中低男声，压低声音、带轻柔气声与清醒哀伤，温柔而决绝，略带旧磁带质感，不要激昂，不要播音腔。",
+    "凡恩": "四十八岁两鬓斑白的高位执政官，深沉醇厚光滑的贵族男低中音，冷静克制、从容威严，语速缓而稳，越平静越具压迫感，绝不脸谱化恶棍，不要播音腔。",
+    "凡恩（通讯器）": "四十八岁两鬓斑白的高位执政官，通过通讯器说话，深沉醇厚光滑的贵族男低中音，冰冷克制从容威严、带轻微电流感，越平静越令人发冷，不要激昂，不要播音腔。",
     "系统": "冷静、克制的系统播报，语速平稳，像深夜回忆往事，不要播音腔，不要激昂。",
     "逆熵核心": "冷静、克制的系统播报，语速平稳，带一点机械感，不要播音腔。",
     "旧终端": "老旧的终端录音，机械、断续，带一点电流感。",
@@ -281,7 +285,8 @@ BREEZE_INSTRUCTIONS = {
     "旧基地 B-1": "系外旧基地人工智能播报：低沉平直、略带空间回响与冰冷机械感，语速稳定，不要激昂，不要播音腔。",
     "清道夫 C-1": "重型轨道清道夫工业人工智能播报：低沉厚重、平直冷漠、略带金属回响，语速平稳，不要激昂，不要播音腔。",
     "灼缘热站 T-1": "老旧地热发电站工业人工智能播报：低沉厚重、平直克制、略带炉膛空腔回响与微热失真感，语速稳定，不要激昂，不要播音腔。",
-    "林砚": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。",
+    "林砚": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。",
+    "E-04": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。",
     "回收机兵（通讯）": "夜城回收机兵的机械通讯广播：冰冷、平直、无情绪起伏、带低沉金属感，短句干脆，不要播音腔。",
     "轨道回收机（通讯）": "夜城轨道回收机的加密通讯广播：冰冷、平直、无情绪起伏、带低沉金属感，短句干脆，不要播音腔。",
     "过热回收机（通讯）": "夜城过热回收机的热边清场通讯广播：冰冷、平直、无情绪起伏、带低沉金属感，短句干脆，不要播音腔。",
@@ -564,7 +569,7 @@ def split_chunks(text: str, max_len: int = 38) -> list[str]:
     return [c for c in chunks if c.strip()]
 
 
-def breeze_chunk(text: str, voice_id: str, instruction: str, speed: float, out_mp3: Path, retries: int = 3) -> bool:
+def breeze_chunk(text: str, voice_id: str, instruction: str, speed: float, out_mp3: Path, retries: int = 5) -> bool:
     body = {
         "text": text,
         "language_code": "zh",
@@ -586,6 +591,9 @@ def breeze_chunk(text: str, voice_id: str, instruction: str, speed: float, out_m
             print("  Breeze TTS too small:", len(data), text[:24])
         except urllib.error.HTTPError as exc:
             print("  Breeze HTTP", exc.code, text[:24])
+            if exc.code == 429:
+                time.sleep(5 + attempt * 5)
+                continue
         except Exception as exc:  # noqa: BLE001
             print("  Breeze error:", type(exc).__name__, str(exc)[:70], text[:24])
         time.sleep(3 + attempt * 4)
@@ -901,14 +909,14 @@ def main() -> int:
 
     manifest["engine"] = "breeze-blue + edge-tts presets (hybrid)"
     manifest["engine_note"] = (
-        "v0.9 10独占音色方案：417=voc_548ttgz4v6pd；418=voc_rw3gy8k6ea72；旁白/系统/旧锚AI=voc_dbcqe5r7ua5a；"
-        "老陈=voc_xwmjujhpvdat；托马=voc_x7jzrjq348nv；伊内斯=voc_r56mm3qf8mav；苗岚=voc_u93rq7pk78pz；"
-        "7=voc_fsx7vwbfax8y；312/顾长明=voc_xyatp4cmsvxx；凡恩=voc_u2s8fspdxs9a；"
+        "v1.0 11独占音色肖像重构方案（Phase 0-B）：417=voc_548ttgz4v6pd；418=voc_rw3gy8k6ea72；旁白/系统/旧锚AI=voc_dbcqe5r7ua5a；"
+        "老陈=voc_mvhtw9vnmsz8；托马=voc_fknycf4tmgsc；伊内斯=voc_gfnujayzu94r；苗岚=voc_vbgpgayg9rmb；"
+        "7=voc_dmygncacknrm；312/顾长明=voc_37rfhedn863n；凡恩=voc_z62npu3sytxz；林砚=voc_mbxnyzdjwqv9；"
         "普通杂兵/回收机兵通讯用 BreezeBlue 中文非独占预设（voc_cc9mhfrqw4z2/voc_b86bfwct4cjn）与 "
         "edge-tts 中文预设（云健/云扬/云希/晓晓/云夏），详见 speakers 与 tools/voice/generate_voice_breeze.py。"
     )
     manifest["tones_note"] = "417/418 及核心角色的逐句语气提示见 tools/voice/generate_voice_breeze.py 的 TONES 字典；每条生成的 manifest 条目带有 tone 字段。"
-    manifest["voice_rules_note"] = "10 个独占音色（417、418、旁白、老陈、托马、伊内斯、苗岚、7、312、凡恩）不得与任何普通 NPC/杂兵重合。"
+    manifest["voice_rules_note"] = "11 个独占音色（417、418、旁白、老陈、托马、伊内斯、苗岚、7、312、凡恩、林砚）不得与任何普通 NPC/杂兵重合。"
     manifest["generated_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
     # 语音总表，方便核对独占关系
     speakers = {}
