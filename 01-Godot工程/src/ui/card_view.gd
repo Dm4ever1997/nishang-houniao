@@ -172,8 +172,8 @@ func _build_ui() -> void:
 	desc_vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	desc_vb.offset_left = 4.0
 	desc_vb.offset_right = -4.0
-	desc_vb.offset_top = 1.0
-	desc_vb.offset_bottom = -3.0
+	desc_vb.offset_top = 0.0
+	desc_vb.offset_bottom = -1.0
 	_desc_holder.add_child(desc_vb)
 
 	_stat_lbl = _make_label("", 9, UiTheme.COL_GOLD)
@@ -184,10 +184,10 @@ func _build_ui() -> void:
 	desc_vb.add_child(_stat_lbl)
 
 	_desc_lbl = _make_label("", 9, Color("#F5EFE0"))
-	_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	_desc_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_desc_lbl.clip_text = true
-	_desc_lbl.max_lines_visible = 3
+	_desc_lbl.max_lines_visible = -1
 	_desc_lbl.add_theme_constant_override("line_spacing", -2)
 	_desc_lbl.add_theme_color_override("font_outline_color", Color("#04060A"))
 	_desc_lbl.add_theme_constant_override("outline_size", 2)
@@ -375,14 +375,57 @@ func render_card(
 	else:
 		_select_border.visible = false
 
-	# Tighten description font when stacked with form branch + status footer so EP不足 never clips
+	# Dynamically fit description font to the live frame socket so zero cards truncate or overflow
 	var crowded_footer: bool = (_branch_lbl.visible and _status_lbl.visible) or (_branch_lbl.visible and _mut_lbl.visible)
-	_desc_lbl.add_theme_font_size_override("font_size", 8 if crowded_footer else 9)
-	_desc_lbl.max_lines_visible = 2 if crowded_footer else 3
+	_stat_lbl.add_theme_font_size_override("font_size", 8 if crowded_footer else 9)
+	_fit_desc_font(ft, crowded_footer)
 
 	modulate = Color(0.68, 0.68, 0.72, 1.0) if (not is_playable and ui_mode != "discard" and not is_selected_target) else Color.WHITE
 	if card_tex == null:
 		_emblem.queue_redraw()
+
+
+func _fit_desc_font(frame_type: String, crowded_footer: bool) -> void:
+	if _desc_lbl == null:
+		return
+	var sockets: Dictionary = ArtRegistry.get_frame_sockets(frame_type)
+	var dr: Rect2 = sockets["desc"] as Rect2
+	var card_sz: Vector2 = size if (size.x > 10.0 and size.y > 10.0) else custom_minimum_size
+	var inner_w: float = maxf(40.0, dr.size.x * card_sz.x - 8.0)
+	var inner_h: float = maxf(24.0, dr.size.y * card_sz.y - 1.0)
+	var font: Font = _desc_lbl.get_theme_font("font")
+	if font == null:
+		font = UiTheme.get_ui_font()
+	var used_h: float = 0.0
+	if _stat_lbl != null and _stat_lbl.visible:
+		used_h += ceilf(font.get_height(8 if crowded_footer else 9)) + 1.0
+	if _branch_lbl != null and _branch_lbl.visible:
+		used_h += ceilf(font.get_height(8)) + 1.0
+	if _mut_lbl != null and _mut_lbl.visible:
+		used_h += ceilf(font.get_height(8)) + 1.0
+	if _status_lbl != null and _status_lbl.visible:
+		used_h += ceilf(font.get_height(8)) + 1.0
+	var avail_h: float = maxf(16.0, inner_h - used_h)
+	var chosen_sz: int = 7
+	var chosen_ls: int = -3
+	var candidates: Array[Vector2i] = [Vector2i(9, -2), Vector2i(8, -2), Vector2i(8, -3), Vector2i(7, -2), Vector2i(7, -3)]
+	if crowded_footer:
+		candidates = [Vector2i(8, -2), Vector2i(8, -3), Vector2i(7, -2), Vector2i(7, -3)]
+	var flags: int = TextServer.BREAK_MANDATORY | TextServer.BREAK_GRAPHEME_BOUND
+	for cand: Vector2i in candidates:
+		var fsz: int = cand.x
+		var ls: int = cand.y
+		var msz: Vector2 = font.get_multiline_string_size(_desc_lbl.text, HORIZONTAL_ALIGNMENT_LEFT, inner_w, fsz, -1, flags)
+		var line_h: float = font.get_height(fsz)
+		var est_lines: int = maxi(1, int(roundf(msz.y / maxf(1.0, line_h))))
+		var req_h: float = float(est_lines) * ceilf(line_h) + float(maxi(0, est_lines - 1)) * float(ls)
+		if req_h <= avail_h - 1.0:
+			chosen_sz = fsz
+			chosen_ls = ls
+			break
+	_desc_lbl.add_theme_font_size_override("font_size", chosen_sz)
+	_desc_lbl.add_theme_constant_override("line_spacing", chosen_ls)
+	_desc_lbl.max_lines_visible = -1
 
 
 func _process(delta: float) -> void:

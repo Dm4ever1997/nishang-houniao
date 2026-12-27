@@ -51,6 +51,7 @@ func _run_all() -> void:
 	_test_ch07_cards(gd)
 	_test_boss_l1_two_phases(gd)
 	_test_s4_starmap_and_ep6(gd, pd)
+	_test_lhs_mine_abyss_collision()
 	await _test_bgm_sfx_and_voice_manifest()
 	await _test_ch07_stage_presets()
 
@@ -447,6 +448,34 @@ func _test_s4_starmap_and_ep6(gd: GameData, pd: PrologueData) -> void:
 	assert_eq(lhs_sites, 2, "lhs_1140_b lists 2 landing sites")
 	bridge.free()
 	st.free()
+
+
+func _is_point_blocked_by_walls(area: PrologueAreaBase, pt: Vector2) -> bool:
+	for poly: PackedVector2Array in area.get_wall_polygons():
+		if Geometry2D.is_point_in_polygon(pt, poly):
+			return true
+	return false
+
+
+func _test_lhs_mine_abyss_collision() -> void:
+	var area: AreaLhsMine = AreaLhsMine.new()
+	area.build_area()
+	# P1-3: Central counterweight chain abyss inside guardrail MUST be solid non-walkable
+	for abyss_pt: Vector2 in [Vector2(560.0, 775.0), Vector2(620.0, 790.0), Vector2(460.0, 815.0), Vector2(735.0, 685.0)]:
+		assert_true(_is_point_blocked_by_walls(area, abyss_pt), "P1-3: lhs_mine central abyss %s is non-walkable" % str(abyss_pt))
+	# Surrounding catwalks, spawns, and main deck must remain walkable and connected
+	for walk_pt: Vector2 in [
+		area.get_spawn_position("from_canyon"),
+		area.get_s4_spawn_position(),
+		Vector2(435.0, 675.0), # upper-left catwalk (L7R-01)
+		Vector2(375.0, 935.0), # lower-left catwalk (L7R-05)
+		Vector2(510.0, 990.0), # south catwalk corner junction
+		Vector2(710.0, 880.0), # lower-right catwalk (L7R-11)
+		Vector2(795.0, 575.0), # upper-right passage (L7R-02)
+		Vector2(895.0, 695.0), # main steel deck (L7R-10)
+	]:
+		assert_eq(_is_point_blocked_by_walls(area, walk_pt), false, "P1-3: lhs_mine catwalk/deck %s remains walkable" % str(walk_pt))
+	area.free()
 
 
 func _test_bgm_sfx_and_voice_manifest() -> void:

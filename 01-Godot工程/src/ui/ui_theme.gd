@@ -273,7 +273,7 @@ static func make_tooltip_box(border_col: Color = COL_BORDER) -> StyleBoxFlat:
 static func format_card_compact_desc(cdef: Dictionary) -> String:
 	var raw: String = str(cdef.get("desc", "")).strip_edges()
 	var prefixes: Array[String] = [
-		"通用·消耗：", "状态·消耗：", "通用：", "热能：", "动能：", "重力：", "气压：", "辐射：", "生化：",
+		"通用·消耗：", "状态·消耗：", "通用：", "热能：", "动能：", "重力：", "电磁：", "气压：", "辐射：", "生化：",
 	]
 	for p: String in prefixes:
 		if raw.begins_with(p):
@@ -285,17 +285,42 @@ static func format_card_compact_desc(cdef: Dictionary) -> String:
 		var end_idx: int = raw.find("）", ex_idx)
 		if end_idx >= 0:
 			raw = raw.left(ex_idx) + raw.substr(end_idx + 1)
+	raw = raw.replace("主元素为动能时触发元素特质「贴脸压制」：相邻目标 +40%，每远 1 格递减 20%。", "动能贴脸+40%(每格-20%)")
+	raw = raw.replace("（沙暴视距归零时护盾牌不受影响，仍可打出）", "(沙暴可打)")
 	raw = raw.replace("；按主元素附加效果。", "；按主元素附加。")
 	raw = raw.replace("按主元素附加击退/点燃铺火/削盾铺井。", "按元素击退/点燃/铺井")
 	raw = raw.replace("按主元素附加击退/点燃 250×2/额外 400 盾。", "按元素击退/点燃/护盾")
+	raw = raw.replace("按主元素附加击退/点燃 150×2/削 150 盾。", "按元素推/燃/削盾。")
+	raw = raw.replace("按主元素附加击退/点燃/拉近。", "按元素推/燃/拉。")
+	raw = raw.replace("（不击退）；按主元素获盾/点燃/拉近。", "(不推)；按元素盾/燃/拉。")
+	raw = raw.replace("朝最近敌人前移 1 格（不会撞伤）再造成 ", "前移1格(免撞)造成")
+	raw = raw.replace("（不会撞伤）后造成 ", "(免撞)造成")
+	raw = raw.replace("选曼哈顿距离 1~2 内任意空位移动并获 ", "移1~2格空位+获")
+	raw = raw.replace("；若向敌前压，本回合下张攻击牌 +25% 伤。", "；前压下攻+25%。")
+	raw = raw.replace("接下来 2 回合未用完的 EP 存入电容，到期按 125% 释放；获 ", "2T余EP存电容到期125%释放；")
+	raw = raw.replace("在空格生成力场壁障（2 回合，可挡攻击/撞击），获 ", "空格造2T壁障(挡攻/撞)，")
+	raw = raw.replace("召唤轨道单位「", "召唤「")
+	raw = raw.replace("，回合初对最近敌人 ", "，回初近敌")
+	raw = raw.replace("，回合初全体", "，回初全体")
+	raw = raw.replace("将当前星象改写为", "改星象为")
+	raw = raw.replace("（同象超频为", "(超频:")
+	raw = raw.replace("在目标格铺设重力井（叠放升为奇点井），并把井周围 1 格内的敌人向井心拖拽 1 格。", "铺重力井(叠升奇点)，拉周1格敌入井。")
+	raw = raw.replace("目标格铺 3 回合重力井（已有升 4 回合奇点井），造成 300 伤。", "铺3T重力井(已有升4T奇点)，300伤。")
+	raw = raw.replace("本回合接下来 2 张造成伤害的气压牌伤害 +40%；抽 1 张。", "下2张气压攻牌+40%伤；抽1。")
+	raw = raw.replace("本回合下张电磁牌伤 +50% 且连锁 +2（每次 250）。", "下张电磁牌+50%伤且连锁+2。")
+	raw = raw.replace("目标每有 1 层电荷，伤害 +30%（强起电），命中后叠层。", "每层电荷+30%伤，命中叠层。")
+	raw = raw.replace("，并把磁砂吸起来——给全体敌人各叠 1 层电荷。", "，全体敌叠1层电荷。")
+	raw = raw.replace("自身过载 ≥60% 时无视护盾。", "过载≥60%无视盾。")
+	raw = raw.replace("若本回合切换过元素，则同时结算前后双元素附加效果。", "本回合切态则双元素同结算。")
 	raw = raw.replace("额外点燃 1 回合。", "额外点燃1T。")
 	raw = raw.replace("（遇氧或叠火直接触发反应/升阶）", "(遇氧爆燃/叠火升熔岩)")
 	raw = raw.replace("（无盾目标 +50%）", "(无盾+50%)")
 	raw = raw.replace("（目标在井内则翻倍）", "(井内翻倍)")
 	raw = raw.replace("（单场限 1 次）", "(限1次)")
+	raw = raw.replace("获得 ", "").replace(" 护盾", "盾").replace("无视护盾", "无视盾")
 	# Eliminate awkward orphan wraps like "500\n伤；" or "550\n盾" on compact card faces
-	raw = raw.replace(" 伤", "伤").replace(" 盾", "盾").replace(" 格", "格")
-	raw = raw.replace(" 回合", "T").replace(" + ", "+").replace(" × ", "×")
+	raw = raw.replace(" 伤", "伤").replace(" 盾", "盾").replace(" 格", "格").replace(" 张", "张").replace(" 层", "层").replace(" 次", "次")
+	raw = raw.replace(" 回合", "T").replace(" + ", "+").replace(" +", "+").replace(" × ", "×")
 	return raw.strip_edges()
 
 

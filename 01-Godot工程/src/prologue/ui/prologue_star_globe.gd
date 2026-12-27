@@ -13,13 +13,17 @@ const ACCENT := Color(0.95, 0.78, 0.4)
 # the live viewport so the globe never slides under the panel on other sizes.
 const FOV := 3.0
 const RIGHT_PANEL_RESERVE := 360.0
+const TOP_TITLE_RESERVE := 96.0
 const ZOOM_MIN := 0.75
 const ZOOM_MAX := 1.35
+const DEFAULT_YAW := 0.35
+const DEFAULT_PITCH := -0.1
+const LABEL_LAYER_Z := 200
 
 var worlds: Array = []
 var ghosts: Array = []
-var yaw := 0.35
-var pitch := -0.1
+var yaw := DEFAULT_YAW
+var pitch := DEFAULT_PITCH
 var zoom := 1.0
 var dragging := false
 var drag_moved := 0.0
@@ -34,9 +38,13 @@ var time := 0.0
 var planet_screen := {}
 var planet_scale := {}
 var planet_depth := {}
+var planet_radius := {}
+var planet_label_layouts: Array[Dictionary] = []
+var planet_label_rects: Dictionary = {}
 
 var unlocked_fn: Callable   # 父节点给的判断：func(world) -> bool
 var planet_nodes: Dictionary = {}   # id -> Sprite2D（星球贴图用节点画，_draw 里画贴图会变白）
+var _label_layer: Control = null
 var _shade_tex: GradientTexture2D = null
 
 
@@ -45,6 +53,24 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_shade_texture()
 	_ghosts()
+	_ensure_label_layer()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and not worlds.is_empty():
+		recompute_layout_now()
+
+
+func _ensure_label_layer() -> void:
+	if _label_layer != null and is_instance_valid(_label_layer):
+		return
+	_label_layer = Control.new()
+	_label_layer.name = "PlanetLabelFrontLayer"
+	_label_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_label_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_label_layer.z_index = LABEL_LAYER_Z
+	_label_layer.draw.connect(_draw_planet_labels)
+	add_child(_label_layer)
 
 
 func _build_shade_texture() -> void:
@@ -92,7 +118,48 @@ func setup(ws: Array, unlocked_check: Callable) -> void:
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		add_child(sp)
 		planet_nodes[str(w["id"])] = sp
+	_ensure_label_layer()
+	move_child(_label_layer, get_child_count() - 1)
+	recompute_layout_now()
+
+
+func get_label_layer_z_index() -> int:
+	return _label_layer.z_index if (_label_layer != null and is_instance_valid(_label_layer)) else LABEL_LAYER_Z
+
+
+func get_max_planet_sphere_z_index() -> int:
+	var max_z: int = -999
+	for sp_raw: Variant in planet_nodes.values():
+		var sp: Sprite2D = sp_raw as Sprite2D
+		if sp != null and is_instance_valid(sp):
+			max_z = maxi(max_z, sp.z_index)
+	return max_z
+
+
+func get_planet_label_rects() -> Dictionary:
+	return planet_label_rects.duplicate(true)
+
+
+func get_planet_sphere_circles() -> Dictionary:
+	var out: Dictionary = {}
+	for w: Variant in worlds:
+		var id: String = str((w as Dictionary).get("id", ""))
+		if planet_screen.has(id):
+			out[id] = {
+				"pos": planet_screen[id],
+				"radius": float(planet_radius.get(id, 46.0)),
+				"depth": float(planet_depth.get(id, 0.0)),
+			}
+	return out
+
+
+func recompute_layout_now() -> void:
+	_update_planet_projections()
+	_update_planet_nodes()
+	_compute_planet_label_layouts()
 	queue_redraw()
+	if _label_layer != null and is_instance_valid(_label_layer):
+		_label_layer.queue_redraw()
 
 
 func _world_unlocked(w: Dictionary) -> bool:
@@ -145,6 +212,8 @@ func _project(v: Vector3) -> Dictionary:
 # ---------------------------------------------------------------- 每帧
 
 func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
 	time += delta
 	if dragging:
 		pass
@@ -156,25 +225,37 @@ func _process(delta: float) -> void:
 			focusing = false
 	elif selected_id == "":
 		yaw += delta * 0.04
-	_update_planet_nodes()
-	queue_redraw()
+	recompute_layout_now()
 
 
 # ---------------------------------------------------------------- 绘制
 
+func _update_planet_projections() -> void:
+	planet_screen.clear()
+	planet_scale.clear()
+	planet_depth.clear()
+	planet_radius.clear()
+	for w in worlds:
+		var id := str(w["id"])
+		var pr: Dictionary = _project(_world_pos3(w))
+		var sc: float = float(pr["scale"])
+		planet_screen[id] = pr["pos"]
+		planet_scale[id] = sc
+		planet_depth[id] = float(pr["depth"])
+		planet_radius[id] = 46.0 * sc
+
+
 func _update_planet_nodes() -> void:
 	for w in worlds:
 		var id := str(w["id"])
-		if not planet_nodes.has(id):
+		if not planet_nodes.has(id) or not planet_screen.has(id):
 			continue
 		var sp: Sprite2D = planet_nodes[id]
-		var pr: Dictionary = _project(_world_pos3(w))
-		var sc: float = float(pr["scale"])
-		var depth: float = float(pr["depth"])
-		var rad: float = 46.0 * sc
+		var depth: float = float(planet_depth[id])
+		var rad: float = float(planet_radius[id])
 		var unlocked := _world_unlocked(w)
-		sp.position = pr["pos"]
-		var tw: float = float(sp.texture.get_width())
+		sp.position = planet_screen[id]
+		var tw: float = maxf(1.0, float(sp.texture.get_width()))
 		sp.scale = Vector2(rad * 2.0 / tw, rad * 2.0 / tw)
 		var alpha := 1.0 if unlocked else 0.85
 		if depth < -0.2:
@@ -183,10 +264,13 @@ func _update_planet_nodes() -> void:
 			sp.modulate = Color(1, 1, 1, alpha)
 		else:
 			sp.modulate = Color(0.40, 0.42, 0.50, alpha)
-		sp.z_index = int(depth * 100.0)
+		sp.z_index = clampi(int(roundf(depth * 100.0)), -100, 100)
 
 
 func _draw() -> void:
+	if planet_screen.size() != worlds.size():
+		_update_planet_projections()
+		_compute_planet_label_layouts()
 	_draw_sphere()
 	_draw_links()
 	_draw_planets()
@@ -252,29 +336,17 @@ func _draw_links() -> void:
 
 
 func _draw_planets() -> void:
-	planet_screen.clear()
-	planet_scale.clear()
-	planet_depth.clear()
-	var order: Array = []
-	for w in worlds:
-		var p: Dictionary = _project(_world_pos3(w))
-		var id := str(w["id"])
-		planet_screen[id] = p["pos"]
-		planet_scale[id] = p["scale"]
-		planet_depth[id] = p["depth"]
-		order.append(w)
-	order.sort_custom(func(x, y): return float(planet_depth[x["id"]]) < float(planet_depth[y["id"]]))
-
-	var font := get_theme_default_font()
-	var placed_label_rects: Array[Rect2] = []
+	var order: Array = worlds.duplicate()
+	order.sort_custom(func(x, y): return float(planet_depth.get(x["id"], 0.0)) < float(planet_depth.get(y["id"], 0.0)))
 	for w in order:
 		var id := str(w["id"])
+		if not planet_screen.has(id):
+			continue
 		var p: Vector2 = planet_screen[id]
-		var sc: float = planet_scale[id]
-		var depth: float = planet_depth[id]
+		var depth: float = float(planet_depth[id])
 		var unlocked := _world_unlocked(w)
 		var base_col := Color(str(w.get("color", "#6a86a8")))
-		var rad := 46.0 * sc
+		var rad: float = float(planet_radius[id])
 		var alpha := 1.0 if unlocked else 0.6
 		if depth < -0.2:
 			alpha *= 0.55
@@ -288,39 +360,238 @@ func _draw_planets() -> void:
 			draw_arc(p, rad + 10.0 + sin(time * 4.0) * 2.0, 0, TAU, 48, ACCENT, 3.0)
 		elif id == hover_id:
 			draw_arc(p, rad + 8.0, 0, TAU, 48, Color(1, 1, 1, 0.6), 2.0)
-		if font != null:
-			var nm := str(w.get("name", id))
-			var fs := int(26.0 * clampf(sc, 0.8, 1.2))
-			var tw := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-			# Keep labels clear of the right information panel, viewport edges, and sibling labels.
-			var safe_w: float = maxf(80.0, size.x - RIGHT_PANEL_RESERVE)
-			var lx: float = clampf(p.x - tw * 0.5, 8.0, maxf(8.0, safe_w - tw))
-			var label_y: float = p.y + rad + 34.0
-			var above: bool = false
-			if label_y > size.y - 12.0:
-				label_y = p.y - rad - 14.0
-				above = true
-			var lh: float = float(fs) + (24.0 if not unlocked else 6.0)
-			var cand_rect := Rect2(lx - 6.0, label_y - float(fs), tw + 12.0, lh)
-			var collides := false
-			for prev_r: Rect2 in placed_label_rects:
-				if cand_rect.intersects(prev_r):
-					collides = true
+
+
+static func _rect_circle_overlap_area(r: Rect2, c: Vector2, rad: float) -> float:
+	var cx: float = clampf(c.x, r.position.x, r.end.x)
+	var cy: float = clampf(c.y, r.position.y, r.end.y)
+	var d: float = c.distance_to(Vector2(cx, cy))
+	if d >= rad:
+		return 0.0
+	var pen: float = rad - d
+	return pen * pen + pen * minf(r.size.x, r.size.y) * 0.35
+
+
+static func _rect_overlap_area(a: Rect2, b: Rect2) -> float:
+	if not a.intersects(b):
+		return 0.0
+	var inter: Rect2 = a.intersection(b)
+	return inter.size.x * inter.size.y
+
+
+func _safe_label_bounds() -> Rect2:
+	var vw: float = size.x if size.x >= 100.0 else 1280.0
+	var vh: float = size.y if size.y >= 100.0 else 720.0
+	var safe_w: float = maxf(240.0, vw - RIGHT_PANEL_RESERVE - 12.0)
+	return Rect2(10.0, TOP_TITLE_RESERVE, safe_w - 10.0, maxf(180.0, vh - TOP_TITLE_RESERVE - 12.0))
+
+
+func _compute_planet_label_layouts() -> void:
+	planet_label_layouts.clear()
+	planet_label_rects.clear()
+	var font: Font = UiTheme.get_ui_font()
+	if font == null:
+		font = get_theme_default_font()
+	if font == null:
+		return
+
+	var safe: Rect2 = _safe_label_bounds()
+	var spheres: Array[Dictionary] = []
+	for w_raw: Variant in worlds:
+		var w: Dictionary = w_raw as Dictionary
+		var id: String = str(w.get("id", ""))
+		if not planet_screen.has(id):
+			continue
+		spheres.append({
+			"id": id,
+			"pos": planet_screen[id] as Vector2,
+			"radius": float(planet_radius[id]) + 5.0,
+		})
+
+	# Place front-most planets first so foreground labels get canonical anchors.
+	var order: Array = worlds.duplicate()
+	order.sort_custom(func(x, y): return float(planet_depth.get(x["id"], 0.0)) > float(planet_depth.get(y["id"], 0.0)))
+
+	var placed: Array[Dictionary] = []
+	for w_raw: Variant in order:
+		var w: Dictionary = w_raw as Dictionary
+		var id: String = str(w.get("id", ""))
+		if not planet_screen.has(id):
+			continue
+		var p: Vector2 = planet_screen[id] as Vector2
+		var sc: float = float(planet_scale[id])
+		var depth: float = float(planet_depth[id])
+		var rad: float = float(planet_radius[id])
+		var unlocked: bool = _world_unlocked(w)
+		var nm: String = str(w.get("name", id))
+		var fs: int = int(roundf(22.0 * clampf(sc, 0.80, 1.12)))
+		var name_sz: Vector2 = font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+		var name_h: float = ceilf(font.get_height(fs))
+		var sub_txt: String = "" if unlocked else "未抵达"
+		var sub_fs: int = 15
+		var sub_w: float = font.get_string_size(sub_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_fs).x if sub_txt != "" else 0.0
+		var sub_h: float = ceilf(font.get_height(sub_fs)) + 2.0 if sub_txt != "" else 0.0
+		var box_w: float = maxf(name_sz.x, sub_w) + 10.0
+		var box_h: float = name_h + sub_h + 4.0
+
+		var candidates: Array[Vector2] = []
+		for ring_pad: float in [8.0, 20.0, 36.0, 56.0]:
+			var gap: float = rad + ring_pad
+			# Below, above, right, left, and 4 diagonals
+			candidates.append(Vector2(p.x - box_w * 0.5, p.y + gap))
+			candidates.append(Vector2(p.x - box_w * 0.5, p.y - gap - box_h))
+			candidates.append(Vector2(p.x + gap, p.y - box_h * 0.5))
+			candidates.append(Vector2(p.x - gap - box_w, p.y - box_h * 0.5))
+			candidates.append(Vector2(p.x + gap * 0.72, p.y + gap * 0.72))
+			candidates.append(Vector2(p.x - gap * 0.72 - box_w, p.y + gap * 0.72))
+			candidates.append(Vector2(p.x + gap * 0.72, p.y - gap * 0.72 - box_h))
+			candidates.append(Vector2(p.x - gap * 0.72 - box_w, p.y - gap * 0.72 - box_h))
+
+		var best_rect: Rect2 = Rect2(
+			clampf(p.x - box_w * 0.5, safe.position.x, safe.end.x - box_w),
+			clampf(p.y + rad + 8.0, safe.position.y, safe.end.y - box_h),
+			box_w,
+			box_h
+		)
+		var best_score: float = 1e18
+		for ci: int in range(candidates.size()):
+			var raw_pos: Vector2 = candidates[ci]
+			var clamped_pos: Vector2 = Vector2(
+				clampf(raw_pos.x, safe.position.x, safe.end.x - box_w),
+				clampf(raw_pos.y, safe.position.y, safe.end.y - box_h)
+			)
+			var cand_r: Rect2 = Rect2(clamped_pos, Vector2(box_w, box_h))
+			var score: float = float(ci) * 1.5 + raw_pos.distance_to(clamped_pos) * 4.0 + cand_r.get_center().distance_to(p) * 0.12
+			for sp: Dictionary in spheres:
+				var ov_s: float = _rect_circle_overlap_area(cand_r, sp["pos"] as Vector2, float(sp["radius"]))
+				if ov_s > 0.0:
+					score += 20000.0 + ov_s * 50.0
+			for prev: Dictionary in placed:
+				var prev_r: Rect2 = (prev["rect"] as Rect2).grow(3.0)
+				var ov_l: float = _rect_overlap_area(cand_r, prev_r)
+				if ov_l > 0.0:
+					score += 15000.0 + ov_l * 40.0
+			if score < best_score:
+				best_score = score
+				best_rect = cand_r
+				if score < 80.0:
 					break
-			if collides:
-				var alt_y: float = (p.y + rad + 34.0) if above else (p.y - rad - 14.0)
-				if alt_y >= float(fs) + 12.0 and alt_y <= size.y - 12.0:
-					label_y = alt_y
-					above = not above
-					cand_rect = Rect2(lx - 6.0, label_y - float(fs), tw + 12.0, lh)
-			placed_label_rects.append(cand_rect)
-			draw_string(font, Vector2(lx, label_y), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(FG.r, FG.g, FG.b, alpha if unlocked else 0.6))
-			if not unlocked:
-				var lk := "未抵达"
-				var lw := font.get_string_size(lk, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-				var lk_y: float = label_y - 22.0 if above else label_y + 24.0
-				var lk_x: float = clampf(p.x - lw * 0.5, 8.0, maxf(8.0, safe_w - lw))
-				draw_string(font, Vector2(lk_x, lk_y), lk, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.62, 0.62, 0.62, 0.9))
+
+		var alpha: float = 1.0 if unlocked else 0.72
+		if depth < -0.2:
+			alpha = maxf(0.76, alpha * 0.85)
+		placed.append({
+			"id": id,
+			"name": nm,
+			"sub": sub_txt,
+			"fs": fs,
+			"sub_fs": sub_fs,
+			"name_w": name_sz.x,
+			"sub_w": sub_w,
+			"ascent": font.get_ascent(fs),
+			"name_h": name_h,
+			"sub_ascent": font.get_ascent(sub_fs),
+			"planet_pos": p,
+			"planet_rad": rad,
+			"unlocked": unlocked,
+			"alpha": alpha,
+			"depth": depth,
+			"rect": best_rect,
+		})
+
+	# Iterative 2D repulsion pass (label-vs-sphere + label-vs-label) to guarantee 0 occlusion / 0 overlap
+	for _iter: int in range(24):
+		var moved_any: bool = false
+		for i: int in range(placed.size()):
+			var ri: Rect2 = placed[i]["rect"] as Rect2
+			var push: Vector2 = Vector2.ZERO
+			# Repel from ALL planet spheres
+			for sp: Dictionary in spheres:
+				var sc_pos: Vector2 = sp["pos"] as Vector2
+				var srad: float = float(sp["radius"])
+				var near_pt: Vector2 = Vector2(
+					clampf(sc_pos.x, ri.position.x, ri.end.x),
+					clampf(sc_pos.y, ri.position.y, ri.end.y)
+				)
+				var diff: Vector2 = near_pt - sc_pos
+				var dist: float = diff.length()
+				if dist < srad:
+					var dir: Vector2 = (diff / dist) if dist > 0.01 else ((ri.get_center() - sc_pos).normalized() if ri.get_center().distance_to(sc_pos) > 0.01 else Vector2(0.0, 1.0))
+					push += dir * (srad - dist + 2.0)
+			# Repel from ALL sibling labels
+			for j: int in range(placed.size()):
+				if i == j:
+					continue
+				var rj: Rect2 = (placed[j]["rect"] as Rect2).grow(3.0)
+				if ri.intersects(rj):
+					var inter: Rect2 = ri.intersection(rj)
+					var ci: Vector2 = ri.get_center()
+					var cj: Vector2 = rj.get_center()
+					if inter.size.x < inter.size.y:
+						var sgn_x: float = -1.0 if ci.x < cj.x else 1.0
+						push.x += sgn_x * (inter.size.x * 0.55 + 1.5)
+					else:
+						var sgn_y: float = -1.0 if ci.y < cj.y else 1.0
+						push.y += sgn_y * (inter.size.y * 0.55 + 1.5)
+			if push.length_squared() > 0.01:
+				var new_pos: Vector2 = Vector2(
+					clampf(ri.position.x + push.x, safe.position.x, safe.end.x - ri.size.x),
+					clampf(ri.position.y + push.y, safe.position.y, safe.end.y - ri.size.y)
+				)
+				if new_pos.distance_squared_to(ri.position) > 0.01:
+					placed[i]["rect"] = Rect2(new_pos, ri.size)
+					moved_any = true
+		if not moved_any:
+			break
+
+	# Draw back-to-front in the front label layer
+	placed.sort_custom(func(a, b): return float(a["depth"]) < float(b["depth"]))
+	planet_label_layouts = placed
+	for item: Dictionary in placed:
+		planet_label_rects[str(item["id"])] = item["rect"] as Rect2
+
+
+func _draw_planet_labels() -> void:
+	if _label_layer == null:
+		return
+	var font: Font = UiTheme.get_ui_font()
+	if font == null:
+		font = get_theme_default_font()
+	if font == null:
+		return
+	var outline_col: Color = Color(0.01, 0.03, 0.04, 0.92)
+	for item: Dictionary in planet_label_layouts:
+		var r: Rect2 = item["rect"] as Rect2
+		var p: Vector2 = item["planet_pos"] as Vector2
+		var rad: float = float(item["planet_rad"])
+		var alpha: float = float(item["alpha"])
+		var unlocked: bool = bool(item["unlocked"])
+		var fs: int = int(item["fs"])
+		var nm: String = str(item["name"])
+		var name_w: float = float(item["name_w"])
+		var ascent: float = float(item["ascent"])
+		# Subtle leader line if label was pushed well clear of sphere edge
+		var near_pt: Vector2 = Vector2(
+			clampf(p.x, r.position.x, r.end.x),
+			clampf(p.y, r.position.y, r.end.y)
+		)
+		var gap_from_rim: float = near_pt.distance_to(p) - rad
+		if gap_from_rim > 24.0:
+			var rim_pt: Vector2 = p + (near_pt - p).normalized() * (rad + 4.0)
+			_label_layer.draw_line(rim_pt, near_pt, Color(0.55, 0.80, 0.78, 0.38 * alpha), 1.2, true)
+		var lx: float = r.position.x + (r.size.x - name_w) * 0.5
+		var ly: float = r.position.y + 2.0 + ascent
+		var txt_col: Color = Color(FG.r, FG.g, FG.b, alpha) if unlocked else Color(0.70, 0.74, 0.76, alpha)
+		_label_layer.draw_string_outline(font, Vector2(lx, ly), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(outline_col.r, outline_col.g, outline_col.b, 0.92 * alpha))
+		_label_layer.draw_string(font, Vector2(lx, ly), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, txt_col)
+		var sub_txt: String = str(item["sub"])
+		if sub_txt != "":
+			var sub_fs: int = int(item["sub_fs"])
+			var sub_w: float = float(item["sub_w"])
+			var slx: float = r.position.x + (r.size.x - sub_w) * 0.5
+			var sly: float = r.position.y + 2.0 + float(item["name_h"]) + float(item["sub_ascent"])
+			_label_layer.draw_string_outline(font, Vector2(slx, sly), sub_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_fs, 4, Color(outline_col.r, outline_col.g, outline_col.b, 0.88))
+			_label_layer.draw_string(font, Vector2(slx, sly), sub_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_fs, Color(0.68, 0.72, 0.74, 0.92))
 
 
 func _draw_ghosts() -> void:
@@ -397,8 +668,16 @@ func clear_selection() -> void:
 	focusing = false
 
 
+func reset_view() -> void:
+	yaw = DEFAULT_YAW
+	pitch = DEFAULT_PITCH
+	zoom = 1.0
+	clear_selection()
+	recompute_layout_now()
+
+
 func snap_to_target() -> void:
 	yaw = focus_target_yaw
 	pitch = focus_target_pitch
 	focusing = false
-	queue_redraw()
+	recompute_layout_now()

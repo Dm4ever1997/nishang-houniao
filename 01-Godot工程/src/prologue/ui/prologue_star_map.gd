@@ -153,7 +153,7 @@ func open_map() -> void:
 	visible = true
 	_selected_id = ""
 	if _globe != null:
-		_globe.call("clear_selection")
+		_globe.call("reset_view")
 	_refresh_panel()
 	if _back_btn != null and _back_btn.is_inside_tree():
 		_back_btn.grab_focus()

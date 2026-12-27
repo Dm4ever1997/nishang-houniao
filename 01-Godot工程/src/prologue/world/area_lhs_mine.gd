@@ -30,10 +30,10 @@ func _build_area_collisions() -> void:
 		Vector2(920.0, 505.0), Vector2(685.0, 515.0), Vector2(360.0, 640.0),
 		Vector2(110.0, 750.0), Vector2(0.0, 760.0),
 	]))
-	# 左侧配重井洞口（严格封闭井口，迫使玩家沿上下格栅栈桥绕行）
+	# 中央配重链井深渊（沿护栏内缘完整封闭整片悬链深渊与右侧突出的电气机柜，保留四周宽阔格栅栈桥连通）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(345.0, 775.0), Vector2(645.0, 605.0), Vector2(725.0, 675.0),
-		Vector2(510.0, 910.0),
+		Vector2(318.0, 768.0), Vector2(645.0, 588.0), Vector2(732.0, 616.0),
+		Vector2(828.0, 718.0), Vector2(502.0, 954.0),
 	]))
 	# 中央下方深渊缺口
 	add_wall_polygon(PackedVector2Array([

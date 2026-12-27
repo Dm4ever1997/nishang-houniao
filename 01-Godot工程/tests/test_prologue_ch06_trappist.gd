@@ -48,6 +48,7 @@ func _run_all() -> void:
 	_test_antenna_puzzle_and_save(gd, pd)
 	_test_ch06_mechanics_and_boss_e1(gd, pd)
 	_test_s4_starmap_and_ep6_unlock(gd, pd)
+	_test_trappist_relay_hotspot_layout()
 	await _test_bgm_sfx_and_voice_manifest()
 	await _test_ch06_stage_presets()
 
@@ -319,6 +320,23 @@ func _test_s4_starmap_and_ep6_unlock(gd: GameData, pd: PrologueData) -> void:
 	assert_true(found_lhs, "star_worlds.json registers lhs_1140_b")
 	bridge.free()
 	st.free()
+
+
+func _test_trappist_relay_hotspot_layout() -> void:
+	var area: AreaTrappistRelay = AreaTrappistRelay.new()
+	area.build_area()
+	var e6r01: PrologueMapActor = area.get_actor("E6R-01")
+	assert_true(e6r01 != null, "P2-1: trappist_relay E6R-01 actor exists")
+	if e6r01 != null:
+		# Must be shifted off the ceramic insulator pillar around (560, 635) onto the flat steel deck
+		assert_true(e6r01.position.distance_to(Vector2(560.0, 635.0)) >= 60.0, "P2-1: E6R-01 shifted off ceramic insulator pillar (%s)" % str(e6r01.position))
+		var blocked: bool = false
+		for poly: PackedVector2Array in area.get_wall_polygons():
+			if Geometry2D.is_point_in_polygon(e6r01.position, poly):
+				blocked = true
+				break
+		assert_eq(blocked, false, "P2-1: E6R-01 stands on walkable steel deck")
+	area.free()
 
 
 func _test_bgm_sfx_and_voice_manifest() -> void:

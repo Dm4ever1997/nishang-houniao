@@ -43,6 +43,7 @@ func _run_all() -> void:
 		"test_minimap_realtime_tracking_and_collapse",
 		"test_world_map_m_esc_and_stage_presets",
 		"test_world_map_fast_travel_and_exploration_feel",
+		"test_star_globe_front_label_pass_and_zero_overlap",
 		"test_save_load_position_and_legacy_fallback",
 	]
 	for t: String in tests:
@@ -372,6 +373,74 @@ func test_world_map_fast_travel_and_exploration_feel() -> bool:
 
 	main_node.queue_free()
 	await process_frame
+	await process_frame
+	return true
+
+
+func test_star_globe_front_label_pass_and_zero_overlap() -> bool:
+	var vp: SubViewport = SubViewport.new()
+	vp.size = Vector2i(1280, 720)
+	root.add_child(vp)
+
+	var sm: PrologueStarMapOverlay = PrologueStarMapOverlay.new()
+	vp.add_child(sm)
+	await process_frame
+	sm.set_unlocked_flags({
+		"chapter1_done": true,
+		"m5_complete": true,
+		"ch2_venus_complete": true,
+		"ch3_proxima_complete": true,
+		"ch4_tauceti_complete": true,
+		"ch5_teegarden_complete": true,
+		"ch6_trappist_complete": true,
+		"ch7_lhs1140_complete": true,
+		"ch8_toi700_complete": true,
+	})
+	sm.open_map()
+	await process_frame
+	await process_frame
+
+	var globe: PrologueStarGlobe = sm._globe as PrologueStarGlobe
+	assert_true(globe != null, "P1-4: PrologueStarMapOverlay mounts PrologueStarGlobe")
+	if globe != null:
+		globe.recompute_layout_now()
+		var label_z: int = globe.get_label_layer_z_index()
+		var max_sphere_z: int = globe.get_max_planet_sphere_z_index()
+		assert_true(label_z > max_sphere_z, "P1-4: dedicated front label layer z_index (%d) strictly > max planet sphere z_index (%d)" % [label_z, max_sphere_z])
+
+		var lrects: Dictionary = globe.get_planet_label_rects()
+		var circles: Dictionary = globe.get_planet_sphere_circles()
+		assert_eq(lrects.size(), 10, "P1-4: all 10 unlocked planets have projected label rects")
+		assert_eq(circles.size(), 10, "P1-4: all 10 unlocked planets have projected sphere circles")
+
+		var safe: Rect2 = Rect2(8.0, 92.0, 1280.0 - 360.0 - 16.0, 720.0 - 92.0 - 8.0)
+		var sphere_hits: int = 0
+		var label_hits: int = 0
+		var oob_hits: int = 0
+		var ids: Array = lrects.keys()
+		ids.sort()
+		for id_v: Variant in ids:
+			var id: String = str(id_v)
+			var lr: Rect2 = lrects[id] as Rect2
+			if not safe.encloses(lr):
+				oob_hits += 1
+			for sid_v: Variant in circles.keys():
+				var c: Dictionary = circles[str(sid_v)] as Dictionary
+				var cp: Vector2 = c["pos"] as Vector2
+				var cr: float = float(c["radius"])
+				var nx: float = clampf(cp.x, lr.position.x, lr.end.x)
+				var ny: float = clampf(cp.y, lr.position.y, lr.end.y)
+				if cp.distance_to(Vector2(nx, ny)) < cr - 0.5:
+					sphere_hits += 1
+		for i: int in range(ids.size()):
+			for j: int in range(i + 1, ids.size()):
+				if (lrects[str(ids[i])] as Rect2).intersects(lrects[str(ids[j])] as Rect2):
+					label_hits += 1
+		assert_eq(oob_hits, 0, "P1-4: all 10 star-map labels inside safe bounds at default camera")
+		assert_eq(sphere_hits, 0, "P1-4: 0 label-vs-sphere occlusions across all 10 unlocked planets")
+		assert_eq(label_hits, 0, "P1-4: 0 label-vs-label overlaps across all 10 unlocked planets")
+
+	vp.queue_free()
 	await process_frame
 	return true
 

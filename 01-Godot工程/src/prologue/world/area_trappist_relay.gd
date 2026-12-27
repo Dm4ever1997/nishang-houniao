@@ -62,7 +62,7 @@ func _build_area_entities() -> void:
 
 	register_marker_hotspot(
 		"E6R-01",
-		Vector2(560.0, 625.0),
+		Vector2(640.0, 585.0),
 		"main",
 		"线圈维护日志",
 		"读取旧磁层天线相位维护日志",
@@ -194,9 +194,9 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(560.0, 625.0)
+		return Vector2(640.0, 585.0)
 	if not p_state.is_flag_true("ch6_s2_coil_log"):
-		return Vector2(560.0, 625.0)
+		return Vector2(640.0, 585.0)
 	if not p_state.is_flag_true("ch6_antenna_solved"):
 		return Vector2(785.0, 595.0)
 	if not p_state.is_flag_true("ch6_s2_capacitor_claimed"):

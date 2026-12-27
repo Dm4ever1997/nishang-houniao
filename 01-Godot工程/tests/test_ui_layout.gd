@@ -366,10 +366,59 @@ func _run_all() -> void:
 	assert_eq(bs._arena_panel.offset_transform_position, Vector2.ZERO, "reduce_shake resets offset")
 	assert_eq(Engine.time_scale, 1.0, "time_scale stays 1.0")
 
+	# Batch 2 P1-2: CardView body text fit regression test across ALL cards (including deep_well)
+	await _check_all_cards_text_fit(vp2, bs.gd)
+
 	vp2.queue_free()
 	await process_frame
 	ArtRegistry.clear_cache()
 	UnitToken.clear_shared_mesh()
+
+
+func _check_all_cards_text_fit(vp: SubViewport, gd: GameData) -> void:
+	var eng: BattleEngine = BattleEngine.create_battle(
+		gd, "z1_riot_pair", "furnace", 4242, [], [],
+		{ "unlocked_elements": ["pressure", "radiation", "biochemical"] }
+	)
+	var cv: CardView = CardView.new()
+	cv.theme = UiTheme.build_theme()
+	vp.add_child(cv)
+	await process_frame
+
+	var clipped_cards: Array[String] = []
+	var deep_well_checked: bool = false
+	for cid_var: Variant in gd.cards.keys():
+		var cid: String = str(cid_var)
+		var cdef: Dictionary = gd.get_card(cid)
+		var ci: CardInstance = eng._create_card_instance(cid, [], eng.state.hand)
+		# Check both playable (EP=6, matching element) and disabled/status-footer worst case (EP=0, mismatched element)
+		for pass_idx: int in range(2):
+			if pass_idx == 0:
+				eng.state.ep = 6
+				var el: String = str(cdef.get("element", ""))
+				eng.state.current_element = el if el != "" else "thermal"
+			else:
+				eng.state.ep = 0
+				eng.state.current_element = "kinetic" if str(cdef.get("element", "")) != "kinetic" else "thermal"
+			cv.render_card(ci, eng, "normal", false, false)
+			await process_frame
+			var lbl: Label = cv._desc_lbl
+			var total_lines: int = lbl.get_line_count()
+			var vis_lines: int = lbl.get_visible_line_count()
+			var line_h: int = lbl.get_line_height()
+			var ls: int = lbl.get_theme_constant("line_spacing")
+			var needed_h: float = float(total_lines) * float(line_h) + float(maxi(0, total_lines - 1)) * float(ls)
+			if vis_lines < total_lines or needed_h > lbl.size.y + 1.5:
+				clipped_cards.append("%s(pass=%d %d/%d need=%.1f>h=%.1f)" % [cid, pass_idx, vis_lines, total_lines, needed_h, lbl.size.y])
+			if cid == "deep_well" and pass_idx == 1:
+				deep_well_checked = true
+				assert_eq(vis_lines, total_lines, "P1-2: deep_well displays all lines without truncation (%d/%d)" % [vis_lines, total_lines])
+				assert_true(needed_h <= lbl.size.y + 1.5, "P1-2: deep_well fits body box with status footer (need=%.1f <= %.1f)" % [needed_h, lbl.size.y])
+				assert_true(lbl.text.contains("3T") and lbl.text.contains("4T") and lbl.text.contains("300"), "P1-2: deep_well compact desc preserves 3T/4T/300 mechanics")
+	assert_true(deep_well_checked, "P1-2: deep_well verified in card-fit sweep")
+	assert_eq(clipped_cards.size(), 0, "P1-2: all %d cards fit CardView body with 0 truncation/overflow (clipped=%s)" % [gd.cards.size(), ", ".join(clipped_cards)])
+	cv.queue_free()
+	await process_frame
 
 
 func _check_2d_stage(bs: BattleScreen) -> void:

@@ -16,23 +16,28 @@ func _configure_area_meta() -> void:
 	primary_light_radius = 660.0
 	particle_mode = "wind"
 
-	register_spawn("from_night", Vector2(415.0, 675.0))
-	register_spawn("start", Vector2(415.0, 675.0))
+	register_spawn("from_night", Vector2(390.0, 690.0))
+	register_spawn("start", Vector2(390.0, 690.0))
 	register_s4_spawn(Vector2(1335.0, 645.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧结霜涡轮机架、冷存导航主柜实体与全景冰窗背墙（开放左气闸入口→双阶梯→主控钢甲板）
+	# 北侧结霜涡轮机架、冷存导航主柜实体与全景冰窗背墙（楼梯拐角内缩 15-18px 远离护栏，开放左气闸入口→双阶梯→主控钢甲板）
 	add_wall_polygon(PackedVector2Array([
 		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 470.0),
 		Vector2(1680.0, 475.0), Vector2(1235.0, 475.0), Vector2(1210.0, 645.0),
-		Vector2(870.0, 650.0), Vector2(685.0, 625.0), Vector2(485.0, 555.0),
-		Vector2(230.0, 555.0), Vector2(0.0, 600.0),
+		Vector2(870.0, 665.0), Vector2(735.0, 650.0), Vector2(605.0, 608.0),
+		Vector2(476.0, 572.0), Vector2(230.0, 572.0), Vector2(0.0, 612.0),
 	]))
-	# 左下护栏下方低坑（防止进入底墙管井）
+	# 阶梯中隔护栏立柱实体（防止脚部贴靠或穿透楼梯转角护栏，上下口均保留宽阔通行通道）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 600.0), Vector2(215.0, 600.0), Vector2(310.0, 710.0),
-		Vector2(660.0, 1025.0), Vector2(660.0, 1080.0), Vector2(0.0, 1080.0),
+		Vector2(442.0, 662.0), Vector2(464.0, 650.0),
+		Vector2(692.0, 862.0), Vector2(672.0, 876.0),
+	]))
+	# 左下护栏下方低坑（内缩 15px 脱离金属护栏，防止脚部重叠护栏与管井）
+	add_wall_polygon(PackedVector2Array([
+		Vector2(0.0, 612.0), Vector2(230.0, 612.0), Vector2(325.0, 715.0),
+		Vector2(675.0, 1020.0), Vector2(675.0, 1080.0), Vector2(0.0, 1080.0),
 	]))
 	# 右侧与右下交战甲板挡墙
 	add_wall_polygon(PackedVector2Array([

@@ -51,6 +51,7 @@ func _run_all() -> void:
 	_test_ch08_cards(gd)
 	_test_boss_n1_two_phases(gd)
 	_test_s4_starmap_and_ep6(gd, pd)
+	_test_toi700_tower_stair_railing_collision()
 	await _test_bgm_sfx_and_voice_manifest()
 	await _test_ch08_stage_presets()
 
@@ -417,6 +418,22 @@ func _test_s4_starmap_and_ep6(gd: GameData, pd: PrologueData) -> void:
 	assert_eq(toi_sites, 2, "toi_700_d lists 2 landing sites")
 	bridge.free()
 	st.free()
+
+
+func _test_toi700_tower_stair_railing_collision() -> void:
+	var area: AreaToi700Tower = AreaToi700Tower.new()
+	area.build_area()
+	var is_blocked := func(pt: Vector2) -> bool:
+		for poly: PackedVector2Array in area.get_wall_polygons():
+			if Geometry2D.is_point_in_polygon(pt, poly):
+				return true
+		return false
+	assert_true(bool(is_blocked.call(Vector2(455.0, 660.0))), "P2-2: toi700_tower stair-corner railing (455,660) is non-walkable")
+	assert_true(bool(is_blocked.call(Vector2(565.0, 760.0))), "P2-2: toi700_tower stair balustrade mid (565,760) is non-walkable")
+	assert_eq(bool(is_blocked.call(area.get_spawn_position("from_night"))), false, "P2-2: toi700_tower spawn sits cleanly on floor")
+	assert_eq(bool(is_blocked.call(Vector2(520.0, 625.0))), false, "P2-2: toi700_tower upper stair landing remains walkable")
+	assert_eq(bool(is_blocked.call(Vector2(470.0, 755.0))), false, "P2-2: toi700_tower N8R-01 grating deck remains walkable")
+	area.free()
 
 
 func _test_bgm_sfx_and_voice_manifest() -> void:
