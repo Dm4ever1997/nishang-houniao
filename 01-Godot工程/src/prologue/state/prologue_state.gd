@@ -809,7 +809,7 @@ func solve_p4_wiring(connections: Dictionary) -> Dictionary:
 	ensure_data_loaded()
 	if data == null:
 		return { "ok": false, "reason": "no_data" }
-	var sol: Dictionary = data.config.get("p4_wiring_solution", { "lighting": "red", "power": "yellow", "access": "blue" }) as Dictionary
+	var sol: Dictionary = data.config.get("p4_wiring_solution", { "lighting": "yellow", "power": "blue", "access": "red" }) as Dictionary
 	for port_var: Variant in sol.keys():
 		var port: String = str(port_var)
 		var expected_wire: String = str(sol[port_var])
@@ -851,22 +851,22 @@ func solve_p5_terminal(password: String) -> Dictionary:
 
 
 ## 第二章金星《熔压》三阀配平计算：返回三只表盘读数（0..100，目标 50±2）。
-## 唯一平衡解：A=2(开), B=1(半开), C=1(半开) -> [50, 50, 50]。
+## 4 档耦合阀门（0=闭, 1=低流, 2=半开, 3=全开），唯一平衡解：A=3(全开), B=1(低流), C=2(半开) -> [50, 50, 50]。
 static func compute_venus_valve_gauges(a: int, b: int, c: int) -> Array[int]:
-	var da: int = clampi(a, 0, 2) - 2
-	var db: int = clampi(b, 0, 2) - 1
-	var dc: int = clampi(c, 0, 2) - 1
-	var g1: int = clampi(50 + da * 12 - db * 8 - dc * 10, 0, 100)
-	var g2: int = clampi(50 + da * 8 + db * 14 - dc * 8, 0, 100)
-	var g3: int = clampi(50 - da * 10 + db * 8 + dc * 14, 0, 100)
+	var da: int = clampi(a, 0, 3) - 3
+	var db: int = clampi(b, 0, 3) - 1
+	var dc: int = clampi(c, 0, 3) - 2
+	var g1: int = clampi(50 + da * 10 - db * 8 - dc * 9, 0, 100)
+	var g2: int = clampi(50 + da * 7 + db * 12 - dc * 8, 0, 100)
+	var g3: int = clampi(50 - da * 9 + db * 7 + dc * 12, 0, 100)
 	return [g1, g2, g3]
 
 
 func solve_venus_valves(valves: Dictionary) -> Dictionary:
 	ensure_data_loaded()
-	var a: int = clampi(int(roundf(float(valves.get("A", 0)))), 0, 2)
-	var b: int = clampi(int(roundf(float(valves.get("B", 1)))), 0, 2)
-	var c: int = clampi(int(roundf(float(valves.get("C", 2)))), 0, 2)
+	var a: int = clampi(int(roundf(float(valves.get("A", 0)))), 0, 3)
+	var b: int = clampi(int(roundf(float(valves.get("B", 3)))), 0, 3)
+	var c: int = clampi(int(roundf(float(valves.get("C", 0)))), 0, 3)
 	var gauges: Array[int] = compute_venus_valve_gauges(a, b, c)
 	for g: int in gauges:
 		if g < 48 or g > 52:
@@ -901,21 +901,21 @@ func claim_ch2_pressure_unlock() -> Dictionary:
 	return res
 
 
-## 第三章比邻星 b《永昼》晨昏镜温度计算（0..100%，唯一安全稳态解 L=2, M=1, R=2 -> 32%）
+## 第三章比邻星 b《永昼》晨昏镜温度计算（0..100%，4 档光学角度 0..3，唯一安全稳态解 L=3, M=2, R=1 -> 32%）
 static func compute_proxima_mirror_temp(l_ang: int, m_ang: int, r_ang: int) -> int:
-	var dl: int = absi(clampi(l_ang, 0, 2) - 2)
-	var dm: int = absi(clampi(m_ang, 0, 2) - 1)
-	var dr: int = absi(clampi(r_ang, 0, 2) - 2)
-	return clampi(32 + dl * 20 + dm * 22 + dr * 16, 20, 100)
+	var dl: int = absi(clampi(l_ang, 0, 3) - 3)
+	var dm: int = absi(clampi(m_ang, 0, 3) - 2)
+	var dr: int = absi(clampi(r_ang, 0, 3) - 1)
+	return clampi(32 + dl * 16 + dm * 18 + dr * 14, 20, 100)
 
 
 func solve_proxima_mirrors(mirrors: Dictionary) -> Dictionary:
 	ensure_data_loaded()
-	var l_ang: int = clampi(int(roundf(float(mirrors.get("L", 0)))), 0, 2)
-	var m_ang: int = clampi(int(roundf(float(mirrors.get("M", 0)))), 0, 2)
-	var r_ang: int = clampi(int(roundf(float(mirrors.get("R", 1)))), 0, 2)
+	var l_ang: int = clampi(int(roundf(float(mirrors.get("L", 0)))), 0, 3)
+	var m_ang: int = clampi(int(roundf(float(mirrors.get("M", 3)))), 0, 3)
+	var r_ang: int = clampi(int(roundf(float(mirrors.get("R", 0)))), 0, 3)
 	var temp_val: int = compute_proxima_mirror_temp(l_ang, m_ang, r_ang)
-	if not (l_ang == 2 and m_ang == 1 and r_ang == 2):
+	if not (l_ang == 3 and m_ang == 2 and r_ang == 1):
 		return {
 			"ok": false,
 			"solved": false,
@@ -957,22 +957,22 @@ func claim_ch3_phase_battery() -> Dictionary:
 	return res
 
 
-## 第四章 Tau Ceti e《碎环》碎环弹道命中堵塞点数（0..3，唯一全贯通解 D1=2, D2=1, D3=3 -> 3）
+## 第四章 Tau Ceti e《碎环》碎环弹道命中堵塞点数（0..3，4 档偏角 1..4，唯一全贯通解 D1=3, D2=2, D3=4 -> 3）
 static func compute_tauceti_ballistic_hits(d1: int, d2: int, d3: int) -> int:
-	if clampi(d1, 1, 3) != 2:
+	if clampi(d1, 1, 4) != 3:
 		return 0
-	if clampi(d2, 1, 3) != 1:
+	if clampi(d2, 1, 4) != 2:
 		return 1
-	if clampi(d3, 1, 3) != 3:
+	if clampi(d3, 1, 4) != 4:
 		return 2
 	return 3
 
 
 func solve_tauceti_ballistic(deflectors: Dictionary) -> Dictionary:
 	ensure_data_loaded()
-	var d1: int = clampi(int(roundf(float(deflectors.get("D1", 1)))), 1, 3)
-	var d2: int = clampi(int(roundf(float(deflectors.get("D2", 3)))), 1, 3)
-	var d3: int = clampi(int(roundf(float(deflectors.get("D3", 1)))), 1, 3)
+	var d1: int = clampi(int(roundf(float(deflectors.get("D1", 1)))), 1, 4)
+	var d2: int = clampi(int(roundf(float(deflectors.get("D2", 4)))), 1, 4)
+	var d3: int = clampi(int(roundf(float(deflectors.get("D3", 1)))), 1, 4)
 	var hits: int = compute_tauceti_ballistic_hits(d1, d2, d3)
 	if hits < 3:
 		return {
@@ -1012,11 +1012,11 @@ func claim_ch4_supply_cache() -> Dictionary:
 	return res
 
 
-## 第五章蒂加登星 b《灼缘》热交换回路三管温度计算（0..100，唯一稳态解 HF=4, CL=2, BP=1 -> [50, 50, 50]）
+## 第五章蒂加登星 b《灼缘》热交换回路三管温度计算（0..100，唯一稳态解 HF=4, CL=3, BP=2 -> [50, 50, 50]）
 static func compute_teegarden_heat_temps(hf: int, cl: int, bp: int) -> Array[int]:
 	var dh: int = clampi(hf, 1, 4) - 4
-	var dc: int = clampi(cl, 1, 4) - 2
-	var db: int = clampi(bp, 1, 4) - 1
+	var dc: int = clampi(cl, 1, 4) - 3
+	var db: int = clampi(bp, 1, 4) - 2
 	var t1: int = clampi(50 + dh * 10 - dc * 12 + db * 8, 0, 100)
 	var t2: int = clampi(50 - dh * 8 + dc * 14 + db * 10, 0, 100)
 	var t3: int = clampi(50 + dh * 12 + dc * 8 - db * 14, 0, 100)
@@ -1025,9 +1025,9 @@ static func compute_teegarden_heat_temps(hf: int, cl: int, bp: int) -> Array[int
 
 func solve_teegarden_heat_loop(valves: Dictionary) -> Dictionary:
 	ensure_data_loaded()
-	var hf: int = clampi(int(roundf(float(valves.get("HF", 2)))), 1, 4)
-	var cl: int = clampi(int(roundf(float(valves.get("CL", 4)))), 1, 4)
-	var bp: int = clampi(int(roundf(float(valves.get("BP", 3)))), 1, 4)
+	var hf: int = clampi(int(roundf(float(valves.get("HF", 1)))), 1, 4)
+	var cl: int = clampi(int(roundf(float(valves.get("CL", 1)))), 1, 4)
+	var bp: int = clampi(int(roundf(float(valves.get("BP", 4)))), 1, 4)
 	var temps: Array[int] = compute_teegarden_heat_temps(hf, cl, bp)
 	for tv: int in temps:
 		if tv < 48 or tv > 52:

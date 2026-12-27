@@ -502,7 +502,7 @@ func _profile_for_unit() -> int:
 	match unit_def_id:
 		"boss_arbiter":
 			return 3
-		"boss_smelter", "boss_sweeper", "steam_walker", "mortar_unit", "hound_unit":
+		"boss_smelter", "boss_sweeper", "steam_walker", "mortar_unit", "hound_unit", "mars_sweeper", "mars_maintenance", "boss_mars_seeder":
 			return 2
 		_:
 			return 1
@@ -578,6 +578,10 @@ func sync_player(state: BattleState) -> void:
 	_update_hp_bars(_hp, _max_hp, Color("#2EA075"))
 
 	_apply_sprite("player", "417")
+	if not _dying and (_entry_tween == null or not _entry_tween.is_valid()):
+		modulate.a = 1.0
+		if _mesh_view != null and _occlusion_alpha >= 0.99:
+			_mesh_view.modulate.a = 1.0
 	if _sprite_mat != null:
 		_sprite_mat.set_shader_parameter("element_color", UiTheme.element_color(_element))
 		_sprite_mat.set_shader_parameter("overdrive_amount", 1.0 if _in_overdrive else 0.0)
@@ -662,6 +666,10 @@ func sync_enemy(state: BattleState, e: Dictionary) -> void:
 		_intent_crest.visible = false
 
 	_apply_sprite("enemy", unit_def_id)
+	if not _dying and (_entry_tween == null or not _entry_tween.is_valid()):
+		modulate.a = 1.0
+		if _mesh_view != null and _occlusion_alpha >= 0.99:
+			_mesh_view.modulate.a = 1.0
 	if _sprite_mat != null:
 		_sprite_mat.set_shader_parameter("element_color", _intent_col)
 		_sprite_mat.set_shader_parameter("overdrive_amount", 0.0)
@@ -845,15 +853,16 @@ func play_entry_dash(from_dx: float, is_boss_drop: bool, delay_s: float, vfx: Vf
 		_entry_tween.kill()
 	if is_boss_drop:
 		offset_transform_position = Vector2(0.0, -135.0)
-		modulate.a = 0.0
+		modulate.a = 0.20
 		_entry_tween = create_tween()
 		_entry_tween.set_ignore_time_scale(true)
 		if delay_s > 0.0:
 			_entry_tween.tween_interval(delay_s)
 		_entry_tween.set_parallel(true)
 		_entry_tween.tween_property(self, "offset_transform_position", Vector2.ZERO, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		_entry_tween.tween_property(self, "modulate:a", 1.0, 0.10)
+		_entry_tween.tween_property(self, "modulate:a", 1.0, 0.12)
 		_entry_tween.chain().tween_callback(func() -> void:
+			modulate.a = 1.0
 			_squash_vec = Vector2(1.28, 0.74)
 			_push_shader_action()
 			var mr: Rect2 = get_mesh_global_rect()
@@ -873,7 +882,7 @@ func play_entry_dash(from_dx: float, is_boss_drop: bool, delay_s: float, vfx: Vf
 		, Vector2(1.28, 0.74), Vector2.ONE, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	else:
 		offset_transform_position = Vector2(from_dx, -8.0)
-		modulate.a = 0.0
+		modulate.a = 0.20
 		var ghost_col: Color = UiTheme.element_color(_element) if entity_kind == "player" else UiTheme.COL_DANGER
 		_entry_tween = create_tween()
 		_entry_tween.set_ignore_time_scale(true)
@@ -890,6 +899,7 @@ func play_entry_dash(from_dx: float, is_boss_drop: bool, delay_s: float, vfx: Vf
 		_entry_tween.tween_property(self, "offset_transform_position", Vector2.ZERO, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_entry_tween.tween_property(self, "modulate:a", 1.0, 0.12)
 		_entry_tween.chain().tween_callback(func() -> void:
+			modulate.a = 1.0
 			var mr2: Rect2 = get_mesh_global_rect()
 			if vfx != null:
 				vfx.spawn_dust_puff(Vector2(mr2.position.x + mr2.size.x * 0.5, mr2.end.y), -signf(from_dx), 5)

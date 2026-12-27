@@ -120,11 +120,14 @@ func _ready() -> void:
 		return
 	p_data = p_state.data
 
-	# Fit main window neatly on real macOS Retina displays (skipped in headless)
+	# Load & apply persisted display/quality/VSync/FPS/audio settings
+	GameSettings.load_settings()
+	GameSettings.apply_fps_and_vsync()
+	GameSettings.apply_quality(get_viewport(), null)
 	if DisplayServer.get_name() != "headless":
 		(func() -> void:
 			if is_inside_tree() and get_tree().current_scene == self:
-				WindowFit.fit_main_window(get_window())
+				GameSettings.apply_all(get_viewport(), get_window(), null, audio, null, true)
 		).call_deferred()
 
 	# 2. Build Core Nodes
@@ -145,6 +148,11 @@ func _ready() -> void:
 
 	_build_ui_layers()
 	_connect_state_signals()
+	GameSettings.apply_audio_buses(audio, null)
+	if dialogue_box != null:
+		dialogue_box.chars_per_sec = GameSettings.get_text_speed_rate()
+	if hud != null:
+		hud.arrow_enabled = GameSettings.arrow_enabled
 
 	# 3. Check optional zero-footprint stage jump env var (empty during normal play!)
 	var env_stage: String = OS.get_environment("CARD_ROGUE_PROLOGUE_STAGE").strip_edges().to_lower()
@@ -722,6 +730,12 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	if GameSettings.is_fullscreen_toggle_event(ev):
+		get_viewport().set_input_as_handled()
+		GameSettings.toggle_fullscreen(get_window())
+		if pause_settings != null and pause_settings.visible:
+			pause_settings.sync_from_settings()
+		return
 	if not _in_gameplay or _in_battle or _is_transitioning or _is_any_modal_open():
 		return
 	if ev is InputEventKey:
@@ -1645,6 +1659,27 @@ func _mars_element_label(elem_id: String) -> String:
 	return elem_id
 
 
+func _mars_repair_wrong_feedback(repair_kind: String, chosen_elem: String) -> String:
+	match repair_kind:
+		"gear":
+			if chosen_elem == "kinetic":
+				return "横向气冲只扬起表层浮尘，硬结铁锈沙壳纹丝不动，反把细沙吹进了液压节。"
+			return "高温将含铁沙土烧结成玻璃质硬壳，起落架卡得更死——需要垂直向下的结构载荷压垮暗穴。"
+		"intake":
+			if chosen_elem == "thermal":
+				return "高温险些把铁锈粉尘烧熔焊死在滤网上，后方压气叶片已触发过热警报！"
+			return "垂直重压只会把细沙进一步压进格栅深处，让进气道彻底堵死。"
+		"ice":
+			if chosen_elem == "kinetic":
+				return "火星低气压下，震碎的冰晶瞬间升华散失，采样泵无法抽取固态碎冰。"
+			return "强压只把冰层与玄武岩屑碾成泥渣，依然没有可供抽取的液态水。"
+		"bridge":
+			if chosen_elem == "thermal":
+				return "极地低温下融水只会在表层结出薄脆冰壳，内部蜂窝气孔仍随时可能塌陷。"
+			return "高频震击险些把整座冰桥震断——需要稳定向下的均布静压来闭合内部气孔。"
+	return "操作未能奏效，请重新分析现场物理条件后再试。"
+
+
 func _handle_p1_leak(idx: int) -> void:
 	var l1: bool = p_state.is_flag_true("p1_leak_1")
 	var l2: bool = p_state.is_flag_true("p1_leak_2")
@@ -1856,7 +1891,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			_refresh_area_and_hud()
 			_play_dialogue_id("d_%s_%s_ok" % [rpref, rkind])
 		else:
-			hud.show_toast("不对。%s得用%s来处理。" % [str(rep.get("label", "这里")), _mars_element_label(need)])
+			hud.show_toast(_mars_repair_wrong_feedback(rkind, choice_id), 3.6)
 			_refresh_area_and_hud()
 			# 选错后重新打开同一段对话，继续等待下一次选择
 			_pending_mars_repair = rep
@@ -3187,7 +3222,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.record_battle_result("B02", "victory")
 			p_state.set_flag("p4_c07", true)
 			p_state.set_flag("p4_puzzle_available", true)
-			p_state.solve_p4_wiring({ "lighting": "red", "power": "yellow", "access": "blue" })
+			p_state.solve_p4_wiring({ "lighting": "yellow", "power": "blue", "access": "red" })
 			p_state.add_shards(60)
 			_enter_gameplay_area("p4_market", "start", Vector2(820.0, 780.0))
 			_on_hud_world_map_requested()
@@ -3258,7 +3293,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("mars_chapter_started", true)
 			p_state.set_flag("m1_intro_shown", true)
 			_enter_gameplay_area("m1_utopia", "start")
-		"mars_s1_battle":
+		"mars_battle_s1", "mars_s1_battle":
 			p_state.new_game(398001)
 			p_state.set_flag("prologue_complete", true)
 			p_state.set_flag("mars_chapter_started", true)
@@ -3267,6 +3302,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("m1_intake_fixed", true)
 			p_state.set_flag("m1_ice_fixed", true)
 			p_state.set_flag("m1_antenna_found", true)
+			p_state.mark_hint_seen("tut_battle_first")
 			_enter_gameplay_area("m1_utopia", "start")
 			_start_prologue_battle("M1-01")
 		"mars_s2":
@@ -3276,7 +3312,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("m1_intro_shown", true)
 			p_state.set_flag("m2_intro_shown", true)
 			_enter_gameplay_area("m2_valles", "from_m1")
-		"mars_s2_battle":
+		"mars_battle_s2", "mars_s2_battle":
 			p_state.new_game(398001)
 			p_state.set_flag("prologue_complete", true)
 			p_state.set_flag("mars_chapter_started", true)
@@ -3286,6 +3322,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("m2_gardener_met", true)
 			p_state.set_flag("m2_logs_read", true)
 			p_state.set_flag("m2_greenhouse_seen", true)
+			p_state.mark_hint_seen("tut_battle_first")
 			_enter_gameplay_area("m2_valles", "from_m1")
 			_start_prologue_battle("M2-01")
 		"mars_s3":
@@ -3371,7 +3408,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("m4_found_depart", true)
 			p_state.set_flag("m4_s4_complete", true)
 			_enter_gameplay_area("m2_valles", "from_s3")
-		"mars_s3_boss":
+		"mars_boss", "mars_s3_boss":
 			p_state.new_game(398001)
 			p_state.set_flag("prologue_complete", true)
 			p_state.set_flag("mars_chapter_started", true)
@@ -3381,6 +3418,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("m3_bridge_fixed", true)
 			p_state.set_flag("m3_elevator_fixed", true)
 			p_state.set_flag("m3_subglacial_seen", true)
+			p_state.mark_hint_seen("tut_battle_first")
 			_enter_gameplay_area("m3_polar", "from_m2")
 			_start_prologue_battle("M3-01")
 		"venus_comic":
@@ -3979,6 +4017,31 @@ func apply_stage_preset(stage_key: String) -> void:
 			if camera != null:
 				camera.reset_smoothing()
 			_play_dialogue_id("d_t5_s4_decide")
+		"settings_title":
+			show_title()
+			_open_pause_settings(false)
+		"settings_explore":
+			p_state.new_game(398001)
+			p_state.set_flag("p1_intro_shown", true)
+			_enter_gameplay_area("p1_pipe", "start")
+			_open_pause_settings(true)
+		"settings_battle":
+			p_state.new_game(398001)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m1_intro_shown", true)
+			p_state.set_flag("m1_gear_fixed", true)
+			p_state.set_flag("m1_intake_fixed", true)
+			p_state.set_flag("m1_ice_fixed", true)
+			p_state.set_flag("m1_antenna_found", true)
+			p_state.mark_hint_seen("tut_battle_first")
+			_enter_gameplay_area("m1_utopia", "start")
+			_start_prologue_battle("M1-01")
+			(func() -> void:
+				var scr: BattleScreen = battle_bridge.get_active_screen()
+				if scr != null:
+					scr.open_settings_modal()
+			).call_deferred()
 		"ending":
 			p_state.new_game(398001)
 			for cid: String in p_data.clue_order:

@@ -36,8 +36,10 @@ const BG_GRID: Dictionary = {
 	"bg_prologue_p4_market": { "tl": Vector2(0.10, 0.405), "tr": Vector2(0.90, 0.405), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] },
 	"bg_prologue_p5_dock": { "tl": Vector2(0.10, 0.405), "tr": Vector2(0.90, 0.405), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] },
 	"bg_prologue_p6_launch": { "tl": Vector2(0.10, 0.52), "tr": Vector2(0.90, 0.52), "bl": Vector2(0.03, 0.67), "br": Vector2(0.97, 0.67), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第一章《赤沙》S1 乌托邦平原战斗底图（开阔沙地）
+	# 第一章《赤沙》S1/S2/S3 火星战斗底图（沙地/水手谷钢格栅/北极冰盖平面校准）
 	"bg_mars_utopia": { "tl": Vector2(0.10, 0.52), "tr": Vector2(0.90, 0.52), "bl": Vector2(0.03, 0.70), "br": Vector2(0.97, 0.70), "v": [0.0, 0.30, 0.63, 1.0] },
+	"bg_mars_valles": { "tl": Vector2(0.10, 0.44), "tr": Vector2(0.90, 0.44), "bl": Vector2(0.03, 0.69), "br": Vector2(0.97, 0.69), "v": [0.0, 0.30, 0.63, 1.0] },
+	"bg_mars_polar": { "tl": Vector2(0.10, 0.49), "tr": Vector2(0.90, 0.49), "bl": Vector2(0.03, 0.695), "br": Vector2(0.97, 0.695), "v": [0.0, 0.30, 0.63, 1.0] },
 	# 第二章《熔压》金星浮空锚站 A-1 战斗底图（铆接钢甲板平面校准，避开上方拱窗）
 	"bg_venus_anchor_2d": { "tl": Vector2(0.10, 0.43), "tr": Vector2(0.90, 0.43), "bl": Vector2(0.03, 0.675), "br": Vector2(0.97, 0.675), "v": [0.0, 0.30, 0.63, 1.0] },
 	# 第三章《永昼》比邻星 b 旧基地 B-1 战斗底图（铆接钢甲板平面校准，避开上方拱窗）
@@ -63,6 +65,9 @@ const UNIT_HEIGHT_SCALE: Dictionary = {
 	"boss_sweeper": 1.04,
 	"boss_arbiter": 1.10,
 	"boss_smelter": 1.12,
+	"mars_sweeper": 0.86,
+	"mars_maintenance": 0.94,
+	"boss_mars_seeder": 1.24,
 	"venus_pressure_valve": 0.90,
 	"venus_furnace_unit": 0.96,
 	"venus_recycler": 0.88,
@@ -1276,12 +1281,37 @@ func _process(delta: float) -> void:
 	_queue_all_redraws()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and _state != null:
+		_relayout_all_tokens()
+
+
+func _relayout_all_tokens() -> void:
+	if size.x <= 10.0 or size.y <= 10.0:
+		return
+	for k: String in _tokens.keys():
+		var tok: UnitToken = _tokens[k]
+		if not is_instance_valid(tok) or tok.is_dying():
+			continue
+		var def_id: String = "417" if tok.entity_kind == "player" else tok.unit_def_id
+		var tr: Rect2 = _token_rect(tok.current_tile, tok.size_tiles, def_id)
+		tok.position = tr.position
+		tok.size = tr.size
+		tok._layout_children()
+	_queue_all_redraws()
+
+
 func _draw_weather_particles(canvas: Control, arr: Array[Dictionary], is_front: bool) -> void:
+	if not GameSettings.is_atmosphere_enabled():
+		return
 	var w: float = size.x
 	var h: float = size.y
 	var wid: String = _state.current_weather_id if _state != null else "calm"
 	var a_scale: float = 0.72 if is_front else 0.45
-	for p: Dictionary in arr:
+	var p_scale: float = clampf(GameSettings.get_vfx_particle_scale(), 0.25, 1.5)
+	var limit: int = maxi(1, int(roundf(float(arr.size()) * minf(1.0, p_scale))))
+	for idx_p: int in range(mini(limit, arr.size())):
+		var p: Dictionary = arr[idx_p]
 		var px: float = float(p["x"]) * w
 		var py: float = float(p["y"]) * (h - 40.0)
 		var sz: float = float(p["sz"])

@@ -217,9 +217,9 @@ func _run_e2e() -> void:
 	await _drain_dialogue(main_node)
 	await process_frame
 	assert_true(main_node.wiring_puzzle.visible, "P4 wiring puzzle opened")
-	main_node.wiring_puzzle.connect_wire("lighting", "red")
-	main_node.wiring_puzzle.connect_wire("power", "yellow")
-	main_node.wiring_puzzle.connect_wire("access", "blue")
+	main_node.wiring_puzzle.connect_wire("lighting", "yellow")
+	main_node.wiring_puzzle.connect_wire("power", "blue")
+	main_node.wiring_puzzle.connect_wire("access", "red")
 	assert_true(bool(main_node.wiring_puzzle.verify_connections().get("ok", false)), "P4 wiring solved")
 	assert_true(main_node.p_state.is_flag_true("p4_lift_powered"), "P4 lift powered")
 

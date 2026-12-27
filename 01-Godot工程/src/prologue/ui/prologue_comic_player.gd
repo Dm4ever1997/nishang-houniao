@@ -423,14 +423,14 @@ func _make_bg_rect(node_name: String) -> TextureRect:
 func _build_audio() -> void:
 	_voice_player = AudioStreamPlayer.new()
 	_voice_player.name = "VoicePlayer"
-	_voice_player.bus = &"Master"
+	_voice_player.bus = GameSettings.BUS_VOICE if AudioServer.get_bus_index(GameSettings.BUS_VOICE) >= 0 else &"Master"
 	_voice_player.volume_db = 0.0
 	add_child(_voice_player)
 	_voice_player.finished.connect(_on_voice_finished)
 
 	_bgm_player = AudioStreamPlayer.new()
 	_bgm_player.name = "BgmPlayer"
-	_bgm_player.bus = &"Master"
+	_bgm_player.bus = GameSettings.BUS_BGM if AudioServer.get_bus_index(GameSettings.BUS_BGM) >= 0 else &"Master"
 	_bgm_player.volume_db = BGM_SILENCE_DB
 	add_child(_bgm_player)
 

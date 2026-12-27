@@ -65,7 +65,7 @@ func build_area() -> void:
 	bg_sprite.z_index = -10
 	if bg_path != "":
 		var full_bg: String = bg_path if bg_path.begins_with("res://") else ("res://assets/prologue/" + bg_path)
-		if ResourceLoader.exists(full_bg) or FileAccess.file_exists(full_bg):
+		if ResourceLoader.exists(full_bg):
 			bg_sprite.texture = PrologueTheme.load_tex(bg_path)
 		elif bg_fallback_path != "":
 			bg_sprite.texture = PrologueTheme.load_tex_optional(bg_fallback_path)

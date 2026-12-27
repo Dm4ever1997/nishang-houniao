@@ -94,7 +94,7 @@ func _set_v2_boss_ready(st: PrologueStateManager) -> void:
 	st.set_flag("ch2_v1_intro_shown", true)
 	st.set_flag("ch2_v1_door_open", true)
 	st.set_flag("ch2_v2_intro_shown", true)
-	st.solve_venus_valves({ "A": 2, "B": 1, "C": 1 })
+	st.solve_venus_valves({ "A": 3, "B": 1, "C": 2 })
 	st.set_flag("ch2_312_seg1", true)
 	st.set_flag("ch2_v2_logs", true)
 	st.record_battle_result("V1-01", "victory")
@@ -271,18 +271,17 @@ func _run_all() -> void:
 	ps.set_prologue_data(pd)
 	ps.set_save_path_for_test(TEST_SAVE_PATH)
 	ps.new_game(399001)
-	assert_eq(PrologueStateManager.compute_venus_valve_gauges(0, 1, 2), [16, 26, 84], "start valves (0,1,2) -> [16,26,84]")
-	assert_eq(PrologueStateManager.compute_venus_valve_gauges(0, 1, 0), [36, 42, 56], "close C (0,1,0) -> [36,42,56]")
-	assert_eq(PrologueStateManager.compute_venus_valve_gauges(2, 1, 0), [60, 58, 36], "open A (2,1,0) -> [60,58,36]")
-	assert_eq(PrologueStateManager.compute_venus_valve_gauges(2, 1, 1), [50, 50, 50], "half C (2,1,1) -> [50,50,50]")
+	assert_eq(PrologueStateManager.compute_venus_valve_gauges(0, 3, 0), [22, 69, 67], "start valves (0,3,0) -> [22,69,67]")
+	assert_eq(PrologueStateManager.compute_venus_valve_gauges(0, 0, 0), [46, 33, 46], "all-zero (0,0,0) -> [46,33,46]")
+	assert_eq(PrologueStateManager.compute_venus_valve_gauges(3, 1, 2), [50, 50, 50], "deduced (3,1,2) -> [50,50,50]")
 	var bal_states: int = 0
-	for va: int in range(3):
-		for vb: int in range(3):
-			for vc: int in range(3):
+	for va: int in range(4):
+		for vb: int in range(4):
+			for vc: int in range(4):
 				var gs: Array[int] = PrologueStateManager.compute_venus_valve_gauges(va, vb, vc)
 				if gs[0] >= 48 and gs[0] <= 52 and gs[1] >= 48 and gs[1] <= 52 and gs[2] >= 48 and gs[2] <= 52:
 					bal_states += 1
-	assert_eq(bal_states, 1, "unique balanced valve state in 50 +/- 2 across all 27 combos")
+	assert_eq(bal_states, 1, "unique balanced valve state in 50 +/- 2 across all 64 combos")
 
 	var vp: VenusValvePuzzleUI = VenusValvePuzzleUI.new()
 	root.add_child(vp)
@@ -295,13 +294,12 @@ func _run_all() -> void:
 	var bad_res: Dictionary = vp.confirm_vent()
 	assert_eq(bool(bad_res.get("ok", true)), false, "wrong confirm rejected")
 	assert_eq(hiss_cnt[0], 1, "wrong confirm emits steam_hiss_sfx")
-	assert_eq(vp.get_valve_state("C"), 2, "wrong confirm resets C safely to start")
 	assert_true(vp.visible, "puzzle remains open without softlock after wrong confirm")
-	vp.set_valve("C", 0)
-	vp.set_valve("A", 2)
-	vp.set_valve("C", 1)
+	vp.set_valve("A", 3)
+	vp.set_valve("B", 1)
+	vp.set_valve("C", 2)
 	var ok_res: Dictionary = vp.confirm_vent()
-	assert_eq(bool(ok_res.get("ok", false)), true, "hinted sequence succeeds")
+	assert_eq(bool(ok_res.get("ok", false)), true, "deduced sequence (3,1,2) succeeds")
 	assert_eq(solved_cnt[0], 1, "puzzle_solved emitted once")
 	assert_true(ps.is_flag_true("ch2_valves_balanced"), "ch2_valves_balanced flag set")
 	assert_true(bool(ps.puzzles_solved.get("venus_valves", false)), "puzzles_solved.venus_valves set")
@@ -613,13 +611,13 @@ func _run_all() -> void:
 			assert_true(main_node.venus_valve_puzzle.visible, "preset venus_puzzle opens valve modal")
 			# P2-1: World interaction markers hidden behind modal; balanced status updates immediately; uniform brass style across A/B/C
 			assert_eq(main_node.current_area.portal_floor_layer.visible, false, "P2-1: portal mats hidden while puzzle modal is open")
-			main_node.venus_valve_puzzle.set_valve("C", 0)
-			main_node.venus_valve_puzzle.set_valve("A", 2)
-			main_node.venus_valve_puzzle.set_valve("C", 1)
-			assert_true(main_node.venus_valve_puzzle.is_balanced(), "P2-1: valves balanced at (2,1,1)")
+			main_node.venus_valve_puzzle.set_valve("A", 3)
+			main_node.venus_valve_puzzle.set_valve("B", 1)
+			main_node.venus_valve_puzzle.set_valve("C", 2)
+			assert_true(main_node.venus_valve_puzzle.is_balanced(), "P2-1: valves balanced at (3,1,2)")
 			assert_true(main_node.venus_valve_puzzle._status_lbl.text.contains("三管气压已配平"), "P2-1: balanced status text updates immediately")
-			var sb_a: StyleBoxFlat = (main_node.venus_valve_puzzle._valve_btns["A"][2] as Button).get_theme_stylebox("focus") as StyleBoxFlat
-			var sb_c: StyleBoxFlat = (main_node.venus_valve_puzzle._valve_btns["C"][1] as Button).get_theme_stylebox("focus") as StyleBoxFlat
+			var sb_a: StyleBoxFlat = (main_node.venus_valve_puzzle._valve_btns["A"][3] as Button).get_theme_stylebox("focus") as StyleBoxFlat
+			var sb_c: StyleBoxFlat = (main_node.venus_valve_puzzle._valve_btns["C"][2] as Button).get_theme_stylebox("focus") as StyleBoxFlat
 			assert_true(sb_a != null and sb_c != null and sb_a.bg_color == sb_c.bg_color, "P2-1: row A and row C active focus style unified warm brass")
 		elif preset == "venus_battle_valve":
 			assert_true(main_node._in_battle and main_node._active_battle_id == "V1-01", "preset venus_battle_valve starts V1-01")

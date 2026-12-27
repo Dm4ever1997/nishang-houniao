@@ -90,9 +90,9 @@
     "biomaterial": 1
   },
   "p4_wiring_solution": {
-    "lighting": "red",
-    "power": "yellow",
-    "access": "blue"
+    "lighting": "yellow",
+    "power": "blue",
+    "access": "red"
   },
   "p4_wiring_reward_shards": 20,
   "p4_wiring_reward_key": "P4_WIRING",

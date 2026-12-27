@@ -511,7 +511,7 @@
         {
           "speaker": "7",
           "portrait_id": "seven",
-          "text": "三个端口：照明、动力、门禁。别接反——红的是灯，不是门。",
+          "text": "三个端口：照明、动力、门禁。三条母线的额定电压各不相同，先核对配电箱铭牌参数再接线，接错会直接跳闸。",
           "trigger_puzzle": "p4_wiring"
         }
       ]
@@ -558,7 +558,7 @@
         {
           "speaker": "旧终端",
           "portrait_id": "",
-          "text": "[载具绑定] 请输入宿主编号。\n提示：312 号工程 · 第七号。",
+          "text": "[权限核验] 请输入 3 位绑定宿主序列号。\n档案索引：#312-ARCHIVE // 泊位：K-7。",
           "trigger_puzzle": "p5_terminal"
         }
       ]
@@ -995,28 +995,28 @@
       "category": "main",
       "choices": [
         {
-          "id": "gravity",
-          "label": "重力：把沙丘压塌"
-        },
-        {
           "id": "kinetic",
-          "label": "动能：把沙吹开"
+          "label": "动能：横向气冲吹散表层浮沙"
         },
         {
           "id": "thermal",
-          "label": "热能：把沙融开"
+          "label": "热能：高温炙烤沙壳令其脆裂"
+        },
+        {
+          "id": "gravity",
+          "label": "重力：垂直增压压垮底层暗穴"
         }
       ],
       "nodes": [
         {
           "speaker": "417",
           "portrait_id": "417",
-          "text": "起落架陷进沙里了。沙丘硬得像水泥。"
+          "text": "起落架卡死在板结铁锈沙壳里，底下是悬空的风蚀暗穴。"
         },
         {
           "speaker": "系统",
           "portrait_id": "",
-          "text": "选择一种元素处理起落架。"
+          "text": "结合现场地质结构，选择一种元素让起落架脱困。"
         }
       ]
     },
@@ -1048,28 +1048,28 @@
       "category": "main",
       "choices": [
         {
+          "id": "thermal",
+          "label": "热能：高温烧蚀结块沙粒"
+        },
+        {
           "id": "kinetic",
-          "label": "动能：把沙吹开"
+          "label": "动能：反向脉冲气浪清出格栅"
         },
         {
           "id": "gravity",
-          "label": "重力：把沙压紧"
-        },
-        {
-          "id": "thermal",
-          "label": "热能：把沙融开"
+          "label": "重力：加压震实沙层再整体撬出"
         }
       ],
       "nodes": [
         {
           "speaker": "417",
           "portrait_id": "417",
-          "text": "进气口被沙堵死了。格栅里的沙压得像砖。"
+          "text": "散热格栅被细密赤沙填满，滤网后面紧贴着精密压气叶片。"
         },
         {
           "speaker": "系统",
           "portrait_id": "",
-          "text": "选择一种元素处理进气口。"
+          "text": "在不损伤压气叶片的前提下，选择一种元素清理进气口。"
         }
       ]
     },
@@ -1096,28 +1096,28 @@
       "category": "main",
       "choices": [
         {
-          "id": "thermal",
-          "label": "热能：融冰取水"
+          "id": "kinetic",
+          "label": "动能：震裂冰面收集碎冰块"
         },
         {
           "id": "gravity",
-          "label": "重力：压开冰层"
+          "label": "重力：重压碾碎岩缝表冰"
         },
         {
-          "id": "kinetic",
-          "label": "动能：砸开冰层"
+          "id": "thermal",
+          "label": "热能：局部控温融冰并即时抽液"
         }
       ],
       "nodes": [
         {
           "speaker": "417",
           "portrait_id": "417",
-          "text": "岩架下面有一层冰。"
+          "text": "岩架背阴面封着一层混有高氯酸盐的干硬水冰，采样管只能抽取液态水。"
         },
         {
           "speaker": "系统",
           "portrait_id": "",
-          "text": "选择一种元素处理冰层。"
+          "text": "考虑火星低压环境，选择一种元素获取可抽采液态水。"
         }
       ]
     },
@@ -1566,26 +1566,26 @@
         {
           "speaker": "系统",
           "portrait_id": "",
-          "text": "冰缝上横着一道旧冰桥。走上去之前，得先把它压实。"
+          "text": "冰缝上方悬着一道蜂窝状疏松冰桥，内部遍布气孔，贸然踏上随时可能局部塌陷。"
         },
         {
           "speaker": "系统",
           "portrait_id": "",
-          "text": "选择一种元素处理冰桥。"
+          "text": "选择一种元素加固冰桥结构以便安全通行。"
         }
       ],
       "choices": [
         {
+          "id": "thermal",
+          "label": "热能：烘融表层再待其重冻成壳"
+        },
+        {
           "id": "gravity",
-          "label": "重力：把冰桥压塌压实"
+          "label": "重力：施加均布载荷闭合内部气孔"
         },
         {
           "id": "kinetic",
-          "label": "动能：把冰桥砸开"
-        },
-        {
-          "id": "thermal",
-          "label": "热能：把冰桥融掉"
+          "label": "动能：高频震击震落松散冰碴"
         }
       ]
     },
@@ -2523,7 +2523,7 @@
         {
           "speaker": "系统",
           "portrait_id": "",
-          "text": "「三阀失衡时：先关 C，再开 A，最后回 C，按『排气』确认。」",
+          "text": "「管网耦合备忘：主进压阀 A 推升 α/β 并分流 γ；旁通阀 B 推升 β/γ 并泄放 α；泄流阀 C 抬升 γ 并降压 α/β。三管须同步稳在 50 bar。」",
           "bank_fallback": false
         },
         {
@@ -2542,7 +2542,7 @@
         {
           "speaker": "418",
           "portrait_id": "418",
-          "text": "三只阀，三只表。每拧一下，表都往不同的方向跑。别猜，照牌子上的顺序来。",
+          "text": "三只四档耦合阀对应三根表管。每拧一档，三只表都会反向拉扯——先看清各阀对三管的升降方向，再配平到 50 bar 绿区。",
           "bank_fallback": false,
           "trigger_puzzle": "venus_valves"
         }
@@ -3306,7 +3306,7 @@
         {
           "speaker": "系统",
           "portrait_id": "",
-          "text": "旧测绘日志残页：「晨昏镜稳态序列 D-L-D —— 左镜直射九十度引光、中镜折射四十五度入冷却塔、右镜直射九十度封住地下医疗舱。」",
+          "text": "旧测绘日志残页：「主采光镜须全通引光方能驱动冷却塔；中镜须半角分光入塔而非直打右侧；右镜须小角偏转将残余光导离地下医疗舱，切忌全遮致热流回返。」",
           "bank_fallback": false
         }
       ]
@@ -3319,7 +3319,7 @@
         {
           "speaker": "418",
           "portrait_id": "418",
-          "text": "三面反光镜的控制柄还能动。按旧测绘日志的序列调准角度，把核心温度压回绿区。",
+          "text": "三面反光镜的手动摇臂还能动。结合测绘日志的光学分光原则调校角度，把核心温度压回绿区并护住地下医疗舱。",
           "bank_fallback": false,
           "trigger_puzzle": "proxima_mirrors"
         }
@@ -3666,7 +3666,7 @@
         {
           "speaker": "林砚",
           "portrait_id": "linyan",
-          "text": "按这片碎屑盘的角动量回算，偏转器 1 调 2 档三十度、偏转器 2 调 1 档十五度、偏转器 3 调 3 档四十五度——序列 2-1-3，一发质量探针就能贯通三处堵塞点。",
+          "text": "按这片碎屑盘的角动量回算：外环堵塞核偏高，前级需要中高仰角切入；中继岩团沉在下象限，中级必须压低折流角；末端走廊出口极高，末级得拉到大仰角才能贯通。",
           "bank_fallback": false
         },
         {
@@ -3685,7 +3685,7 @@
         {
           "speaker": "418",
           "portrait_id": "418",
-          "text": "三台偏转器已经切进手动校准。照林砚算出的序列 2-1-3 调好角度，把下降走廊劈开。",
+          "text": "三台偏转器已经切进手动校准。结合林砚的轨道倾角分析与试射遥测反馈，逐级校准角度把下降走廊劈开。",
           "trigger_puzzle": "tauceti_ballistic",
           "bank_fallback": false
         }
@@ -4256,14 +4256,14 @@
         {
           "speaker": "林砚",
           "portrait_id": "linyan",
-          "text": "操作手册和管壁压差表对上了：热边满载时，三联冷却阀的稳态序列是 4-2-1——高热进流四档、冷却回流二档、旁通泄压一档。",
+          "text": "操作手册写着三联阀的热力学耦合律：高热进流阀推升炉温 α 与旁路 γ 但拉低塔温 β；冷却回流阀压低炉温 α 却推升 β/γ；旁通泄压阀抬升 α/β 而骤降 γ。",
           "voice": "res://assets/prologue/voice/lines/d_t5_manual_0.mp3",
           "bank_fallback": false
         },
         {
           "speaker": "418",
           "portrait_id": "418",
-          "text": "4-2-1 记下了。去中间的热交换回路控制台调好合闸，控制室就能降压开门。",
+          "text": "耦合方向记下了。去中间的热交换回路控制台观察三柱联动，把三管都配平进 50° 绿区就能降压开门。",
           "voice": "res://assets/prologue/voice/lines/d_t5_manual_1.mp3",
           "bank_fallback": false
         }
@@ -4275,7 +4275,7 @@
         {
           "speaker": "418",
           "portrait_id": "418",
-          "text": "三根温度梯度柱相互联动，现在冷却塔已经飙红。按 4-2-1 把三管都稳进绿色安全区。",
+          "text": "三根温度梯度柱相互耦合，现在回路彻底失衡。结合手册里的热力学规律调好三联阀，把三管都稳进绿色安全区。",
           "voice": "res://assets/prologue/voice/lines/d_t5_puzzle_intro_0.mp3",
           "trigger_puzzle": "teegarden_heat",
           "bank_fallback": false

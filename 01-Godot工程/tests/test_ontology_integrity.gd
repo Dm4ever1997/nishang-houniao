@@ -22,6 +22,8 @@ func _initialize() -> void:
 		"test_07_chapter_templates_and_real_art_resolution",
 		"test_08_area_base_reusable_helpers",
 		"test_09_bundled_font_glyph_coverage_and_cjk_wrap",
+		"test_10_all_enemies_render_and_ctex_gate",
+		"test_11_puzzle_anti_triviality_gate",
 	]
 	for t: String in tests:
 		if call(t) != true:
@@ -846,4 +848,255 @@ func test_09_bundled_font_glyph_coverage_and_cjk_wrap() -> bool:
 		var clines: PackedStringArray = wrapped_c.split("\n")
 		for li: int in range(clines.size()):
 			assert_true(clines[li] == "" or not UiTheme.CJK_NO_LINE_START.contains(clines[li][0]), "CH03 comic panel 2 line %d has no leading closing punctuation" % li)
+	return true
+
+
+func test_10_all_enemies_render_and_ctex_gate() -> bool:
+	var ctx: Dictionary = _load_core_and_registry()
+	var gd: GameData = ctx["gd"] as GameData
+	assert_true(bool(ctx["core_ok"]) and gd != null, "GameData loaded for All-Enemies Render & .ctex Gate")
+	if gd == null:
+		return true
+
+	# Load unit_layout.json
+	var ul_raw: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/units/unit_layout.json"))
+	assert_true(typeof(ul_raw) == TYPE_DICTIONARY, "unit_layout.json parses as Dictionary")
+	var unit_layout: Dictionary = ul_raw as Dictionary
+
+	# Collect all .ctex files in .godot/imported
+	var imported_dir: DirAccess = DirAccess.open("res://.godot/imported")
+	var ctex_files: Array[String] = []
+	if imported_dir != null:
+		imported_dir.list_dir_begin()
+		var fn: String = imported_dir.get_next()
+		while fn != "":
+			if fn.ends_with(".ctex"):
+				ctex_files.append(fn)
+			fn = imported_dir.get_next()
+		imported_dir.list_dir_end()
+	assert_true(ctex_files.size() >= 20, ".godot/imported contains compiled .ctex assets (%d)" % ctex_files.size())
+
+	# 1. Verify 100% of enemies across ALL chapters have ResourceLoader texture, .import, .ctex, and unit_layout bounds
+	var enemy_ids: Array[String] = []
+	for eid_var: Variant in gd.enemies.keys():
+		enemy_ids.append(str(eid_var))
+	enemy_ids.sort()
+	assert_true(enemy_ids.size() >= 26, "enemies.json defines >= 26 enemies across CH00-CH05 (%d)" % enemy_ids.size())
+
+	for eid: String in enemy_ids:
+		var res_path: String = "res://assets/art/units/%s.png" % eid
+		assert_true(ResourceLoader.exists(res_path), "enemy texture ResourceLoader.exists: %s" % res_path)
+		var tex: Texture2D = ArtRegistry.get_unit_texture("enemy", eid)
+		assert_true(tex != null and tex.get_size().x > 32.0 and tex.get_size().y > 32.0, "ArtRegistry resolves non-empty enemy texture: %s" % eid)
+		assert_true(FileAccess.file_exists(res_path + ".import"), "enemy .import sidecar exists: %s" % eid)
+		var has_ctex: bool = false
+		var ctex_prefix: String = "%s.png-" % eid
+		for cf: String in ctex_files:
+			if cf.begins_with(ctex_prefix):
+				has_ctex = true
+				break
+		assert_true(has_ctex, "enemy compiled .ctex exists in .godot/imported: %s" % eid)
+		assert_true(unit_layout.has(eid), "unit_layout.json contains entry for enemy: %s" % eid)
+		if unit_layout.has(eid):
+			var uentry: Dictionary = unit_layout[eid] as Dictionary
+			assert_true(int(uentry.get("width", 0)) > 64 and int(uentry.get("height", 0)) > 64, "unit_layout valid non-zero bbox for %s" % eid)
+			assert_true(float(uentry.get("aspect", 0.0)) > 0.2 and float(uentry.get("foot_row_norm", 0.0)) > 0.5, "unit_layout valid aspect/foot for %s" % eid)
+
+	# 2. Instantiate real BattleStage for encounters spanning Prologue + Mars S1-S3 + Venus + Proxima + Tau Ceti + Teegarden
+	var stage: BattleStage = BattleStage.new()
+	stage.size = Vector2(1280.0, 720.0)
+	root.add_child(stage)
+
+	var sample_encounters: Array[String] = [
+		"z1_riot_pair",
+		"m1_sweeper_pair",
+		"m2_maintenance",
+		"m3_seeder",
+		"v1_valve_pair",
+		"v2_boss_a1",
+		"p3_day_guards",
+		"p3_boss_b1",
+		"c4_sweepers",
+		"c4_boss_c1",
+		"t5_patrols",
+		"t5_boss_t1",
+	]
+	for enc_id: String in sample_encounters:
+		var eng: BattleEngine = BattleEngine.create_battle(gd, enc_id, "furnace", 41701)
+		assert_true(eng != null and eng.state != null, "BattleEngine created for %s" % enc_id)
+		stage.sync_from_state(eng.state, false, [], -1, 0, false)
+		var alive_enemies: Array[Dictionary] = eng.state.get_alive_enemies()
+		assert_true(alive_enemies.size() >= 1, "encounter %s spawns >= 1 enemy" % enc_id)
+		for e: Dictionary in alive_enemies:
+			var etile: int = int(e.get("tile", -1))
+			var tok: UnitToken = stage.get_token_for_tile(etile)
+			var eid: String = str(e.get("enemy_id", ""))
+			assert_true(tok != null, "BattleStage spawned UnitToken for %s/%s" % [enc_id, eid])
+			if tok != null:
+				assert_true(tok.visible, "UnitToken visible for %s/%s" % [enc_id, eid])
+				assert_true(tok.get_sprite_texture() != null, "UnitToken has non-null sprite texture for %s/%s" % [enc_id, eid])
+				assert_true(tok.size.x > 20.0 and tok.size.y > 20.0, "UnitToken has non-zero size for %s/%s" % [enc_id, eid])
+				assert_true(tok.scale.x > 0.0 and tok.scale.y > 0.0, "UnitToken has positive scale for %s/%s" % [enc_id, eid])
+				assert_true(tok.modulate.a > 0.5, "UnitToken modulate alpha > 0.5 for %s/%s" % [enc_id, eid])
+				var mr: Rect2 = tok.get_mesh_global_rect()
+				assert_true(mr.size.x > 16.0 and mr.size.y > 16.0, "UnitToken LivingMeshView non-zero rect for %s/%s" % [enc_id, eid])
+	stage.free()
+	return true
+
+
+func test_11_puzzle_anti_triviality_gate() -> bool:
+	var ctx: Dictionary = _load_core_and_registry()
+	var gd: GameData = ctx["gd"] as GameData
+	var pd: PrologueData = ctx["pd"] as PrologueData
+	assert_true(gd != null and pd != null, "GameData & PrologueData loaded for Puzzle Anti-Triviality Gate")
+	if gd == null or pd == null:
+		return true
+
+	# (a) Puzzle UI scripts & dialogues must NOT leak literal answer sequences or spoon-feed formulas
+	var banned_leaks: Array[String] = [
+		"4-2-1",
+		"4 - 2 - 1",
+		"4-3-2",
+		"2-1-3",
+		"2 - 1 - 3",
+		"3-2-4",
+		"D-L-D",
+		"先关 C，再开 A",
+		"红的是灯",
+		"红线→照明",
+		"红线接照明",
+		"417，你自己的编号",
+		"提示：你的编号",
+		"左直射 - 中折射 - 右直射",
+		"左镜=直射",
+		"得用重力来处理",
+		"得用动能来处理",
+		"得用热能来处理",
+	]
+	var puzzle_scripts: Array[String] = [
+		"res://src/prologue/ui/wiring_puzzle_ui.gd",
+		"res://src/prologue/ui/terminal_puzzle_ui.gd",
+		"res://src/prologue/ui/venus_valve_puzzle_ui.gd",
+		"res://src/prologue/ui/proxima_mirror_puzzle_ui.gd",
+		"res://src/prologue/ui/tauceti_ballistic_puzzle_ui.gd",
+		"res://src/prologue/ui/teegarden_heat_puzzle_ui.gd",
+		"res://src/prologue/scenes/prologue_main.gd",
+	]
+	for sp: String in puzzle_scripts:
+		var src: String = FileAccess.get_file_as_string(sp)
+		for leak: String in banned_leaks:
+			assert_eq(src.contains(leak), false, "puzzle script %s has zero literal leak '%s'" % [sp.get_file(), leak])
+
+	var puzzle_dlgs: Array[String] = [
+		"d_p4_wiring_intro", "d_p5_terminal_intro",
+		"d_m1_gear", "d_m1_intake", "d_m1_ice", "d_m3_bridge",
+		"d_v2_corridor", "d_v2_valves_intro",
+		"d_p3_mirror_clue", "d_p3_mirrors_intro",
+		"d_c4_deflector_log", "d_c4_puzzle_intro",
+		"d_t5_manual", "d_t5_puzzle_intro",
+	]
+	for did: String in puzzle_dlgs:
+		var dlg: Dictionary = pd.get_dialogue(did)
+		for n_raw: Variant in (dlg.get("nodes", []) as Array):
+			var txt: String = str((n_raw as Dictionary).get("text", ""))
+			for leak: String in banned_leaks:
+				assert_eq(txt.contains(leak), false, "dialogue %s has zero literal leak '%s'" % [did, leak])
+
+	# (b) ALL 4 Mars choice puzzles: index 0 is NEVER the winning answer
+	var mars_choice_checks: Array[Dictionary] = [
+		{ "dlg": "d_m1_gear", "winner": "gravity" },
+		{ "dlg": "d_m1_intake", "winner": "kinetic" },
+		{ "dlg": "d_m1_ice", "winner": "thermal" },
+		{ "dlg": "d_m3_bridge", "winner": "gravity" },
+	]
+	for mc: Dictionary in mars_choice_checks:
+		var did: String = str(mc["dlg"])
+		var winner: String = str(mc["winner"])
+		var dlg: Dictionary = pd.get_dialogue(did)
+		var choices: Array = dlg.get("choices", []) as Array
+		assert_true(choices.size() >= 3, "Mars choice puzzle %s has >= 3 choices" % did)
+		if not choices.is_empty():
+			var idx0_id: String = str((choices[0] as Dictionary).get("id", ""))
+			assert_true(idx0_id != winner, "Mars puzzle %s Option #0 ('%s') is NOT the winning answer ('%s')" % [did, idx0_id, winner])
+		var found_winner: bool = false
+		for ci: int in range(1, choices.size()):
+			if str((choices[ci] as Dictionary).get("id", "")) == winner:
+				found_winner = true
+				break
+		assert_true(found_winner, "Mars puzzle %s has winning answer '%s' at index >= 1" % [did, winner])
+
+	# (c) Interactive puzzle UIs: immediate Confirm / spamming index 0 fails, true solution succeeds
+	var st: PrologueStateManager = PrologueStateManager.new()
+	st.set_prologue_data(pd)
+	st.new_game(41799)
+
+	# 1. P4 Wiring
+	var wp: PrologueWiringPuzzle = PrologueWiringPuzzle.new()
+	wp._build_ui()
+	wp.open_puzzle(st)
+	assert_eq(bool(wp.verify_connections().get("ok", true)), false, "Wiring: immediate confirm fails")
+	wp.connect_wire("lighting", "red")
+	wp.connect_wire("power", "yellow")
+	wp.connect_wire("access", "blue")
+	assert_eq(bool(wp.verify_connections().get("ok", true)), false, "Wiring: straight top-to-top fails")
+	wp.connect_wire("lighting", "yellow")
+	wp.connect_wire("power", "blue")
+	wp.connect_wire("access", "red")
+	assert_true(bool(wp.verify_connections().get("ok", false)), "Wiring: voltage-matched cross-wire succeeds")
+	wp.free()
+
+	# 2. P5 Terminal
+	var tp: PrologueTerminalPuzzle = PrologueTerminalPuzzle.new()
+	tp._build_ui()
+	tp.open_terminal(st)
+	assert_eq(bool(tp.submit_password().get("ok", true)), false, "Terminal: empty confirm fails")
+	assert_eq(bool(tp.submit_password("111").get("ok", true)), false, "Terminal: spamming '1' fails")
+	assert_true(bool(tp.submit_password("417").get("ok", false)), "Terminal: deduced '417' succeeds")
+	tp.free()
+
+	# 3. CH02 Venus Three-Valve
+	var vp: VenusValvePuzzleUI = VenusValvePuzzleUI.new()
+	vp._build_ui()
+	vp.open_puzzle(st)
+	assert_eq(bool(vp.confirm_vent().get("ok", true)), false, "Venus: immediate confirm fails")
+	vp.set_valve("A", 0); vp.set_valve("B", 0); vp.set_valve("C", 0)
+	assert_eq(bool(vp.confirm_vent().get("ok", true)), false, "Venus: spamming index 0 fails")
+	vp.set_valve("A", 3); vp.set_valve("B", 1); vp.set_valve("C", 2)
+	assert_true(bool(vp.confirm_vent().get("ok", false)), "Venus: deduced (3,1,2) succeeds")
+	vp.free()
+
+	# 4. CH03 Proxima Mirror
+	var mp: ProximaMirrorPuzzleUI = ProximaMirrorPuzzleUI.new()
+	mp._build_ui()
+	mp.open_puzzle(st)
+	assert_eq(bool(mp.confirm_alignment().get("ok", true)), false, "Proxima: immediate confirm fails")
+	mp.set_mirror("L", 0); mp.set_mirror("M", 0); mp.set_mirror("R", 0)
+	assert_eq(bool(mp.confirm_alignment().get("ok", true)), false, "Proxima: spamming index 0 fails")
+	mp.set_mirror("L", 3); mp.set_mirror("M", 2); mp.set_mirror("R", 1)
+	assert_true(bool(mp.confirm_alignment().get("ok", false)), "Proxima: deduced (3,2,1) succeeds")
+	mp.free()
+
+	# 5. CH04 Tau Ceti Ballistic
+	var bp: TaucetiBallisticPuzzleUI = TaucetiBallisticPuzzleUI.new()
+	bp._build_ui()
+	bp.open_puzzle(st)
+	assert_eq(bool(bp.confirm_launch().get("ok", true)), false, "TauCeti: immediate launch fails")
+	bp.set_deflector("D1", 1); bp.set_deflector("D2", 1); bp.set_deflector("D3", 1)
+	assert_eq(bool(bp.confirm_launch().get("ok", true)), false, "TauCeti: spamming index 0 (1,1,1) fails")
+	bp.set_deflector("D1", 3); bp.set_deflector("D2", 2); bp.set_deflector("D3", 4)
+	assert_true(bool(bp.confirm_launch().get("ok", false)), "TauCeti: deduced (3,2,4) succeeds")
+	bp.free()
+
+	# 6. CH05 Teegarden Heat-Exchange
+	var hp: TeegardenHeatPuzzleUI = TeegardenHeatPuzzleUI.new()
+	hp._build_ui()
+	hp.open_puzzle(st)
+	assert_eq(bool(hp.confirm_loop().get("ok", true)), false, "Teegarden: immediate confirm fails")
+	hp.set_valve("HF", 1); hp.set_valve("CL", 1); hp.set_valve("BP", 1)
+	assert_eq(bool(hp.confirm_loop().get("ok", true)), false, "Teegarden: spamming index 0 (1,1,1) fails")
+	hp.set_valve("HF", 4); hp.set_valve("CL", 3); hp.set_valve("BP", 2)
+	assert_true(bool(hp.confirm_loop().get("ok", false)), "Teegarden: deduced (4,3,2) succeeds")
+	hp.free()
+
+	st.free()
 	return true

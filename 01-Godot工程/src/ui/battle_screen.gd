@@ -167,13 +167,17 @@ func _ready() -> void:
 		gd = loaded["data"] as GameData
 
 	# Enable true 2D HDR Bloom on real GPU (skip headless so tests stay leak-free)
+	GameSettings.ensure_loaded()
 	if DisplayServer.get_name() != "headless":
 		_setup_hdr_bloom()
-		# Main-scene launch only: open at ~1280x720 logical points on Retina instead of 640x360
+		GameSettings.apply_quality(get_viewport(), _world_env.environment if _world_env != null else null)
+		# Main-scene launch only: apply saved display/resolution or fit Retina window
 		(func() -> void:
 			if is_inside_tree() and get_tree().current_scene == self:
-				WindowFit.fit_main_window(get_window())
+				GameSettings.apply_all(get_viewport(), get_window(), _world_env.environment if _world_env != null else null, null, sfx, true)
 		).call_deferred()
+	else:
+		GameSettings.apply_quality(get_viewport(), null)
 
 	var bg: ColorRect = ColorRect.new()
 	bg.color = Color("#080B10")
@@ -210,6 +214,9 @@ func _ready() -> void:
 	_settings_overlay = SettingsOverlay.new()
 	_settings_overlay.z_index = Z_SETTINGS_OVERLAY
 	_settings_overlay.bind_audio(sfx)
+	_settings_overlay.bind_world_env(_world_env.environment if _world_env != null else null)
+	juice.set_reduce_shake(GameSettings.reduce_shake)
+	juice.reduce_flash = GameSettings.reduce_flash
 	_settings_overlay.shake_toggled.connect(func(red: bool) -> void: juice.set_reduce_shake(red))
 	_settings_overlay.flash_toggled.connect(func(red: bool) -> void:
 		juice.reduce_flash = red
@@ -218,6 +225,7 @@ func _ready() -> void:
 	)
 	_settings_overlay.closed.connect(_on_sub_overlay_closed)
 	add_child(_settings_overlay)
+	GameSettings.apply_audio_buses(null, sfx)
 
 	_build_setup_overlay()
 	_build_result_overlay()
@@ -1000,10 +1008,15 @@ func _open_setup_modal() -> void:
 	_start_btn.grab_focus()
 
 
+func open_settings_modal() -> void:
+	_open_settings_overlay()
+
+
 func _open_settings_overlay() -> void:
 	_card_preview.hide_preview()
 	_hide_tooltip()
 	_settings_overlay.bind_audio(sfx)
+	_settings_overlay.bind_world_env(_world_env.environment if _world_env != null else null)
 	_settings_overlay.sync_accessibility(juice.reduce_shake, juice.reduce_flash)
 	_set_battle_interactive(false)
 	_settings_overlay.open_overlay()
@@ -1883,6 +1896,12 @@ func tutorial_extra_rects() -> Array[Rect2]:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if GameSettings.is_fullscreen_toggle_event(event):
+		get_viewport().set_input_as_handled()
+		GameSettings.toggle_fullscreen(get_window())
+		if _settings_overlay != null and _settings_overlay.visible:
+			_settings_overlay.sync_from_settings()
+		return
 	if _setup_overlay.visible or _result_overlay.visible:
 		return
 	if event is InputEventMouseButton:

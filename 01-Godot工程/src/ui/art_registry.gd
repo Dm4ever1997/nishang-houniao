@@ -85,11 +85,6 @@ static func _load_tex(res_path: String) -> Texture2D:
 	var tex: Texture2D = null
 	if ResourceLoader.exists(res_path):
 		tex = ResourceLoader.load(res_path) as Texture2D
-	if tex == null and FileAccess.file_exists(res_path):
-		var abs_path: String = ProjectSettings.globalize_path(res_path)
-		var img: Image = Image.load_from_file(abs_path)
-		if img != null and not img.is_empty():
-			tex = ImageTexture.create_from_image(img)
 	if tex != null:
 		_tex_cache[res_path] = tex
 	return tex
@@ -132,7 +127,7 @@ static func _ensure_frame_layout_loaded() -> void:
 static func get_backdrop_for_encounter(gd: GameData, encounter_id: String, backdrop_override: String = "") -> Texture2D:
 	if backdrop_override != "":
 		var ov_path: String = backdrop_override if backdrop_override.begins_with("res://") else ("res://assets/prologue/battle_bg/%s.png" % backdrop_override)
-		if ResourceLoader.exists(ov_path) or FileAccess.file_exists(ov_path):
+		if ResourceLoader.exists(ov_path):
 			var ov_tex: Texture2D = _load_tex(ov_path)
 			if ov_tex != null:
 				return ov_tex
@@ -156,7 +151,7 @@ static func get_unit_texture(kind: String, def_id: String) -> Texture2D:
 	if kind == "summon":
 		return _load_tex("res://assets/art/units/summon_%s.png" % def_id)
 	var unit_path: String = "res://assets/art/units/%s.png" % def_id
-	if ResourceLoader.exists(unit_path) or FileAccess.file_exists(unit_path):
+	if ResourceLoader.exists(unit_path):
 		var utex: Texture2D = _load_tex(unit_path)
 		if utex != null:
 			return utex
@@ -209,7 +204,7 @@ static func get_element_icon(elem: String) -> Texture2D:
 	var icon_id: String = str(ELEMENT_ICON_IDS[elem])
 	var path: String = "res://assets/icons/%s.png" % icon_id
 	# 后续三系图标尚未合入时安静返回 null（不触发加载报错），由调用方矢量绘制兜底
-	if not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
+	if not ResourceLoader.exists(path):
 		return null
 	return get_icon_texture(icon_id)
 

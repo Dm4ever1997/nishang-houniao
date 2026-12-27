@@ -467,7 +467,8 @@ func spawn_burst(global_pos: Vector2, count: int, color: Color, speed: float = 2
 	if not is_inside_tree():
 		return
 	var local_p: Vector2 = global_pos - global_position
-	var n: int = mini(48, maxi(6, count))
+	var scaled_count: int = int(roundf(float(count) * GameSettings.get_vfx_particle_scale()))
+	var n: int = mini(64, maxi(3, scaled_count))
 	for _i: int in range(n):
 		var ang: float = _rng.randf_range(0.0, TAU)
 		var dir: Vector2 = Vector2(cos(ang), sin(ang))

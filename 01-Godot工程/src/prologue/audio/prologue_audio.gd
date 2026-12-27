@@ -6,6 +6,7 @@ const POOL_SIZE: int = 8
 const BUS_PROLOGUE_BGM: StringName = &"PrologueBgm"
 const BUS_PROLOGUE_AMB: StringName = &"PrologueAmb"
 const BUS_PROLOGUE_SFX: StringName = &"PrologueSfx"
+const BUS_PROLOGUE_VOICE: StringName = &"PrologueVoice"
 
 const BGM_PATHS: Dictionary = {
 	"main_bgm": "res://assets/audio/bgm/main_bgm.ogg",
@@ -71,7 +72,7 @@ func _ensure_buses() -> void:
 		var lim: AudioEffectLimiter = AudioEffectLimiter.new()
 		lim.ceiling_db = -1.0
 		AudioServer.add_bus_effect(master_idx, lim)
-	for bname: StringName in [BUS_PROLOGUE_BGM, BUS_PROLOGUE_AMB, BUS_PROLOGUE_SFX]:
+	for bname: StringName in [BUS_PROLOGUE_BGM, BUS_PROLOGUE_AMB, BUS_PROLOGUE_SFX, BUS_PROLOGUE_VOICE]:
 		if AudioServer.get_bus_index(bname) == -1:
 			AudioServer.add_bus()
 			var idx: int = AudioServer.bus_count - 1

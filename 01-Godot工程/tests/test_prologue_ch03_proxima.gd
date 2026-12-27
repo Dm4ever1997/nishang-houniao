@@ -169,13 +169,13 @@ func _test_mirror_puzzle_and_save(gd: GameData, pd: PrologueData) -> void:
 	st.new_game(399301)
 
 	# Wrong combination fails cleanly without locking
-	var fail_res: Dictionary = st.solve_proxima_mirrors({ "L": 0, "M": 0, "R": 1 })
+	var fail_res: Dictionary = st.solve_proxima_mirrors({ "L": 0, "M": 3, "R": 0 })
 	assert_eq(bool(fail_res.get("ok", true)), false, "initial mirrors misaligned")
 	assert_eq(st.is_flag_true("ch3_mirrors_aligned"), false, "flag stays false on wrong angles")
 
-	# Exact solution L=2, M=1, R=2
-	var ok_res: Dictionary = st.solve_proxima_mirrors({ "L": 2, "M": 1, "R": 2 })
-	assert_eq(bool(ok_res.get("ok", false)), true, "L=2,M=1,R=2 solves mirror puzzle")
+	# Exact solution L=3, M=2, R=1
+	var ok_res: Dictionary = st.solve_proxima_mirrors({ "L": 3, "M": 2, "R": 1 })
+	assert_eq(bool(ok_res.get("ok", false)), true, "L=3,M=2,R=1 solves mirror puzzle")
 	assert_eq(int(ok_res.get("temp", 99)), 32, "aligned core temp is 32%")
 	assert_true(st.is_flag_true("ch3_mirrors_aligned"), "ch3_mirrors_aligned flag set")
 

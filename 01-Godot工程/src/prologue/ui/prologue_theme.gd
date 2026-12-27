@@ -50,7 +50,7 @@ static func load_tex_optional(rel_path: String) -> Texture2D:
 	var full: String = rel_path if rel_path.begins_with("res://") else ("res://assets/prologue/" + rel_path)
 	if _tex_cache.has(full):
 		return _tex_cache[full]
-	if not ResourceLoader.exists(full) and not FileAccess.file_exists(full):
+	if not ResourceLoader.exists(full):
 		return null
 	return load_tex(rel_path)
 
@@ -75,10 +75,6 @@ static func load_tex(rel_path: String) -> Texture2D:
 	var tex: Texture2D = null
 	if ResourceLoader.exists(full):
 		tex = ResourceLoader.load(full) as Texture2D
-	if tex == null and FileAccess.file_exists(full):
-		var img: Image = Image.load_from_file(ProjectSettings.globalize_path(full))
-		if img != null and not img.is_empty():
-			tex = ImageTexture.create_from_image(img)
 	if tex != null:
 		_tex_cache[full] = tex
 	return tex

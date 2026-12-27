@@ -27,6 +27,13 @@
     "height" : 681,
     "width" : 909
   },
+  "boss_mars_seeder" : {
+    "aspect" : 1.3343,
+    "file" : "boss_mars_seeder.png",
+    "foot_row_norm" : 0.999,
+    "height" : 1050,
+    "width" : 1400
+  },
   "boss_phase_hunter" : {
     "aspect" : 0.97699999999999998,
     "file" : "boss_phase_hunter.png",
@@ -61,6 +68,20 @@
     "foot_row_norm" : 0.98519999999999996,
     "height" : 675,
     "width" : 1230
+  },
+  "mars_maintenance" : {
+    "aspect" : 1.3397,
+    "file" : "mars_maintenance.png",
+    "foot_row_norm" : 0.9989,
+    "height" : 900,
+    "width" : 1200
+  },
+  "mars_sweeper" : {
+    "aspect" : 1.3288,
+    "file" : "mars_sweeper.png",
+    "foot_row_norm" : 0.985,
+    "height" : 666,
+    "width" : 885
   },
   "mortar_unit" : {
     "aspect" : 0.97399999999999998,

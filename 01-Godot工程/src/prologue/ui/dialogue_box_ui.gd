@@ -150,8 +150,10 @@ func _build_ui() -> void:
 	vb.add_child(_choices_box)
 
 	# Full-sentence character voice (per dialogue node). Absent files fall back to a short bank line.
+	GameSettings.ensure_audio_buses()
 	_voice_player = AudioStreamPlayer.new()
 	_voice_player.name = "DialogueVoice"
+	_voice_player.bus = GameSettings.BUS_VOICE
 	_voice_player.volume_db = -6.0
 	add_child(_voice_player)
 
