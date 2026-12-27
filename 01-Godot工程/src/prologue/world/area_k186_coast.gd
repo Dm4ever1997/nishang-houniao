@@ -12,37 +12,37 @@ extends PrologueAreaBase
 func _configure_area_meta() -> void:
 	area_id = "k186_coast"
 	bg_path = "map/k186_coast/background.png"
-	# Stage 3 合图前优雅兜底：PrologueAreaBase 仅在 ResourceLoader.exists(bg_path) 为假时使用 fallback
-	bg_fallback_path = "map/toi700_night/background.png"
-	bg_fallback_tint = Color(0.76, 0.72, 0.86, 1.0)
 	primary_light_pos = Vector2(1460.0, 440.0)
 	primary_light_color = Color(0.95, 0.48, 0.24, 0.26)
 	primary_light_radius = 680.0
 	particle_mode = "mist"
 
-	register_spawn("start", Vector2(300.0, 650.0))
-	register_spawn("from_station", Vector2(1485.0, 500.0))
+	register_spawn("start", Vector2(275.0, 745.0))
+	register_spawn("from_station", Vector2(1415.0, 462.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧冻崖与黑海浮冰护栏（开放左侧 K-7 冻岩停泊坪、中段喷汽栈桥与测绘桩、右侧保温巨闸平台）
+	# 北侧冰崖、黑海浮冰、地热脊与旧热力站建筑外墙（严格贴合铁板停泊坪北沿、钢栈桥北护栏与热力站门前露台护栏，零涉水悬空）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 420.0),
-		Vector2(1630.0, 420.0), Vector2(1320.0, 435.0), Vector2(1140.0, 515.0),
-		Vector2(940.0, 535.0), Vector2(760.0, 550.0), Vector2(600.0, 440.0),
-		Vector2(380.0, 405.0), Vector2(125.0, 450.0), Vector2(0.0, 465.0),
+		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 450.0),
+		Vector2(1625.0, 450.0), Vector2(1545.0, 435.0), Vector2(1435.0, 388.0),
+		Vector2(1335.0, 322.0), Vector2(1210.0, 362.0), Vector2(1295.0, 428.0),
+		Vector2(655.0, 585.0), Vector2(565.0, 618.0), Vector2(495.0, 632.0),
+		Vector2(425.0, 565.0), Vector2(165.0, 645.0), Vector2(110.0, 690.0),
+		Vector2(0.0, 690.0),
 	]))
-	# 南侧零度黑海冰岸与栈道护栏
+	# 南侧零度黑海与玄武岩岸线（紧贴左铁板停泊坪底沿、钢栈桥南护栏、中央观测凸台与东桥头）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(120.0, 805.0), Vector2(540.0, 820.0), Vector2(780.0, 865.0),
-		Vector2(1120.0, 795.0), Vector2(1300.0, 680.0), Vector2(1500.0, 600.0),
-		Vector2(1920.0, 600.0), Vector2(1920.0, 1080.0), Vector2(0.0, 1080.0),
-		Vector2(0.0, 805.0),
+		Vector2(0.0, 775.0), Vector2(130.0, 775.0), Vector2(265.0, 862.0),
+		Vector2(530.0, 775.0), Vector2(625.0, 735.0), Vector2(985.0, 612.0),
+		Vector2(1055.0, 632.0), Vector2(1120.0, 608.0), Vector2(1138.0, 562.0),
+		Vector2(1425.0, 498.0), Vector2(1530.0, 535.0), Vector2(1635.0, 495.0),
+		Vector2(1920.0, 495.0), Vector2(1920.0, 1080.0), Vector2(0.0, 1080.0),
 	]))
 	# 左侧玄武岩防风墙
-	add_wall_rect(Rect2(0.0, 465.0, 115.0, 340.0))
-	# 右侧保温巨闸外壁
-	add_wall_rect(Rect2(1635.0, 420.0, 285.0, 180.0))
+	add_wall_rect(Rect2(0.0, 690.0, 115.0, 95.0))
+	# 右侧保温巨闸外壁与岩坡
+	add_wall_rect(Rect2(1625.0, 450.0, 295.0, 55.0))
 
 
 func _build_foreground_occluders() -> void:
@@ -52,7 +52,7 @@ func _build_foreground_occluders() -> void:
 func _build_area_entities() -> void:
 	register_marker_hotspot(
 		"K10-01H",
-		Vector2(415.0, 575.0),
+		Vector2(425.0, 685.0),
 		"main",
 		"K-7 冻岩停泊坪",
 		"核查右臂核心低温损耗与苗岚抗失温滤芯",
@@ -61,7 +61,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"K10-02H",
-		Vector2(970.0, 625.0),
+		Vector2(1035.0, 575.0),
 		"main",
 		"红光温室测绘桩",
 		"与林砚读取低辐照测绘与四阀耦合规律",
@@ -70,7 +70,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"K10-03H",
-		Vector2(1365.0, 520.0),
+		Vector2(1260.0, 485.0),
 		"enemy",
 		"寒岸守卫×2",
 		"寒岸守卫×2",
@@ -81,7 +81,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"K10-04H",
-		Vector2(475.0, 485.0),
+		Vector2(365.0, 618.0),
 		"enemy",
 		"冰原回收机（可选）",
 		"伏击：北侧冰崖后的冰原回收机（可选）",
@@ -93,7 +93,7 @@ func _build_area_entities() -> void:
 
 	register_npc_hotspot(
 		"K10-10H",
-		Vector2(240.0, 565.0),
+		Vector2(230.0, 665.0),
 		"npc_ines.png",
 		"伊内斯 · 黑海冰崖",
 		"与伊内斯观测黑海与低照度红光",
@@ -101,7 +101,7 @@ func _build_area_entities() -> void:
 	)
 	register_npc_hotspot(
 		"K10-11H",
-		Vector2(855.0, 710.0),
+		Vector2(715.0, 640.0),
 		"npc_toma.png",
 		"托马",
 		"与托马交谈（防风掩体与冰原回收机位置）",
@@ -109,7 +109,7 @@ func _build_area_entities() -> void:
 	)
 	register_npc_hotspot(
 		"K10-12H",
-		Vector2(1170.0, 680.0),
+		Vector2(1295.0, 385.0),
 		"npc_chen.png",
 		"老陈",
 		"与老陈检视保温地热外管",
@@ -118,10 +118,10 @@ func _build_area_entities() -> void:
 
 	var to_station: PrologueMapActor = PrologueMapActor.new()
 	to_station.setup_marker_only("K10-14H", "exit", "进入：旧热力站回路室")
-	add_actor("K10-14H", Vector2(1535.0, 480.0), to_station)
+	add_actor("K10-14H", Vector2(1530.0, 455.0), to_station)
 	add_portal(
 		"K10-14H",
-		Vector2(1535.0, 480.0),
+		Vector2(1530.0, 455.0),
 		"k186_station",
 		"from_coast",
 		"进入：旧热力站回路室",
@@ -161,11 +161,11 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(415.0, 575.0)
+		return Vector2(425.0, 685.0)
 	if not p_state.is_flag_true("ch10_p1_landing"):
-		return Vector2(415.0, 575.0)
+		return Vector2(425.0, 685.0)
 	if not p_state.is_flag_true("ch10_p1_survey"):
-		return Vector2(970.0, 625.0)
+		return Vector2(1035.0, 575.0)
 	if not p_state.is_battle_won("K10-01"):
-		return Vector2(1365.0, 520.0)
-	return Vector2(1535.0, 480.0)
+		return Vector2(1260.0, 485.0)
+	return Vector2(1530.0, 455.0)

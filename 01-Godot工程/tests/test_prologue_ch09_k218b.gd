@@ -55,18 +55,70 @@ func _run_all() -> void:
 
 
 func _test_ch09_data_and_canon(gd: GameData, pd: PrologueData) -> void:
-	# Existing elem_biochemical.png & k2_18b.png reused directly via ResourceLoader
+	# Existing elem_biochemical.png & k2_18b.png reused directly via ResourceLoader + key 7 of 4+3 bar
 	assert_true(ResourceLoader.exists("res://assets/icons/elem_biochemical.png"), "elem_biochemical.png loadable via ResourceLoader")
 	assert_true(ArtRegistry.get_element_icon("biochemical") != null, "ArtRegistry resolves elem_biochemical icon")
 	assert_true(ResourceLoader.exists("res://assets/prologue/star/k2_18b.png"), "k2_18b.png sphere loadable via ResourceLoader")
+	var esc: ElementShiftConsole = ElementShiftConsole.new()
+	esc.setup_order(gd.element_order)
+	assert_true(esc.is_compact(), "ElementShiftConsole uses 4+3 compact layout for 7 elements")
+	assert_eq(esc.get_keycap("biochemical"), "7", "biochemical mapped to key 7 on 4+3 bar")
+	esc.free()
 
-	# All 8 biochemical cards
+	# Zero-fallback hardening: ALL 21 CH09 real art files exist + .import + ResourceLoader.exists + 0 aliases/fallbacks
+	assert_true(ArtRegistry.UNIT_ART_FALLBACKS.is_empty(), "ArtRegistry.UNIT_ART_FALLBACKS emptied (zero fallbacks)")
+	var ch09_art_files: Array[String] = [
+		"res://assets/prologue/map/k218b_sea/background.png",
+		"res://assets/prologue/map/k218b_lab/background.png",
+		"res://assets/art/backgrounds/bg_k218b_lab_2d.png",
+		"res://assets/art/units/k218b_diver.png",
+		"res://assets/art/units/k218b_biomass.png",
+		"res://assets/art/units/boss_d1.png",
+		"res://assets/art/cards/bite.jpg",
+		"res://assets/art/cards/corrode.jpg",
+		"res://assets/art/cards/spore_cloud.jpg",
+		"res://assets/art/cards/regrow.jpg",
+		"res://assets/art/cards/parasite.jpg",
+		"res://assets/art/cards/blight.jpg",
+		"res://assets/art/cards/bio_armor.jpg",
+		"res://assets/art/cards/spore_burst.jpg",
+		"res://assets/prologue/comic/k218b_split/panel_01.png",
+		"res://assets/prologue/comic/k218b_split/panel_02.png",
+		"res://assets/prologue/comic/k218b_split/panel_03.png",
+		"res://assets/prologue/comic/k218b_split/panel_04.png",
+		"res://assets/prologue/comic/k218b_split/panel_05.png",
+		"res://assets/prologue/comic/k218b_split/panel_06.png",
+		"res://assets/prologue/star/kepler_186f.png",
+	]
+	for ap: String in ch09_art_files:
+		assert_true(FileAccess.file_exists(ap), "CH09 real art exists: %s" % ap)
+		assert_true(FileAccess.file_exists(ap + ".import"), "CH09 art .import exists: %s" % ap)
+		assert_true(ResourceLoader.exists(ap), "CH09 art ResourceLoader.exists: %s" % ap)
+
+	# All 3 CH09 units registered in unit_layout.json + commercial Boss scale + accurate mech/organic shader profiles
+	var ul_doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/units/unit_layout.json")) as Dictionary
+	for uid: String in ["k218b_diver", "k218b_biomass", "boss_d1"]:
+		assert_true(ul_doc.has(uid), "unit_layout.json registers %s" % uid)
+		assert_true(BattleStage.UNIT_HEIGHT_SCALE.has(uid), "BattleStage.UNIT_HEIGHT_SCALE registers %s" % uid)
+		var utex: Texture2D = ArtRegistry.get_unit_texture("enemy", uid)
+		assert_true(utex != null and utex.resource_path.ends_with("/%s.png" % uid), "%s loads real texture with zero fallback" % uid)
+		var tok_chk: UnitToken = UnitToken.new()
+		tok_chk.entity_kind = "enemy"
+		tok_chk.unit_def_id = uid
+		var expected_prof: int = 2 if uid == "k218b_diver" else 5
+		assert_eq(tok_chk._profile_for_unit(), expected_prof, "%s shader profile == %d" % [uid, expected_prof])
+		tok_chk.free()
+	assert_true(float(BattleStage.UNIT_HEIGHT_SCALE["boss_d1"]) >= 1.25 and float(BattleStage.UNIT_HEIGHT_SCALE["boss_d1"]) <= 1.30, "boss_d1 commercial scale in 1.25..1.30")
+
+	# All 8 biochemical cards (real jpgs, zero aliases)
 	var bio_cards: Array[String] = ["bite", "corrode", "blight", "spore_burst", "spore_cloud", "regrow", "parasite", "bio_armor"]
 	for cid: String in bio_cards:
 		var cdef: Dictionary = gd.get_card(cid)
 		assert_true(not cdef.is_empty(), "CH09 biochemical card exists: %s" % cid)
 		assert_eq(str(cdef.get("element", "")), "biochemical", "card %s element is biochemical" % cid)
-		assert_true(ArtRegistry.get_card_texture(cid) != null, "card %s resolves texture (real or Stage 3 fallback)" % cid)
+		assert_eq(ArtRegistry.CARD_ART_ALIASES.has(cid), false, "card %s has no temporary alias" % cid)
+		var ctex: Texture2D = ArtRegistry.get_card_texture(cid)
+		assert_true(ctex != null and ctex.resource_path.ends_with("/%s.jpg" % cid), "card %s resolves real art with zero fallback" % cid)
 		for op_raw: Variant in (cdef.get("ops", []) as Array):
 			var od: Dictionary = op_raw as Dictionary
 			var opn: String = str(od.get("op", ""))
@@ -132,7 +184,9 @@ func _test_ch09_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 	assert_eq(scenes.size(), 6, "k218b_split has 6 panels")
 	var comic_lines: int = 0
 	for sc_raw: Variant in scenes:
-		for _ln_raw: Variant in ((sc_raw as Dictionary).get("lines", []) as Array):
+		var sc_d: Dictionary = sc_raw as Dictionary
+		assert_eq(sc_d.has("bg_fallback"), false, "k218b_split scene has zero bg_fallback")
+		for _ln_raw: Variant in (sc_d.get("lines", []) as Array):
 			comic_lines += 1
 	assert_eq(comic_lines, 8, "k218b_split has 8 voiced lines")
 

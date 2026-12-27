@@ -10,74 +10,9 @@ const CH00_P3_DIALOGUES: Array[String] = [
 	"d_p3_scope",
 ]
 
-## Batch 3 Stage 1A + 1B + 1C: track CH09 (21) + CH10 (16) + CH11 (16) = 53 Blueprint-reserved art paths & 9 new enemies while Art Workers run concurrently;
-## Stage 3A empties both lists cleanly in one pass upon art branch merge!
-const PENDING_STAGE3_ART: Array[String] = [
-	"res://assets/prologue/map/k218b_sea/background.png",
-	"res://assets/prologue/map/k218b_lab/background.png",
-	"res://assets/art/backgrounds/bg_k218b_lab_2d.png",
-	"res://assets/art/units/k218b_diver.png",
-	"res://assets/art/units/k218b_biomass.png",
-	"res://assets/art/units/boss_d1.png",
-	"res://assets/art/cards/bite.jpg",
-	"res://assets/art/cards/corrode.jpg",
-	"res://assets/art/cards/spore_cloud.jpg",
-	"res://assets/art/cards/regrow.jpg",
-	"res://assets/art/cards/parasite.jpg",
-	"res://assets/art/cards/blight.jpg",
-	"res://assets/art/cards/bio_armor.jpg",
-	"res://assets/art/cards/spore_burst.jpg",
-	"res://assets/prologue/comic/k218b_split/panel_01.png",
-	"res://assets/prologue/comic/k218b_split/panel_02.png",
-	"res://assets/prologue/comic/k218b_split/panel_03.png",
-	"res://assets/prologue/comic/k218b_split/panel_04.png",
-	"res://assets/prologue/comic/k218b_split/panel_05.png",
-	"res://assets/prologue/comic/k218b_split/panel_06.png",
-	"res://assets/prologue/star/kepler_186f.png",
-	"res://assets/prologue/map/k186_coast/background.png",
-	"res://assets/prologue/map/k186_station/background.png",
-	"res://assets/art/backgrounds/bg_k186_station_2d.png",
-	"res://assets/art/units/k186_coast_guard.png",
-	"res://assets/art/units/k186_reclaimer.png",
-	"res://assets/art/units/boss_furnace.png",
-	"res://assets/art/cards/warm_core.jpg",
-	"res://assets/art/cards/frostburn.jpg",
-	"res://assets/art/cards/steam_burst.jpg",
-	"res://assets/prologue/comic/kepler186_arrival/panel_01.png",
-	"res://assets/prologue/comic/kepler186_arrival/panel_02.png",
-	"res://assets/prologue/comic/kepler186_arrival/panel_03.png",
-	"res://assets/prologue/comic/kepler186_arrival/panel_04.png",
-	"res://assets/prologue/comic/kepler186_arrival/panel_05.png",
-	"res://assets/prologue/comic/kepler186_arrival/panel_06.png",
-	"res://assets/prologue/star/kepler_442b.png",
-	"res://assets/prologue/map/k442_plateau/background.png",
-	"res://assets/prologue/map/k442_observatory/background.png",
-	"res://assets/art/backgrounds/bg_k442_observatory_2d.png",
-	"res://assets/art/units/k442_long_guard.png",
-	"res://assets/art/units/k442_reclaimer.png",
-	"res://assets/art/units/boss_k11.png",
-	"res://assets/art/cards/tidal_lash.jpg",
-	"res://assets/art/cards/long_gate.jpg",
-	"res://assets/art/cards/gravity_crush.jpg",
-	"res://assets/prologue/comic/kepler442_arrival/panel_01.png",
-	"res://assets/prologue/comic/kepler442_arrival/panel_02.png",
-	"res://assets/prologue/comic/kepler442_arrival/panel_03.png",
-	"res://assets/prologue/comic/kepler442_arrival/panel_04.png",
-	"res://assets/prologue/comic/kepler442_arrival/panel_05.png",
-	"res://assets/prologue/comic/kepler442_arrival/panel_06.png",
-	"res://assets/prologue/star/kepler_452b.png",
-]
-const PENDING_STAGE3_ENEMIES: Array[String] = [
-	"k218b_diver",
-	"k218b_biomass",
-	"boss_d1",
-	"k186_coast_guard",
-	"k186_reclaimer",
-	"boss_furnace",
-	"k442_long_guard",
-	"k442_reclaimer",
-	"boss_k11",
-]
+## Batch 3 Stage 3A: all 53 CH09/CH10/CH11 real art assets & 9 enemies merged and calibrated — zero pending lists!
+const PENDING_STAGE3_ART: Array[String] = []
+const PENDING_STAGE3_ENEMIES: Array[String] = []
 
 
 func _initialize() -> void:
@@ -694,9 +629,9 @@ func test_07_chapter_templates_and_real_art_resolution() -> bool:
 
 	assert_true(total_art_checked >= 80, "verified >= 80 required art paths on disk (%d)" % total_art_checked)
 
-	# All Star Map worlds unlocked through k2_18b must have real sphere PNGs + .import sidecars (kepler_186f/442b/452b tracked in PENDING_STAGE3_ART until Stage 3 merge)
-	assert_eq(PENDING_STAGE3_ART.size(), 53, "PENDING_STAGE3_ART tracks exact 53 CH09+CH10+CH11 Blueprint-reserved art paths")
-	assert_eq(PENDING_STAGE3_ENEMIES.size(), 9, "PENDING_STAGE3_ENEMIES tracks exact 9 CH09+CH10+CH11 enemies")
+	# All 13 Star Map worlds (earth .. kepler_452b) have real sphere PNGs + .import sidecars, zero pending lists!
+	assert_eq(PENDING_STAGE3_ART.size(), 0, "PENDING_STAGE3_ART emptied to 0 after Stage 3A art merge")
+	assert_eq(PENDING_STAGE3_ENEMIES.size(), 0, "PENDING_STAGE3_ENEMIES emptied to 0 after Stage 3A art merge")
 	for wid: String in ["earth", "mars", "venus", "proxima_b", "tau_ceti_e", "teegarden_b", "trappist_1e", "lhs_1140_b", "toi_700_d", "k2_18b", "kepler_186f", "kepler_442b", "kepler_452b"]:
 		assert_true(worlds_by_id.has(wid), "star_worlds.json contains %s" % wid)
 		if worlds_by_id.has(wid):

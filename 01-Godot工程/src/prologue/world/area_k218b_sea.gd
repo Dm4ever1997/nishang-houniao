@@ -12,37 +12,42 @@ extends PrologueAreaBase
 func _configure_area_meta() -> void:
 	area_id = "k218b_sea"
 	bg_path = "map/k218b_sea/background.png"
-	# Stage 3 合图前优雅兜底：PrologueAreaBase 仅在 ResourceLoader.exists(bg_path) 为假时使用 fallback
-	bg_fallback_path = "map/toi700_night/background.png"
-	bg_fallback_tint = Color(0.68, 0.86, 1.0, 1.0)
 	primary_light_pos = Vector2(960.0, 420.0)
 	primary_light_color = Color(0.32, 0.78, 0.96, 0.24)
 	primary_light_radius = 700.0
 	particle_mode = "mist"
 
 	register_spawn("start", Vector2(300.0, 645.0))
-	register_spawn("from_lab", Vector2(1485.0, 500.0))
+	register_spawn("from_lab", Vector2(1415.0, 480.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧海面涌浪与漂浮环外护栏（开放左侧 K-7 系泊坪、中段钢桥与气象采样桅、右侧水密升降闸口平台）
+	# 北侧海面与中央涌浪海湾（沿左浮台护栏、木栈桥北沿、钢格栅桥北护栏、采样桅浮台与东侧升降塔闸台边缘严格贴合，零悬空涉水）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 420.0),
-		Vector2(1630.0, 420.0), Vector2(1320.0, 435.0), Vector2(1140.0, 520.0),
-		Vector2(940.0, 540.0), Vector2(760.0, 560.0), Vector2(610.0, 440.0),
-		Vector2(380.0, 405.0), Vector2(125.0, 450.0), Vector2(0.0, 465.0),
+		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 415.0),
+		Vector2(1555.0, 415.0), Vector2(1455.0, 392.0), Vector2(1345.0, 448.0),
+		Vector2(1115.0, 595.0), Vector2(1040.0, 582.0), Vector2(905.0, 648.0),
+		Vector2(955.0, 695.0), Vector2(780.0, 795.0), Vector2(582.0, 628.0),
+		Vector2(648.0, 588.0), Vector2(648.0, 505.0), Vector2(510.0, 428.0),
+		Vector2(385.0, 405.0), Vector2(145.0, 455.0), Vector2(0.0, 465.0),
 	]))
-	# 南侧深蓝海面边界与浮环下方浪涌区（保持桥面与系泊甲板宽敞通行）
+	# 南侧深蓝海面（紧贴左浮台底沿、西南木栈桥南沿、南侧钢格栅桥南护栏、采样桅浮台东南沿与东侧栈桥南护栏）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(120.0, 800.0), Vector2(540.0, 815.0), Vector2(760.0, 860.0),
-		Vector2(1120.0, 795.0), Vector2(1300.0, 680.0), Vector2(1500.0, 600.0),
-		Vector2(1920.0, 600.0), Vector2(1920.0, 1080.0), Vector2(0.0, 1080.0),
-		Vector2(0.0, 800.0),
+		Vector2(0.0, 750.0), Vector2(185.0, 775.0), Vector2(435.0, 775.0),
+		Vector2(465.0, 725.0), Vector2(745.0, 895.0), Vector2(835.0, 890.0),
+		Vector2(1055.0, 758.0), Vector2(1120.0, 775.0), Vector2(1252.0, 695.0),
+		Vector2(1215.0, 665.0), Vector2(1435.0, 522.0), Vector2(1555.0, 565.0),
+		Vector2(1590.0, 535.0), Vector2(1920.0, 535.0), Vector2(1920.0, 1080.0),
+		Vector2(0.0, 1080.0),
 	]))
-	# 左侧浮环护栏
-	add_wall_rect(Rect2(0.0, 465.0, 115.0, 335.0))
-	# 右侧闸室外壁挡墙
-	add_wall_rect(Rect2(1635.0, 420.0, 285.0, 180.0))
+	# 左侧浮环护栏与木箱区
+	add_wall_rect(Rect2(0.0, 465.0, 145.0, 285.0))
+	# 右侧水密升降塔外壁挡墙（封死闸门右侧溅水沿）
+	add_wall_polygon(PackedVector2Array([
+		Vector2(1555.0, 415.0), Vector2(1920.0, 415.0),
+		Vector2(1920.0, 540.0), Vector2(1585.0, 540.0),
+		Vector2(1592.0, 470.0),
+	]))
 
 
 func _build_foreground_occluders() -> void:
@@ -61,7 +66,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"D9-02H",
-		Vector2(980.0, 625.0),
+		Vector2(975.0, 655.0),
 		"main",
 		"Hycean 大气采样桅",
 		"与林砚读取富氢大气光谱与培养槽约束",
@@ -70,7 +75,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"D9-03H",
-		Vector2(1365.0, 520.0),
+		Vector2(1320.0, 535.0),
 		"enemy",
 		"深海潜航机×2",
 		"深海潜航机×2",
@@ -81,7 +86,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"D9-04H",
-		Vector2(480.0, 485.0),
+		Vector2(485.0, 495.0),
 		"enemy",
 		"深海有机物群（可选）",
 		"清理：北侧浮环水线下深海有机物群（可选）",
@@ -101,7 +106,7 @@ func _build_area_entities() -> void:
 	)
 	register_npc_hotspot(
 		"D9-11H",
-		Vector2(860.0, 710.0),
+		Vector2(545.0, 565.0),
 		"npc_toma.png",
 		"托马",
 		"与托马交谈（旧队封存印记与深海有机物群）",
@@ -109,7 +114,7 @@ func _build_area_entities() -> void:
 	)
 	register_npc_hotspot(
 		"D9-12H",
-		Vector2(1170.0, 680.0),
+		Vector2(1135.0, 710.0),
 		"npc_chen.png",
 		"老陈",
 		"与老陈交谈（旧补丁焊缝与底舱生物反应堆）",
@@ -118,10 +123,10 @@ func _build_area_entities() -> void:
 
 	var to_lab: PrologueMapActor = PrologueMapActor.new()
 	to_lab.setup_marker_only("D9-14H", "exit", "下潜：水下耐压培养舱")
-	add_actor("D9-14H", Vector2(1535.0, 480.0), to_lab)
+	add_actor("D9-14H", Vector2(1525.0, 465.0), to_lab)
 	add_portal(
 		"D9-14H",
-		Vector2(1535.0, 480.0),
+		Vector2(1525.0, 465.0),
 		"k218b_lab",
 		"from_sea",
 		"下潜：水下耐压培养舱",
@@ -165,7 +170,7 @@ func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if not p_state.is_flag_true("ch9_p1_landing"):
 		return Vector2(420.0, 575.0)
 	if not p_state.is_flag_true("ch9_p1_atmo"):
-		return Vector2(980.0, 625.0)
+		return Vector2(975.0, 655.0)
 	if not p_state.is_battle_won("D9-01"):
-		return Vector2(1365.0, 520.0)
-	return Vector2(1535.0, 480.0)
+		return Vector2(1320.0, 535.0)
+	return Vector2(1525.0, 465.0)

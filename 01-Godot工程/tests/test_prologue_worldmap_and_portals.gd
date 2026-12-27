@@ -395,6 +395,9 @@ func test_star_globe_front_label_pass_and_zero_overlap() -> bool:
 		"ch6_trappist_complete": true,
 		"ch7_lhs1140_complete": true,
 		"ch8_toi700_complete": true,
+		"ch9_k218b_complete": true,
+		"ch10_kepler186_complete": true,
+		"ch11_kepler442_complete": true,
 	})
 	sm.open_map()
 	await process_frame
@@ -404,14 +407,20 @@ func test_star_globe_front_label_pass_and_zero_overlap() -> bool:
 	assert_true(globe != null, "P1-4: PrologueStarMapOverlay mounts PrologueStarGlobe")
 	if globe != null:
 		globe.recompute_layout_now()
+		assert_eq(globe.planet_nodes.size(), 13, "P1-4: all 13 planets mounted with real sphere Sprite2D textures")
+		for new_wid: String in ["kepler_186f", "kepler_442b", "kepler_452b"]:
+			assert_true(globe.planet_nodes.has(new_wid), "P1-4: sphere Sprite2D loaded for %s" % new_wid)
+			if globe.planet_nodes.has(new_wid):
+				var sp_n: Sprite2D = globe.planet_nodes[new_wid] as Sprite2D
+				assert_true(sp_n != null and sp_n.texture != null and sp_n.texture.get_size() == Vector2(512.0, 512.0), "P1-4: %s sphere texture is 512x512" % new_wid)
 		var label_z: int = globe.get_label_layer_z_index()
 		var max_sphere_z: int = globe.get_max_planet_sphere_z_index()
 		assert_true(label_z > max_sphere_z, "P1-4: dedicated front label layer z_index (%d) strictly > max planet sphere z_index (%d)" % [label_z, max_sphere_z])
 
 		var lrects: Dictionary = globe.get_planet_label_rects()
 		var circles: Dictionary = globe.get_planet_sphere_circles()
-		assert_eq(lrects.size(), 13, "P1-4: all 13 planets (incl. kepler_186f, kepler_442b & kepler_452b) have projected label rects")
-		assert_eq(circles.size(), 13, "P1-4: all 13 planets (incl. kepler_186f, kepler_442b & kepler_452b) have projected sphere circles")
+		assert_eq(lrects.size(), 13, "P1-4: all 13 planets (earth .. kepler_452b) have projected label rects")
+		assert_eq(circles.size(), 13, "P1-4: all 13 planets (earth .. kepler_452b) have projected sphere circles")
 
 		var safe: Rect2 = Rect2(8.0, 92.0, 1280.0 - 360.0 - 16.0, 720.0 - 92.0 - 8.0)
 		var sphere_hits: int = 0
@@ -436,9 +445,9 @@ func test_star_globe_front_label_pass_and_zero_overlap() -> bool:
 			for j: int in range(i + 1, ids.size()):
 				if (lrects[str(ids[i])] as Rect2).intersects(lrects[str(ids[j])] as Rect2):
 					label_hits += 1
-		assert_eq(oob_hits, 0, "P1-4: all 10 star-map labels inside safe bounds at default camera")
-		assert_eq(sphere_hits, 0, "P1-4: 0 label-vs-sphere occlusions across all 10 unlocked planets")
-		assert_eq(label_hits, 0, "P1-4: 0 label-vs-label overlaps across all 10 unlocked planets")
+		assert_eq(oob_hits, 0, "P1-4: all 13 star-map labels inside safe bounds at default camera")
+		assert_eq(sphere_hits, 0, "P1-4: 0 label-vs-sphere occlusions across all 13 unlocked planets")
+		assert_eq(label_hits, 0, "P1-4: 0 label-vs-label overlaps across all 13 unlocked planets")
 
 	vp.queue_free()
 	await process_frame

@@ -2,7 +2,7 @@ shader_type canvas_item;
 
 // Living anatomical shader for subdivided 24x32 unit mesh (feet planted at UV.y = 1.0!)
 uniform vec2 sprite_size = vec2(180.0, 240.0);
-uniform int anim_profile = 1; // 0=417, 1=humanoid, 2=heavy_mech, 3=hovering, 4=obstacle
+uniform int anim_profile = 1; // 0=417, 1=humanoid, 2=heavy_mech, 3=hovering, 4=obstacle, 5=organic
 uniform float anim_phase = 0.0;
 uniform float wind_strength = 0.35;
 uniform float breathe_amp = 1.0;
@@ -109,11 +109,18 @@ void vertex() {
 		dx += fx;
 		float robe = smoothstep(0.50, 0.96, UV.y);
 		dx += sin(t * (3.4 + wind_strength * 2.2) - UV.y * 9.0) * 0.018 * (0.6 + 0.5 * wind_strength) * robe;
-	} else {
+	} else if (anim_profile == 4) {
 		// Obstacles (Barrel / Force Wall): firmly anchored, subtle pressurized throb
 		float throb = sin(t * 3.6) * 0.005 * smoothstep(0.85, 0.15, UV.y);
 		dx += (UV.x - 0.5) * throb;
 		dy -= throb * 0.6;
+	} else {
+		// Organic / Extremophile units (k218b_biomass, boss_d1): slow cellular pulse + gentle tendril sway, base firmly anchored!
+		float pulse = pow(0.5 + 0.5 * sin(t * 1.65), 1.4) * breathe_amp;
+		float body_m = smoothstep(0.92, 0.28, UV.y);
+		dx += (UV.x - 0.50) * pulse * 0.024 * body_m;
+		dy -= pulse * 0.016 * body_m;
+		dx += sin(t * (2.2 + wind_strength * 1.4) + UV.y * 10.0 + UV.x * 5.0) * 0.009 * upper_mask;
 	}
 
 	// Combat lunge / lean shear anchored at feet (0.0 at UV.y=1.0, full at UV.y=0.0)

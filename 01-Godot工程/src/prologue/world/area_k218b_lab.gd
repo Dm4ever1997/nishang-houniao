@@ -11,40 +11,41 @@ extends PrologueAreaBase
 func _configure_area_meta() -> void:
 	area_id = "k218b_lab"
 	bg_path = "map/k218b_lab/background.png"
-	# Stage 3 合图前优雅兜底：PrologueAreaBase 仅在 ResourceLoader.exists(bg_path) 为假时使用 fallback
-	bg_fallback_path = "map/toi700_tower/background.png"
-	bg_fallback_tint = Color(0.64, 0.80, 0.98, 1.0)
 	primary_light_pos = Vector2(1040.0, 480.0)
 	primary_light_color = Color(0.75, 0.35, 0.56, 0.24)
 	primary_light_radius = 680.0
 	particle_mode = "mist"
 
-	register_spawn("from_sea", Vector2(390.0, 685.0))
-	register_spawn("start", Vector2(390.0, 685.0))
+	register_spawn("from_sea", Vector2(405.0, 615.0))
+	register_spawn("start", Vector2(405.0, 615.0))
 	register_s4_spawn(Vector2(1335.0, 645.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧耐压玻璃培养槽基座与水下弧形观景窗墙体
+	# 北侧耐压玻璃培养槽基座、中央控制台底座与水下弧形观景窗墙体（紧贴台座底边与楼梯东护栏）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 470.0),
-		Vector2(1680.0, 475.0), Vector2(1240.0, 480.0), Vector2(1190.0, 635.0),
-		Vector2(860.0, 650.0), Vector2(720.0, 635.0), Vector2(560.0, 580.0),
-		Vector2(230.0, 575.0), Vector2(0.0, 610.0),
+		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 480.0),
+		Vector2(1745.0, 480.0), Vector2(1265.0, 480.0), Vector2(1220.0, 595.0),
+		Vector2(1055.0, 635.0), Vector2(955.0, 718.0), Vector2(885.0, 718.0),
+		Vector2(775.0, 685.0), Vector2(725.0, 615.0), Vector2(575.0, 555.0),
+		Vector2(265.0, 555.0), Vector2(0.0, 585.0),
 	]))
-	# 左下气闸护栏低区
+	# 左下气闸与主楼梯西侧护栏（紧贴内侧护栏底座，阻断角色跨过栏杆）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 610.0), Vector2(225.0, 610.0), Vector2(320.0, 725.0),
-		Vector2(640.0, 1015.0), Vector2(640.0, 1080.0), Vector2(0.0, 1080.0),
+		Vector2(0.0, 585.0), Vector2(235.0, 615.0), Vector2(355.0, 665.0),
+		Vector2(435.0, 650.0), Vector2(645.0, 815.0), Vector2(710.0, 815.0),
+		Vector2(895.0, 845.0), Vector2(960.0, 965.0), Vector2(1060.0, 1015.0),
+		Vector2(1060.0, 1080.0), Vector2(0.0, 1080.0),
 	]))
 	# 右侧与右下耐压舱壁
 	add_wall_polygon(PackedVector2Array([
-		Vector2(1770.0, 470.0), Vector2(1920.0, 470.0),
-		Vector2(1920.0, 1080.0), Vector2(1540.0, 1080.0),
-		Vector2(1760.0, 915.0), Vector2(1790.0, 645.0),
+		Vector2(1745.0, 480.0), Vector2(1920.0, 480.0),
+		Vector2(1920.0, 1080.0), Vector2(1555.0, 1080.0),
+		Vector2(1755.0, 920.0), Vector2(1785.0, 655.0),
 	]))
-	# 底部耐压甲板围栏
-	add_wall_rect(Rect2(640.0, 1015.0, 900.0, 65.0))
+	# 底部耐压甲板围栏与左侧气闸封壁
+	add_wall_rect(Rect2(1060.0, 1015.0, 500.0, 65.0))
+	add_wall_rect(Rect2(0.0, 550.0, 245.0, 75.0))
 
 
 func _build_foreground_occluders() -> void:
@@ -54,12 +55,12 @@ func _build_foreground_occluders() -> void:
 func _build_area_entities() -> void:
 	var back_mark: PrologueMapActor = PrologueMapActor.new()
 	back_mark.setup_marker_only("D9L-00", "exit", "返回：漂浮前哨外环")
-	add_actor("D9L-00", Vector2(295.0, 620.0), back_mark)
-	add_portal("D9L-00", Vector2(295.0, 620.0), "k218b_sea", "from_lab", "返回：漂浮前哨外环", "left", "", 52.0, 96.0, back_mark)
+	add_actor("D9L-00", Vector2(295.0, 595.0), back_mark)
+	add_portal("D9L-00", Vector2(295.0, 595.0), "k218b_sea", "from_lab", "返回：漂浮前哨外环", "left", "", 52.0, 96.0, back_mark)
 
 	register_marker_hotspot(
 		"D9L-01",
-		Vector2(500.0, 745.0),
+		Vector2(760.0, 775.0),
 		"main",
 		"菌群酶系日志",
 		"读取苗岚核对的三培养槽氧化还原与渗透压日志",
@@ -68,7 +69,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"D9L-02",
-		Vector2(825.0, 725.0),
+		Vector2(895.0, 765.0),
 		"main",
 		"三培养槽配比控制台",
 		"调节 V1/V2/V3 三座培养槽解封第七元素「生化」",
@@ -77,7 +78,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"D9L-03",
-		Vector2(1055.0, 695.0),
+		Vector2(1075.0, 685.0),
 		"main",
 		"旧队分裂通讯终端",
 		"让 7 破译旧探索队分裂时期的加密内线",
@@ -88,7 +89,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"D9L-04",
-		Vector2(1235.0, 620.0),
+		Vector2(1245.0, 610.0),
 		"main",
 		"312 第 8 段录音终端",
 		"播放 312 第 8 段录音与《深蓝裂隙》影像",
@@ -99,7 +100,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"D9L-06",
-		Vector2(1595.0, 665.0),
+		Vector2(1595.0, 685.0),
 		"enemy",
 		"深海主机 D-1",
 		"深海主机 D-1",
@@ -122,7 +123,7 @@ func _build_area_entities() -> void:
 
 	register_npc_hotspot(
 		"D9L-05",
-		Vector2(615.0, 845.0),
+		Vector2(1065.0, 875.0),
 		"npc_miao.png",
 		"苗岚",
 		"与苗岚交谈（生化元素机制与机械减伤提醒）",
@@ -134,7 +135,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"D9L-11",
-		Vector2(920.0, 855.0),
+		Vector2(1275.0, 885.0),
 		"npc",
 		"林砚 · 深海高压冰相台",
 		"与林砚核对全海洋高压冰底与 12% 宜居度",
@@ -171,15 +172,15 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(500.0, 745.0)
+		return Vector2(760.0, 775.0)
 	if not p_state.is_flag_true("ch9_s2_miao_log"):
-		return Vector2(500.0, 745.0)
+		return Vector2(760.0, 775.0)
 	if not p_state.is_flag_true("ch9_biovats_solved"):
-		return Vector2(825.0, 725.0)
+		return Vector2(895.0, 765.0)
 	if not p_state.is_flag_true("ch9_s2_split_comms"):
-		return Vector2(1055.0, 695.0)
+		return Vector2(1075.0, 685.0)
 	if not p_state.is_flag_true("ch9_312_seg8"):
-		return Vector2(1235.0, 620.0)
+		return Vector2(1245.0, 610.0)
 	if not p_state.is_battle_won("D9-BOSS"):
-		return Vector2(1595.0, 665.0)
+		return Vector2(1595.0, 685.0)
 	return Vector2(1385.0, 615.0)

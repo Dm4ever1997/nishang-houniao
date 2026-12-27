@@ -37,37 +37,9 @@ const FRAME_SOCKETS: Dictionary = {
 const CARD_ART_ALIASES: Dictionary = {
 	"tactical_dash": "phase_blink",
 	"forward_lunge": "rocket_punch",
-	# Stage 3 merge removes these temporary CH09 aliases once real biochemical card art lands (ResourceLoader checks real card jpg first!)
-	"bite": "contaminate",
-	"corrode": "irradiate",
-	"blight": "decay_field",
-	"spore_burst": "half_life",
-	"spore_cloud": "isotope",
-	"regrow": "field_patch",
-	"parasite": "ray",
-	"bio_armor": "rad_shield",
-	# Stage 3 merge removes these temporary CH10 aliases once real thermal card art lands (ResourceLoader checks real card jpg first!)
-	"warm_core": "coolant_shield",
-	"steam_burst": "ember_storm",
-	"frostburn": "stellar_burn",
-	# Stage 3 merge removes these temporary CH11 aliases once real gravity card art lands (ResourceLoader checks real card jpg first!)
-	"tidal_lash": "gravity_lash",
-	"gravity_crush": "heavy_press",
-	"long_gate": "deep_well",
 }
 
-const UNIT_ART_FALLBACKS: Dictionary = {
-	# Stage 3 merge removes these temporary CH09/CH10/CH11 fallbacks once real unit pngs land (ResourceLoader checks real unit png first!)
-	"k218b_diver": "riot_unit",
-	"k218b_biomass": "hound_unit",
-	"boss_d1": "boss_a1",
-	"k186_coast_guard": "riot_unit",
-	"k186_reclaimer": "toi700_reclaimer",
-	"boss_furnace": "boss_t1",
-	"k442_long_guard": "lhs_mine_guard",
-	"k442_reclaimer": "toi700_reclaimer",
-	"boss_k11": "boss_l1",
-}
+const UNIT_ART_FALLBACKS: Dictionary = {}
 
 ## 元素徽章图标（res://assets/icons/elem_<id>.png）。7 系图标已全部就位。
 const ELEMENT_ICON_IDS: Dictionary = {

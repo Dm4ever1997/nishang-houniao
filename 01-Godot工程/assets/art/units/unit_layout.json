@@ -27,12 +27,33 @@
     "height" : 681,
     "width" : 909
   },
+  "boss_d1" : {
+    "aspect" : 1.3738,
+    "file" : "boss_d1.png",
+    "foot_row_norm" : 0.9865,
+    "height" : 741,
+    "width" : 1018
+  },
   "boss_e1" : {
     "aspect" : 0.861,
     "file" : "boss_e1.png",
     "foot_row_norm" : 0.9901,
     "height" : 1007,
     "width" : 867
+  },
+  "boss_furnace" : {
+    "aspect" : 1.2415,
+    "file" : "boss_furnace.png",
+    "foot_row_norm" : 0.9879,
+    "height" : 828,
+    "width" : 1028
+  },
+  "boss_k11" : {
+    "aspect" : 1.2953,
+    "file" : "boss_k11.png",
+    "foot_row_norm" : 0.9872,
+    "height" : 779,
+    "width" : 1009
   },
   "boss_l1" : {
     "aspect" : 1.4345,
@@ -89,6 +110,48 @@
     "foot_row_norm" : 0.98519999999999996,
     "height" : 675,
     "width" : 1230
+  },
+  "k186_coast_guard" : {
+    "aspect" : 1.0141,
+    "file" : "k186_coast_guard.png",
+    "foot_row_norm" : 0.9882,
+    "height" : 851,
+    "width" : 863
+  },
+  "k186_reclaimer" : {
+    "aspect" : 0.9232,
+    "file" : "k186_reclaimer.png",
+    "foot_row_norm" : 0.9898,
+    "height" : 977,
+    "width" : 902
+  },
+  "k218b_biomass" : {
+    "aspect" : 1.0044,
+    "file" : "k218b_biomass.png",
+    "foot_row_norm" : 0.9889,
+    "height" : 900,
+    "width" : 904
+  },
+  "k218b_diver" : {
+    "aspect" : 0.9443,
+    "file" : "k218b_diver.png",
+    "foot_row_norm" : 0.9889,
+    "height" : 897,
+    "width" : 847
+  },
+  "k442_long_guard" : {
+    "aspect" : 0.9506,
+    "file" : "k442_long_guard.png",
+    "foot_row_norm" : 0.9897,
+    "height" : 971,
+    "width" : 923
+  },
+  "k442_reclaimer" : {
+    "aspect" : 0.9805,
+    "file" : "k442_reclaimer.png",
+    "foot_row_norm" : 0.9892,
+    "height" : 925,
+    "width" : 907
   },
   "lhs_mine_guard" : {
     "aspect" : 0.9936,

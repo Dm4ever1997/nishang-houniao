@@ -54,12 +54,52 @@ func _run_all() -> void:
 
 
 func _test_ch11_data_and_epistemic_flip(gd: GameData, pd: PrologueData) -> void:
-	# 3 CH11 gravity cards (strict x100, multiples of 50)
+	# Zero-fallback hardening: ALL 16 CH11 real art files exist + .import + ResourceLoader.exists
+	var ch11_art_files: Array[String] = [
+		"res://assets/prologue/map/k442_plateau/background.png",
+		"res://assets/prologue/map/k442_observatory/background.png",
+		"res://assets/art/backgrounds/bg_k442_observatory_2d.png",
+		"res://assets/art/units/k442_long_guard.png",
+		"res://assets/art/units/k442_reclaimer.png",
+		"res://assets/art/units/boss_k11.png",
+		"res://assets/art/cards/tidal_lash.jpg",
+		"res://assets/art/cards/long_gate.jpg",
+		"res://assets/art/cards/gravity_crush.jpg",
+		"res://assets/prologue/comic/kepler442_arrival/panel_01.png",
+		"res://assets/prologue/comic/kepler442_arrival/panel_02.png",
+		"res://assets/prologue/comic/kepler442_arrival/panel_03.png",
+		"res://assets/prologue/comic/kepler442_arrival/panel_04.png",
+		"res://assets/prologue/comic/kepler442_arrival/panel_05.png",
+		"res://assets/prologue/comic/kepler442_arrival/panel_06.png",
+		"res://assets/prologue/star/kepler_452b.png",
+	]
+	for ap: String in ch11_art_files:
+		assert_true(FileAccess.file_exists(ap), "CH11 real art exists: %s" % ap)
+		assert_true(FileAccess.file_exists(ap + ".import"), "CH11 art .import exists: %s" % ap)
+		assert_true(ResourceLoader.exists(ap), "CH11 art ResourceLoader.exists: %s" % ap)
+
+	# All 3 CH11 units registered in unit_layout.json + commercial Boss scale + heavy-mech shader profile 2
+	var ul_doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/units/unit_layout.json")) as Dictionary
+	for uid: String in ["k442_long_guard", "k442_reclaimer", "boss_k11"]:
+		assert_true(ul_doc.has(uid), "unit_layout.json registers %s" % uid)
+		assert_true(BattleStage.UNIT_HEIGHT_SCALE.has(uid), "BattleStage.UNIT_HEIGHT_SCALE registers %s" % uid)
+		var utex: Texture2D = ArtRegistry.get_unit_texture("enemy", uid)
+		assert_true(utex != null and utex.resource_path.ends_with("/%s.png" % uid), "%s loads real texture with zero fallback" % uid)
+		var tok_chk: UnitToken = UnitToken.new()
+		tok_chk.entity_kind = "enemy"
+		tok_chk.unit_def_id = uid
+		assert_eq(tok_chk._profile_for_unit(), 2, "%s heavy-mech shader profile == 2" % uid)
+		tok_chk.free()
+	assert_true(float(BattleStage.UNIT_HEIGHT_SCALE["boss_k11"]) >= 1.25 and float(BattleStage.UNIT_HEIGHT_SCALE["boss_k11"]) <= 1.30, "boss_k11 commercial scale in 1.25..1.30")
+
+	# 3 CH11 gravity cards (strict x100, multiples of 50, zero aliases)
 	for cid: String in ["tidal_lash", "gravity_crush", "long_gate"]:
 		var cdef: Dictionary = gd.get_card(cid)
 		assert_true(not cdef.is_empty(), "CH11 gravity card exists: %s" % cid)
 		assert_eq(str(cdef.get("element", "")), "gravity", "card %s element is gravity" % cid)
-		assert_true(ArtRegistry.get_card_texture(cid) != null, "card %s resolves texture (real or Stage 3 fallback)" % cid)
+		assert_eq(ArtRegistry.CARD_ART_ALIASES.has(cid), false, "card %s has no temporary alias" % cid)
+		var ctex: Texture2D = ArtRegistry.get_card_texture(cid)
+		assert_true(ctex != null and ctex.resource_path.ends_with("/%s.jpg" % cid), "card %s resolves real art with zero fallback" % cid)
 		for op_raw: Variant in (cdef.get("ops", []) as Array):
 			var od: Dictionary = op_raw as Dictionary
 			var opn: String = str(od.get("op", ""))
@@ -118,7 +158,9 @@ func _test_ch11_data_and_epistemic_flip(gd: GameData, pd: PrologueData) -> void:
 	assert_eq(scenes.size(), 6, "kepler442_arrival has 6 panels")
 	var comic_lines: int = 0
 	for sc_raw: Variant in scenes:
-		for _ln_raw: Variant in ((sc_raw as Dictionary).get("lines", []) as Array):
+		var sc_d: Dictionary = sc_raw as Dictionary
+		assert_eq(sc_d.has("bg_fallback"), false, "kepler442_arrival scene has zero bg_fallback")
+		for _ln_raw: Variant in (sc_d.get("lines", []) as Array):
 			comic_lines += 1
 	assert_eq(comic_lines, 6, "kepler442_arrival has 6 voiced lines")
 

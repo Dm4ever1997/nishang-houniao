@@ -54,12 +54,12 @@ const BG_GRID: Dictionary = {
 	"bg_lhs_mine_2d": { "tl": Vector2(0.11, 0.608), "tr": Vector2(0.89, 0.632), "bl": Vector2(0.05, 0.720), "br": Vector2(0.95, 0.720), "v": [0.0, 0.32, 0.65, 1.0] },
 	# 第八章《长夜》TOI-700 d 风带发电站控制甲板战斗底图（结霜铆接钢板 PIL 校准：甲板后沿在 y=0.50，网格落于 y=0.515..0.700）
 	"bg_toi700_tower_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第九章《深蓝》K2-18b 水下耐压培养舱战斗底图（Stage 3A 合图后 PIL 复核微调；网格初值落于 y=0.50..0.695）
-	"bg_k218b_lab_2d": { "tl": Vector2(0.10, 0.50), "tr": Vector2(0.90, 0.50), "bl": Vector2(0.03, 0.695), "br": Vector2(0.97, 0.695), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第十章《寒岸》Kepler-186f 旧热力站锅炉甲板战斗底图（Stage 3A 合图后 PIL 复核微调；网格初值落于 y=0.50..0.695）
-	"bg_k186_station_2d": { "tl": Vector2(0.10, 0.50), "tr": Vector2(0.90, 0.50), "bl": Vector2(0.03, 0.695), "br": Vector2(0.97, 0.695), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第十一章《长庚》Kepler-442b 环形引力观测台石钢甲板战斗底图（Stage 3A 合图后 PIL 复核微调；网格初值落于 y=0.50..0.695）
-	"bg_k442_observatory_2d": { "tl": Vector2(0.10, 0.50), "tr": Vector2(0.90, 0.50), "bl": Vector2(0.03, 0.695), "br": Vector2(0.97, 0.695), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第九章《深蓝》K2-18b 水下耐压培养舱战斗底图（PIL 校准：甲板后沿在 y=0.502，网格贴合 y=0.515..0.700）
+	"bg_k218b_lab_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第十章《寒岸》Kepler-186f 旧热力站锅炉甲板战斗底图（PIL 校准：甲板后沿在 y=0.502，网格贴合 y=0.515..0.700）
+	"bg_k186_station_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第十一章《长庚》Kepler-442b 环形引力观测台石钢甲板战斗底图（PIL 校准：甲板后沿在 y=0.502，网格贴合 y=0.515..0.700）
+	"bg_k442_observatory_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
 }
 const BG_GRID_DEFAULT: Dictionary = { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] }
 
@@ -102,6 +102,15 @@ const UNIT_HEIGHT_SCALE: Dictionary = {
 	"toi700_night_guard": 0.90,
 	"toi700_reclaimer": 0.95,
 	"boss_n1": 1.28,
+	"k218b_diver": 0.92,
+	"k218b_biomass": 0.90,
+	"boss_d1": 1.28,
+	"k186_coast_guard": 0.92,
+	"k186_reclaimer": 0.95,
+	"boss_furnace": 1.28,
+	"k442_long_guard": 0.92,
+	"k442_reclaimer": 0.95,
+	"boss_k11": 1.28,
 }
 
 var _state: BattleState = null
