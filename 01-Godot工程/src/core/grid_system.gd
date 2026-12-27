@@ -571,6 +571,8 @@ static func displace_unit_dir(
 			var next_origin: int = step(state, cur_tile, dir)
 			enemy["tile"] = next_origin
 			enemy["displaced_this_turn"] = true
+			if moved_total == 0:
+				state.enemies_displaced_this_turn += 1
 			moved_total += 1
 			steps_left -= 1
 			steps_done += 1

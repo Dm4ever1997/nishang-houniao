@@ -410,8 +410,8 @@ func test_star_globe_front_label_pass_and_zero_overlap() -> bool:
 
 		var lrects: Dictionary = globe.get_planet_label_rects()
 		var circles: Dictionary = globe.get_planet_sphere_circles()
-		assert_eq(lrects.size(), 12, "P1-4: all 12 planets (incl. kepler_186f & kepler_442b) have projected label rects")
-		assert_eq(circles.size(), 12, "P1-4: all 12 planets (incl. kepler_186f & kepler_442b) have projected sphere circles")
+		assert_eq(lrects.size(), 13, "P1-4: all 13 planets (incl. kepler_186f, kepler_442b & kepler_452b) have projected label rects")
+		assert_eq(circles.size(), 13, "P1-4: all 13 planets (incl. kepler_186f, kepler_442b & kepler_452b) have projected sphere circles")
 
 		var safe: Rect2 = Rect2(8.0, 92.0, 1280.0 - 360.0 - 16.0, 720.0 - 92.0 - 8.0)
 		var sphere_hits: int = 0

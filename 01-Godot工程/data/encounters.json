@@ -859,5 +859,56 @@
       ],
       "obstacles": []
     }
+  ],
+  "kepler442_encounters": [
+    {
+      "id": "k11_long_guards",
+      "name": "长庚守卫×2",
+      "zone": 1,
+      "tier": "normal",
+      "weather_pool": "kepler442_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "k442_long_guard",
+          "tile": 4
+        },
+        {
+          "enemy_id": "k442_long_guard",
+          "tile": 15
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "k11_reclaimer",
+      "name": "观测台回收机",
+      "zone": 1,
+      "tier": "elite",
+      "weather_pool": "kepler442_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "k442_reclaimer",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "k11_boss_k11",
+      "name": "长庚台 K-11",
+      "zone": 1,
+      "tier": "boss",
+      "weather_pool": "kepler442_boss_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "boss_k11",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    }
   ]
 }

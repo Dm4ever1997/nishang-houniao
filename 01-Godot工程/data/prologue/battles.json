@@ -1474,6 +1474,120 @@
         }
       ],
       "reward_skill_points": 12
+    },
+    {
+      "id": "K11-01",
+      "name": "长庚守卫×2",
+      "area": "k442_plateau",
+      "hotspot_id": "K11-03H",
+      "optional": false,
+      "encounter_id": "k11_long_guards",
+      "core_id": "furnace",
+      "seed": 40111,
+      "objective_label": "目标：击退观测台外垣的长庚守卫×2",
+      "battle_opts": {
+        "weather_pool_override": "kepler442_pool",
+        "start_weather": "long_dusk",
+        "backdrop_override": "res://assets/art/backgrounds/bg_k442_observatory_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch11_p1_guards_won",
+      "reward_key": "K11_01",
+      "reward_cards": [
+        "tidal_lash"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 55,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "k11_long_guards",
+          "text": "长庚潮汐令重力/热能 ×150%，并在回合末周期推拉未锚定敌方 1 格；获胜奖励「潮汐索」（本回合每有敌方位移额外 +1 段）"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "K11-O1",
+      "name": "观测台回收机",
+      "area": "k442_plateau",
+      "hotspot_id": "K11-04H",
+      "optional": true,
+      "encounter_id": "k11_reclaimer",
+      "core_id": "furnace",
+      "seed": 40112,
+      "objective_label": "目标：击毁岩棚后方原始批号的观测台回收机",
+      "battle_opts": {
+        "weather_pool_override": "kepler442_pool",
+        "start_weather": "long_dusk",
+        "backdrop_override": "res://assets/art/backgrounds/bg_k442_observatory_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch11_p1_reclaimer_won",
+      "reward_key": "K11_O1",
+      "reward_cards": [
+        "gravity_crush"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 60,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "k11_reclaimer",
+          "text": "观测台回收机弱电磁、抗动能；击毁可获「重力压榨」（1100 伤、穿透 50% 护盾，目标带盾或在重力井内伤害 +30%）"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "K11-BOSS",
+      "name": "长庚台 K-11",
+      "area": "k442_observatory",
+      "hotspot_id": "K11O-06",
+      "optional": false,
+      "encounter_id": "k11_boss_k11",
+      "core_id": "furnace",
+      "seed": 40119,
+      "objective_label": "目标：通过环形引力观测台长庚台 K-11 的引力检定",
+      "battle_opts": {
+        "weather_pool_override": "kepler442_boss_pool",
+        "start_weather": "long_dusk",
+        "backdrop_override": "res://assets/art/backgrounds/bg_k442_observatory_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch11_s2_boss_won",
+      "reward_key": "K11_BOSS",
+      "reward_cards": [
+        "long_gate"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 95,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "k11_boss_k11",
+          "text": "长庚台 K-11 弱重力/热能、抗动能；一阶段锁定挂易伤并叠厚盾，用「重力压榨」穿盾压血；二阶段投放双重力井并牵引，借「潮汐索」与重力井连击收官"
+        }
+      ],
+      "reward_skill_points": 12
     }
   ]
 }

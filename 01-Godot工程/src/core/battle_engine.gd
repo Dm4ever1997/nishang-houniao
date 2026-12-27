@@ -287,6 +287,7 @@ func start_turn() -> void:
 	state.em_surge_extra_chain = 0
 	state.em_surge_chain_dmg = 250
 	state.self_moves_this_turn = 0
+	state.enemies_displaced_this_turn = 0
 	state.free_shift_this_turn = false
 	state.high_g_reflex_used = false
 	state.catapult_triggered_this_turn = false
@@ -870,6 +871,13 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 			var bonus_hits: int = mini(max_ex_hits, state.self_moves_this_turn * per_mv_hits)
 			hits += bonus_hits
 			state.logs.append("GALE_COMBO_HITS +%d (moves=%d)" % [bonus_hits, state.self_moves_this_turn])
+		# CH11 潮汐索：本回合每有敌方被位移 1 次额外 +1 段（上限 max_extra_hits）
+		var per_ed_hits: int = int(roundf(float(op_dict.get("extra_hits_per_enemy_displaced", 0))))
+		if per_ed_hits > 0 and state.enemies_displaced_this_turn > 0:
+			var max_ed_hits: int = int(roundf(float(op_dict.get("max_extra_hits", 2))))
+			var ed_bonus: int = mini(max_ed_hits, state.enemies_displaced_this_turn * per_ed_hits)
+			hits += ed_bonus
+			state.logs.append("TIDAL_LASH_HITS +%d (displaced=%d)" % [ed_bonus, state.enemies_displaced_this_turn])
 		var base_dmg: int = int(roundf(float(op_dict.get("value", 0))))
 		if op_dict.has("if_on_fire_value"):
 			var check_t: int = int(ctx.get("target_tile", -1))
@@ -971,6 +979,8 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 					cond_pct += int(roundf(float(op_dict.get("bonus_if_displaced_or_hazard_pct", 0))))
 				if op_dict.has("bonus_if_in_well_pct") and GridSystem.is_enemy_in_well(state, e):
 					cond_pct += int(roundf(float(op_dict.get("bonus_if_in_well_pct", 0))))
+				if op_dict.has("bonus_if_shield_or_in_well_pct") and (int(e.get("shield", 0)) > 0 or GridSystem.is_enemy_in_well(state, e)):
+					cond_pct += int(roundf(float(op_dict.get("bonus_if_shield_or_in_well_pct", 0))))
 				if op_dict.has("bonus_if_polluted_pct") and pollution_stacks(e) > 0:
 					cond_pct += int(roundf(float(op_dict.get("bonus_if_polluted_pct", 0))))
 				if op_dict.has("bonus_if_vulnerable_pct") and sts.has("vulnerable"):
@@ -1272,6 +1282,69 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		else:
 			GridSystem.place_tile(state, dw_t, str(op_dict.get("tile_id", "gravity_well")), dw_turns, self, true)
 			state.logs.append("DEEP_WELL %d (%dt)" % [dw_t, dw_turns])
+		return
+
+	if op_name == "long_gate":
+		# CH11 长门：在目标敌方脚下铺 gravity_well 3 回合；单格敌且场上已有其他空重力井时换位砸井，否则拉近 2 格（兼容 2-tile Boss）；并叠 1 层坍缩
+		var lg_targets: Array[Dictionary] = _resolve_enemy_targets(str(op_dict.get("target", "enemy")), target_euid)
+		var lg_tile_id: String = str(op_dict.get("tile_id", "gravity_well"))
+		var lg_turns: int = maxi(1, int(roundf(float(op_dict.get("turns", 3)))))
+		var lg_pull: int = maxi(1, int(roundf(float(op_dict.get("pull_steps", 2)))))
+		var lg_col: int = maxi(1, int(roundf(float(op_dict.get("collapse_stacks", 1)))))
+		if lg_targets.is_empty():
+			var fallback_t: int = int(ctx.get("target_tile", -1))
+			if fallback_t >= 0 and fallback_t < state.grid_size:
+				GridSystem.place_tile(state, fallback_t, lg_tile_id, lg_turns, self, true)
+				state.logs.append("LONG_GATE_TILE %d (%dt)" % [fallback_t, lg_turns])
+				state.push_visual_event({ "type": "gate_warp", "tile": fallback_t })
+			return
+		for lg_e: Dictionary in lg_targets:
+			if not bool(lg_e.get("alive", false)):
+				continue
+			var lg_uid: int = int(lg_e.get("uid", -1))
+			var orig_t: int = int(lg_e.get("tile", -1))
+			var sz_t: int = int(lg_e.get("size_tiles", 1))
+			# 先寻找场上其他已存在且空置的重力井/奇点井，供单格敌换位砸井
+			var swap_well: int = -1
+			var best_d: int = 999
+			if sz_t == 1 and orig_t >= 0:
+				for wt: int in range(state.grid_size):
+					if wt == orig_t:
+						continue
+					var wk: String = str(state.tile_effects[wt].get("kind", ""))
+					if wk != "gravity_well" and wk != "singularity_well":
+						continue
+					if not state.get_entity_at_tile(wt).is_empty():
+						continue
+					var d_wt: int = GridSystem.manhattan(state, orig_t, wt)
+					if d_wt < best_d:
+						best_d = d_wt
+						swap_well = wt
+			if orig_t >= 0 and orig_t < state.grid_size:
+				GridSystem.place_tile(state, orig_t, lg_tile_id, lg_turns, self, true)
+			var lg_sts: Dictionary = lg_e.get("statuses", {}) as Dictionary
+			var is_anc: bool = lg_sts.has("anchored") and int((lg_sts["anchored"] as Dictionary).get("turns", 0)) > 0
+			if not is_anc:
+				if swap_well >= 0 and sz_t == 1:
+					lg_e["tile"] = swap_well
+					lg_e["displaced_this_turn"] = true
+					state.enemies_displaced_this_turn += 1
+					state.logs.append("LONG_GATE_SWAP enemy:%d %d->%d" % [lg_uid, orig_t, swap_well])
+					state.push_visual_event({ "type": "move", "kind": "enemy", "uid": lg_uid, "from_tile": orig_t, "to_tile": swap_well })
+					state.push_visual_event({ "type": "gate_warp", "uid": lg_uid, "from_tile": orig_t, "tile": swap_well })
+				else:
+					var near_e: int = GridSystem.enemy_closest_tile(state, lg_e, state.player_tile)
+					var pull_dir: Vector2i = GridSystem.direction_toward(state, near_e, state.player_tile)
+					if pull_dir != GridSystem.DIR_NONE:
+						GridSystem.displace_unit_dir(state, "enemy", lg_uid, pull_dir, lg_pull, self, 0, source_card, true)
+					state.logs.append("LONG_GATE_PULL enemy:%d %d->%d" % [lg_uid, orig_t, int(lg_e.get("tile", orig_t))])
+					state.push_visual_event({ "type": "gate_warp", "uid": lg_uid, "from_tile": orig_t, "tile": int(lg_e.get("tile", orig_t)) })
+			if bool(lg_e.get("alive", false)):
+				var c_sts: Dictionary = lg_e.get("statuses", {}) as Dictionary
+				_add_status(c_sts, "collapse", lg_col, 99, true)
+				var col_d: Dictionary = c_sts["collapse"] as Dictionary
+				col_d["value"] = mini(4, int(col_d.get("value", 1)))
+				lg_e["statuses"] = c_sts
 		return
 
 	if op_name == "move_to_tile":
@@ -2342,6 +2415,9 @@ func _execute_enemy_single_action(e: Dictionary, od_in_pct: int) -> bool:
 				if state.player_statuses.has("emp_vuln"):
 					var ev_pct: int = int((state.player_statuses["emp_vuln"] as Dictionary).get("value", 20))
 					hit_dmg = int(floor(float(hit_dmg * (100 + ev_pct)) / 100.0))
+				if state.player_statuses.has("vulnerable"):
+					var pv_pct: int = maxi(0, int((state.player_statuses["vulnerable"] as Dictionary).get("value", 20)))
+					hit_dmg = int(floor(float(hit_dmg * (100 + pv_pct)) / 100.0))
 				hit_dmg = _apply_defensive_modules(hit_dmg, intent_tiles)
 				_apply_enemy_attack_to_player(hit_dmg, bool(act.get("ignore_shield", false)))
 				evaded_by_dodge = (dodge_before > 0 and state.player_dodge < dodge_before)
@@ -2649,6 +2725,11 @@ func _settle_end_of_turn() -> void:
 	var wind_push: int = int(roundf(float(w.get("wind_push_per_turn", 0))))
 	if wind_push > 0:
 		_settle_wind_band_gust(wind_push, bool(w.get("wind_push_all_enemies", false)))
+
+	# CH11 长庚潮汐：奇数回合末向右（远离玩家）漂移 1 格，偶数回合末向左（拉近玩家）漂移 1 格；重力井内或锚定单位免疫
+	var tidal_steps: int = int(roundf(float(w.get("tidal_pull_per_turn", 0))))
+	if tidal_steps > 0:
+		_settle_long_dusk_tide(tidal_steps)
 
 	# 回合末压碎护盾（战斗规则 / 星象 / Boss 阶段字段 end_turn_shield_crush_pct，取最大值；默认 0）
 	var crush_pct: int = get_end_turn_shield_crush_pct()
@@ -3395,6 +3476,41 @@ func _settle_wind_band_gust(steps: int, push_all_enemies: bool) -> void:
 			state.push_visual_event({ "type": "wind_band_gust", "tile": state.player_tile, "player_drifted": false })
 	else:
 		state.push_visual_event({ "type": "wind_band_gust", "tile": state.player_tile, "player_drifted": false })
+
+
+## CH11 长庚潮汐：奇数回合末向右（远离玩家）漂移 1 格，偶数回合末向左（拉近玩家）漂移 1 格；
+## 处于重力井/奇点井内或锚定状态的敌方免疫潮汐牵引。
+func _settle_long_dusk_tide(steps: int) -> void:
+	var tide_dir: Vector2i = GridSystem.DIR_RIGHT if (state.turn % 2 == 1) else GridSystem.DIR_LEFT
+	var unrooted: Array[Dictionary] = []
+	for e: Dictionary in state.get_alive_enemies():
+		if GridSystem.is_enemy_rooted(state, e) or GridSystem.is_enemy_in_well(state, e):
+			continue
+		unrooted.append(e)
+	if tide_dir == GridSystem.DIR_RIGHT:
+		unrooted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return state.tile_x(int(a.get("tile", 0))) > state.tile_x(int(b.get("tile", 0)))
+		)
+	else:
+		unrooted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return state.tile_x(int(a.get("tile", 0))) < state.tile_x(int(b.get("tile", 0)))
+		)
+	var moved_any: bool = false
+	for te_e: Dictionary in unrooted:
+		if not bool(te_e.get("alive", false)):
+			continue
+		var uid: int = int(te_e.get("uid", -1))
+		var pre_t: int = int(te_e.get("tile", -1))
+		var moved_n: int = GridSystem.displace_unit_dir(state, "enemy", uid, tide_dir, steps, self, 0, null, tide_dir == GridSystem.DIR_LEFT)
+		if moved_n > 0:
+			moved_any = true
+		state.logs.append("LONG_DUSK_TIDE dir=%s enemy:%d %d->%d" % ["R" if tide_dir == GridSystem.DIR_RIGHT else "L", uid, pre_t, int(te_e.get("tile", pre_t))])
+	state.push_visual_event({
+		"type": "long_dusk_tide",
+		"tile": state.player_tile,
+		"dir": "right" if tide_dir == GridSystem.DIR_RIGHT else "left",
+		"moved": moved_any,
+	})
 
 
 ## CH07 沉锚 L-1 二阶段「抬升震地」：在随机空格投放重力井（确定性 RNG，不覆盖已有地形格）。

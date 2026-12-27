@@ -639,6 +639,39 @@
         "overload_vent",
         "sustain"
       ]
+    },
+    {
+      "id": "long_dusk",
+      "name": "长庚潮汐",
+      "overclock_id": "hyper_long_dusk",
+      "element_mult_pct": {
+        "kinetic": 100,
+        "thermal": 150,
+        "gravity": 150,
+        "electromagnetic": 100,
+        "pressure": 100,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "bonus_draw": 0,
+      "ep_delta": 0,
+      "overload_per_play": 0,
+      "end_turn_hazard_dmg": 0,
+      "end_turn_overload": 0,
+      "shield_gain_pct": 100,
+      "displacement_mult": 1,
+      "tidal_pull_per_turn": 1,
+      "shift_ep_cost_override": -1,
+      "phase_bonus_mult": 1,
+      "fire_bonus_turns": 0,
+      "collision_splash_pct": 0,
+      "desc": "Kepler-442b 长庚潮汐：重力 ×150%、热能 ×150%；回合末潮汐周期推拉未锚定敌方 1 格（井内免疫）。",
+      "tags": [
+        "gravity",
+        "thermal",
+        "displacement",
+        "tile_gravity"
+      ]
     }
   ],
   "overclocks": [
@@ -1121,6 +1154,30 @@
         "overload_vent",
         "shield"
       ]
+    },
+    {
+      "id": "hyper_long_dusk",
+      "base_id": "long_dusk",
+      "name": "超频·长庚合潮",
+      "duration_turns": 2,
+      "element_mult_pct": {
+        "kinetic": 100,
+        "thermal": 200,
+        "gravity": 250,
+        "electromagnetic": 100,
+        "pressure": 100,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "tidal_pull_per_turn": 1,
+      "well_crush_dmg": 250,
+      "desc": "重力 ×250%、热能 ×200%；回合末潮汐周期推拉 1 格，重力井内敌人回合末额外受 250 压伤。",
+      "tags": [
+        "gravity",
+        "thermal",
+        "displacement",
+        "tile_gravity"
+      ]
     }
   ],
   "zone_pools": {
@@ -1261,6 +1318,17 @@
     "kepler186_boss_pool": {
       "cold_shore": 6,
       "heatwave": 3,
+      "aurora": 3
+    },
+    "kepler442_pool": {
+      "long_dusk": 5,
+      "high_gravity": 3,
+      "calm": 2,
+      "aurora": 2
+    },
+    "kepler442_boss_pool": {
+      "long_dusk": 6,
+      "high_gravity": 3,
       "aurora": 3
     }
   }

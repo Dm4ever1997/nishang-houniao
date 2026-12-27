@@ -34,7 +34,8 @@
     "next_element_dmg_pct",
     "em_surge",
     "deep_well",
-    "free_shift"
+    "free_shift",
+    "long_gate"
   ],
   "cards": [
     {
@@ -4122,6 +4123,97 @@
         "thermal",
         "weaken",
         "burn"
+      ]
+    },
+    {
+      "id": "tidal_lash",
+      "name": "潮汐索",
+      "category": "attack",
+      "scope": "element",
+      "element": "gravity",
+      "cost": 1,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 250,
+          "extra_hits_per_enemy_displaced": 1,
+          "max_extra_hits": 2,
+          "target": "enemy"
+        },
+        {
+          "op": "pull",
+          "steps": 1,
+          "target": "enemy"
+        }
+      ],
+      "desc": "重力：250 伤并拉近 1 格；本回合每有敌方被位移 +1 段（上限 +2）。",
+      "tags": [
+        "gravity",
+        "displacement",
+        "collision"
+      ]
+    },
+    {
+      "id": "gravity_crush",
+      "name": "重力压榨",
+      "category": "attack",
+      "scope": "element",
+      "element": "gravity",
+      "cost": 3,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 1100,
+          "pierce_pct": 50,
+          "bonus_if_shield_or_in_well_pct": 30,
+          "target": "enemy"
+        }
+      ],
+      "desc": "重力：1100 伤，穿盾 50%；目标带盾或在重力井内伤害 +30%。",
+      "tags": [
+        "gravity",
+        "shield_break",
+        "tile_gravity"
+      ]
+    },
+    {
+      "id": "long_gate",
+      "name": "长门",
+      "category": "special",
+      "scope": "element",
+      "element": "gravity",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "long_gate",
+          "tile_id": "gravity_well",
+          "turns": 3,
+          "pull_steps": 2,
+          "collapse_stacks": 1,
+          "target": "enemy"
+        }
+      ],
+      "desc": "重力：目标格铺重力井 3 回合，拉近 2 格（单格邻井换位砸井）并叠 1 坍缩。",
+      "tags": [
+        "gravity",
+        "tile_gravity",
+        "displacement",
+        "shield_break"
       ]
     }
   ]

@@ -307,6 +307,33 @@
       "color": "#c9854a",
       "desc": "约 1196 光年外 K1V 长寿橙矮星下的高宜居岩石超级地球，温厚橙紫暮光与周期固体潮笼罩着古老的环形引力观测台。",
       "sprite": "res://assets/prologue/star/kepler_442b.png",
+      "landing_sites": [
+        {
+          "id": "k442_plateau",
+          "name": "长庚高原外垣",
+          "desc": "K1V 橙紫暮光下的固体潮钢锚遗迹与观测台外廊。"
+        },
+        {
+          "id": "k442_observatory",
+          "name": "环形引力观测台",
+          "desc": "三环青铜引力透镜大厅、初航队档案与长庚台 K-11 所在。"
+        }
+      ]
+    },
+    {
+      "id": "kepler_452b",
+      "name": "Kepler-452b",
+      "sub": "古表 · 第十二站",
+      "unlocked_by": "ch11_kepler442_complete",
+      "current": false,
+      "pos3": [
+        -0.32,
+        0.28,
+        -0.9
+      ],
+      "color": "#c8a45c",
+      "desc": "约 1400 光年外古老类太阳恒星下的厚云岩石超级地球，初航队当年停下脚步并折返的节点，星表旁留着一道被擦除的编号。",
+      "sprite": "res://assets/prologue/star/kepler_452b.png",
       "landing_sites": []
     }
   ]

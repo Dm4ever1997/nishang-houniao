@@ -2228,6 +2228,165 @@
         "phase_boss",
         "tile_fire"
       ]
+    },
+    {
+      "id": "k442_long_guard",
+      "name": "长庚守卫",
+      "tier": "normal",
+      "is_mechanical": true,
+      "hp": 3800,
+      "shield": 1100,
+      "size_tiles": 1,
+      "weak": "gravity",
+      "weak_extra": [
+        "thermal"
+      ],
+      "resist": "kinetic",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "潮汐牵引",
+          "damage": 750,
+          "range_pattern": "all",
+          "push_player": 1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "重力杵压",
+          "damage": 1150,
+          "self_shield": 400,
+          "range_pattern": "player_and_adj",
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "mechanical",
+        "displacement",
+        "heavy_shield"
+      ]
+    },
+    {
+      "id": "k442_reclaimer",
+      "name": "观测台回收机",
+      "tier": "elite",
+      "is_mechanical": true,
+      "hp": 4300,
+      "shield": 1300,
+      "size_tiles": 1,
+      "weak": "electromagnetic",
+      "resist": "kinetic",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "透镜聚焦射线",
+          "damage": 1250,
+          "range_pattern": "all",
+          "apply_player_status": "vulnerable",
+          "apply_player_status_value": 20,
+          "apply_player_status_turns": 2,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "折镜护盾加固",
+          "damage": 800,
+          "self_shield": 1000,
+          "range_pattern": "player_and_adj",
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "disruptor"
+      ]
+    },
+    {
+      "id": "boss_k11",
+      "name": "长庚台 K-11",
+      "tier": "boss",
+      "is_mechanical": true,
+      "hp": 29000,
+      "shield": 3500,
+      "size_tiles": 2,
+      "weak": "gravity",
+      "weak_extra": [
+        "thermal"
+      ],
+      "resist": "kinetic",
+      "phase1_name": "轨道观测",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "观测锁定",
+          "damage": 1100,
+          "self_shield": 1200,
+          "range_pattern": "row",
+          "apply_player_status": "vulnerable",
+          "apply_player_status_value": 20,
+          "apply_player_status_turns": 2,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "透镜光束狙击",
+          "damage": 1400,
+          "range_pattern": "player_and_adj",
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "双环配重校准",
+          "damage": 1000,
+          "self_shield": 1000,
+          "range_pattern": "front_2",
+          "push_player": 1,
+          "friendly_fire": false
+        }
+      ],
+      "phase2": {
+        "hp_pct": 50,
+        "name": "引力坍缩",
+        "actions": [
+          {
+            "turn": 1,
+            "name": "双井坍缩阵",
+            "damage": 1250,
+            "range_pattern": "all",
+            "random_wells": 2,
+            "random_wells_turns": 3,
+            "push_player": 1,
+            "friendly_fire": false
+          },
+          {
+            "turn": 2,
+            "name": "长庚潮汐重压",
+            "damage": 1500,
+            "self_shield": 1000,
+            "range_pattern": "player_and_adj",
+            "friendly_fire": false
+          },
+          {
+            "turn": 3,
+            "name": "引力坍缩波",
+            "damage": 1350,
+            "range_pattern": "row",
+            "apply_player_status": "vulnerable",
+            "apply_player_status_value": 20,
+            "apply_player_status_turns": 2,
+            "friendly_fire": false
+          }
+        ]
+      },
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "multi_tile",
+        "phase_boss",
+        "tile_gravity",
+        "disruptor"
+      ]
     }
   ]
 }

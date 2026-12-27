@@ -81,6 +81,7 @@ var displacement_penalty_opt: int = 0
 var no_ground: bool = false
 # CH08 极夜风带与极光冲刺：本回合自身位移次数（供风带连击增段）与下次 0 费切态标志；回合开始清空
 var self_moves_this_turn: int = 0
+var enemies_displaced_this_turn: int = 0
 var free_shift_this_turn: bool = false
 
 # Capacitor

@@ -1394,6 +1394,65 @@ func claim_ch10_hash_cabinet_reward() -> Dictionary:
 	return res
 
 
+## 第十一章 Kepler-442b《长庚》引力透镜三环调焦耦合解算（内配重环 R1 / 中折射环 R2 / 外准直环 R3，各 1-4 档）
+## 焦距汇聚 F = R1 + 2*R2 + R3（目标 9）；潮汐切变 A = 2*R1 - R2 + R3（目标 9）；
+## 谐波锁相 S = 4 - R1 + R2 + 2*R3（目标 10）。
+## 系数矩阵满秩（det = -12），64 种组合中仅唯一一组同时满足三项。
+const K442_F_TARGET: int = 9
+const K442_A_TARGET: int = 9
+const K442_S_TARGET: int = 10
+
+
+static func compute_k442_lens_metrics(r1: int, r2: int, r3: int) -> Dictionary:
+	var c1: int = clampi(r1, 1, 4)
+	var c2: int = clampi(r2, 1, 4)
+	var c3: int = clampi(r3, 1, 4)
+	var fv: int = c1 + 2 * c2 + c3
+	var av: int = 2 * c1 - c2 + c3
+	var sv: int = 4 - c1 + c2 + 2 * c3
+	return {
+		"focus": fv,
+		"shear": av,
+		"harmonic": sv,
+		"aligned": (fv == K442_F_TARGET and av == K442_A_TARGET and sv == K442_S_TARGET),
+	}
+
+
+func solve_k442_grav_lens(rings: Dictionary) -> Dictionary:
+	ensure_data_loaded()
+	var c1: int = clampi(int(roundf(float(rings.get("R1", 4)))), 1, 4)
+	var c2: int = clampi(int(roundf(float(rings.get("R2", 2)))), 1, 4)
+	var c3: int = clampi(int(roundf(float(rings.get("R3", 1)))), 1, 4)
+	var m: Dictionary = compute_k442_lens_metrics(c1, c2, c3)
+	if not bool(m.get("aligned", false)):
+		return {
+			"ok": false,
+			"solved": false,
+			"reason": "lens_defocus",
+			"metrics": m,
+		}
+	var already: bool = bool(puzzles_solved.get("k442_grav_lens", false))
+	puzzles_solved["k442_grav_lens"] = true
+	set_flag("ch11_lens_solved", true)
+	return {
+		"ok": true,
+		"solved": true,
+		"already_solved": already,
+		"metrics": m,
+	}
+
+
+## 第十一章初航队全员体检与合影台：苗岚核对 12 人全员抵达记录（发放 45 光铸点，幂等）
+func claim_ch11_photo_log_reward() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch11_photo_log_reward_key", "CH11_PHOTO_LOG"))
+	var res: Dictionary = claim_reward_once(key, { "shards": 45 })
+	set_flag("ch11_s2_photo_log", true)
+	return res
+
+
 func is_battle_won(battle_id: String) -> bool:
 	return bool(battles_won.get(battle_id, false))
 

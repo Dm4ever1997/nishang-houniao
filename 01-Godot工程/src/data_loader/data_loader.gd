@@ -537,6 +537,11 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 		_collect_unique_ids(kepler186_enc_list, "kepler186_encounters", enc_ids, errors)
 		_validate_encounter_entries(kepler186_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
 
+	var kepler442_enc_list: Array = _get_array(encounters_doc, "kepler442_encounters")
+	if not kepler442_enc_list.is_empty():
+		_collect_unique_ids(kepler442_enc_list, "kepler442_encounters", enc_ids, errors)
+		_validate_encounter_entries(kepler442_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
+
 	return errors
 
 
@@ -724,6 +729,9 @@ static func build_game_data(bundle: Dictionary) -> GameData:
 	for k10enc_raw: Variant in _get_array(encounters_doc, "kepler186_encounters"):
 		var k10enc: Dictionary = (k10enc_raw as Dictionary).duplicate(true)
 		gd.kepler186_encounters[str(k10enc["id"])] = k10enc
+	for k11enc_raw: Variant in _get_array(encounters_doc, "kepler442_encounters"):
+		var k11enc: Dictionary = (k11enc_raw as Dictionary).duplicate(true)
+		gd.kepler442_encounters[str(k11enc["id"])] = k11enc
 
 	if bundle.has("events") and typeof(bundle["events"]) == TYPE_DICTIONARY:
 		var ev_doc: Dictionary = bundle["events"] as Dictionary
@@ -770,10 +778,10 @@ static func _validate_ops_list(ops: Array, label: String, ctx: Dictionary, error
 			var sv: Variant = op_dict.get("value")
 			if not _is_whole_int(sv) or (_to_int(sv) != -1 and not _is_scaled_50(sv)):
 				errors.append("%s[%d] strip_shield.value must be -1 or integer multiple of 50" % [label, i])
-		if op_name == "place_tile":
+		if op_name == "place_tile" or op_name == "long_gate":
 			var tid: String = str(op_dict.get("tile_id", ""))
 			if not tile_ids.has(tid):
-				errors.append("%s[%d] place_tile unknown tile_id: %s" % [label, i, tid])
+				errors.append("%s[%d] %s unknown tile_id: %s" % [label, i, op_name, tid])
 		if op_name == "spawn_obstacle":
 			var oid: String = str(op_dict.get("obstacle_id", ""))
 			if not obstacle_ids.has(oid):
@@ -813,7 +821,7 @@ static func _card_has_displacement(card: Dictionary) -> bool:
 	for op_raw: Variant in _get_array(card, "ops"):
 		if typeof(op_raw) == TYPE_DICTIONARY:
 			var op_name: String = str((op_raw as Dictionary).get("op", ""))
-			if op_name == "move_self" or op_name == "move_to_tile" or op_name == "push" or op_name == "pull" or op_name == "pull_to_center":
+			if op_name == "move_self" or op_name == "move_to_tile" or op_name == "push" or op_name == "pull" or op_name == "pull_to_center" or op_name == "long_gate":
 				return true
 	var by_elem: Dictionary = _get_dict(card, "by_element")
 	for e_key: Variant in by_elem.keys():

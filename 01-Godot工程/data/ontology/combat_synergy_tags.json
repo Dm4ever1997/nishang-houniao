@@ -197,6 +197,13 @@
       "counter_tags": ["thermal", "tile_fire", "weaken", "gravity"],
       "anti_tags": ["kinetic"],
       "hint_zh": "Kepler-186f 寒岸极寒：热能 ×50%、熵上限 -1、每次出牌过载 -10%；开启「暖核」状态即可将热能倍率回正至 100%（超频寒岸 125%）并每回合末回 250 血。"
+    },
+    {
+      "weather_id": "long_dusk",
+      "boosted_tags": ["gravity", "thermal", "displacement", "tile_gravity"],
+      "counter_tags": ["gravity", "tile_gravity", "shield_break", "thermal"],
+      "anti_tags": ["kinetic"],
+      "hint_zh": "Kepler-442b 长庚潮汐：重力 ×150%、热能 ×150%，回合末奇数回合向右推、偶数回合向左拉未锚定敌方 1 格（重力井内免疫）；善用潮汐索与长门打井位连击。"
     }
   ],
   "trait_counter_rules": [
@@ -383,6 +390,23 @@
         "solar_mirror"
       ],
       "hint_zh": "寒岸守炉者弱热能/重力、抗动能；一阶段脚下铺火保温，开「暖核」抵消寒潮并用「蒸汽爆」借其火格反爆；二阶段开炉热浪与引爆残火时用「霜燃」挂虚弱稳住血线。"
+    },
+    {
+      "enemy_id": "boss_k11",
+      "chapter_id": "ch11",
+      "required_unlock_flags": [],
+      "primary_counter_tags": ["gravity", "tile_gravity", "shield_break", "thermal"],
+      "avoid_tags": ["kinetic"],
+      "recommended_cards": [
+        "tidal_lash",
+        "gravity_crush",
+        "long_gate",
+        "deep_well",
+        "heavy_press",
+        "gravity_pull",
+        "counterweight_drop"
+      ],
+      "hint_zh": "长庚台 K-11 弱重力/热能、抗动能；一阶段观测锁定挂易伤并叠厚盾，优先以「重力压榨」50% 穿盾压血；二阶段投放双重力井并牵引时，用「长门」与「潮汐索」反向借井连击收官。"
     }
   ],
   "chapter_deck_prep": [
@@ -457,6 +481,14 @@
       "avoid_tags": ["kinetic"],
       "key_mechanic_zh": "Kepler-186f 稳定继承 EP = 7；寒岸极寒令热能 ×50%、熵上限 -1 且出牌降过载，开启「暖核」即可回正热能并回血；Boss 守炉者一阶段自铺火格、二阶段切热浪并引爆残火。",
       "prep_tip_zh": "先以重力破防寒岸守卫与冰原回收机，拿到暖核与蒸汽爆后即可在寒潮中逆转热能输出，抢在守炉者引爆前吃掉其火格并用霜燃虚弱控伤。"
+    },
+    {
+      "chapter_id": "ch11",
+      "weather_pool": "kepler442_pool",
+      "recommended_tags": ["gravity", "tile_gravity", "shield_break", "displacement", "thermal"],
+      "avoid_tags": ["kinetic"],
+      "key_mechanic_zh": "Kepler-442b 稳定继承 EP = 7；长庚潮汐令重力/热能 ×150% 并于回合末周期推拉未锚定敌方 1 格；Boss K-11 一阶段观测锁定挂易伤叠盾、二阶段投放双重力井。",
+      "prep_tip_zh": "以潮汐索 + 重力压榨 + 长门 + 深重力井构筑重力穿盾位移轴，面对弱电磁的观测台回收机可切电磁破防。"
     }
   ]
 }

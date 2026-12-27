@@ -4542,6 +4542,248 @@
       ],
       "optional_battles": [],
       "event_anchors": []
+    },
+    {
+      "id": "k442_plateau",
+      "code": "K11-1",
+      "floor": "K11-1",
+      "short_name": "长庚高原",
+      "name": "Kepler-442b · 长庚高原与观测台外垣",
+      "chapter": 11,
+      "subtitle": "长庚",
+      "scene": "res://src/prologue/scenes/areas/k442_plateau.tscn",
+      "background": "res://assets/prologue/map/k442_plateau/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          300,
+          650
+        ],
+        "from_observatory": [
+          1485,
+          500
+        ]
+      },
+      "exits": [
+        {
+          "id": "K11-14H",
+          "label": "进入：环形引力观测台",
+          "target_area": "k442_observatory",
+          "target_spawn": "from_plateau"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "K11-01H",
+          "name": "K-7 高原着陆坪",
+          "type": "k442_log",
+          "dialogue_id": "d_k11_landing",
+          "sets_flag": "ch11_p1_landing",
+          "position": [
+            415,
+            575
+          ]
+        },
+        {
+          "id": "K11-02H",
+          "name": "固体潮切变测绘点",
+          "type": "k442_log",
+          "dialogue_id": "d_k11_survey",
+          "sets_flag": "ch11_p1_survey",
+          "position": [
+            970,
+            625
+          ]
+        },
+        {
+          "id": "K11-03H",
+          "name": "长庚守卫×2",
+          "type": "k442_battle",
+          "battle_id": "K11-01",
+          "dialogue_id": "d_k11_guards_pre",
+          "position": [
+            1365,
+            520
+          ]
+        },
+        {
+          "id": "K11-04H",
+          "name": "观测台回收机（可选）",
+          "type": "k442_battle",
+          "battle_id": "K11-O1",
+          "dialogue_id": "d_k11_reclaimer_pre",
+          "position": [
+            475,
+            485
+          ]
+        },
+        {
+          "id": "K11-10H",
+          "name": "老陈 · 百年钢锚遗迹",
+          "type": "k442_crew",
+          "dialogue_id": "d_k11_chen_anchor",
+          "sets_flag": "ch11_crew_chen",
+          "position": [
+            240,
+            565
+          ]
+        },
+        {
+          "id": "K11-11H",
+          "name": "伊内斯 · 高原外廊",
+          "type": "k442_crew",
+          "dialogue_id": "d_k11_ines",
+          "sets_flag": "ch11_crew_ines",
+          "position": [
+            1170,
+            680
+          ]
+        },
+        {
+          "id": "K11-12H",
+          "name": "托马",
+          "type": "k442_crew",
+          "dialogue_id": "d_k11_toma",
+          "sets_flag": "ch11_crew_toma",
+          "position": [
+            855,
+            710
+          ]
+        }
+      ],
+      "optional_battles": [
+        "K11-O1"
+      ],
+      "event_anchors": []
+    },
+    {
+      "id": "k442_observatory",
+      "code": "K11-2",
+      "floor": "K11-2",
+      "short_name": "引力观测台",
+      "name": "Kepler-442b · 环形引力观测台",
+      "chapter": 11,
+      "subtitle": "长庚",
+      "scene": "res://src/prologue/scenes/areas/k442_observatory.tscn",
+      "background": "res://assets/prologue/map/k442_observatory/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "from_plateau",
+      "spawns": {
+        "from_plateau": [
+          390,
+          685
+        ],
+        "start": [
+          390,
+          685
+        ],
+        "s4_decision": [
+          1335,
+          645
+        ]
+      },
+      "exits": [
+        {
+          "id": "K11O-00",
+          "label": "返回：长庚高原与观测台外垣",
+          "target_area": "k442_plateau",
+          "target_spawn": "from_observatory"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "K11O-01",
+          "name": "观测台三环校准志",
+          "type": "k442_log",
+          "dialogue_id": "d_k11_lens_log",
+          "sets_flag": "ch11_s2_lens_log",
+          "position": [
+            500,
+            745
+          ]
+        },
+        {
+          "id": "K11O-02",
+          "name": "引力透镜三环调焦台",
+          "type": "k442_lens_puzzle",
+          "dialogue_id": "d_k11_puzzle_intro",
+          "position": [
+            825,
+            725
+          ]
+        },
+        {
+          "id": "K11O-03",
+          "name": "初航队全员体检合影台",
+          "type": "k442_photo_log",
+          "dialogue_id": "d_k11_crew_photo",
+          "position": [
+            1030,
+            715
+          ]
+        },
+        {
+          "id": "K11O-04",
+          "name": "7 · 星表校验终端",
+          "type": "k442_seven_log",
+          "dialogue_id": "d_k11_seven",
+          "position": [
+            1145,
+            665
+          ]
+        },
+        {
+          "id": "K11O-05",
+          "name": "312 第 10 段录音终端",
+          "type": "k442_seg10",
+          "dialogue_id": "d_k11_312_seg10",
+          "position": [
+            1255,
+            615
+          ]
+        },
+        {
+          "id": "K11O-06",
+          "name": "长庚台 K-11",
+          "type": "k442_battle",
+          "battle_id": "K11-BOSS",
+          "dialogue_id": "d_k11_boss_pre",
+          "position": [
+            1595,
+            665
+          ]
+        },
+        {
+          "id": "K11O-07",
+          "name": "长庚航线结算台",
+          "type": "k442_decide",
+          "dialogue_id": "d_k11_s4_decide",
+          "position": [
+            1385,
+            615
+          ]
+        },
+        {
+          "id": "K11O-11",
+          "name": "苗岚 · 档案检视台",
+          "type": "k442_crew",
+          "dialogue_id": "d_k11_crew_photo",
+          "sets_flag": "ch11_crew_miao",
+          "position": [
+            920,
+            855
+          ]
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
     }
   ]
 }

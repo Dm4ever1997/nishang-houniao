@@ -10,7 +10,7 @@ const CH00_P3_DIALOGUES: Array[String] = [
 	"d_p3_scope",
 ]
 
-## Batch 3 Stage 1A + 1B: track CH09 (21) + CH10 (16) Blueprint-reserved art paths & 6 new enemies while Art Workers run concurrently;
+## Batch 3 Stage 1A + 1B + 1C: track CH09 (21) + CH10 (16) + CH11 (16) = 53 Blueprint-reserved art paths & 9 new enemies while Art Workers run concurrently;
 ## Stage 3A empties both lists cleanly in one pass upon art branch merge!
 const PENDING_STAGE3_ART: Array[String] = [
 	"res://assets/prologue/map/k218b_sea/background.png",
@@ -50,6 +50,22 @@ const PENDING_STAGE3_ART: Array[String] = [
 	"res://assets/prologue/comic/kepler186_arrival/panel_05.png",
 	"res://assets/prologue/comic/kepler186_arrival/panel_06.png",
 	"res://assets/prologue/star/kepler_442b.png",
+	"res://assets/prologue/map/k442_plateau/background.png",
+	"res://assets/prologue/map/k442_observatory/background.png",
+	"res://assets/art/backgrounds/bg_k442_observatory_2d.png",
+	"res://assets/art/units/k442_long_guard.png",
+	"res://assets/art/units/k442_reclaimer.png",
+	"res://assets/art/units/boss_k11.png",
+	"res://assets/art/cards/tidal_lash.jpg",
+	"res://assets/art/cards/long_gate.jpg",
+	"res://assets/art/cards/gravity_crush.jpg",
+	"res://assets/prologue/comic/kepler442_arrival/panel_01.png",
+	"res://assets/prologue/comic/kepler442_arrival/panel_02.png",
+	"res://assets/prologue/comic/kepler442_arrival/panel_03.png",
+	"res://assets/prologue/comic/kepler442_arrival/panel_04.png",
+	"res://assets/prologue/comic/kepler442_arrival/panel_05.png",
+	"res://assets/prologue/comic/kepler442_arrival/panel_06.png",
+	"res://assets/prologue/star/kepler_452b.png",
 ]
 const PENDING_STAGE3_ENEMIES: Array[String] = [
 	"k218b_diver",
@@ -58,6 +74,9 @@ const PENDING_STAGE3_ENEMIES: Array[String] = [
 	"k186_coast_guard",
 	"k186_reclaimer",
 	"boss_furnace",
+	"k442_long_guard",
+	"k442_reclaimer",
+	"boss_k11",
 ]
 
 
@@ -343,6 +362,7 @@ func test_03_epistemic_spoiler_gates_and_banned_terms() -> bool:
 		"toi700_arrival": 8,
 		"k218b_split": 9,
 		"kepler186_arrival": 10,
+		"kepler442_arrival": 11,
 	}
 	var comic_violations: Array[String] = []
 	for cname_var: Variant in comic_map.keys():
@@ -388,6 +408,13 @@ func test_03_epistemic_spoiler_gates_and_banned_terms() -> bool:
 	assert_true(reg.validate_text_spoiler_gate("多了一口井", 10, true).size() > 0, "gate keeps lore '井' locked at ch10")
 	assert_true(reg.validate_text_spoiler_gate("井主与永生换体与第13颗坐标", 10, true).size() > 0, "gate keeps CH12 spoilers locked at ch10")
 	assert_true(reg.validate_text_spoiler_gate("归巢", 10, true).size() > 0, "gate keeps CH13 '归巢' locked at ch10")
+	# CH11 Kepler-442b epistemic gate flip: FIRST legal reveal of lore '井', while CH12 & CH13 & pre-CH12 mainline terms stay strictly locked
+	assert_eq(reg.validate_text_spoiler_gate("不是他们找到了家，是家和你们之间，多了一口井。", 11, true).size(), 0, "gate flips open for first legal lore '井' reveal at ch11")
+	assert_true(reg.validate_text_spoiler_gate("井主", 11, true).size() > 0, "gate keeps '井主' locked at ch11")
+	assert_true(reg.validate_text_spoiler_gate("永生换体与相位迁移", 11, true).size() > 0, "gate keeps '永生换体/相位迁移' locked at ch11")
+	assert_true(reg.validate_text_spoiler_gate("第13颗坐标与守巢者", 11, true).size() > 0, "gate keeps '第13颗坐标/守巢者' locked at ch11")
+	assert_true(reg.validate_text_spoiler_gate("归巢与隐藏之王", 11, true).size() > 0, "gate keeps CH13 '归巢/隐藏之王' locked at ch11")
+	assert_true(reg.validate_text_spoiler_gate("牧者、外方与保留地", 11, true).size() > 0, "gate keeps pre-CH12 mainline terms locked at ch11")
 	return true
 
 
@@ -489,8 +516,8 @@ func test_05_combat_tags_coverage_and_vocabulary() -> bool:
 				assert_true(vocab.has(str(t_raw)), "weather %s %s tag '%s' in vocab" % [wid, tk, str(t_raw)])
 	assert_true(not reg.get_weather_synergies("hyper_pressure", gd).is_empty(), "overclock weather resolves via base_id")
 
-	# 6. Chapter deck prep for ch02..ch10
-	for chid: String in ["ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10"]:
+	# 6. Chapter deck prep for ch02..ch11
+	for chid: String in ["ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11"]:
 		var prep: Dictionary = reg.get_chapter_deck_prep(chid)
 		assert_true(not prep.is_empty(), "chapter_deck_prep exists for %s" % chid)
 		var wp: String = str(prep.get("weather_pool", ""))
@@ -536,6 +563,7 @@ func test_06_chapter_boss_counter_synergy_cards() -> bool:
 		{ "id": "boss_n1", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked"] as Array[String] },
 		{ "id": "boss_d1", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked", "ch9_biochemical_unlocked"] as Array[String] },
 		{ "id": "boss_furnace", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked", "ch9_biochemical_unlocked"] as Array[String] },
+		{ "id": "boss_k11", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked", "ch9_biochemical_unlocked"] as Array[String] },
 	]
 	for sc: Dictionary in boss_unlock_scenarios:
 		var bid: String = str(sc["id"])
@@ -579,8 +607,8 @@ func test_07_chapter_templates_and_real_art_resolution() -> bool:
 
 	var pm_text: String = FileAccess.get_file_as_string("res://src/prologue/scenes/prologue_main.gd")
 
-	var expected_chapters: Array[String] = ["ch00", "ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10"]
-	assert_eq(reg.get_chapter_ids().size(), expected_chapters.size(), "chapter_templates covers CH00-CH10 (11 chapters)")
+	var expected_chapters: Array[String] = ["ch00", "ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11"]
+	assert_eq(reg.get_chapter_ids().size(), expected_chapters.size(), "chapter_templates covers CH00-CH11 (12 chapters)")
 
 	var total_art_checked: int = 0
 	for chid: String in expected_chapters:
@@ -666,10 +694,10 @@ func test_07_chapter_templates_and_real_art_resolution() -> bool:
 
 	assert_true(total_art_checked >= 80, "verified >= 80 required art paths on disk (%d)" % total_art_checked)
 
-	# All Star Map worlds unlocked through k2_18b must have real sphere PNGs + .import sidecars (kepler_186f tracked in PENDING_STAGE3_ART until Stage 3 merge)
-	assert_eq(PENDING_STAGE3_ART.size(), 37, "PENDING_STAGE3_ART tracks exact 37 CH09+CH10 Blueprint-reserved art paths")
-	assert_eq(PENDING_STAGE3_ENEMIES.size(), 6, "PENDING_STAGE3_ENEMIES tracks exact 6 CH09+CH10 enemies")
-	for wid: String in ["earth", "mars", "venus", "proxima_b", "tau_ceti_e", "teegarden_b", "trappist_1e", "lhs_1140_b", "toi_700_d", "k2_18b", "kepler_186f", "kepler_442b"]:
+	# All Star Map worlds unlocked through k2_18b must have real sphere PNGs + .import sidecars (kepler_186f/442b/452b tracked in PENDING_STAGE3_ART until Stage 3 merge)
+	assert_eq(PENDING_STAGE3_ART.size(), 53, "PENDING_STAGE3_ART tracks exact 53 CH09+CH10+CH11 Blueprint-reserved art paths")
+	assert_eq(PENDING_STAGE3_ENEMIES.size(), 9, "PENDING_STAGE3_ENEMIES tracks exact 9 CH09+CH10+CH11 enemies")
+	for wid: String in ["earth", "mars", "venus", "proxima_b", "tau_ceti_e", "teegarden_b", "trappist_1e", "lhs_1140_b", "toi_700_d", "k2_18b", "kepler_186f", "kepler_442b", "kepler_452b"]:
 		assert_true(worlds_by_id.has(wid), "star_worlds.json contains %s" % wid)
 		if worlds_by_id.has(wid):
 			var sp_path: String = str((worlds_by_id[wid] as Dictionary).get("sprite", ""))
@@ -963,6 +991,7 @@ func test_09_bundled_font_glyph_coverage_and_cjk_wrap() -> bool:
 			"ch8_toi700_complete": true,
 			"ch9_k218b_complete": true,
 			"ch10_kepler186_complete": true,
+			"ch11_kepler442_complete": true,
 		})
 		sm.open_map()
 		for lbl_txt: String in [sm._desc_lbl.text, sm._status_lbl.text]:
@@ -1002,7 +1031,7 @@ func test_10_all_enemies_render_and_ctex_gate() -> bool:
 	for eid_var: Variant in gd.enemies.keys():
 		enemy_ids.append(str(eid_var))
 	enemy_ids.sort()
-	assert_true(enemy_ids.size() >= 41, "enemies.json defines >= 41 enemies across CH00-CH10 (%d)" % enemy_ids.size())
+	assert_true(enemy_ids.size() >= 44, "enemies.json defines >= 44 enemies across CH00-CH11 (%d)" % enemy_ids.size())
 
 	for eid: String in enemy_ids:
 		var res_path: String = "res://assets/art/units/%s.png" % eid
@@ -1026,7 +1055,7 @@ func test_10_all_enemies_render_and_ctex_gate() -> bool:
 			assert_true(float(uentry.get("aspect", 0.0)) > 0.2 and float(uentry.get("foot_row_norm", 0.0)) > 0.5, "unit_layout valid aspect/foot for %s" % eid)
 
 	# 1b. Multi-enemy stagger gate: every >=2-enemy chapter encounter uses distinct columns AND distinct rows
-	for pool_dict: Dictionary in [gd.mars_encounters, gd.venus_encounters, gd.proxima_encounters, gd.tauceti_encounters, gd.teegarden_encounters, gd.trappist_encounters, gd.lhs1140_encounters, gd.toi700_encounters, gd.k218b_encounters, gd.kepler186_encounters]:
+	for pool_dict: Dictionary in [gd.mars_encounters, gd.venus_encounters, gd.proxima_encounters, gd.tauceti_encounters, gd.teegarden_encounters, gd.trappist_encounters, gd.lhs1140_encounters, gd.toi700_encounters, gd.k218b_encounters, gd.kepler186_encounters, gd.kepler442_encounters]:
 		for enc_id_var: Variant in pool_dict.keys():
 			var enc_d: Dictionary = pool_dict[enc_id_var] as Dictionary
 			var elist: Array = enc_d.get("enemies", []) as Array
@@ -1069,6 +1098,8 @@ func test_10_all_enemies_render_and_ctex_gate() -> bool:
 		"d9_boss_d1",
 		"k10_coast_guards",
 		"k10_boss_furnace",
+		"k11_long_guards",
+		"k11_boss_k11",
 	]
 	for enc_id: String in sample_encounters:
 		var eng: BattleEngine = BattleEngine.create_battle(gd, enc_id, "furnace", 41701)
@@ -1150,6 +1181,12 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 		"C=1",
 		"R=4",
 		"E=2",
+		"3-2-1",
+		"3-1-4",
+		"3 - 1 - 4",
+		"R1=3",
+		"R2=1",
+		"R3=4",
 	]
 	var puzzle_scripts: Array[String] = [
 		"res://src/prologue/ui/wiring_puzzle_ui.gd",
@@ -1163,6 +1200,7 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 		"res://src/prologue/ui/toi700_blade_puzzle_ui.gd",
 		"res://src/prologue/ui/k218b_biovat_puzzle_ui.gd",
 		"res://src/prologue/ui/k186_thermal_puzzle_ui.gd",
+		"res://src/prologue/ui/k442_lens_puzzle_ui.gd",
 		"res://src/prologue/scenes/prologue_main.gd",
 	]
 	for sp: String in puzzle_scripts:
@@ -1182,6 +1220,7 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 		"d_n8_windvane", "d_n8_blade_log", "d_n8_puzzle_intro",
 		"d_k9_atmo", "d_k9_miao_log", "d_k9_puzzle_intro",
 		"d_k10_survey", "d_k10_worker_log", "d_k10_puzzle_intro",
+		"d_k11_survey", "d_k11_lens_log", "d_k11_puzzle_intro",
 	]
 	for did: String in puzzle_dlgs:
 		var dlg: Dictionary = pd.get_dialogue(did)
@@ -1358,6 +1397,23 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 	tl.set_valve("H", 3); tl.set_valve("C", 1); tl.set_valve("R", 4); tl.set_valve("E", 2)
 	assert_true(bool(tl.confirm_loop().get("ok", false)), "Kepler-186f: deduced (3,1,4,2) succeeds")
 	tl.free()
+
+	# 12. CH11 Kepler-442b Three-Ring Gravitational Lens Focus
+	var gl: K442LensPuzzleUI = K442LensPuzzleUI.new()
+	gl._build_ui()
+	gl.open_puzzle(st)
+	assert_eq(bool(gl.confirm_focus().get("ok", true)), false, "Kepler-442b: immediate confirm fails")
+	gl.set_ring("R1", 1); gl.set_ring("R2", 1); gl.set_ring("R3", 1)
+	assert_eq(bool(gl.confirm_focus().get("ok", true)), false, "Kepler-442b: spamming all-1s (1,1,1) fails")
+	gl.set_ring("R1", 2); gl.set_ring("R2", 2); gl.set_ring("R3", 3)
+	assert_eq(bool(gl.confirm_focus().get("ok", true)), false, "Kepler-442b: dual-green shear decoy (2,2,3) fails")
+	gl.set_ring("R1", 1); gl.set_ring("R2", 3); gl.set_ring("R3", 2)
+	assert_eq(bool(gl.confirm_focus().get("ok", true)), false, "Kepler-442b: dual-green shear decoy (1,3,2) fails")
+	gl.reset_rings()
+	assert_eq(int(gl._rings.get("R1", 0)), 4, "Kepler-442b: Reset restores initial lens ring positions")
+	gl.set_ring("R1", 3); gl.set_ring("R2", 1); gl.set_ring("R3", 4)
+	assert_true(bool(gl.confirm_focus().get("ok", false)), "Kepler-442b: deduced (3,1,4) succeeds")
+	gl.free()
 
 	st.free()
 	return true

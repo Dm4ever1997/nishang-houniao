@@ -20,6 +20,7 @@ const BGM_PATHS: Dictionary = {
 	"toi700_ambient": "res://assets/audio/bgm/toi700_ambient.ogg",
 	"k218b_ambient": "res://assets/audio/bgm/k218b_ambient.ogg",
 	"kepler186_ambient": "res://assets/audio/bgm/kepler186_ambient.ogg",
+	"kepler442_ambient": "res://assets/audio/bgm/kepler442_ambient.ogg",
 	"intro_bgm": "res://assets/audio/bgm/intro_bgm.wav",
 }
 
@@ -286,6 +287,8 @@ func _explore_bgm_for_area(area_id: String) -> String:
 		return "k218b_ambient"
 	if (area_id == "k186_coast" or area_id == "k186_station") and _bgm_streams.has("kepler186_ambient"):
 		return "kepler186_ambient"
+	if (area_id == "k442_plateau" or area_id == "k442_observatory") and _bgm_streams.has("kepler442_ambient"):
+		return "kepler442_ambient"
 	return "planet_ambient"
 
 
@@ -539,6 +542,8 @@ func _generate_all_streams() -> void:
 	_amb_beds["k218b_lab"] = _make_bed_k218b(2.8, 0.19)
 	_amb_beds["k186_coast"] = _make_bed_kepler186(2.8, 0.17)
 	_amb_beds["k186_station"] = _make_bed_kepler186(2.8, 0.19)
+	_amb_beds["k442_plateau"] = _make_bed_kepler442(2.8, 0.17)
+	_amb_beds["k442_observatory"] = _make_bed_kepler442(2.8, 0.19)
 
 	# 3 varied metal-grate footsteps
 	_footstep_takes = []
@@ -587,6 +592,9 @@ func _generate_all_streams() -> void:
 	_sfx_streams["furnace_ignite"] = _make_furnace_ignite(0.54, 0.46)
 	_sfx_streams["valve_turn"] = _make_valve_turn(0.24, 0.42)
 	_sfx_streams["steam_hiss"] = _make_steam_hiss(0.44, 0.44)
+	_sfx_streams["lens_ring_shift"] = _make_lens_ring_shift(0.28, 0.44)
+	_sfx_streams["tidal_hum"] = _make_tidal_hum(0.56, 0.44)
+	_sfx_streams["gate_warp"] = _make_gate_warp(0.48, 0.48)
 
 
 func _make_bed_title(dur: float, amp: float) -> AudioStreamWAV:
@@ -1506,6 +1514,79 @@ func _make_steam_hiss(dur: float, amp: float) -> AudioStreamWAV:
 		var v: float = (hp * 0.72 + sin(TAU * lerpf(980.0, 420.0, t) * sec) * 0.14) * env * amp
 		bl[i] = v * (0.94 + 0.06 * sin(t * TAU * 4.0))
 		br[i] = v * (0.94 - 0.06 * sin(t * TAU * 4.0))
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_bed_kepler442(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var lp_l: float = 0.0
+	var lp_r: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		lp_l = lp_l * 0.96 + _next_noise() * 0.04
+		lp_r = lp_r * 0.96 + _next_noise() * 0.04
+		var swell: float = 0.68 + 0.32 * sin(t * TAU)
+		var drone: float = sin(TAU * 46.2 * sec) * 0.28 + sin(TAU * 69.3 * sec) * 0.12
+		var chime: float = sin(TAU * 185.0 * sec) * 0.08 * (0.5 + 0.5 * cos(t * TAU))
+		bl[i] = (drone * swell + chime + lp_l * 1.45 * swell) * amp
+		br[i] = (drone * (0.68 + 0.32 * cos(t * TAU)) + chime + lp_r * 1.45 * swell) * amp
+	return _pack_wav_stereo(bl, br, true)
+
+
+func _make_lens_ring_shift(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 22.0) * exp(-7.2 * t)
+		var bronze: float = sin(TAU * lerpf(310.0, 465.0, t) * sec) * 0.36 + sin(TAU * 698.0 * sec) * 0.18 + sin(TAU * 1046.0 * sec) * 0.08 * exp(-12.0 * t)
+		var v: float = bronze * env * amp
+		bl[i] = v * 1.04
+		br[i] = v * 0.94
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_tidal_hum(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = sin(PI * t) * (0.85 + 0.15 * sin(TAU * 3.0 * t))
+		var low: float = sin(TAU * lerpf(58.0, 44.0, t) * sec) * 0.48 + sin(TAU * lerpf(116.0, 92.0, t) * sec) * 0.22 + sin(TAU * 232.0 * sec) * 0.08
+		var v: float = low * env * amp
+		bl[i] = v * (0.94 + 0.06 * cos(TAU * 2.0 * t))
+		br[i] = v * (0.94 - 0.06 * cos(TAU * 2.0 * t))
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_gate_warp(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 18.0) * exp(-3.4 * t)
+		var sweep: float = sin(TAU * lerpf(180.0, 520.0, pow(t, 0.7)) * sec) * 0.34 + sin(TAU * lerpf(90.0, 52.0, t) * sec) * 0.30
+		var shimmer: float = sin(TAU * 880.0 * sec) * 0.12 * sin(TAU * 9.0 * t)
+		var v: float = (sweep + shimmer) * env * amp
+		bl[i] = v * (0.95 + 0.05 * sin(TAU * 5.0 * t))
+		br[i] = v * (0.95 - 0.05 * sin(TAU * 5.0 * t))
 	return _pack_wav_stereo(bl, br)
 
 

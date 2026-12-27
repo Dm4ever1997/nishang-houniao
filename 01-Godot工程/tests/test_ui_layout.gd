@@ -118,7 +118,7 @@ func _run_all() -> void:
 		assert_true(ArtRegistry.get_unit_texture("obstacle", obs_id) != null, "obstacle sprite loads for %s" % obs_id)
 	for sum_id: String in ["ember_furnace", "sentry_drone", "gravity_beacon"]:
 		assert_true(ArtRegistry.get_unit_texture("summon", sum_id) != null, "summon sprite loads for %s" % sum_id)
-	assert_eq(bs.gd.cards.size(), 100, "card database contains all 100 cards")
+	assert_eq(bs.gd.cards.size(), 103, "card database contains all 103 cards")
 	for cid_var: Variant in bs.gd.cards.keys():
 		var cid_str: String = str(cid_var)
 		assert_true(ArtRegistry.get_card_texture(cid_str) != null, "card art loads for %s" % cid_str)

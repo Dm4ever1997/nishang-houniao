@@ -13,6 +13,7 @@
     "ch08_toi_700_d": "新历 401 年冬",
     "ch09_k2_18b": "新历 402 年春",
     "ch10_kepler_186f": "新历 402 年冬",
+    "ch11_kepler_442b": "新历 403 年春",
     "ch14_homecoming": "新历 404 年春"
   },
   "world_survival_invariants": {
@@ -67,6 +68,14 @@
       "eq_temp_k": 188,
       "high_co2_greenhouse": true,
       "s4_score_pct": 22
+    },
+    "kepler_442b": {
+      "gravity_g": 1.28,
+      "host_spectral_type": "K1V",
+      "eq_temp_k": 233,
+      "esi": 0.84,
+      "s4_score_pct": 26,
+      "first_legal_well_reveal": true
     },
     "no_natural_satellites_rule": {
       "enforced": true,
@@ -481,6 +490,10 @@
         {
           "kind": "dialogue",
           "id": "d_k10_312_seg9"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k11_312_seg10"
         }
       ],
       "payoff_refs": [],
@@ -817,10 +830,14 @@
         {
           "kind": "dialogue",
           "id": "d_k10_s4_leave"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k11_s4_leave"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "金星「从这里开始我来做决定」→ 比邻星带走林砚与记录 → 天仓五记下每一站账 → 蒂加登决心查清开单的人 → TRAPPIST-1e 握紧共振电容 → LHS 1140 b 自己定义为何而活 → TOI-700 d 确立寻找被删第十三颗 → K2-18b 集齐七元素并网生物反应堆（EP 6→7）→ Kepler-186f 守住旧工人炉火并确认文件仍在，启程赴 Kepler-442b。"
+      "summary_zh": "金星「从这里开始我来做决定」→ 比邻星带走林砚与记录 → 天仓五记下每一站账 → 蒂加登决心查清开单的人 → TRAPPIST-1e 握紧共振电容 → LHS 1140 b 自己定义为何而活 → TOI-700 d 确立寻找被删第十三颗 → K2-18b 集齐七元素并网生物反应堆（EP 6→7）→ Kepler-186f 守住旧工人炉火并确认文件仍在 → Kepler-442b 听完 312 第 10 段首次提及「井」，直视第十二颗 Kepler-452b 启程。"
     },
     {
       "id": "fs_deleted_13th_planet",
@@ -855,10 +872,39 @@
         {
           "kind": "dialogue",
           "id": "d_k10_312_seg9"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k11_seven"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "7 在 TOI-700 d 发现被抹零的 13 号星表槽位，又在 Kepler-186f 冷备份铁柜挖出被手工覆零的文件头哈希与索引时间戳；312 第 9 段坐实第十三颗是被删掉而非毁灭且文件仍在，坐标与真名仍严格封锁至终章。"
+      "summary_zh": "7 在 TOI-700 d 发现被抹零的 13 号星表槽位，在 Kepler-186f 冷备份铁柜挖出被手工覆零的文件头哈希，又在 Kepler-442b 发现第十二颗旁被强行擦除的第十三号校验尾标；坐标与真名仍严格封锁至终章。"
+    },
+    {
+      "id": "fs_well_first_mention",
+      "title_zh": "312 第 10 段首次提及「井」与初航队 12 人全员抵达第 11 站（CH11 合法解封 → CH12 揭示）",
+      "planted_chapter": 11,
+      "payoff_chapter": 12,
+      "status": "in_progress",
+      "character_ids": [
+        "v312",
+        "417",
+        "418",
+        "miaolan"
+      ],
+      "planted_refs": [
+        {
+          "kind": "dialogue",
+          "id": "d_k11_312_seg10"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k11_crew_photo"
+        }
+      ],
+      "payoff_refs": [],
+      "summary_zh": "CH11 Kepler-442b 苗岚核对初航队最后一次全员到齐体检合影（12 人尚无减员），312 第 10 段全作首次合法提及「家和你们之间，多了一口井」，CH12/CH13 其余剧透保持 100% 锁死。"
     }
   ]
 }
