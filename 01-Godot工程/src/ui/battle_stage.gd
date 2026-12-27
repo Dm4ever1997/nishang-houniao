@@ -52,6 +52,8 @@ const BG_GRID: Dictionary = {
 	"bg_trappist_relay_2d": { "tl": Vector2(0.10, 0.45), "tr": Vector2(0.90, 0.45), "bl": Vector2(0.03, 0.685), "br": Vector2(0.97, 0.685), "v": [0.0, 0.30, 0.63, 1.0] },
 	# 第七章《高重》LHS 1140 b 旧矿站核心层战斗底图（下半深黑玄武岩与承重钢板校准）
 	"bg_lhs_mine_2d": { "tl": Vector2(0.10, 0.45), "tr": Vector2(0.90, 0.45), "bl": Vector2(0.03, 0.685), "br": Vector2(0.97, 0.685), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第八章《长夜》TOI-700 d 风带发电站控制甲板战斗底图（结霜铆接钢板与冰面校准）
+	"bg_toi700_tower_2d": { "tl": Vector2(0.10, 0.45), "tr": Vector2(0.90, 0.45), "bl": Vector2(0.03, 0.685), "br": Vector2(0.97, 0.685), "v": [0.0, 0.30, 0.63, 1.0] },
 }
 const BG_GRID_DEFAULT: Dictionary = { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] }
 
@@ -91,6 +93,9 @@ const UNIT_HEIGHT_SCALE: Dictionary = {
 	"lhs_ore_hauler": 0.90,
 	"lhs_mine_guard": 0.95,
 	"boss_l1": 1.28,
+	"toi700_night_guard": 0.90,
+	"toi700_reclaimer": 0.95,
+	"boss_n1": 1.28,
 }
 
 var _state: BattleState = null
@@ -441,11 +446,11 @@ func _weather_shader_idx(wid: String) -> int:
 			return 1
 		"rich_oxygen":
 			return 2
-		"gale", "tempest":
+		"gale", "tempest", "wind_band", "hyper_wind_band":
 			return 3
 		"heavy_gravity", "event_horizon", "eternal_night", "hyper_night", "high_gravity", "hyper_high_gravity":
 			return 4
-		"cold_snap", "absolute_zero":
+		"cold_snap", "absolute_zero", "eternal_frost", "hyper_eternal_frost":
 			return 5
 		"aurora", "prism_aurora":
 			return 6
@@ -480,7 +485,7 @@ func _zone_lighting(zone: int, wid: String) -> Dictionary:
 			bounce = Color(1.25, 0.42, 0.12)
 			ray = Color(1.25, 0.58, 0.22)
 			wind = 0.65
-		"gale", "tempest":
+		"gale", "tempest", "wind_band", "hyper_wind_band":
 			rim = Color(0.56, 0.88, 1.0)
 			bounce = Color(0.28, 0.58, 0.82)
 			ray = Color(0.62, 0.90, 1.0)
@@ -490,7 +495,7 @@ func _zone_lighting(zone: int, wid: String) -> Dictionary:
 			bounce = Color(0.42, 0.22, 0.76)
 			ray = Color(0.74, 0.48, 1.0)
 			wind = 0.20
-		"cold_snap", "absolute_zero":
+		"cold_snap", "absolute_zero", "eternal_frost", "hyper_eternal_frost":
 			rim = Color(0.66, 0.88, 1.0)
 			bounce = Color(0.32, 0.62, 0.95)
 			ray = Color(0.70, 0.90, 1.0)
@@ -1244,7 +1249,7 @@ func _step_particles(arr: Array[Dictionary], delta: float, wid: String) -> void:
 		var ny: float = float(p["y"])
 		var nx: float = float(p["x"])
 		var spd: float = float(p["spd"])
-		if wid == "gale" or wid == "tempest":
+		if wid == "gale" or wid == "tempest" or wid == "wind_band" or wid == "hyper_wind_band":
 			nx += spd * 4.2 * delta
 			ny += sin(_anim_t * 2.5 + float(p["ph"])) * 0.04 * delta
 			if nx > 1.05:
@@ -1264,7 +1269,7 @@ func _step_particles(arr: Array[Dictionary], delta: float, wid: String) -> void:
 			nx += sin(_anim_t * 0.6 + float(p["ph"])) * 0.006 * delta
 			if ny > 1.04:
 				ny -= 1.08
-		elif wid == "cold_snap" or wid == "absolute_zero":
+		elif wid == "cold_snap" or wid == "absolute_zero" or wid == "eternal_frost" or wid == "hyper_eternal_frost":
 			ny += spd * 0.72 * delta
 			nx += sin(_anim_t * 1.6 + float(p["ph"])) * 0.045 * delta
 			if ny > 1.04:
@@ -1345,12 +1350,12 @@ func _draw_weather_particles(canvas: Control, arr: Array[Dictionary], is_front: 
 				var tail: Vector2 = Vector2(sin(_anim_t * 3.0 + ph) * 6.0, sz * 3.4)
 				canvas.draw_line(Vector2(px, py), Vector2(px, py) + tail, c_em, maxf(1.2, sz * 0.65), true)
 				canvas.draw_circle(Vector2(px, py), sz * 0.52, Color(2.0, 1.6, 0.85, a_scale))
-			"gale", "tempest":
+			"gale", "tempest", "wind_band", "hyper_wind_band":
 				if k == 0:
 					var streak: float = 54.0 + sz * 14.0
 					canvas.draw_line(Vector2(px - streak, py), Vector2(px, py - 4.0), Color(0.75, 1.25, 1.65, a_scale * 0.52), 1.6 if is_front else 1.2, true)
 				else:
-					canvas.draw_line(Vector2(px - 26.0, py), Vector2(px, py - 2.0), Color(1.45, 1.15, 0.65, a_scale * 0.75), 1.8, true)
+					canvas.draw_line(Vector2(px - 26.0, py), Vector2(px, py - 2.0), Color(0.55, 1.38, 1.18, a_scale * 0.75) if wid.begins_with("wind_band") or wid.begins_with("hyper_wind") else Color(1.45, 1.15, 0.65, a_scale * 0.75), 1.8, true)
 			"heavy_gravity", "event_horizon":
 				if k == 0 and is_front:
 					# Levitating dark metallic debris shard shuddering in mid-air
@@ -1371,7 +1376,7 @@ func _draw_weather_particles(canvas: Control, arr: Array[Dictionary], is_front: 
 			"rich_oxygen":
 				canvas.draw_circle(Vector2(px, py), sz * 1.2, Color(0.32, 0.92, 1.25, a_scale * 0.28))
 				canvas.draw_arc(Vector2(px, py), sz * 1.2, 0.0, TAU, 10, Color(0.62, 1.35, 1.65, a_scale * 0.68), 1.2, true)
-			"cold_snap", "absolute_zero":
+			"cold_snap", "absolute_zero", "eternal_frost", "hyper_eternal_frost":
 				var c_ice: Color = Color(0.85, 1.18, 1.45, a_scale * 0.85)
 				canvas.draw_circle(Vector2(px, py), sz * 0.75, c_ice)
 				if is_front and k == 0:

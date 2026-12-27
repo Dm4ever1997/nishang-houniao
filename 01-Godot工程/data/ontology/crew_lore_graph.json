@@ -10,6 +10,7 @@
     "ch05_teegarden_b": "新历 400 年夏",
     "ch06_trappist_1e": "新历 400 年冬",
     "ch07_lhs_1140_b": "新历 401 年春",
+    "ch08_toi_700_d": "新历 401 年冬",
     "ch14_homecoming": "新历 404 年春"
   },
   "world_survival_invariants": {
@@ -45,6 +46,12 @@
       "rock_density_g_cm3": 5.9,
       "s4_score_pct": 6,
       "v312_seg6_storage": "417_core_encrypted_shard_unlocked_by_l1_bus"
+    },
+    "toi_700_d": {
+      "gravity_g": 1.15,
+      "s4_score_pct": 20,
+      "photosynthesis_nightside": false,
+      "first_legal_13th_planet_reveal": true
     },
     "no_natural_satellites_rule": {
       "enforced": true,
@@ -414,7 +421,7 @@
     },
     {
       "id": "fs_312_tapes_1_to_4",
-      "title_zh": "312 旧录音链路（第 1–4 段 → CH12 完整真相）",
+      "title_zh": "312 旧录音链路（第 1–7 段 → CH12 完整真相）",
       "planted_chapter": 2,
       "payoff_chapter": 12,
       "status": "in_progress",
@@ -447,10 +454,14 @@
         {
           "kind": "dialogue",
           "id": "d_l7_312_seg6"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_n8_312_seg7"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "金星「换十二个名字」→ 比邻星「更安静的牧场」→ 天仓五「名单不是地图，是交货单」→ 蒂加登「同一张单子上的下一行」→ TRAPPIST-1e「名单是写给收走你的人看的」→ LHS 1140 b「我把核心放进我儿子身上」（417 右臂只读扇区经 L-1 总线本地解封）。"
+      "summary_zh": "金星「换十二个名字」→ 比邻星「更安静的牧场」→ 天仓五「名单不是地图，是交货单」→ 蒂加登「同一张单子上的下一行」→ TRAPPIST-1e「名单是写给收走你的人看的」→ LHS 1140 b「我把核心放进我儿子身上」→ TOI-700 d「档案里原来有十三颗。第十三颗被删掉了，不是因为它不好。是因为它太好。」"
     },
     {
       "id": "fs_seventh_carrier_medical",
@@ -623,6 +634,10 @@
         {
           "kind": "dialogue",
           "id": "d_l7_seven"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_n8_418"
         }
       ],
       "payoff_refs": [],
@@ -665,6 +680,10 @@
         {
           "kind": "dialogue",
           "id": "d_l7_ines"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_n8_ice_cliff"
         }
       ],
       "payoff_refs": [],
@@ -739,10 +758,44 @@
         {
           "kind": "dialogue",
           "id": "d_l7_s4_leave"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_n8_s4_leave"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "金星「从这里开始我来做决定」→ 比邻星带走林砚与记录 → 天仓五记下每一站账 → 蒂加登决心查清开单的人 → TRAPPIST-1e 看清名单写给收人者并握紧共振电容 → LHS 1140 b 听完六次失败只说「他没问过我」，从此自己定义为何而活。"
+      "summary_zh": "金星「从这里开始我来做决定」→ 比邻星带走林砚与记录 → 天仓五记下每一站账 → 蒂加登决心查清开单的人 → TRAPPIST-1e 看清名单写给收人者并握紧共振电容 → LHS 1140 b 自己定义为何而活 → TOI-700 d 确立寻找被删第十三颗的终极目标。"
+    },
+    {
+      "id": "fs_deleted_13th_planet",
+      "title_zh": "被抹零的第 13 号星表槽位（CH08 首次合法揭示 → CH13 坐标与真相）",
+      "planted_chapter": 8,
+      "payoff_chapter": 13,
+      "status": "in_progress",
+      "character_ids": [
+        "v312",
+        "417",
+        "418",
+        "seven",
+        "linyan"
+      ],
+      "planted_refs": [
+        {
+          "kind": "dialogue",
+          "id": "d_n8_slot13_log"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_n8_312_seg7"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_n8_linyan"
+        }
+      ],
+      "payoff_refs": [],
+      "summary_zh": "7 在 TOI-700 d 风塔信标与冷存导航台发现 13 槽位原始星表（第 13 格被人为填零抹除，校验签名 312），312 第 7 段首次合法揭示「第十三颗被删掉了，是因为它太好」，林砚以地质统计学坐实 12 星名单是筛掉答案后的残表；坐标与真名仍严格封锁至终章。"
     }
   ]
 }

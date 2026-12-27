@@ -514,6 +514,71 @@
         "res://assets/art/cards/deep_well.jpg",
         "res://assets/art/cards/heavy_press.jpg"
       ]
+    },
+    {
+      "chapter_id": "ch08",
+      "chapter_num": 8,
+      "planet_id": "toi_700_d",
+      "title_zh": "第八章 · TOI-700 d《长夜》",
+      "calendar_date": "新历 401 年冬",
+      "element_unlock_flag": "",
+      "element_unlocked": "",
+      "ep_max": 6,
+      "ep_reward_module": "",
+      "areas": [
+        "toi700_night",
+        "toi700_tower"
+      ],
+      "puzzle_id": "toi700_wind_blades",
+      "extra_puzzles": [],
+      "boss_battle_id": "N8-BOSS",
+      "boss_encounter_id": "n8_boss_n1",
+      "boss_enemy_id": "boss_n1",
+      "comic_id": "toi700_arrival",
+      "ending_comic_id": "",
+      "bgm_id": "toi700_ambient",
+      "s4_decision_dialogue": "d_n8_s4_decide",
+      "s4_spawn": {
+        "area_id": "toi700_tower",
+        "spawn_id": "s4_decision",
+        "pos": [
+          1335.0,
+          645.0
+        ]
+      },
+      "next_planet_unlock": {
+        "planet_id": "k2_18b",
+        "flag": "ch8_toi700_complete"
+      },
+      "qa_presets": [
+        "toi700_comic",
+        "toi700_night",
+        "toi700_tower",
+        "toi700_puzzle",
+        "toi700_battle_guard",
+        "toi700_boss_n1",
+        "toi700_s4"
+      ],
+      "voice_prefix": "d_n8_",
+      "required_art_paths": [
+        "res://assets/prologue/star/toi_700_d.png",
+        "res://assets/prologue/star/k2_18b.png",
+        "res://assets/prologue/map/toi700_night/background.png",
+        "res://assets/prologue/map/toi700_tower/background.png",
+        "res://assets/art/backgrounds/bg_toi700_tower_2d.png",
+        "res://assets/art/units/toi700_night_guard.png",
+        "res://assets/art/units/toi700_reclaimer.png",
+        "res://assets/art/units/boss_n1.png",
+        "res://assets/prologue/comic/toi700_arrival/panel_01.png",
+        "res://assets/prologue/comic/toi700_arrival/panel_02.png",
+        "res://assets/prologue/comic/toi700_arrival/panel_03.png",
+        "res://assets/prologue/comic/toi700_arrival/panel_04.png",
+        "res://assets/prologue/comic/toi700_arrival/panel_05.png",
+        "res://assets/prologue/comic/toi700_arrival/panel_06.png",
+        "res://assets/art/cards/aurora_dash.jpg",
+        "res://assets/art/cards/gale_combo.jpg",
+        "res://assets/art/cards/wind_shear.jpg"
+      ]
     }
   ]
 }

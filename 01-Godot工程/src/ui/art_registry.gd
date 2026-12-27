@@ -45,6 +45,10 @@ const CARD_ART_ALIASES: Dictionary = {
 	"ballast_drop": "crushing_drop",
 	"deep_well": "micro_well",
 	"heavy_press": "gravity_lash",
+	# Stage 3 merge removes these temporary CH08 aliases once real card art lands (ResourceLoader checks real card jpg first!)
+	"aurora_dash": "phase_blink",
+	"gale_combo": "momentum_rush",
+	"wind_shear": "debris_sling",
 }
 
 const UNIT_ART_FALLBACKS: Dictionary = {
@@ -56,6 +60,10 @@ const UNIT_ART_FALLBACKS: Dictionary = {
 	"lhs_ore_hauler": "steam_walker",
 	"lhs_mine_guard": "riot_unit",
 	"boss_l1": "boss_c1",
+	# Stage 3 merge removes these temporary CH08 fallbacks once real unit pngs land (ResourceLoader checks real unit png first!)
+	"toi700_night_guard": "raider_unit",
+	"toi700_reclaimer": "tauceti_reclaimer",
+	"boss_n1": "boss_phase_hunter",
 }
 
 ## 元素徽章图标（res://assets/icons/elem_<id>.png）。7 系图标已全部就位。

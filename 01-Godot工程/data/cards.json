@@ -33,7 +33,8 @@
     "dismantle_summon",
     "next_element_dmg_pct",
     "em_surge",
-    "deep_well"
+    "deep_well",
+    "free_shift"
   ],
   "cards": [
     {
@@ -3682,6 +3683,107 @@
         "displacement",
         "weaken",
         "shield_break"
+      ]
+    },
+    {
+      "id": "aurora_dash",
+      "name": "极光冲刺",
+      "category": "special",
+      "scope": "element",
+      "element": "kinetic",
+      "cost": 1,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "move_to_tile",
+          "max_steps": 2
+        },
+        {
+          "op": "draw",
+          "value": 1
+        },
+        {
+          "op": "free_shift"
+        }
+      ],
+      "desc": "动能：位移至 2 格内空格，抽 1 张；本回合下次切态 0 熵。",
+      "tags": [
+        "kinetic",
+        "displacement",
+        "draw",
+        "phase_shift"
+      ]
+    },
+    {
+      "id": "gale_combo",
+      "name": "风带连击",
+      "category": "attack",
+      "scope": "element",
+      "element": "kinetic",
+      "cost": 1,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 250,
+          "hits": 2,
+          "extra_hits_per_self_move": 1,
+          "max_extra_hits": 3,
+          "target": "enemy"
+        }
+      ],
+      "desc": "动能：250×2 伤；本回合每自身位移 1 次额外 +1 段（最多 +3 段）。",
+      "tags": [
+        "kinetic",
+        "displacement",
+        "collision"
+      ]
+    },
+    {
+      "id": "wind_shear",
+      "name": "风切",
+      "category": "attack",
+      "scope": "element",
+      "element": "kinetic",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 550,
+          "target": "enemy"
+        },
+        {
+          "op": "push",
+          "value": 2,
+          "target": "enemy"
+        },
+        {
+          "op": "apply_status",
+          "status": "vulnerable",
+          "value": 20,
+          "turns": 2,
+          "target": "enemy"
+        }
+      ],
+      "desc": "动能：550 伤，推远 2 格并施加易伤 2 回合（受伤 +20%）。",
+      "tags": [
+        "kinetic",
+        "displacement",
+        "collision",
+        "vulnerable"
       ]
     }
   ]

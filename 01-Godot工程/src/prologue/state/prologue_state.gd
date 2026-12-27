@@ -1186,6 +1186,64 @@ func claim_ch7_core_bus_reward() -> Dictionary:
 	return res
 
 
+## 第八章 TOI-700 d《长夜》三段涡轮叶片攻角解算（迎风导流翼 W1 / 涡轮增压翼 W2 / 尾流稳压翼 W3，各 1–4 档）
+## 入流风压 P = 2W1 + W2 - W3（目标 5）；涡轮转速 R = W1 + 2W2 + W3（目标 13）；冰载抖振 V = W1 - W2 + 2W3（目标 4）。
+## 系数矩阵行列式 det = 12 ≠ 0，64 种组合中仅唯一一组同时满足三项。
+const TOI_P_TARGET: int = 5
+const TOI_R_TARGET: int = 13
+const TOI_V_TARGET: int = 4
+
+
+static func compute_toi700_blade_metrics(w1: int, w2: int, w3: int) -> Dictionary:
+	var c1: int = clampi(w1, 1, 4)
+	var c2: int = clampi(w2, 1, 4)
+	var c3: int = clampi(w3, 1, 4)
+	var p_val: int = 2 * c1 + c2 - c3
+	var r_val: int = c1 + 2 * c2 + c3
+	var v_val: int = c1 - c2 + 2 * c3
+	return {
+		"pressure": p_val,
+		"rpm": r_val,
+		"vibration": v_val,
+		"aligned": (p_val == TOI_P_TARGET and r_val == TOI_R_TARGET and v_val == TOI_V_TARGET),
+	}
+
+
+func solve_toi700_wind_blades(blades: Dictionary) -> Dictionary:
+	ensure_data_loaded()
+	var c1: int = clampi(int(roundf(float(blades.get("W1", 4)))), 1, 4)
+	var c2: int = clampi(int(roundf(float(blades.get("W2", 1)))), 1, 4)
+	var c3: int = clampi(int(roundf(float(blades.get("W3", 1)))), 1, 4)
+	var m: Dictionary = compute_toi700_blade_metrics(c1, c2, c3)
+	if not bool(m.get("aligned", false)):
+		return {
+			"ok": false,
+			"solved": false,
+			"reason": "blade_flutter",
+			"metrics": m,
+		}
+	var already: bool = bool(puzzles_solved.get("toi700_wind_blades", false))
+	puzzles_solved["toi700_wind_blades"] = true
+	set_flag("ch8_blades_solved", true)
+	return {
+		"ok": true,
+		"solved": true,
+		"already_solved": already,
+		"metrics": m,
+	}
+
+
+## 风塔冷存导航主柜：重启供电后核查 13 槽位残表（发放 40 光铸点，幂等）
+func claim_ch8_nav_cabinet_reward() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch8_nav_cabinet_reward_key", "CH8_NAV_CABINET"))
+	var res: Dictionary = claim_reward_once(key, { "shards": 40 })
+	set_flag("ch8_s2_nav_cabinet", true)
+	return res
+
+
 func is_battle_won(battle_id: String) -> bool:
 	return bool(battles_won.get(battle_id, false))
 

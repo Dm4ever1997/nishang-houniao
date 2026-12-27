@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-27T20:21:45+08:00",
+  "generated_at": "2026-12-27T20:51:04+08:00",
   "engine": "breeze-blue + edge-tts presets (hybrid)",
-  "generated": 46,
+  "generated": 42,
   "skipped": 0,
   "failed": 0,
-  "elapsed_seconds": 84.2
+  "elapsed_seconds": 75.1
 }

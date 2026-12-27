@@ -508,6 +508,69 @@
         "displacement",
         "tile_gravity"
       ]
+    },
+    {
+      "id": "eternal_frost",
+      "name": "长夜冰原",
+      "overclock_id": "hyper_eternal_frost",
+      "element_mult_pct": {
+        "kinetic": 100,
+        "thermal": 50,
+        "gravity": 100,
+        "electromagnetic": 100,
+        "pressure": 100,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "bonus_draw": 1,
+      "ep_delta": 0,
+      "overload_per_play": 0,
+      "end_turn_hazard_dmg": 0,
+      "end_turn_overload": 0,
+      "shield_gain_pct": 100,
+      "displacement_mult": 1,
+      "shift_ep_cost_override": 0,
+      "phase_bonus_mult": 1,
+      "fire_bonus_turns": 0,
+      "collision_splash_pct": 0,
+      "desc": "TOI-700 d 长夜冰原：0 熵切态、每回合多抽 1 张；热能 ×50%。",
+      "tags": [
+        "phase_shift",
+        "draw",
+        "ep_economy"
+      ]
+    },
+    {
+      "id": "wind_band",
+      "name": "极夜风带",
+      "overclock_id": "hyper_wind_band",
+      "element_mult_pct": {
+        "kinetic": 180,
+        "thermal": 100,
+        "gravity": 100,
+        "electromagnetic": 100,
+        "pressure": 100,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "bonus_draw": 0,
+      "ep_delta": 0,
+      "overload_per_play": 0,
+      "end_turn_hazard_dmg": 0,
+      "end_turn_overload": 0,
+      "shield_gain_pct": 100,
+      "displacement_mult": 1,
+      "shift_ep_cost_override": -1,
+      "phase_bonus_mult": 1,
+      "fire_bonus_turns": 0,
+      "collision_splash_pct": 30,
+      "wind_push_per_turn": 1,
+      "desc": "TOI-700 d 极夜风带：动能 ×180%、碰撞溅射 30%；回合末顺风推 1 名未锚定敌人 1 格（玩家无盾亦漂移）。",
+      "tags": [
+        "kinetic",
+        "displacement",
+        "collision"
+      ]
     }
   ],
   "overclocks": [
@@ -887,6 +950,56 @@
         "tile_gravity",
         "overload_build"
       ]
+    },
+    {
+      "id": "hyper_eternal_frost",
+      "base_id": "eternal_frost",
+      "name": "超频·永夜冰镜",
+      "duration_turns": 2,
+      "element_mult_pct": {
+        "kinetic": 125,
+        "thermal": 75,
+        "gravity": 125,
+        "electromagnetic": 125,
+        "pressure": 125,
+        "radiation": 125,
+        "biochemical": 125
+      },
+      "shift_ep_cost_override": 0,
+      "phase_bonus_mult": 2,
+      "bonus_draw": 2,
+      "desc": "全系 ×125%（热能 ×75%）；0 熵切态、相变红利翻倍、每回合多抽 2 张。",
+      "tags": [
+        "universal",
+        "phase_shift",
+        "draw",
+        "ep_economy"
+      ]
+    },
+    {
+      "id": "hyper_wind_band",
+      "base_id": "wind_band",
+      "name": "超频·极夜狂岚",
+      "duration_turns": 2,
+      "element_mult_pct": {
+        "kinetic": 280,
+        "thermal": 100,
+        "gravity": 100,
+        "electromagnetic": 100,
+        "pressure": 100,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "collision_splash_pct": 75,
+      "wind_push_per_turn": 1,
+      "wind_push_all_enemies": true,
+      "desc": "动能 ×280%、碰撞溅射 75%；回合末顺风推全体未锚定敌人 1 格。",
+      "tags": [
+        "kinetic",
+        "displacement",
+        "collision",
+        "aoe"
+      ]
     }
   ],
   "zone_pools": {
@@ -994,6 +1107,18 @@
       "high_gravity": 7,
       "cold_snap": 3,
       "aurora": 2
+    },
+    "toi700_pool": {
+      "wind_band": 5,
+      "eternal_frost": 3,
+      "gale": 2,
+      "aurora": 2,
+      "cold_snap": 1
+    },
+    "toi700_boss_pool": {
+      "wind_band": 5,
+      "aurora": 4,
+      "eternal_frost": 3
     }
   }
 }

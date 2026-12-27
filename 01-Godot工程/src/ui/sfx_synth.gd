@@ -341,6 +341,9 @@ func _generate_all_streams() -> void:
 	_store_stream("heavy_thud", _make_heavy_thud(0.42, 0.56))
 	_store_stream("chain_clank", _make_chain_clank(0.30, 0.44))
 	_store_stream("core_unlock", _make_core_unlock(0.62, 0.48))
+	_store_stream("wind_gust", _make_wind_gust(0.44, 0.48))
+	_store_stream("blade_pitch", _make_blade_pitch(0.24, 0.44))
+	_store_stream("aurora_shimmer", _make_aurora_shimmer(0.56, 0.46))
 
 	_store_stream("heavy_hit", _make_heavy_punch(0.24, 0.72, 170.0, 36.0))
 	_store_stream("hit_weak_crit", _make_weak_crit(0.36, 0.74))
@@ -1084,6 +1087,53 @@ func _make_core_unlock(dur: float, amp: float) -> AudioStreamWAV:
 		var tone: float = sin(TAU * f1 * sec) * 0.36 + sin(TAU * f1 * 1.5 * sec) * 0.18 + sin(TAU * 32.0 * sec) * 0.10
 		bl[i] = tone * env * amp
 		br[i] = tone * env * amp * (0.92 + 0.08 * sin(t * TAU * 3.0))
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_wind_gust(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	var lp: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		lp = lp * 0.86 + _next_noise() * 0.14
+		var env: float = sin(PI * clampf(t, 0.0, 1.0)) * exp(-1.6 * t)
+		var whistle: float = sin(TAU * lerpf(260.0, 520.0, t) * sec) * 0.18
+		var v: float = (lp * 1.9 + whistle) * env * amp
+		bl[i] = v * (1.1 - 0.3 * t)
+		br[i] = v * (0.8 + 0.3 * t)
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_blade_pitch(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 24.0) * exp(-12.0 * t)
+		var clack: float = sin(TAU * 620.0 * sec) * 0.35 + sin(TAU * 1240.0 * sec) * 0.18 + _next_noise() * exp(-48.0 * t) * 0.28
+		var v: float = clack * env * amp
+		bl[i] = v * 1.02
+		br[i] = v * 0.96
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_aurora_shimmer(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 12.0) * exp(-3.2 * t)
+		var f1: float = lerpf(587.33, 880.0, minf(1.0, t * 1.8))
+		var tone: float = sin(TAU * f1 * sec) * 0.34 + sin(TAU * f1 * 1.5 * sec) * 0.18 + sin(TAU * f1 * 2.0 * sec) * 0.10
+		bl[i] = tone * env * amp
+		br[i] = tone * env * amp * (0.90 + 0.10 * sin(t * TAU * 4.0))
 	return _pack_wav_stereo(bl, br)
 
 

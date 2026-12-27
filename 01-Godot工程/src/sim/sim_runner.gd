@@ -47,6 +47,10 @@ func _initialize() -> void:
 		_run_ch07_sims(gd, bot)
 		quit(0)
 		return
+	if _has_flag("--ch08"):
+		_run_ch08_sims(gd, bot)
+		quit(0)
+		return
 
 	var cells: Array[Dictionary] = []
 	for core_id: String in CORES:
@@ -463,6 +467,75 @@ func _run_ch07_sims(gd: GameData, bot: StrategyBot) -> void:
 			str(cfg["label"]), trials, float(wins) * 100.0 / float(trials), hp_sum / float(trials), turns_sum / float(trials), errs
 		])
 	print("CH07 sim total_errs=%d" % total_errs)
+
+
+func _run_ch08_sims(gd: GameData, bot: StrategyBot) -> void:
+	var trials: int = maxi(1, _parse_int_arg("--trials=", 20))
+	var base_4elem: Array = [
+		{ "card_id": "pulse", "mutations": [] }, { "card_id": "pulse", "mutations": [] },
+		{ "card_id": "hard_shell", "mutations": [] }, { "card_id": "hard_shell", "mutations": [] },
+		{ "card_id": "rocket_punch", "mutations": [] }, { "card_id": "rocket_punch", "mutations": [] },
+		{ "card_id": "momentum_rush", "mutations": [] }, { "card_id": "debris_sling", "mutations": [] },
+		{ "card_id": "magnet_shield", "mutations": [] }, { "card_id": "coolant_shield", "mutations": [] },
+		{ "card_id": "phase_blink", "mutations": [] }, { "card_id": "static_needle", "mutations": [] },
+	]
+	var kinetic_ch08: Array = [
+		{ "card_id": "aurora_dash", "mutations": [] }, { "card_id": "aurora_dash", "mutations": [] },
+		{ "card_id": "gale_combo", "mutations": [] }, { "card_id": "gale_combo", "mutations": [] },
+		{ "card_id": "wind_shear", "mutations": [] }, { "card_id": "wind_shear", "mutations": [] },
+		{ "card_id": "debris_sling", "mutations": [] }, { "card_id": "impact_plate", "mutations": [] },
+		{ "card_id": "momentum_rush", "mutations": [] }, { "card_id": "hard_shell", "mutations": [] },
+		{ "card_id": "magnet_shield", "mutations": [] }, { "card_id": "coolant_shield", "mutations": [] },
+	]
+	var mods_ep6: Array[String] = ["phase_battery", "resonance_capacitor"]
+	var configs: Array[Dictionary] = [
+		{ "label": "N8-01 NightGuards (base)", "enc": "n8_night_guards", "pool": "toi700_pool", "sw": "wind_band", "deck": base_4elem, "mods": mods_ep6 },
+		{ "label": "N8-O1 Reclaimer (base)", "enc": "n8_reclaimer", "pool": "toi700_pool", "sw": "eternal_frost", "deck": base_4elem, "mods": mods_ep6 },
+		{ "label": "N8-BOSS N-1 (base4)", "enc": "n8_boss_n1", "pool": "toi700_boss_pool", "sw": "wind_band", "deck": base_4elem, "mods": mods_ep6 },
+		{ "label": "N8-BOSS N-1 (ch08)", "enc": "n8_boss_n1", "pool": "toi700_boss_pool", "sw": "wind_band", "deck": kinetic_ch08, "mods": mods_ep6 },
+	]
+	print("=== CH08 TOI-700 d 双牌组无头平衡模拟 (EP=6, 极夜风带, trials=%d per bucket) ===" % trials)
+	var total_errs: int = 0
+	for cfg: Dictionary in configs:
+		var wins: int = 0
+		var hp_sum: float = 0.0
+		var turns_sum: float = 0.0
+		var errs: int = 0
+		var mod_arr: Array[String] = []
+		for m_raw: Variant in (cfg["mods"] as Array):
+			mod_arr.append(str(m_raw))
+		for i: int in range(trials):
+			var opts: Dictionary = {
+				"weather_pool_override": str(cfg["pool"]),
+				"start_weather": str(cfg["sw"]),
+				"unlocked_elements": ["pressure", "radiation"],
+			}
+			var eng: BattleEngine = BattleEngine.create_battle(
+				gd,
+				str(cfg["enc"]),
+				"furnace",
+				40080 + i * 31,
+				cfg["deck"] as Array,
+				mod_arr,
+				opts
+			)
+			if eng == null:
+				errs += 1
+				continue
+			if eng.state.ep_max != 6:
+				errs += 1
+			bot.play_battle(eng)
+			if not eng.state.check_zone_invariant().is_empty():
+				errs += 1
+			if eng.state.result == "victory":
+				wins += 1
+			hp_sum += float(eng.state.player_hp) / maxf(1.0, float(eng.state.player_max_hp)) * 100.0
+			turns_sum += float(eng.state.turn)
+		total_errs += errs
+		print("%-24s | N=%2d | Win=%5.1f%% | AvgHP=%5.1f%% | AvgT=%4.1f | Errs=%d" % [
+			str(cfg["label"]), trials, float(wins) * 100.0 / float(trials), hp_sum / float(trials), turns_sum / float(trials), errs
+		])
+	print("CH08 sim total_errs=%d" % total_errs)
 
 
 func _run_prologue_battles(gd: GameData, bot: StrategyBot) -> void:

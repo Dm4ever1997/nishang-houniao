@@ -5279,6 +5279,398 @@
           "bank_fallback": false
         }
       ]
+    },
+    {
+      "id": "d_n8_start",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "新历四百零一年冬，第八站 TOI-700 d。这里没有白天，还好有风——K-7 顺着旧风塔信标贴着冰脊落稳了。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_start_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "M2V 红矮星比前几站安静得多，重力接近地球；可潮汐锁定让永昼面寒风常年倒灌永夜冰海，切变极强。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_start_1.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "先稳住停泊锚索，查清风标和旧信标，再摸进风带发电站。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_start_2.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_landing",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "这冰面看着像平地，底下全是挤压冰脊。我把防风轴承全紧了一遍，风带吹起来能把人横着推出一格。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_landing_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "战场上遇上极夜风带，顺风会把没锚定的目标推着走，没护盾时自己也会顺风漂移。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_landing_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_windvane",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "极夜气象风标记下了三段涡轮的耦合规律：迎风导流翼主导风压，涡轮增压翼最推转速，而尾流稳压翼会泄掉入流风压却急剧放大冰载抖振。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_windvane_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "风压、转速和抖振三头扯着走，进控制室后再照实测表盘把三段叶片配平。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_windvane_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_ice_cliff",
+      "nodes": [
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "别看这儿有水冰又有风，综合宜居度能给到百分之二十——可抬眼全是盐冰，连一寸晒得着太阳的土都没有。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_ice_cliff_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "种不出一垄青菜，拿什么养活夜城几十万人？再高分，也只是座发得出电的冰窖。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_ice_cliff_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_slot13_log",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "等等，我从风塔信标里扒出了底层星表头。名义上只列了十二站，可校验槽位明明编到了第十三格——第十三号位被人手动填零抹掉了。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_slot13_log_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "签校验名的是三一二……完整的冷存导航台就在风塔控制室里，我们必须进去重启它。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_slot13_log_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_toma",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "冰脊背风处蹲着一台夜城风带回收机，带抗风尾舵和钩锁。它身上那套风带连击模组，配你的极光位移正好顺手。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_toma_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "明白。先清掉挡在防风闸门前的夜航守卫，再去拆那台回收机。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_toma_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_guards_pre",
+      "nodes": [
+        {
+          "speaker": "夜航守卫 N-1",
+          "portrait_id": "narr",
+          "text": "风塔防线检测到未登记热源。夜航守卫双机起飞，执行极夜风带驱离。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_guards_pre_0.mp3",
+          "trigger_battle": "N8-01",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_after_guards",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "拆下它们的极光冲刺模组了——位移顺手抽牌，还能免掉下一次切态耗熵。防风闸门开了，进控制室。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_after_guards_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_reclaimer_pre",
+      "nodes": [
+        {
+          "speaker": "风带回收机（通讯）",
+          "portrait_id": "narr",
+          "text": "第八站回收频段在线。双钩锁校准完成，执行未授权活体资产拦截。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_reclaimer_pre_0.mp3",
+          "trigger_battle": "N8-O1",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_toma_reclaimer",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "回收机拆干净了，风带连击模组归你。本回合位移得越勤，连击段数叠得越狠。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_toma_reclaimer_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_tower_start",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "控制室里主母线断电了，冷存导航柜黑着屏。先读涡轮维护志，把三组结霜叶片调进稳态。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_tower_start_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_blade_log",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "维护志写得明白：增压翼攻角须高于迎风翼和尾流翼才能压住抖振，同时迎风翼和尾流翼不能一起抬太高，否则冰载抖振立刻超限锁死。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_blade_log_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "再加上外头风标测出的压速耦合，风压、转速、抖振三表同绿只有唯一攻角组合。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_blade_log_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_puzzle_intro",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "三组涡轮叶片彼此牵连。合闸前盯紧入流风压、涡轮转速和冰载抖振三项读数，全进绿区就能恢复风电。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_puzzle_intro_0.mp3",
+          "trigger_puzzle": "toi700_wind_blades",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_puzzle_done",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "涡轮转起来了！听这声轴承咬稳的响动，控制室冷存导航柜重新通电了。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_puzzle_done_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "导航柜底层表跳出来了，三一二留在第八站的第七段录音就在里面。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_puzzle_done_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_nav_cabinet",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "看屏幕——十二颗候选星的航线记录排得整整齐齐，下面还压着一条被硬刮掉的第十三号槽位，校验签章确确实实是三一二。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_nav_cabinet_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "槽位里没有坐标，只剩最后一段旧录音。放出来听吧。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_nav_cabinet_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_312_seg7",
+      "nodes": [
+        {
+          "speaker": "312（旧录音）",
+          "portrait_id": "312",
+          "text": "档案里原来有十三颗。第十三颗被删掉了，不是因为它不好。是因为它太好。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_312_seg7_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "太好，为什么不能去？",
+          "voice": "res://assets/prologue/voice/lines/d_n8_312_seg7_1.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "因为有人不想让所有人都去。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_312_seg7_2.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_linyan",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "我把前八站的数据全排了一遍：低气压、高重力、强辐射、永夜盐冰，每一颗都精准踩中一条定居死穴。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_linyan_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "从地质统计学看，十二颗全带致命短板绝不是巧合——这份名单，本来就是把真正能住的那颗删掉以后剩下的残表。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_linyan_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_miao",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "长夜航程让全员昼夜节律都在漂移，我已经配好光照节律片和下一站深海减压剂。稳住睡眠，别硬扛。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_miao_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_418",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "我在名字簿最后翻开了一张空白页，只写下四个字：第十三站。不管它被谁藏起来，总有一天我们会找到。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_418_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_boss_pre",
+      "nodes": [
+        {
+          "speaker": "夜航守卫 N-1",
+          "portrait_id": "narr",
+          "text": "冷存导航扇区遭到非法读取。夜航守卫 N-1 帆翼展开，极光加速协议待命。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_boss_pre_0.mp3",
+          "trigger_battle": "N8-BOSS",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_after_boss",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "N-1 停机了，黑匣子里留着一句旧导航注释——「星座不是我们的」。风切模组和第七段星图都已回收。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_after_boss_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_s4_decide",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "TOI-700 d 综合宜居度 20%，前八站最高；可永夜盐冰没有阳光与耕土，养不活夜城。第七段星图指向下一站 K2-18b，{hero}，留下还是启程？",
+          "voice": "res://assets/prologue/voice/lines/d_n8_s4_decide_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "label": "留在风塔冰脊（记录短结局，可继续主线）"
+        },
+        {
+          "id": "leave",
+          "label": "启程 · 前往 K2-18b（完成第八章）"
+        }
+      ]
+    },
+    {
+      "id": "d_n8_s4_stay",
+      "nodes": [
+        {
+          "speaker": "旁白",
+          "portrait_id": "narr",
+          "text": "【短结局记录 · 极光冰窖】K-7 靠着永不停歇的风带发电机在冰脊上度过了整个寒季。灯一直亮着，暖气也没断，可仓库里最后一袋干菜见底那天，没人再提留下两个字。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_n8_s4_leave",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "前八站都给不了家，那我们就去把被删掉的第十三颗找出来。启程，去 K2-18b。",
+          "voice": "res://assets/prologue/voice/lines/d_n8_s4_leave_0.mp3",
+          "bank_fallback": false
+        }
+      ]
     }
   ]
 }

@@ -88,7 +88,10 @@
     "E6-BOSS": 40069,
     "L7-01": 40071,
     "L7-O1": 40072,
-    "L7-BOSS": 40079
+    "L7-BOSS": 40079,
+    "N8-01": 40081,
+    "N8-O1": 40082,
+    "N8-BOSS": 40089
   },
   "required_supplies": {
     "oxygen": 2,
@@ -158,5 +161,6 @@
   "ch5_cooling_room_reward_key": "CH5_COOLING_ROOM",
   "ch6_capacitor_room_reward_key": "CH6_CAPACITOR_ROOM",
   "ch6_resonance_capacitor_reward_key": "CH6_RESONANCE_CAPACITOR",
-  "ch7_core_bus_reward_key": "CH7_CORE_BUS"
+  "ch7_core_bus_reward_key": "CH7_CORE_BUS",
+  "ch8_nav_cabinet_reward_key": "CH8_NAV_CABINET"
 }

@@ -285,6 +285,8 @@ func start_turn() -> void:
 	state.em_surge_dmg_pct = 0
 	state.em_surge_extra_chain = 0
 	state.em_surge_chain_dmg = 250
+	state.self_moves_this_turn = 0
+	state.free_shift_this_turn = false
 	state.high_g_reflex_used = false
 	state.catapult_triggered_this_turn = false
 	state.prism_free_shift_used = false
@@ -496,6 +498,8 @@ func get_shift_ep_cost() -> int:
 	var w_override: int = int(roundf(float(weather.get("shift_ep_cost_override", -1))))
 	if w_override >= 0:
 		return w_override
+	if state.free_shift_this_turn:
+		return 0
 	if state.starter_core_id == "phase_prism" and not state.prism_free_shift_used:
 		return 0
 	return base_cost
@@ -526,7 +530,10 @@ func shift_element(target_element: String, free_override: bool = false, double_b
 		return chk
 	var cost: int = int(chk.get("cost", 0))
 	state.ep -= cost
-	if state.starter_core_id == "phase_prism" and not state.prism_free_shift_used and not free_override:
+	var weather_free: bool = int(roundf(float(state.get_effective_weather_dict().get("shift_ep_cost_override", -1)))) == 0
+	if state.free_shift_this_turn and not free_override and not weather_free:
+		state.free_shift_this_turn = false
+	elif state.starter_core_id == "phase_prism" and not state.prism_free_shift_used and not free_override and not weather_free:
 		state.prism_free_shift_used = true
 
 	state.previous_element = state.current_element
@@ -844,6 +851,13 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		else:
 			targets = _resolve_enemy_targets(dmg_tgt_mode, target_euid)
 		var hits: int = maxi(1, int(roundf(float(op_dict.get("hits", 1)))))
+		# CH08 风带连击：本回合每自身位移 1 次额外 +1 段（上限 max_extra_hits）
+		var per_mv_hits: int = int(roundf(float(op_dict.get("extra_hits_per_self_move", 0))))
+		if per_mv_hits > 0 and state.self_moves_this_turn > 0:
+			var max_ex_hits: int = int(roundf(float(op_dict.get("max_extra_hits", 3))))
+			var bonus_hits: int = mini(max_ex_hits, state.self_moves_this_turn * per_mv_hits)
+			hits += bonus_hits
+			state.logs.append("GALE_COMBO_HITS +%d (moves=%d)" % [bonus_hits, state.self_moves_this_turn])
 		var base_dmg: int = int(roundf(float(op_dict.get("value", 0))))
 		if op_dict.has("if_on_fire_value"):
 			var check_t: int = int(ctx.get("target_tile", -1))
@@ -1173,10 +1187,18 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 			var mv_dir: Vector2i = _resolve_move_self_dir(str(op_dict.get("direction", "")), d)
 			var mv_steps: int = _apply_self_move_penalty(absi(d))
 			var moved: int = GridSystem.displace_unit_dir(state, "player", 0, mv_dir, mv_steps, self, 0, source_card, false, true)
-			if moved > 0 and state.has_module("thruster_boots"):
-				gain_player_shield(300)
 			if moved > 0:
+				state.self_moves_this_turn += 1
+				if state.has_module("thruster_boots"):
+					gain_player_shield(300)
 				_apply_high_g_move_overload()
+		return
+
+	if op_name == "free_shift":
+		# CH08 极光冲刺：本回合下次切换主元素 0 EP
+		state.free_shift_this_turn = true
+		state.logs.append("FREE_SHIFT_ARMED")
+		state.push_visual_event({ "type": "aurora_shimmer", "tile": state.player_tile })
 		return
 
 	if op_name == "deep_well":
@@ -1218,6 +1240,7 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		for ae: Dictionary in alive_pre:
 			old_min_d = mini(old_min_d, GridSystem.enemy_distance_to_tile(state, ae, old_pt))
 		state.player_tile = dest_t
+		state.self_moves_this_turn += 1
 		state.logs.append("MOVE_TO_TILE %d->%d" % [old_pt, dest_t])
 		state.push_visual_event({ "type": "move", "kind": "player", "uid": 0, "from_tile": old_pt, "to_tile": dest_t })
 		if state.has_module("thruster_boots"):
@@ -2083,13 +2106,26 @@ func _execute_enemy_turn() -> void:
 	for e: Dictionary in alive_sorted:
 		if not bool(e.get("alive", false)) or state.player_hp <= 0:
 			continue
+		var edef_m: Dictionary = state.gd.get_enemy(str(e.get("enemy_id", "")))
+		var action_count: int = maxi(1, int(roundf(float(edef_m.get("multi_action", 1)))))
+		if int(e.get("phase", 1)) >= 2:
+			var p2_m: Dictionary = edef_m.get("phase2", {}) as Dictionary
+			if p2_m.has("multi_action"):
+				action_count = maxi(1, int(roundf(float(p2_m.get("multi_action", 1)))))
+		for _act_step: int in range(action_count):
+			if not bool(e.get("alive", false)) or state.player_hp <= 0:
+				break
+			if not _execute_enemy_single_action(e, od_in_pct):
+				break
+
+
+func _execute_enemy_single_action(e: Dictionary, od_in_pct: int) -> bool:
 		var euid: int = int(e.get("uid", -1))
 		var eid: String = str(e.get("enemy_id", ""))
 		var ename: String = str(e.get("name", eid))
-		var edef: Dictionary = state.gd.get_enemy(eid)
 		var actions: Array = state.get_enemy_actions(e)
 		if actions.is_empty():
-			continue
+			return false
 		var from_tile: int = int(e.get("tile", 0))
 		# Stun: skip this enemy's action (and cancel any planned pursuit) without advancing
 		# action_index, so the interrupted action is delayed rather than removed from the cycle.
@@ -2115,7 +2151,7 @@ func _execute_enemy_turn() -> void:
 			var stun_end: Dictionary = { "type": "enemy_action_end", "uid": euid }
 			stun_end.merge(_make_enemy_step_snapshot(e), true)
 			state.push_visual_event(stun_end)
-			continue
+			return false
 		var aidx: int = int(e.get("action_index", 0)) % actions.size()
 		var act: Dictionary = actions[aidx] as Dictionary
 		state.stats_enemy_actions += 1
@@ -2172,7 +2208,7 @@ func _execute_enemy_turn() -> void:
 			}
 			p_end_ev.merge(_make_enemy_step_snapshot(e), true)
 			state.push_visual_event(p_end_ev)
-			continue
+			return false
 
 		e["action_index"] = aidx + 1
 		var act_name: String = str(act.get("name", "行动"))
@@ -2429,6 +2465,7 @@ func _execute_enemy_turn() -> void:
 		}
 		end_ev.merge(_make_enemy_step_snapshot(e), true)
 		state.push_visual_event(end_ev)
+		return true
 
 
 func _settle_end_of_turn() -> void:
@@ -2486,6 +2523,11 @@ func _settle_end_of_turn() -> void:
 	var end_ov: int = int(roundf(float(w.get("end_turn_overload", 0))))
 	if end_ov > 0:
 		add_overload(end_ov)
+
+	# CH08 极夜风带：每回合末顺风推未锚定敌人 1 格（撞墙/撞人触发标准 400 碰撞伤）；玩家未带盾且未锚定时顺风漂移 1 格
+	var wind_push: int = int(roundf(float(w.get("wind_push_per_turn", 0))))
+	if wind_push > 0:
+		_settle_wind_band_gust(wind_push, bool(w.get("wind_push_all_enemies", false)))
 
 	# 回合末压碎护盾（战斗规则 / 星象 / Boss 阶段字段 end_turn_shield_crush_pct，取最大值；默认 0）
 	var crush_pct: int = get_end_turn_shield_crush_pct()
@@ -3162,6 +3204,53 @@ func _spawn_weather_charged_if_due() -> void:
 	var count: int = mini(candidates.size(), state.rng.randi_range(c_min, c_max))
 	for i: int in range(count):
 		GridSystem.place_tile(state, candidates[i], "charged_field", c_turns, self, false)
+
+
+## CH08 极夜风带：回合末顺风（向右）推未锚定敌人 1 格（撞墙/撞人触发标准 400 碰撞伤）；
+## 玩家未带盾且未锚定时顺风漂移 1 格（不撞单位，仅在前方空位顺风滑移并播风带提示）。
+func _settle_wind_band_gust(steps: int, push_all_enemies: bool) -> void:
+	var unrooted: Array[Dictionary] = []
+	for e: Dictionary in state.get_alive_enemies():
+		if not GridSystem.is_enemy_rooted(state, e):
+			unrooted.append(e)
+	var wind_dir: Vector2i = GridSystem.DIR_RIGHT
+	var targets: Array[Dictionary] = []
+	if push_all_enemies:
+		# Push rightmost enemies first so they resolve cleanly into wall/adjacent units
+		unrooted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return state.tile_x(int(a.get("tile", 0))) > state.tile_x(int(b.get("tile", 0)))
+		)
+		targets = unrooted
+	elif not unrooted.is_empty():
+		var pick_idx: int = state.rng.randi_range(0, unrooted.size() - 1)
+		targets.append(unrooted[pick_idx])
+	for te_e: Dictionary in targets:
+		if not bool(te_e.get("alive", false)):
+			continue
+		var uid: int = int(te_e.get("uid", -1))
+		var pre_t: int = int(te_e.get("tile", -1))
+		GridSystem.displace_unit_dir(state, "enemy", uid, wind_dir, steps, self, 0, null, false)
+		state.logs.append("WIND_BAND_PUSH enemy:%d %d->%d" % [uid, pre_t, int(te_e.get("tile", pre_t))])
+	# Unshielded & unanchored player drifts downwind 1 tile if open
+	var p_anchor: Dictionary = state.player_statuses.get("anchor_self", {}) as Dictionary
+	var player_anchored: bool = int(p_anchor.get("turns", 0)) > 0
+	if state.player_shield <= 0 and not player_anchored:
+		var old_pt: int = state.player_tile
+		var cur_pt: int = old_pt
+		for _s: int in range(steps):
+			var nxt: int = GridSystem.step(state, cur_pt, wind_dir)
+			if nxt < 0 or not state.get_entity_at_tile(nxt).is_empty():
+				break
+			cur_pt = nxt
+		if cur_pt != old_pt:
+			state.player_tile = cur_pt
+			state.logs.append("WIND_BAND_DRIFT player %d->%d" % [old_pt, cur_pt])
+			state.push_visual_event({ "type": "move", "kind": "player", "uid": 0, "from_tile": old_pt, "to_tile": cur_pt })
+			state.push_visual_event({ "type": "wind_band_gust", "tile": cur_pt, "player_drifted": true })
+		else:
+			state.push_visual_event({ "type": "wind_band_gust", "tile": state.player_tile, "player_drifted": false })
+	else:
+		state.push_visual_event({ "type": "wind_band_gust", "tile": state.player_tile, "player_drifted": false })
 
 
 ## CH07 沉锚 L-1 二阶段「抬升震地」：在随机空格投放重力井（确定性 RNG，不覆盖已有地形格）。

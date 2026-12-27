@@ -706,5 +706,56 @@
       ],
       "obstacles": []
     }
+  ],
+  "toi700_encounters": [
+    {
+      "id": "n8_night_guards",
+      "name": "夜航守卫×2",
+      "zone": 1,
+      "tier": "normal",
+      "weather_pool": "toi700_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "toi700_night_guard",
+          "tile": 4
+        },
+        {
+          "enemy_id": "toi700_night_guard",
+          "tile": 15
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "n8_reclaimer",
+      "name": "风带回收机",
+      "zone": 1,
+      "tier": "elite",
+      "weather_pool": "toi700_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "toi700_reclaimer",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "n8_boss_n1",
+      "name": "夜航守卫 N-1",
+      "zone": 1,
+      "tier": "boss",
+      "weather_pool": "toi700_boss_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "boss_n1",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    }
   ]
 }

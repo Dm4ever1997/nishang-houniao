@@ -226,6 +226,33 @@
       "color": "#5b8fb8",
       "desc": "约 101 光年外潮汐锁定的地球尺寸行星，永夜面冰封海洋与极光风带横贯冰脊。",
       "sprite": "res://assets/prologue/star/toi_700_d.png",
+      "landing_sites": [
+        {
+          "id": "toi700_night",
+          "name": "永夜冰海 · 风塔群",
+          "desc": "冷绿极光下的挤压冰脊、气象风标与旧风塔信标。"
+        },
+        {
+          "id": "toi700_tower",
+          "name": "风带发电站控制室",
+          "desc": "三组结霜涡轮叶片、冷存导航主柜与夜航守卫 N-1。"
+        }
+      ]
+    },
+    {
+      "id": "k2_18b",
+      "name": "K2-18b",
+      "sub": "深海 · 第九站",
+      "unlocked_by": "ch8_toi700_complete",
+      "current": false,
+      "pos3": [
+        0.22,
+        0.92,
+        0.34
+      ],
+      "color": "#2f7fa6",
+      "desc": "约 124 光年外的全海洋亚海王星，无尽深蓝洋面被高压氢氦云层与巨型风暴涡旋笼罩。",
+      "sprite": "res://assets/prologue/star/k2_18b.png",
       "landing_sites": []
     }
   ]

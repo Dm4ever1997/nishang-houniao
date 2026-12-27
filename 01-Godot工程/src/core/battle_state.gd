@@ -77,6 +77,9 @@ var em_surge_chain_dmg: int = 250
 var pending_ep_drain: int = 0
 # CH07 高重压境：battle_opts 指定的位移惩罚（与星象 displacement_penalty 取大）
 var displacement_penalty_opt: int = 0
+# CH08 极夜风带与极光冲刺：本回合自身位移次数（供风带连击增段）与下次 0 费切态标志；回合开始清空
+var self_moves_this_turn: int = 0
+var free_shift_this_turn: bool = false
 
 # Capacitor
 var capacitor_turns: int = 0

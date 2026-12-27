@@ -114,6 +114,24 @@
       "title": "灼缘热站 T-1",
       "line": "炉膛红光映穿了冷却塔。一阶段蓄热升温，二阶段每两回合强制排热——在空窗期爆燃收割它。",
       "boss": true
+    },
+    "N8-01": {
+      "eyebrow": "CHAPTER 8 // TOI-700 D // NIGHT SEA",
+      "title": "夜航守卫",
+      "line": "极夜风带把两台流线风翼守卫送进了防线。顺风推撞能撕开它们的冰翼护甲。",
+      "boss": false
+    },
+    "N8-O1": {
+      "eyebrow": "OPTIONAL // WIND-BAND RECLAIMER",
+      "title": "风带回收机",
+      "line": "冰脊背风处蹲着一台加装抗风尾舵与双钩锁的夜城回收机。拆下它的风带连击模组。",
+      "boss": false
+    },
+    "N8-BOSS": {
+      "eyebrow": "CHAPTER 8 // TOI-700 D // NIGHT GUARD N-1",
+      "title": "夜航守卫 N-1",
+      "line": "帆状双翼在冷绿极光下完全展开。二阶段极光加速将连续二动——用极光冲刺与风带连击以快制快。",
+      "boss": true
     }
   }
 }

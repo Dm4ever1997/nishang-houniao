@@ -168,6 +168,20 @@
       "counter_tags": ["gravity", "tile_gravity", "shield"],
       "anti_tags": ["displacement", "collision"],
       "hint_zh": "LHS 1140 b 高重压境：重力 ×200% 并自动触发高重反射；敌人被推拉 -1 格，自身位移保底 1 格但每次 +5% 过载。"
+    },
+    {
+      "weather_id": "eternal_frost",
+      "boosted_tags": ["phase_shift", "draw", "ep_economy", "kinetic"],
+      "counter_tags": ["phase_shift", "draw", "kinetic", "electromagnetic"],
+      "anti_tags": ["thermal"],
+      "hint_zh": "TOI-700 d 长夜冰原：0 熵切态且每回合多抽 1 张；热能 ×50%，适合高速切态连击。"
+    },
+    {
+      "weather_id": "wind_band",
+      "boosted_tags": ["kinetic", "displacement", "collision", "aoe"],
+      "counter_tags": ["kinetic", "displacement", "collision", "shield"],
+      "anti_tags": ["gravity"],
+      "hint_zh": "TOI-700 d 极夜风带：动能 ×180%、碰撞溅射 30%；回合末顺风推 1 名未锚定敌人 1 格（撞墙触发 400 伤），无护盾玩家亦顺风漂移。"
     }
   ],
   "trait_counter_rules": [
@@ -304,6 +318,22 @@
         "gravity_lash"
       ],
       "hint_zh": "沉锚 L-1 弱重力、抗动能；一阶段锁地免疫推拉，用深重力井与配重坠落砸穿 3000 护盾；二阶段抬升震地后不再锚定，用重压虚弱减伤并拖进重力井。"
+    },
+    {
+      "enemy_id": "boss_n1",
+      "chapter_id": "ch08",
+      "required_unlock_flags": [],
+      "primary_counter_tags": ["kinetic", "displacement", "collision", "vulnerable"],
+      "avoid_tags": ["gravity"],
+      "recommended_cards": [
+        "aurora_dash",
+        "gale_combo",
+        "wind_shear",
+        "debris_sling",
+        "momentum_rush",
+        "impact_plate"
+      ],
+      "hint_zh": "夜航守卫 N-1 弱动能、抗重力；一阶段帆翼切风推人，二阶段极光加速每回合二动——用极光冲刺 0 费切态叠满风带连击并用风切推撞施加易伤。"
     }
   ],
   "chapter_deck_prep": [
@@ -354,6 +384,14 @@
       "avoid_tags": ["kinetic"],
       "key_mechanic_zh": "1.87g 高重压境：重力 ×200%，敌人推拉 -1 格，自身位移保底 1 格且每次 +5% 过载；Boss 一阶段锁地免疫位移，二阶段震地撒重力井。",
       "prep_tip_zh": "以深重力井 + 配重坠落 + 重压构筑重力井砸击轴，携带高重反射扛首击；面对抗动能的旧矿站守卫可切电磁破盾。"
+    },
+    {
+      "chapter_id": "ch08",
+      "weather_pool": "toi700_pool",
+      "recommended_tags": ["kinetic", "displacement", "collision", "phase_shift", "draw"],
+      "avoid_tags": ["gravity"],
+      "key_mechanic_zh": "TOI-700 d 极夜风带（动能 ×180%、碰撞溅射 30%、回合末顺风推 1 格）与长夜冰原（0 熵切态、多抽 1 张）；Boss N-1 二阶段每回合二动。",
+      "prep_tip_zh": "以极光冲刺 + 风带连击 + 风切构筑位移连击动能轴，善用极光 0 费切态与护盾稳住顺风漂移；面对弱热能的风带回收机可切热能破防。"
     }
   ]
 }

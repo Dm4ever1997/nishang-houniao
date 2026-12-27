@@ -1122,6 +1122,124 @@
         }
       ],
       "reward_skill_points": 12
+    },
+    {
+      "id": "N8-01",
+      "name": "夜航守卫",
+      "area": "toi700_night",
+      "hotspot_id": "N8-04H",
+      "optional": false,
+      "encounter_id": "n8_night_guards",
+      "core_id": "furnace",
+      "seed": 40081,
+      "objective_label": "目标：击退风塔防线的两台夜航守卫",
+      "battle_opts": {
+        "weather_pool_override": "toi700_pool",
+        "start_weather": "wind_band",
+        "backdrop_override": "res://assets/art/backgrounds/bg_toi700_tower_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch8_p1_guards_won",
+      "reward_key": "N8_01",
+      "reward_cards": [
+        "aurora_dash"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 0,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "n8_wind_band",
+          "text": "极夜风带下动能 ×180%、碰撞溅射 30%；回合末顺风推 1 名未锚定敌人 1 格，无护盾时自身也会顺风漂移"
+        },
+        {
+          "id": "n8_night_guard",
+          "text": "夜航守卫弱动能、抗重力；借动能推撞破防，击败可获「极光冲刺」"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "N8-O1",
+      "name": "风带回收机（可选）",
+      "area": "toi700_night",
+      "hotspot_id": "N8-05H",
+      "optional": true,
+      "encounter_id": "n8_reclaimer",
+      "core_id": "furnace",
+      "seed": 40082,
+      "objective_label": "目标：击毁冰脊背风处的风带回收机",
+      "battle_opts": {
+        "weather_pool_override": "toi700_pool",
+        "start_weather": "eternal_frost",
+        "backdrop_override": "res://assets/art/backgrounds/bg_toi700_tower_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch8_p1_reclaimer_won",
+      "reward_key": "N8_O1",
+      "reward_cards": [
+        "gale_combo"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 50,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "n8_reclaimer",
+          "text": "风带回收机抗重力、弱热能；长夜冰原下切态 0 熵且多抽 1 张，击毁可获「风带连击」"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "N8-BOSS",
+      "name": "夜航守卫 N-1",
+      "area": "toi700_tower",
+      "hotspot_id": "N8R-06",
+      "optional": false,
+      "encounter_id": "n8_boss_n1",
+      "core_id": "furnace",
+      "seed": 40089,
+      "objective_label": "目标：停下风塔甲板的夜航守卫 N-1",
+      "battle_opts": {
+        "weather_pool_override": "toi700_boss_pool",
+        "start_weather": "wind_band",
+        "backdrop_override": "res://assets/art/backgrounds/bg_toi700_tower_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch8_s2_boss_won",
+      "reward_key": "N8_BOSS",
+      "reward_cards": [
+        "wind_shear"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 80,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "n8_boss_n1",
+          "text": "夜航守卫 N-1 弱动能、抗重力；一阶段帆翼切风推人，二阶段极光加速每回合连续二动——用极光冲刺 0 费切态叠满风带连击以快制快"
+        }
+      ],
+      "reward_skill_points": 12
     }
   ]
 }

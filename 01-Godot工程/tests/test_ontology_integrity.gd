@@ -46,6 +46,23 @@ const PENDING_STAGE3_ART: Array[String] = [
 	"res://assets/art/cards/ballast_drop.jpg",
 	"res://assets/art/cards/deep_well.jpg",
 	"res://assets/art/cards/heavy_press.jpg",
+	# Blueprint-reserved Batch 2 Stage 1C CH08 art paths (concurrent CH08 Art Worker; Stage 3 merge empties all 48 entries)
+	"res://assets/prologue/star/k2_18b.png",
+	"res://assets/prologue/map/toi700_night/background.png",
+	"res://assets/prologue/map/toi700_tower/background.png",
+	"res://assets/art/backgrounds/bg_toi700_tower_2d.png",
+	"res://assets/art/units/toi700_night_guard.png",
+	"res://assets/art/units/toi700_reclaimer.png",
+	"res://assets/art/units/boss_n1.png",
+	"res://assets/prologue/comic/toi700_arrival/panel_01.png",
+	"res://assets/prologue/comic/toi700_arrival/panel_02.png",
+	"res://assets/prologue/comic/toi700_arrival/panel_03.png",
+	"res://assets/prologue/comic/toi700_arrival/panel_04.png",
+	"res://assets/prologue/comic/toi700_arrival/panel_05.png",
+	"res://assets/prologue/comic/toi700_arrival/panel_06.png",
+	"res://assets/art/cards/aurora_dash.jpg",
+	"res://assets/art/cards/gale_combo.jpg",
+	"res://assets/art/cards/wind_shear.jpg",
 ]
 const PENDING_STAGE3_ENEMIES: Array[String] = [
 	"trappist_mag_guard",
@@ -54,6 +71,9 @@ const PENDING_STAGE3_ENEMIES: Array[String] = [
 	"lhs_ore_hauler",
 	"lhs_mine_guard",
 	"boss_l1",
+	"toi700_night_guard",
+	"toi700_reclaimer",
+	"boss_n1",
 ]
 
 
@@ -154,6 +174,8 @@ func _chapter_num_for_dialogue_id(did: String) -> int:
 		return 6
 	if did.begins_with("d_l7_"):
 		return 7
+	if did.begins_with("d_n8_"):
+		return 8
 	return -1
 
 
@@ -278,7 +300,7 @@ func test_02_linyan_zero_lines_before_ch03() -> bool:
 				else:
 					post_join_linyan_lines += 1
 
-	assert_eq(unmapped_dlgs.size(), 0, "all dialogues mapped to chapter 0..7 (unmapped=%s)" % str(unmapped_dlgs))
+	assert_eq(unmapped_dlgs.size(), 0, "all dialogues mapped to chapter 0..8 (unmapped=%s)" % str(unmapped_dlgs))
 	assert_eq(early_linyan_lines, 0, "linyan has 0 spoken lines in CH00-CH02 (join_chapter=%d)" % join_ch)
 	assert_true(post_join_linyan_lines >= 10, "linyan has spoken lines in CH03-CH05 (%d)" % post_join_linyan_lines)
 	return true
@@ -328,6 +350,7 @@ func test_03_epistemic_spoiler_gates_and_banned_terms() -> bool:
 		"teegarden_arrival": 5,
 		"trappist_arrival": 6,
 		"lhs1140_six_failures": 7,
+		"toi700_arrival": 8,
 	}
 	var comic_violations: Array[String] = []
 	for cname_var: Variant in comic_map.keys():
@@ -464,8 +487,8 @@ func test_05_combat_tags_coverage_and_vocabulary() -> bool:
 				assert_true(vocab.has(str(t_raw)), "weather %s %s tag '%s' in vocab" % [wid, tk, str(t_raw)])
 	assert_true(not reg.get_weather_synergies("hyper_pressure", gd).is_empty(), "overclock weather resolves via base_id")
 
-	# 6. Chapter deck prep for ch02..ch06
-	for chid: String in ["ch02", "ch03", "ch04", "ch05", "ch06", "ch07"]:
+	# 6. Chapter deck prep for ch02..ch08
+	for chid: String in ["ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08"]:
 		var prep: Dictionary = reg.get_chapter_deck_prep(chid)
 		assert_true(not prep.is_empty(), "chapter_deck_prep exists for %s" % chid)
 		var wp: String = str(prep.get("weather_pool", ""))
@@ -508,6 +531,7 @@ func test_06_chapter_boss_counter_synergy_cards() -> bool:
 		{ "id": "boss_t1", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked"] as Array[String] },
 		{ "id": "boss_e1", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked"] as Array[String] },
 		{ "id": "boss_l1", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked"] as Array[String] },
+		{ "id": "boss_n1", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked"] as Array[String] },
 	]
 	for sc: Dictionary in boss_unlock_scenarios:
 		var bid: String = str(sc["id"])
@@ -551,8 +575,8 @@ func test_07_chapter_templates_and_real_art_resolution() -> bool:
 
 	var pm_text: String = FileAccess.get_file_as_string("res://src/prologue/scenes/prologue_main.gd")
 
-	var expected_chapters: Array[String] = ["ch00", "ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07"]
-	assert_eq(reg.get_chapter_ids().size(), expected_chapters.size(), "chapter_templates covers CH00-CH07 (8 chapters)")
+	var expected_chapters: Array[String] = ["ch00", "ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08"]
+	assert_eq(reg.get_chapter_ids().size(), expected_chapters.size(), "chapter_templates covers CH00-CH08 (9 chapters)")
 
 	var total_art_checked: int = 0
 	for chid: String in expected_chapters:
@@ -948,7 +972,7 @@ func test_10_all_enemies_render_and_ctex_gate() -> bool:
 	for eid_var: Variant in gd.enemies.keys():
 		enemy_ids.append(str(eid_var))
 	enemy_ids.sort()
-	assert_true(enemy_ids.size() >= 32, "enemies.json defines >= 32 enemies across CH00-CH07 (%d)" % enemy_ids.size())
+	assert_true(enemy_ids.size() >= 35, "enemies.json defines >= 35 enemies across CH00-CH08 (%d)" % enemy_ids.size())
 
 	for eid: String in enemy_ids:
 		var res_path: String = "res://assets/art/units/%s.png" % eid
@@ -972,7 +996,7 @@ func test_10_all_enemies_render_and_ctex_gate() -> bool:
 			assert_true(float(uentry.get("aspect", 0.0)) > 0.2 and float(uentry.get("foot_row_norm", 0.0)) > 0.5, "unit_layout valid aspect/foot for %s" % eid)
 
 	# 1b. Multi-enemy stagger gate: every >=2-enemy chapter encounter uses distinct columns AND distinct rows
-	for pool_dict: Dictionary in [gd.mars_encounters, gd.venus_encounters, gd.proxima_encounters, gd.tauceti_encounters, gd.teegarden_encounters, gd.trappist_encounters, gd.lhs1140_encounters]:
+	for pool_dict: Dictionary in [gd.mars_encounters, gd.venus_encounters, gd.proxima_encounters, gd.tauceti_encounters, gd.teegarden_encounters, gd.trappist_encounters, gd.lhs1140_encounters, gd.toi700_encounters]:
 		for enc_id_var: Variant in pool_dict.keys():
 			var enc_d: Dictionary = pool_dict[enc_id_var] as Dictionary
 			var elist: Array = enc_d.get("enemies", []) as Array
@@ -1009,6 +1033,8 @@ func test_10_all_enemies_render_and_ctex_gate() -> bool:
 		"e6_boss_e1",
 		"l7_ore_haulers",
 		"l7_boss_l1",
+		"n8_night_guards",
+		"n8_boss_n1",
 	]
 	for enc_id: String in sample_encounters:
 		var eng: BattleEngine = BattleEngine.create_battle(gd, enc_id, "furnace", 41701)
@@ -1071,6 +1097,12 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 		"A=4",
 		"B=2",
 		"C=3",
+		"2-4-3",
+		"2 - 4 - 3",
+		"W1=2",
+		"W2=4",
+		"W3=3",
+		"2-3-1",
 	]
 	var puzzle_scripts: Array[String] = [
 		"res://src/prologue/ui/wiring_puzzle_ui.gd",
@@ -1081,6 +1113,7 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 		"res://src/prologue/ui/teegarden_heat_puzzle_ui.gd",
 		"res://src/prologue/ui/trappist_antenna_puzzle_ui.gd",
 		"res://src/prologue/ui/lhs_counterweight_puzzle_ui.gd",
+		"res://src/prologue/ui/toi700_blade_puzzle_ui.gd",
 		"res://src/prologue/scenes/prologue_main.gd",
 	]
 	for sp: String in puzzle_scripts:
@@ -1097,6 +1130,7 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 		"d_t5_manual", "d_t5_puzzle_intro",
 		"d_tp6_geology", "d_tp6_coil_log", "d_tp6_puzzle_intro",
 		"d_l7_geology", "d_l7_manual", "d_l7_puzzle_intro",
+		"d_n8_windvane", "d_n8_blade_log", "d_n8_puzzle_intro",
 	]
 	for did: String in puzzle_dlgs:
 		var dlg: Dictionary = pd.get_dialogue(did)
@@ -1228,6 +1262,21 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 	cw.set_weight("A", 4); cw.set_weight("B", 2); cw.set_weight("C", 3)
 	assert_true(bool(cw.confirm_balance().get("ok", false)), "LHS 1140 b: deduced (4,2,3) succeeds")
 	cw.free()
+
+	# 9. CH08 TOI-700 d Wind-Band Turbine Blades
+	var tb: Toi700BladePuzzleUI = Toi700BladePuzzleUI.new()
+	tb._build_ui()
+	tb.open_puzzle(st)
+	assert_eq(bool(tb.confirm_alignment().get("ok", true)), false, "TOI-700 d: immediate confirm fails")
+	tb.set_blade("W1", 1); tb.set_blade("W2", 1); tb.set_blade("W3", 1)
+	assert_eq(bool(tb.confirm_alignment().get("ok", true)), false, "TOI-700 d: spamming index 0 (1,1,1) fails")
+	tb.set_blade("W1", 3); tb.set_blade("W2", 3); tb.set_blade("W3", 4)
+	assert_eq(bool(tb.confirm_alignment().get("ok", true)), false, "TOI-700 d: pressure+rpm flutter decoy (3,3,4) fails")
+	tb.reset_blades()
+	assert_eq(int(tb._blades.get("W1", 0)), 4, "TOI-700 d: Reset restores initial blade pitch")
+	tb.set_blade("W1", 2); tb.set_blade("W2", 4); tb.set_blade("W3", 3)
+	assert_true(bool(tb.confirm_alignment().get("ok", false)), "TOI-700 d: deduced (2,4,3) succeeds")
+	tb.free()
 
 	st.free()
 	return true

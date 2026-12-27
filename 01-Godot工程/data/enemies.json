@@ -1684,6 +1684,181 @@
         "tile_gravity",
         "disruptor"
       ]
+    },
+    {
+      "id": "toi700_night_guard",
+      "name": "夜航守卫",
+      "tier": "normal",
+      "hp": 3500,
+      "shield": 900,
+      "size_tiles": 1,
+      "pursuit_steps": 1,
+      "pursuit_shield": 200,
+      "weak": "kinetic",
+      "resist": "gravity",
+      "is_mechanical": true,
+      "desc": "TOI-700 d 永夜冰原的流线风翼巡航机兵，借极夜风带吹退目标并挥出寒霜刃。",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "翼面风推",
+          "damage": 700,
+          "range_pattern": "front_3",
+          "push_player": -1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "寒霜斩",
+          "damage": 900,
+          "range_pattern": "front_2",
+          "self_shield": 400,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "顺风滑切",
+          "damage": 800,
+          "range_pattern": "global_player",
+          "move_toward_player": 1,
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "mechanical",
+        "disruptor"
+      ]
+    },
+    {
+      "id": "toi700_reclaimer",
+      "name": "风带回收机",
+      "tier": "elite",
+      "hp": 4000,
+      "shield": 1100,
+      "size_tiles": 1,
+      "pursuit_steps": 1,
+      "pursuit_shield": 250,
+      "weak": "thermal",
+      "resist": "gravity",
+      "is_mechanical": true,
+      "desc": "加装抗风尾舵与双钩锁的夜城冰原回收机兵，靠滑步稳盾并把目标拽近切割。",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "抗风滑步",
+          "damage": 850,
+          "range_pattern": "global_player",
+          "self_shield": 700,
+          "move_toward_player": 1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "钩锁牵引",
+          "damage": 1000,
+          "range_pattern": "front_3",
+          "push_player": 1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "低温封割",
+          "damage": 950,
+          "range_pattern": "player_and_adj",
+          "self_shield": 500,
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "disruptor"
+      ]
+    },
+    {
+      "id": "boss_n1",
+      "name": "夜航守卫 N-1",
+      "tier": "boss",
+      "hp": 27000,
+      "shield": 3000,
+      "size_tiles": 2,
+      "pursuit_steps": 0,
+      "pursuit_shield": 0,
+      "weak": "kinetic",
+      "resist": "gravity",
+      "is_mechanical": true,
+      "desc": "帆状宽幅双翼自动风带守卫，一阶段展开巨翼吹风切阵与破冰俯冲，二阶段在极光中高频加速每回合连续二动。",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "帆翼切风",
+          "damage": 1100,
+          "range_pattern": "front_3",
+          "push_player": -1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "破冰俯冲",
+          "damage": 1350,
+          "range_pattern": "player_and_adj",
+          "move_toward_player": 1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "冰翼壁垒",
+          "damage": 800,
+          "range_pattern": "global_player",
+          "self_shield": 1200,
+          "friendly_fire": false
+        }
+      ],
+      "phase2": {
+        "hp_pct": 50,
+        "phase_shield": 1200,
+        "multi_action": 2,
+        "actions": [
+          {
+            "turn": 1,
+            "name": "极光风切",
+            "damage": 600,
+            "range_pattern": "all",
+            "push_player": -1,
+            "friendly_fire": false
+          },
+          {
+            "turn": 2,
+            "name": "极光追击斩",
+            "damage": 850,
+            "range_pattern": "front_3",
+            "self_shield": 400,
+            "friendly_fire": false
+          },
+          {
+            "turn": 3,
+            "name": "寒锋回旋",
+            "damage": 650,
+            "range_pattern": "front_3",
+            "push_player": 1,
+            "friendly_fire": false
+          },
+          {
+            "turn": 4,
+            "name": "翼刃收势",
+            "damage": 750,
+            "range_pattern": "player_and_adj",
+            "friendly_fire": false
+          }
+        ]
+      },
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "multi_tile",
+        "phase_boss",
+        "disruptor"
+      ]
     }
   ]
 }

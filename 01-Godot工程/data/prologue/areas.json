@@ -3757,6 +3757,304 @@
       ],
       "optional_battles": [],
       "event_anchors": []
+    },
+    {
+      "id": "toi700_night",
+      "code": "N8-1",
+      "floor": "N8-1",
+      "short_name": "永夜冰海",
+      "name": "TOI-700 d · 永夜冰海",
+      "subtitle": "长夜",
+      "scene": "res://src/prologue/scenes/areas/toi700_night.tscn",
+      "background": "res://assets/prologue/map/toi700_night/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          280,
+          745
+        ],
+        "from_tower": [
+          1505,
+          650
+        ]
+      },
+      "next": [
+        "toi700_tower"
+      ],
+      "can_return": true,
+      "can_return_from": [
+        "toi700_tower"
+      ],
+      "bgm": "toi700_ambient",
+      "ambient": "toi700_ambient",
+      "exits": [
+        {
+          "id": "N8-14H",
+          "target_area": "toi700_tower",
+          "target_spawn": "from_night",
+          "position": [
+            1635,
+            625
+          ],
+          "requires_flag": "ch8_p1_gate_open",
+          "unlock_hint": "先检查停泊坪、风标与旧信标并击退夜航守卫，解除发电站防风闸门封锁",
+          "label": "进入：风带发电站",
+          "direction": "right",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "N8-01H",
+          "name": "K-7 冰脊停泊坪",
+          "type": "toi700_log",
+          "dialogue_id": "d_n8_landing",
+          "sets_flag": "ch8_p1_landing",
+          "position": [
+            345,
+            640
+          ]
+        },
+        {
+          "id": "N8-02H",
+          "name": "极夜气象风标",
+          "type": "toi700_log",
+          "dialogue_id": "d_n8_windvane",
+          "sets_flag": "ch8_p1_windvane",
+          "position": [
+            755,
+            580
+          ]
+        },
+        {
+          "id": "N8-03H",
+          "name": "风塔旧信标",
+          "type": "toi700_log",
+          "dialogue_id": "d_n8_slot13_log",
+          "sets_flag": "ch8_p1_beacon",
+          "position": [
+            1070,
+            595
+          ]
+        },
+        {
+          "id": "N8-04H",
+          "name": "夜航守卫×2",
+          "type": "toi700_battle",
+          "battle_id": "N8-01",
+          "dialogue_id": "d_n8_guards_pre",
+          "position": [
+            1275,
+            705
+          ]
+        },
+        {
+          "id": "N8-05H",
+          "name": "风带回收机（可选）",
+          "type": "toi700_battle",
+          "battle_id": "N8-O1",
+          "dialogue_id": "d_n8_reclaimer_pre",
+          "position": [
+            835,
+            855
+          ]
+        },
+        {
+          "id": "N8-10H",
+          "name": "托马",
+          "type": "toi700_crew",
+          "dialogue_id": "d_n8_toma",
+          "sets_flag": "ch8_crew_toma",
+          "position": [
+            955,
+            790
+          ]
+        },
+        {
+          "id": "N8-11H",
+          "name": "伊内斯",
+          "type": "toi700_crew",
+          "dialogue_id": "d_n8_ice_cliff",
+          "sets_flag": "ch8_crew_ines",
+          "position": [
+            225,
+            825
+          ]
+        },
+        {
+          "id": "N8-13H",
+          "name": "冰海干冰晶",
+          "type": "toi700_gather",
+          "resource_id": "dry_ice",
+          "amount": 1,
+          "position": [
+            1155,
+            915
+          ]
+        }
+      ],
+      "optional_battles": [
+        "N8-O1"
+      ],
+      "event_anchors": []
+    },
+    {
+      "id": "toi700_tower",
+      "code": "N8-2",
+      "floor": "N8-2",
+      "short_name": "风带发电站",
+      "name": "TOI-700 d · 风带发电站控制室",
+      "subtitle": "长夜",
+      "scene": "res://src/prologue/scenes/areas/toi700_tower.tscn",
+      "background": "res://assets/prologue/map/toi700_tower/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "from_night",
+      "spawns": {
+        "from_night": [
+          255,
+          875
+        ],
+        "start": [
+          255,
+          875
+        ],
+        "s4_decision": [
+          1335,
+          645
+        ]
+      },
+      "next": [],
+      "can_return": true,
+      "can_return_from": [
+        "toi700_night"
+      ],
+      "bgm": "toi700_ambient",
+      "ambient": "toi700_ambient",
+      "exits": [
+        {
+          "id": "N8R-00",
+          "target_area": "toi700_night",
+          "target_spawn": "from_tower",
+          "position": [
+            120,
+            895
+          ],
+          "requires_flag": "",
+          "unlock_hint": "",
+          "label": "返回：永夜冰海",
+          "direction": "left",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "N8R-01",
+          "name": "涡轮维护志",
+          "type": "toi700_log",
+          "dialogue_id": "d_n8_blade_log",
+          "sets_flag": "ch8_s2_blade_log",
+          "position": [
+            420,
+            720
+          ]
+        },
+        {
+          "id": "N8R-02",
+          "name": "风带叶片调角台",
+          "type": "toi700_blade_puzzle",
+          "dialogue_id": "d_n8_puzzle_intro",
+          "position": [
+            785,
+            595
+          ]
+        },
+        {
+          "id": "N8R-03",
+          "name": "冷存导航主柜",
+          "type": "toi700_nav_cabinet",
+          "dialogue_id": "d_n8_nav_cabinet",
+          "position": [
+            1015,
+            545
+          ]
+        },
+        {
+          "id": "N8R-04",
+          "name": "312 第 7 段录音终端",
+          "type": "toi700_log",
+          "dialogue_id": "d_n8_312_seg7",
+          "sets_flag": "ch8_312_seg7",
+          "position": [
+            1220,
+            610
+          ]
+        },
+        {
+          "id": "N8R-06",
+          "name": "夜航守卫 N-1",
+          "type": "toi700_battle",
+          "battle_id": "N8-BOSS",
+          "dialogue_id": "d_n8_boss_pre",
+          "position": [
+            1595,
+            665
+          ]
+        },
+        {
+          "id": "N8R-07",
+          "name": "风塔航线结算台",
+          "type": "toi700_decide",
+          "dialogue_id": "d_n8_s4_decide",
+          "position": [
+            1385,
+            615
+          ]
+        },
+        {
+          "id": "N8R-05",
+          "name": "苗岚",
+          "type": "toi700_crew",
+          "dialogue_id": "d_n8_miao",
+          "sets_flag": "ch8_crew_miao",
+          "position": [
+            365,
+            835
+          ]
+        },
+        {
+          "id": "N8R-11",
+          "name": "林砚 · 环流统计台",
+          "type": "toi700_crew",
+          "dialogue_id": "d_n8_linyan",
+          "sets_flag": "ch8_crew_linyan",
+          "position": [
+            705,
+            915
+          ]
+        },
+        {
+          "id": "N8R-12",
+          "name": "418",
+          "type": "toi700_crew",
+          "dialogue_id": "d_n8_418",
+          "sets_flag": "ch8_crew_418",
+          "position": [
+            1320,
+            815
+          ]
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
     }
   ]
 }

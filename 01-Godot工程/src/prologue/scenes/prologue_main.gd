@@ -46,6 +46,9 @@ const AREA_SCENES: Dictionary = {
 	# 第七章《高重》· LHS 1140 b
 	"lhs_canyon": "res://src/prologue/scenes/areas/lhs_canyon.tscn",
 	"lhs_mine": "res://src/prologue/scenes/areas/lhs_mine.tscn",
+	# 第八章《长夜》· TOI-700 d
+	"toi700_night": "res://src/prologue/scenes/areas/toi700_night.tscn",
+	"toi700_tower": "res://src/prologue/scenes/areas/toi700_tower.tscn",
 }
 
 var gd: GameData = null
@@ -75,6 +78,7 @@ var tauceti_ballistic_puzzle: TaucetiBallisticPuzzleUI = null
 var teegarden_heat_puzzle: TeegardenHeatPuzzleUI = null
 var trappist_antenna_puzzle: TrappistAntennaPuzzleUI = null
 var lhs_counterweight_puzzle: LhsCounterweightPuzzleUI = null
+var toi700_blade_puzzle: Toi700BladePuzzleUI = null
 var shop_recovery: PrologueShopRecoveryModal = null
 var skill_tree: PrologueSkillTreeModal = null
 var crafting_modal: PrologueCraftingModal = null
@@ -308,6 +312,16 @@ func _build_ui_layers() -> void:
 	lhs_counterweight_puzzle.puzzle_solved.connect(_on_lhs_counterweight_solved)
 	lhs_counterweight_puzzle.closed.connect(_on_modal_closed)
 	ui_layer.add_child(lhs_counterweight_puzzle)
+
+	toi700_blade_puzzle = Toi700BladePuzzleUI.new()
+	toi700_blade_puzzle.name = "Toi700BladePuzzle"
+	toi700_blade_puzzle.z_index = Z_PUZZLE
+	toi700_blade_puzzle.blade_pitched_sfx.connect(func() -> void: audio.play_sfx("blade_pitch", -8.0))
+	toi700_blade_puzzle.flutter_trip_sfx.connect(func() -> void: audio.play_sfx("wind_gust", -6.0))
+	toi700_blade_puzzle.turbine_locked_sfx.connect(func() -> void: audio.play_sfx("aurora_shimmer", -5.0))
+	toi700_blade_puzzle.puzzle_solved.connect(_on_toi700_blades_solved)
+	toi700_blade_puzzle.closed.connect(_on_modal_closed)
+	ui_layer.add_child(toi700_blade_puzzle)
 
 	skill_tree = PrologueSkillTreeModal.new()
 	skill_tree.name = "SkillTreeModal"
@@ -555,7 +569,9 @@ func _on_title_continue() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if p_state.load_game():
 		if p_state.prologue_complete:
-			if p_state.is_flag_true("ch7_lhs1140_started") or p_state.current_area.begins_with("lhs_"):
+			if p_state.is_flag_true("ch8_toi700_started") or p_state.current_area.begins_with("toi700_"):
+				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
+			elif p_state.is_flag_true("ch7_lhs1140_started") or p_state.current_area.begins_with("lhs_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
 			elif p_state.is_flag_true("ch6_trappist_started") or p_state.current_area.begins_with("trappist_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
@@ -728,6 +744,12 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	if area_id == "lhs_mine" and not p_state.is_flag_true("ch7_s2_intro_shown"):
 		p_state.set_flag("ch7_s2_intro_shown", true)
 		_play_dialogue_id("d_l7_mine_start")
+	if area_id == "toi700_night" and not p_state.is_flag_true("ch8_p1_intro_shown"):
+		p_state.set_flag("ch8_p1_intro_shown", true)
+		_play_dialogue_id("d_n8_start")
+	if area_id == "toi700_tower" and not p_state.is_flag_true("ch8_s2_intro_shown"):
+		p_state.set_flag("ch8_s2_intro_shown", true)
+		_play_dialogue_id("d_n8_tower_start")
 	return true
 
 
@@ -1044,6 +1066,20 @@ func _handle_hotspot(hotspot_id: String, meta: Dictionary) -> void:
 			_handle_lhs_core_bus(meta)
 		"lhs_decide":
 			_handle_lhs_decide()
+		"toi700_log":
+			_handle_toi700_log(hotspot_id, meta)
+		"toi700_crew":
+			_handle_toi700_log(hotspot_id, meta)
+		"toi700_gather":
+			_handle_mars_gather(hotspot_id, meta)
+		"toi700_battle":
+			_handle_toi700_battle(hotspot_id, meta)
+		"toi700_blade_puzzle":
+			_handle_toi700_blade_puzzle(meta)
+		"toi700_nav_cabinet":
+			_handle_toi700_nav_cabinet(meta)
+		"toi700_decide":
+			_handle_toi700_decide()
 	_refresh_area_and_hud()
 
 
@@ -1217,7 +1253,9 @@ func _on_chapter_end_next_chapter() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null and p_state.is_flag_true("ch6_trappist_complete") and not p_state.is_flag_true("ch7_lhs1140_complete"):
+	if p_state != null and p_state.is_flag_true("ch7_lhs1140_complete") and not p_state.is_flag_true("ch8_toi700_complete"):
+		await _enter_toi700_chapter_with_comic()
+	elif p_state != null and p_state.is_flag_true("ch6_trappist_complete") and not p_state.is_flag_true("ch7_lhs1140_complete"):
 		_enter_lhs1140_chapter()
 	elif p_state != null and p_state.is_flag_true("ch5_teegarden_complete") and not p_state.is_flag_true("ch6_trappist_complete"):
 		await _enter_trappist_chapter_with_comic()
@@ -1265,6 +1303,26 @@ func _enter_lhs1140_chapter() -> void:
 		p_state.claim_ch6_resonance_capacitor()
 		p_state.save_game()
 	_enter_gameplay_area("lhs_canyon", "start")
+	audio.set_external_music_active(false, 0.5)
+
+
+func _enter_toi700_chapter_with_comic() -> void:
+	_hide_all_modals()
+	title_overlay.visible = false
+	if chapter_end_overlay != null:
+		chapter_end_overlay.visible = false
+	if p_state != null:
+		p_state.set_busy(true)
+	await _play_comic_file("res://data/prologue/comics/toi700_arrival.json", true)
+	if not is_inside_tree():
+		return
+	if p_state != null:
+		p_state.set_busy(false)
+		p_state.set_flag("ch8_toi700_started", true)
+		p_state.claim_ch3_phase_battery()
+		p_state.claim_ch6_resonance_capacitor()
+		p_state.save_game()
+	_enter_gameplay_area("toi700_night", "start")
 	audio.set_external_music_active(false, 0.5)
 
 
@@ -1443,6 +1501,21 @@ func _open_lhs1140_chapter_end_overlay() -> void:
 			"新历 401 年，春。\n离开 LHS 1140 b 高重矿站。\n他替我选了活下来；往哪里走，从这里开始由我自己选。\n\n下一站：TOI-700 d。",
 			"第七章《高重》 · 完",
 			"CHAPTER 7 // GAOZHONG",
+			"启程 · TOI-700 d《长夜》"
+		)
+
+
+func _open_toi700_chapter_end_overlay() -> void:
+	_hide_all_modals()
+	hud.visible = false
+	_in_gameplay = false
+	if audio != null:
+		audio.set_ending_music()
+	if chapter_end_overlay != null:
+		chapter_end_overlay.open_ending(
+			"新历 401 年，冬。\n离开 TOI-700 d 永夜冰海。\n档案里原来有十三颗——把被删掉的那一颗找出来。\n\n下一站：K2-18b。",
+			"第八章《长夜》 · 完",
+			"CHAPTER 8 // CHANGYE",
 			""
 		)
 
@@ -1990,6 +2063,94 @@ func _handle_lhs_decide() -> void:
 	_play_dialogue_id("d_l7_s4_decide")
 
 
+# ---------------------------------------------------------------------------
+# 第八章《长夜》· TOI-700 d
+# ---------------------------------------------------------------------------
+
+func _handle_toi700_log(hotspot_id: String, meta: Dictionary) -> void:
+	if p_state.current_area == "toi700_night" and hotspot_id != "N8-01H" and hotspot_id != "N8-11H" and not p_state.is_flag_true("ch8_p1_landing"):
+		hud.show_toast("先检查 K-7 冰脊停泊坪的防风锚索与风带读数。")
+		return
+	if p_state.current_area == "toi700_tower" and hotspot_id == "N8R-04" and not p_state.is_flag_true("ch8_s2_nav_cabinet"):
+		hud.show_toast("先读取冷存导航主柜，解锁 312 的第七段旧录音。")
+		return
+	if p_state.current_area == "toi700_tower" and (hotspot_id == "N8R-11" or hotspot_id == "N8R-12") and not p_state.is_flag_true("ch8_312_seg7"):
+		hud.show_toast("先播放 312 留在第八站的旧录音。")
+		return
+	var sf: String = str(meta.get("sets_flag", ""))
+	if sf != "":
+		p_state.set_flag(sf, true)
+	var dlg_id: String = str(meta.get("dialogue_id", ""))
+	if dlg_id != "":
+		_play_dialogue_id(dlg_id)
+	p_state.save_game()
+	_refresh_area_and_hud()
+
+
+func _handle_toi700_battle(_hotspot_id: String, meta: Dictionary) -> void:
+	var bid: String = str(meta.get("battle_id", ""))
+	if bid == "" or p_state.is_battle_won(bid):
+		return
+	if bid == "N8-01":
+		if not (p_state.is_flag_true("ch8_p1_landing") and p_state.is_flag_true("ch8_p1_windvane") and p_state.is_flag_true("ch8_p1_beacon")):
+			hud.show_toast("先完成停泊坪、气象风标与旧信标排查。")
+			return
+	elif bid == "N8-O1" and not p_state.is_flag_true("ch8_crew_toma"):
+		hud.show_toast("先找托马确认冰脊背风处风带回收机的位置。")
+		return
+	elif bid == "N8-BOSS" and not p_state.is_flag_true("ch8_312_seg7"):
+		hud.show_toast("先读取冷存导航主柜与 312 的第七段旧录音。")
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "")))
+
+
+func _handle_toi700_blade_puzzle(meta: Dictionary) -> void:
+	if p_state.is_flag_true("ch8_blades_solved"):
+		_open_toi700_blade_puzzle()
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_n8_puzzle_intro")))
+
+
+func _open_toi700_blade_puzzle() -> void:
+	if toi700_blade_puzzle == null:
+		return
+	p_state.set_busy(true)
+	if current_area != null:
+		current_area.sync_modal_visibility(true)
+	toi700_blade_puzzle.open_puzzle(p_state)
+
+
+func _on_toi700_blades_solved(_res: Dictionary) -> void:
+	audio.play_sfx("aurora_shimmer", -5.0)
+	audio.play_sfx("term_unlock", -6.0)
+	if current_area != null:
+		current_area.sync_modal_visibility(false)
+	hud.show_toast("风带涡轮并网成功！冷存导航主柜已恢复供电。")
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id("d_n8_puzzle_done")
+
+
+func _handle_toi700_nav_cabinet(meta: Dictionary) -> void:
+	if not p_state.is_flag_true("ch8_blades_solved"):
+		hud.show_toast("先在风带叶片调角台恢复控制室供电。")
+		return
+	var r: Dictionary = p_state.claim_ch8_nav_cabinet_reward()
+	if bool(r.get("claimed", false)):
+		audio.play_sfx("clue_get", -6.0)
+		hud.show_toast("已导出 13 槽位冷存星表残件！获得 40 光铸点。", 3.8)
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_n8_nav_cabinet")))
+
+
+func _handle_toi700_decide() -> void:
+	if not p_state.is_battle_won("N8-BOSS"):
+		hud.show_toast("先停下风塔甲板的夜航守卫 N-1。")
+		return
+	_play_dialogue_id("d_n8_s4_decide")
+
+
 func _mars_element_label(elem_id: String) -> String:
 	match elem_id:
 		"gravity":
@@ -2467,6 +2628,31 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		hud.show_toast("第六段星图已入库！星图已解锁 TOI-700 d。", 4.5)
 		_open_lhs1140_chapter_end_overlay()
 		return
+	elif dialogue_id == "d_n8_s4_decide":
+		if choice_id == "stay":
+			p_state.set_flag("ch8_stay_seen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_n8_s4_stay")
+		elif choice_id == "leave":
+			p_state.set_flag("ch8_depart_chosen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_n8_s4_leave")
+		else:
+			_play_dialogue_id("d_n8_s4_decide")
+		return
+	elif dialogue_id == "d_n8_s4_stay":
+		p_state.set_busy(false)
+		if hud != null:
+			hud.set_dialogue_focus(false)
+			hud.show_toast("极光冰窖短结局已存档。主线仍需返回结算台选择「启程」。", 3.6)
+		_refresh_area_and_hud()
+		return
+	elif dialogue_id == "d_n8_s4_leave":
+		p_state.set_flag("ch8_toi700_complete", true)
+		p_state.save_game()
+		hud.show_toast("第七段星图已入库！星图已解锁 K2-18b。", 4.5)
+		_open_toi700_chapter_end_overlay()
+		return
 	elif post_act == "ch3_linyan_joined":
 		p_state.set_flag("ch3_linyan_rescued", true)
 		p_state.set_flag("crew_linyan_joined", true)
@@ -2554,6 +2740,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			return
 		elif pid == "lhs_counterweight":
 			_open_lhs_counterweight_puzzle()
+			return
+		elif pid == "toi700_wind_blades":
+			_open_toi700_blade_puzzle()
 			return
 	if _pending_clue_tutorial:
 		_pending_clue_tutorial = false
@@ -2949,6 +3138,7 @@ func _on_star_map_requested() -> void:
 		"ch5_teegarden_complete": p_state.is_flag_true("ch5_teegarden_complete"),
 		"ch6_trappist_complete": p_state.is_flag_true("ch6_trappist_complete"),
 		"ch7_lhs1140_complete": p_state.is_flag_true("ch7_lhs1140_complete"),
+		"ch8_toi700_complete": p_state.is_flag_true("ch8_toi700_complete"),
 	})
 	star_map.open_map()
 	audio.set_star_map_active(true)
@@ -2967,6 +3157,8 @@ func _on_star_map_world_enter(world_id: String) -> void:
 		await _enter_trappist_chapter_with_comic()
 	elif world_id == "lhs_1140_b":
 		_enter_lhs1140_chapter()
+	elif world_id == "toi_700_d":
+		await _enter_toi700_chapter_with_comic()
 
 
 func _on_star_map_closed() -> void:
@@ -2974,8 +3166,8 @@ func _on_star_map_closed() -> void:
 	audio.set_star_map_active(false)
 	if p_state == null or p_data == null:
 		return
-	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e 章节：星图关闭后不回夜城 6 区图
-	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_"):
+	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d 章节：星图关闭后不回夜城 6 区图
+	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_"):
 		if not _is_any_modal_open() and not _in_battle:
 			p_state.set_busy(false)
 		return
@@ -2986,8 +3178,8 @@ func _on_star_map_closed() -> void:
 func _on_hud_world_map_requested() -> void:
 	if _in_battle or _is_transitioning:
 		return
-	# 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e 章节：按 M 打开星域总图，可查看已解锁星域与落点
-	if p_state != null and (p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_")):
+	# 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d 章节：按 M 打开星域总图，可查看已解锁星域与落点
+	if p_state != null and (p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_")):
 		if star_map != null and star_map.visible:
 			star_map.close_map()
 		elif not _is_any_modal_open():
@@ -3276,6 +3468,18 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 		p_state.save_game()
 		hud.show_toast("拔起沉锚 L-1！获得重力卡：重压。")
 		post_dlg = "d_l7_after_boss"
+	elif battle_id == "N8-01":
+		p_state.set_flag("ch8_p1_gate_open", true)
+		p_state.save_game()
+		hud.show_toast("击退夜航守卫！获得动能卡：极光冲刺。")
+		post_dlg = "d_n8_after_guards"
+	elif battle_id == "N8-O1":
+		hud.show_toast("击毁风带回收机！获得动能卡：风带连击。")
+		post_dlg = "d_n8_toma_reclaimer"
+	elif battle_id == "N8-BOSS":
+		p_state.save_game()
+		hud.show_toast("停下夜航守卫 N-1！获得动能卡：风切。")
+		post_dlg = "d_n8_after_boss"
 
 	var sp_gain: int = int(roundf(float(p_data.get_battle(battle_id).get("reward_skill_points", 0))))
 	if sp_gain > 0:
@@ -3597,6 +3801,30 @@ func _compute_objective_text() -> String:
 			if not p_state.is_flag_true("ch7_lhs1140_complete"):
 				return "目标：在矿站航线结算台结算（留下 / 启程）"
 			return "目标：第七章《高重》完成 · 下一站：TOI-700 d"
+		"toi700_night":
+			if not p_state.is_flag_true("ch8_p1_landing"):
+				return "目标：检查 K-7 冰脊停泊坪的防风锚索与风带读数"
+			if not p_state.is_flag_true("ch8_p1_windvane"):
+				return "目标：前往极夜气象风标与林砚读取涡轮耦合规律"
+			if not p_state.is_flag_true("ch8_p1_beacon"):
+				return "目标：前往风塔旧信标让 7 破译星表头"
+			if not p_state.is_battle_won("N8-01"):
+				return "目标：击退堵在防风闸门前的夜航守卫×2"
+			return "目标：从右侧防风闸门进入风带发电站控制室"
+		"toi700_tower":
+			if not p_state.is_flag_true("ch8_s2_blade_log"):
+				return "目标：读取涡轮维护志，掌握三级叶片的攻角约束"
+			if not p_state.is_flag_true("ch8_blades_solved"):
+				return "目标：在风带叶片调角台配平三组涡轮攻角"
+			if not p_state.is_flag_true("ch8_s2_nav_cabinet"):
+				return "目标：检查重启后的冷存导航主柜"
+			if not p_state.is_flag_true("ch8_312_seg7"):
+				return "目标：播放 312 留在第八站的第七段旧录音"
+			if not p_state.is_battle_won("N8-BOSS"):
+				return "目标：停下风塔甲板的夜航守卫 N-1"
+			if not p_state.is_flag_true("ch8_toi700_complete"):
+				return "目标：在风塔航线结算台结算（留下 / 启程）"
+			return "目标：第八章《长夜》完成 · 下一站：K2-18b"
 	return "目标：探索夜城"
 
 
@@ -3614,6 +3842,7 @@ func _is_any_modal_open() -> bool:
 		or (teegarden_heat_puzzle != null and teegarden_heat_puzzle.visible)
 		or (trappist_antenna_puzzle != null and trappist_antenna_puzzle.visible)
 		or (lhs_counterweight_puzzle != null and lhs_counterweight_puzzle.visible)
+		or (toi700_blade_puzzle != null and toi700_blade_puzzle.visible)
 		or shop_recovery.visible
 		or skill_tree.visible
 		or crafting_modal.visible
@@ -3654,6 +3883,8 @@ func _hide_all_modals() -> void:
 		trappist_antenna_puzzle.visible = false
 	if lhs_counterweight_puzzle != null:
 		lhs_counterweight_puzzle.visible = false
+	if toi700_blade_puzzle != null:
+		toi700_blade_puzzle.visible = false
 	shop_recovery.visible = false
 	skill_tree.visible = false
 	crafting_modal.visible = false
@@ -3729,6 +3960,31 @@ func _prep_ch07_mine_state(through_seg6: bool) -> void:
 		p_state.set_flag("ch7_core_bus_handshake", true)
 		p_state.set_flag("ch7_312_seg6", true)
 		p_state.record_battle_result("L7-O1", "victory")
+
+
+func _prep_ch08_base_state() -> void:
+	_prep_ch07_mine_state(true)
+	p_state.record_battle_result("L7-BOSS", "victory")
+	p_state.set_flag("ch7_lhs1140_complete", true)
+	p_state.set_flag("ch8_toi700_started", true)
+	_mark_ch03_plus_tutorials_seen()
+
+
+func _prep_ch08_tower_state(through_seg7: bool) -> void:
+	_prep_ch08_base_state()
+	p_state.set_flag("ch8_p1_intro_shown", true)
+	p_state.set_flag("ch8_p1_landing", true)
+	p_state.set_flag("ch8_p1_windvane", true)
+	p_state.set_flag("ch8_p1_beacon", true)
+	p_state.set_flag("ch8_p1_gate_open", true)
+	p_state.set_flag("ch8_s2_intro_shown", true)
+	p_state.record_battle_result("N8-01", "victory")
+	if through_seg7:
+		p_state.set_flag("ch8_s2_blade_log", true)
+		p_state.set_flag("ch8_blades_solved", true)
+		p_state.claim_ch8_nav_cabinet_reward()
+		p_state.set_flag("ch8_312_seg7", true)
+		p_state.record_battle_result("N8-O1", "victory")
 
 
 func apply_stage_preset(stage_key: String) -> void:
@@ -4670,6 +4926,45 @@ func apply_stage_preset(stage_key: String) -> void:
 			if camera != null:
 				camera.reset_smoothing()
 			_play_dialogue_id("d_l7_s4_decide")
+		"toi700_comic":
+			_prep_ch07_mine_state(true)
+			p_state.record_battle_result("L7-BOSS", "victory")
+			p_state.set_flag("ch7_lhs1140_complete", true)
+			_mark_ch03_plus_tutorials_seen()
+			_enter_toi700_chapter_with_comic()
+		"toi700_night":
+			_prep_ch08_base_state()
+			p_state.set_flag("ch8_p1_intro_shown", true)
+			_enter_gameplay_area("toi700_night", "start")
+		"toi700_tower":
+			_prep_ch08_tower_state(false)
+			_enter_gameplay_area("toi700_tower", "from_night")
+		"toi700_puzzle":
+			_prep_ch08_tower_state(false)
+			p_state.set_flag("ch8_s2_blade_log", true)
+			_enter_gameplay_area("toi700_tower", "from_night")
+			_open_toi700_blade_puzzle()
+		"toi700_battle_guard":
+			_prep_ch08_base_state()
+			p_state.set_flag("ch8_p1_intro_shown", true)
+			p_state.set_flag("ch8_p1_landing", true)
+			p_state.set_flag("ch8_p1_windvane", true)
+			p_state.set_flag("ch8_p1_beacon", true)
+			_enter_gameplay_area("toi700_night", "start")
+			_start_prologue_battle("N8-01")
+		"toi700_boss_n1":
+			_prep_ch08_tower_state(true)
+			_enter_gameplay_area("toi700_tower", "from_night")
+			_start_prologue_battle("N8-BOSS")
+		"toi700_s4":
+			_prep_ch08_tower_state(true)
+			p_state.record_battle_result("N8-BOSS", "victory")
+			_enter_gameplay_area("toi700_tower", "s4_decision")
+			if current_area != null and player != null:
+				current_area.place_player_at_spawn(player, "s4_decision", "right", camera)
+			if camera != null:
+				camera.reset_smoothing()
+			_play_dialogue_id("d_n8_s4_decide")
 		"settings_title":
 			show_title()
 			_open_pause_settings(false)
