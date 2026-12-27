@@ -2936,6 +2936,87 @@
         }
       ],
       "desc": "辐射：500 伤并施加 2 层污染；已有污染再抽 1。"
+    },
+    {
+      "id": "debris_sling",
+      "name": "碎屑弹弓",
+      "category": "attack",
+      "scope": "element",
+      "element": "kinetic",
+      "cost": 1,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 300,
+          "target": "enemy"
+        },
+        {
+          "op": "push",
+          "value": 2,
+          "collision_bonus_dmg": 250,
+          "target": "enemy"
+        }
+      ],
+      "desc": "动能：300 伤并击退 2 格；触发碰撞再造成 250 伤。"
+    },
+    {
+      "id": "impact_plate",
+      "name": "撞击板",
+      "category": "defense",
+      "scope": "element",
+      "element": "kinetic",
+      "cost": 1,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "shield",
+          "value": 600
+        },
+        {
+          "op": "apply_status",
+          "status": "push_retaliate",
+          "value": 300,
+          "turns": 2,
+          "target": "player"
+        }
+      ],
+      "desc": "动能：600 护盾；2 回合内受击反推攻击者 1 格并造成 300 伤。"
+    },
+    {
+      "id": "mass_driver",
+      "name": "质量投射",
+      "category": "attack",
+      "scope": "element",
+      "element": "kinetic",
+      "cost": 3,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 1200,
+          "bonus_if_displaced_or_hazard_pct": 30,
+          "target": "enemy"
+        },
+        {
+          "op": "push",
+          "value": 2,
+          "target": "enemy"
+        }
+      ],
+      "desc": "动能：1200 伤并击退 2 格；目标已位移或邻障碍/碎屑时伤 +30%。"
     }
   ]
 }

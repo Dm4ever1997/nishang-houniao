@@ -32,6 +32,8 @@ var end_turn_shield_crush_pct: int = 0
 # 第三章比邻星 b 昼夜半场规则：按列分左(0..2)/右(3..5)两半场；永昼区辐射/热能受击 +30%，永夜区玩家回合末回血 200
 var day_night_zones: bool = false
 var day_side: String = "right" # "right" (cols 3..5) | "left" (cols 0..2)
+# 第四章 Tau Ceti e 碎环碰撞增幅百分比（默认 100；CH04 设 150 → 撞墙/撞人/撞障碍伤害 ×150%）
+var collision_bonus_pct: int = 100
 # 被敌人临时瘫痪的指定元素（例如播种机 A-7 的电磁脉冲只锁电磁）
 var element_locked_ids: Array[String] = []
 var element_locked_turns: int = 0

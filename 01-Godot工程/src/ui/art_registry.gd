@@ -46,6 +46,10 @@ const CARD_ART_ALIASES: Dictionary = {
 	"decay_field": "compressed_chamber",
 	"rad_shield": "coolant_shield",
 	"isotope": "ember_spark",
+	# CH04 动能 3 张卡面临时回退（Art Worker 合入真实 assets/art/cards/<id>.jpg 后自动切换真图）
+	"debris_sling": "battering_ram",
+	"impact_plate": "hard_shell",
+	"mass_driver": "rocket_punch",
 }
 
 const UNIT_ART_FALLBACKS: Dictionary = {
@@ -53,6 +57,10 @@ const UNIT_ART_FALLBACKS: Dictionary = {
 	"proxima_day_guard": "steam_walker",
 	"proxima_stalker": "rail_enforcer",
 	"boss_b1": "boss_arbiter",
+	# CH04 敌方单位临时回退（Art Worker 合入真实 assets/art/units/<id>.png 后自动切换真图）
+	"tauceti_sweeper": "mars_maintenance",
+	"tauceti_reclaimer": "venus_recycler",
+	"boss_c1": "boss_sweeper",
 }
 
 ## 元素徽章图标（res://assets/icons/elem_<id>.png）。7 系图标已全部就位。
@@ -270,6 +278,10 @@ static func get_status_icon(status_key: String) -> Texture2D:
 			return get_icon_texture("elem_radiation")
 		"rad_barrier":
 			return get_icon_texture("stat_shield")
+		"push_retaliate":
+			return get_icon_texture("stat_shield")
+		"debris_field":
+			return get_icon_texture("elem_kinetic")
 		"pressure_boost":
 			return get_icon_texture("stat_resist")
 		"stun":

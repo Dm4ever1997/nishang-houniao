@@ -99,6 +99,8 @@ static func create_battle(
 	st.day_side = str(battle_opts.get("day_side", "right"))
 	if st.day_side != "left" and st.day_side != "right":
 		st.day_side = "right"
+	# 第四章 Tau Ceti e 碎环碰撞增幅（默认 100；CH04 设 150）
+	st.collision_bonus_pct = maxi(100, int(battle_opts.get("collision_bonus_pct", 100)))
 
 	# Spawn enemies
 	for ent_raw: Variant in (enc.get("enemies", []) as Array):
@@ -251,6 +253,7 @@ func start_turn() -> void:
 
 	# 2. Settle ground tile effects
 	_settle_ground_tiles_turn_start()
+	_spawn_weather_debris_if_due()
 	_check_battle_end()
 	if state.result != "ongoing":
 		return
@@ -893,6 +896,8 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 					cond_pct += int(roundf(float(op_dict.get("bonus_if_no_shield_pct", 0))))
 				if op_dict.has("bonus_if_displaced_pct") and bool(e.get("displaced_this_turn", false)):
 					cond_pct += int(roundf(float(op_dict.get("bonus_if_displaced_pct", 0))))
+				if op_dict.has("bonus_if_displaced_or_hazard_pct") and (bool(e.get("displaced_this_turn", false)) or GridSystem.is_enemy_adjacent_to_debris_or_obstacle(state, e)):
+					cond_pct += int(roundf(float(op_dict.get("bonus_if_displaced_or_hazard_pct", 0))))
 				if op_dict.has("bonus_if_in_well_pct") and GridSystem.is_enemy_in_well(state, e):
 					cond_pct += int(roundf(float(op_dict.get("bonus_if_in_well_pct", 0))))
 				if op_dict.has("bonus_if_polluted_pct") and pollution_stacks(e) > 0:
@@ -1142,6 +1147,7 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		var forced_dir: Vector2i = GridSystem.direction_from_name(str(op_dict.get("direction", "")))
 		# Keep chain order: push resolves far-to-near from the player, pull near-to-far.
 		_sort_enemies_by_player_distance(targets, not is_pull)
+		var col_bonus_dmg: int = int(roundf(float(op_dict.get("collision_bonus_dmg", 0))))
 		for e: Dictionary in targets:
 			if not bool(e.get("alive", false)):
 				continue
@@ -1154,7 +1160,11 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 					disp_dir = GridSystem.direction_away(state, state.player_tile, near_t)
 			if disp_dir == GridSystem.DIR_NONE:
 				continue
-			GridSystem.displace_unit_dir(state, "enemy", int(e.get("uid", -1)), disp_dir, dist, self, 0, source_card, is_pull)
+			var euid_p: int = int(e.get("uid", -1))
+			var col_before: int = state.stats_collisions
+			GridSystem.displace_unit_dir(state, "enemy", euid_p, disp_dir, dist, self, 0, source_card, is_pull)
+			if col_bonus_dmg > 0 and state.stats_collisions > col_before and bool(e.get("alive", false)):
+				deal_direct_damage_to_enemy(euid_p, col_bonus_dmg, false, "collision_bonus")
 		return
 
 	if op_name == "pull_to_center":
@@ -1579,6 +1589,12 @@ func _check_enemy_phase_transition(e: Dictionary) -> void:
 		var p2_sh: int = int(roundf(float(p2.get("phase_shield", 0))))
 		if p2_sh > 0:
 			e["shield"] = int(e.get("shield", 0)) + p2_sh
+	if p2.has("absorb_debris_shield_per_tile"):
+		var per_t: int = int(roundf(float(p2.get("absorb_debris_shield_per_tile", 1000))))
+		var min_sh: int = int(roundf(float(p2.get("absorb_debris_min_shield", 0))))
+		_enemy_absorb_debris_to_shield(e, per_t, min_sh)
+	if bool(p2.get("spawn_edge_debris", false)):
+		_spawn_edge_debris_tiles(2, 2)
 	var lock_el: String = str(p2.get("lock_element", ""))
 	if lock_el != "":
 		if not state.element_locked_ids.has(lock_el):
@@ -1643,6 +1659,8 @@ func apply_collision_damage(kind: String, uid: int, mult_pct: int, source_card: 
 		base_c += 200
 	var total_dmg: int = int(floor(float(base_c) * float(state.phase_collision_mult_pct) / 100.0))
 	total_dmg = int(floor(float(total_dmg) * float(mult_pct) / 100.0))
+	if state.collision_bonus_pct != 100:
+		total_dmg = int(floor(float(total_dmg) * float(state.collision_bonus_pct) / 100.0))
 	if state.in_overdrive:
 		total_dmg = int(floor(float(total_dmg * int(roundf(float(state.gd.run_config.get("overdrive_out_mult_pct", 200))))) / 100.0))
 
@@ -2063,6 +2081,7 @@ func _execute_enemy_turn() -> void:
 		state.push_visual_event(start_ev)
 
 		var ff: bool = bool(act.get("friendly_fire", false))
+		var retaliate_triggered: bool = false
 		if dmg > 0:
 			var in_box: bool = intent_tiles.has(state.player_tile)
 			var evaded_by_dodge: bool = false
@@ -2080,6 +2099,8 @@ func _execute_enemy_turn() -> void:
 				evaded_by_dodge = (dodge_before > 0 and state.player_dodge < dodge_before)
 				hit_player = not evaded_by_dodge
 				dodged = evaded_by_dodge
+				if hit_player and not retaliate_triggered:
+					retaliate_triggered = _try_trigger_push_retaliate(e)
 			elif str(act.get("range_pattern", "self")) != "self":
 				state.stats_red_box_dodged += 1
 				dodged = true
@@ -2150,6 +2171,14 @@ func _execute_enemy_turn() -> void:
 			if pp > 0:
 				pp_dir = -pp_dir
 			GridSystem.displace_unit_dir(state, "player", 0, pp_dir, absi(pp), self)
+			if not retaliate_triggered:
+				retaliate_triggered = _try_trigger_push_retaliate(e)
+		if act.has("absorb_debris_shield_per_tile") and bool(e.get("alive", false)):
+			var a_per: int = int(roundf(float(act.get("absorb_debris_shield_per_tile", 1000))))
+			var a_min: int = int(roundf(float(act.get("absorb_debris_min_shield", 0))))
+			_enemy_absorb_debris_to_shield(e, a_per, a_min)
+		if bool(act.get("spawn_edge_debris", false)) and bool(e.get("alive", false)):
+			_spawn_edge_debris_tiles(2, 2)
 		if act.has("rewrite_weather"):
 			rewrite_weather(str(act.get("rewrite_weather", "")), 0, 2, false)
 		if act.has("place_tile"):
@@ -2857,6 +2886,95 @@ func _matches_scope_filter(cdef: Dictionary, flt: String) -> bool:
 		return true
 	var scope: String = str(cdef.get("scope", ""))
 	return scope == flt
+
+
+## CH04 碎屑风暴星象：按 debris_spawn_period 在空格投放碎屑带（确定性 RNG）。
+func _spawn_weather_debris_if_due() -> void:
+	var w: Dictionary = state.get_effective_weather_dict()
+	var period: int = int(roundf(float(w.get("debris_spawn_period", 0))))
+	if period <= 0:
+		return
+	if period > 1 and (state.turn % period) != 1:
+		return
+	var d_min: int = maxi(1, int(roundf(float(w.get("debris_spawn_min", 1)))))
+	var d_max: int = maxi(d_min, int(roundf(float(w.get("debris_spawn_max", 2)))))
+	var d_turns: int = maxi(1, int(roundf(float(w.get("debris_tile_turns", 2)))))
+	var candidates: Array[int] = []
+	for t: int in range(state.grid_size):
+		if str(state.tile_effects[t].get("kind", "")) != "":
+			continue
+		if not state.get_entity_at_tile(t).is_empty():
+			continue
+		candidates.append(t)
+	if candidates.is_empty():
+		return
+	state.rng.shuffle_array(candidates)
+	var count: int = mini(candidates.size(), state.rng.randi_range(d_min, d_max))
+	for i: int in range(count):
+		GridSystem.place_tile(state, candidates[i], "debris_field", d_turns, self, false)
+
+
+## CH04 撞击板（push_retaliate）：玩家受击或被推拉时反推攻击者 1 格并造成反击伤害。
+func _try_trigger_push_retaliate(attacker: Dictionary) -> bool:
+	if attacker.is_empty() or not bool(attacker.get("alive", false)) or state.player_hp <= 0:
+		return false
+	if not state.player_statuses.has("push_retaliate"):
+		return false
+	var pr: Dictionary = state.player_statuses["push_retaliate"] as Dictionary
+	if int(pr.get("turns", 0)) <= 0:
+		return false
+	var dmg: int = maxi(50, int(pr.get("value", 300)))
+	var euid: int = int(attacker.get("uid", -1))
+	var near_t: int = GridSystem.enemy_closest_tile(state, attacker, state.player_tile)
+	var away_dir: Vector2i = GridSystem.direction_away(state, state.player_tile, near_t)
+	state.logs.append("PUSH_RETALIATE -> enemy:%d dmg:%d" % [euid, dmg])
+	deal_direct_damage_to_enemy(euid, dmg, false, "push_retaliate")
+	if bool(attacker.get("alive", false)) and away_dir != GridSystem.DIR_NONE:
+		GridSystem.displace_unit_dir(state, "enemy", euid, away_dir, 1, self)
+	return true
+
+
+## CH04 Boss C-1 二阶段「碎环合围」：吸收场上全部碎屑带转化为护盾（保底 min_shield）。
+func _enemy_absorb_debris_to_shield(enemy: Dictionary, per_tile: int, min_shield: int) -> int:
+	var count: int = 0
+	for t: int in range(state.grid_size):
+		if str(state.tile_effects[t].get("kind", "")) == "debris_field":
+			state.tile_effects[t] = {}
+			count += 1
+	var gain: int = maxi(min_shield, count * per_tile)
+	if gain > 0 and bool(enemy.get("alive", false)):
+		enemy["shield"] = int(enemy.get("shield", 0)) + gain
+		state.logs.append("DEBRIS_ABSORB count=%d shield+%d" % [count, gain])
+		state.push_visual_event({
+			"type": "enemy_shield",
+			"uid": int(enemy.get("uid", -1)),
+			"tile": int(enemy.get("tile", 0)),
+			"amount": gain,
+		})
+	return gain
+
+
+## CH04 Boss C-1 二阶段在边列（col 0 / col 5）投放碎屑带压窄战场。
+func _spawn_edge_debris_tiles(max_count: int, turns: int) -> void:
+	var edge_cands: Array[int] = []
+	for y: int in range(state.grid_height):
+		for x: int in [0, state.grid_width - 1, 2, 3]:
+			var t: int = GridSystem.tile_of(state, x, y)
+			if t < 0:
+				continue
+			if str(state.tile_effects[t].get("kind", "")) != "":
+				continue
+			if not state.get_entity_at_tile(t).is_empty():
+				continue
+			edge_cands.append(t)
+	if edge_cands.is_empty():
+		return
+	var placed: int = 0
+	for t: int in edge_cands:
+		if placed >= max_count:
+			break
+		GridSystem.place_tile(state, t, "debris_field", turns, self, false)
+		placed += 1
 
 
 func _check_battle_end(after_eot: bool = false) -> void:

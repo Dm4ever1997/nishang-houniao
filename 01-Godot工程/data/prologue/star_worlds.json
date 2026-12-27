@@ -118,6 +118,33 @@
       "color": "#7aa6c2",
       "desc": "类太阳恒星天仓五的碎屑盘行星，星周岩尘撞击频繁。旧轨道弹射站仍在轨道残环中运转。",
       "sprite": "res://assets/prologue/star/tau_ceti_e.png",
+      "landing_sites": [
+        {
+          "id": "tauceti_ring",
+          "name": "旧轨道弹射站",
+          "desc": "断裂碎屑环中的旧弹射站与三台偏转器，清出下降走廊的唯一入口。"
+        },
+        {
+          "id": "tauceti_surface",
+          "name": "撞击平原 · 旧营地",
+          "desc": "洞穿的旧圆顶、两层旧着陆架与清道夫 C-1 所在的撞击平原。"
+        }
+      ]
+    },
+    {
+      "id": "teegarden_b",
+      "name": "蒂加登星 b",
+      "sub": "灼缘 · 第五站",
+      "unlocked_by": "ch4_tauceti_complete",
+      "current": false,
+      "pos3": [
+        0.64,
+        -0.46,
+        0.61
+      ],
+      "color": "#d96b43",
+      "desc": "暗红矮星近轨潮汐锁定行星，干裂玄武岩热边布满地热裂隙与旧遮阳镜阵。",
+      "sprite": "res://assets/prologue/star/teegarden_b.png",
       "landing_sites": []
     }
   ]

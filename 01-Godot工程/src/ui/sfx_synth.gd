@@ -329,6 +329,9 @@ func _generate_all_streams() -> void:
 	_store_pool("hit_radiation", rad_hits)
 	_store_stream("geiger_tick", _make_geiger_tick(0.28, 0.42))
 	_store_stream("fission_burst", _make_fission_burst(0.38, 0.58))
+	_store_stream("debris_impact", _make_debris_impact(0.30, 0.60))
+	_store_stream("rail_catapult", _make_rail_catapult(0.36, 0.56))
+	_store_stream("deflector_lock", _make_deflector_lock(0.24, 0.44))
 
 	_store_stream("heavy_hit", _make_heavy_punch(0.24, 0.72, 170.0, 36.0))
 	_store_stream("hit_weak_crit", _make_weak_crit(0.36, 0.74))
@@ -888,6 +891,54 @@ func _make_fission_burst(dur: float, amp: float) -> AudioStreamWAV:
 		var s: float = (sin(ph) * 0.62 + sin(ph * 2.04) * 0.26 + _next_noise() * exp(-10.0 * t) * 0.42) * env * amp
 		bl[i] = s
 		br[i] = s * 0.95
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_debris_impact(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	var ph: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		ph += TAU * lerpf(240.0, 46.0, pow(t, 0.45)) / float(MIX_RATE)
+		var thud: float = sin(ph) * exp(-5.2 * t) * 0.64
+		var grit: float = _next_noise() * exp(-12.0 * t) * 0.52
+		var clang: float = (sin(TAU * 680.0 * sec) * 0.22 + sin(TAU * 1190.0 * sec) * 0.14) * exp(-8.5 * t)
+		bl[i] = (thud + grit + clang) * amp
+		br[i] = (thud + grit * 0.92 + clang * 1.08) * amp
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_rail_catapult(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	var ph: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var f: float = lerpf(160.0, 1340.0, pow(t, 0.72))
+		ph += TAU * f / float(MIX_RATE)
+		var env: float = minf(1.0, t * 14.0) * exp(-2.8 * t)
+		var s: float = (sin(ph) * 0.58 + sin(ph * 1.5) * 0.24 + _next_noise() * exp(-9.0 * t) * 0.30) * env * amp
+		bl[i] = s * (1.15 - 0.35 * t)
+		br[i] = s * (0.75 + 0.40 * t)
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_deflector_lock(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, float(i) / 24.0) * exp(-6.8 * t)
+		var chime: float = sin(TAU * 520.0 * sec) * 0.45 + sin(TAU * 780.0 * sec) * 0.32 + sin(TAU * 1560.0 * sec) * 0.14
+		var click: float = _next_noise() * exp(-34.0 * t) * 0.40
+		bl[i] = (chime + click) * env * amp
+		br[i] = (chime * 0.94 + click) * env * amp
 	return _pack_wav_stereo(bl, br)
 
 

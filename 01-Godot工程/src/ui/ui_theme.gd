@@ -357,6 +357,8 @@ static func tile_badge_text(te: Dictionary) -> String:
 			return "干扰 %dT" % turns
 		"radiation_field":
 			return "辐射场 %dT" % turns
+		"debris_field":
+			return "碎屑 %dT" % turns
 		_:
 			return "%s %dT" % [kind, turns]
 
@@ -378,6 +380,8 @@ static func tile_badge_color(te: Dictionary) -> Color:
 			return Color("#7C6EF8")
 		"radiation_field":
 			return COL_RADIATION
+		"debris_field":
+			return Color("#D4A359")
 		_:
 			return COL_MUTED
 
@@ -434,6 +438,9 @@ static func status_cn(status_key: String, info: Dictionary = {}) -> String:
 		"rad_barrier":
 			var rbp: int = val if val > 0 else 30
 			return "辐射屏障-%d%%%s" % [rbp, t_suf]
+		"push_retaliate":
+			var prv: int = val if val > 0 else 300
+			return "撞击反推 %d%s" % [prv, t_suf]
 		"pressure_boost":
 			var pbp: int = val if val > 0 else 30
 			return "压缩增压+%d%%%s" % [pbp, t_suf]
@@ -466,6 +473,8 @@ static func status_icon_id(status_key: String) -> String:
 		"pollution":
 			return "elem_radiation"
 		"rad_barrier":
+			return "stat_shield"
+		"push_retaliate":
 			return "stat_shield"
 		"pressure_boost":
 			return "stat_resist"
@@ -512,6 +521,8 @@ static func weather_badge_color(wid: String) -> Color:
 			return COL_THERMAL
 		"gale":
 			return COL_KINETIC
+		"debris_storm":
+			return COL_KINETIC
 		"heavy_gravity":
 			return COL_GRAVITY
 		"cold_snap":
@@ -536,6 +547,10 @@ static func weather_short_tag(wdef: Dictionary) -> String:
 		return "0费切态"
 	if wid == "eternal_night" or wid == "hyper_night":
 		return "0费/抽+1"
+	if wid == "debris_storm":
+		return "动×1.5/落碎屑"
+	if wid == "hyper_debris":
+		return "动×2.5/溅射"
 	var parts: Array[String] = []
 	var p: int = int(roundf(float(mults.get("pressure", 100))))
 	var r: int = int(roundf(float(mults.get("radiation", 100))))

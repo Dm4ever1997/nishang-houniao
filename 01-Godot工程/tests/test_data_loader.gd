@@ -66,16 +66,16 @@ func test_load_all_and_counts() -> bool:
 	if gd == null:
 		return true
 	assert_eq(gd.elements.size(), 7, "7 elements (kinetic/thermal/gravity/electromagnetic + pressure/radiation/biochemical)")
-	assert_eq(gd.weathers.size(), 12, "12 base weathers (incl. Mars duststorm + Venus high_pressure + CH03 eternal_day/eternal_night/flare)")
-	assert_eq(gd.overclocks.size(), 12, "12 overclock weathers (incl. hyper_day/hyper_night/hyper_flare)")
-	assert_eq(gd.tiles.size(), 8, "8 tiles (including emp_field + radiation_field)")
+	assert_eq(gd.weathers.size(), 13, "13 base weathers (incl. CH03 + CH04 debris_storm)")
+	assert_eq(gd.overclocks.size(), 13, "13 overclock weathers (incl. CH03 + CH04 hyper_debris)")
+	assert_eq(gd.tiles.size(), 9, "9 tiles (including emp_field + radiation_field + debris_field)")
 	assert_eq(gd.obstacles.size(), 2, "2 obstacles")
 	assert_eq(gd.reactions.size(), 4, "4 reactions")
-	assert_eq(gd.cards.size(), 74, "74 cards (66 + 8 CH03 radiation cards)")
+	assert_eq(gd.cards.size(), 77, "77 cards (74 + 3 CH04 kinetic cards)")
 	assert_eq(gd.mutations.size(), 10, "10 mutations")
 	assert_eq(gd.modules.size(), 25, "25 modules (incl. magnet_goggles + 8 seven-element modules)")
 	assert_eq(gd.starter_cores.size(), 4, "4 starter cores")
-	assert_eq(gd.enemies.size(), 20, "20 enemies (17 + 3 CH03 Proxima b: day_guard/stalker/boss_b1)")
+	assert_eq(gd.enemies.size(), 23, "23 enemies (20 + 3 CH04 Tau Ceti e: sweeper/reclaimer/boss_c1)")
 	assert_eq(gd.encounters.size(), 10, "10 encounters")
 	return true
 

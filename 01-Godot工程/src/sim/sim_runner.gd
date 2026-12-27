@@ -31,6 +31,10 @@ func _initialize() -> void:
 		_run_ch03_sims(gd, bot)
 		quit(0)
 		return
+	if _has_flag("--ch04"):
+		_run_ch04_sims(gd, bot)
+		quit(0)
+		return
 
 	var cells: Array[Dictionary] = []
 	for core_id: String in CORES:
@@ -181,6 +185,70 @@ func _run_ch03_sims(gd: GameData, bot: StrategyBot) -> void:
 			str(cfg["label"]), trials, float(wins) * 100.0 / float(trials), hp_sum / float(trials), turns_sum / float(trials), errs
 		])
 	print("CH03 sim total_errs=%d" % total_errs)
+
+
+func _run_ch04_sims(gd: GameData, bot: StrategyBot) -> void:
+	var trials: int = maxi(1, _parse_int_arg("--trials=", 20))
+	var base_4elem: Array = [
+		{ "card_id": "pulse", "mutations": [] }, { "card_id": "pulse", "mutations": [] },
+		{ "card_id": "hard_shell", "mutations": [] }, { "card_id": "hard_shell", "mutations": [] },
+		{ "card_id": "battering_ram", "mutations": [] }, { "card_id": "point_blank", "mutations": [] },
+		{ "card_id": "ember_storm", "mutations": [] }, { "card_id": "gravity_lash", "mutations": [] },
+		{ "card_id": "arc_stun", "mutations": [] }, { "card_id": "pressure_bullet", "mutations": [] },
+		{ "card_id": "contaminate", "mutations": [] }, { "card_id": "rad_shield", "mutations": [] },
+	]
+	var kinetic_ch04: Array = [
+		{ "card_id": "debris_sling", "mutations": [] }, { "card_id": "debris_sling", "mutations": [] },
+		{ "card_id": "impact_plate", "mutations": [] }, { "card_id": "impact_plate", "mutations": [] },
+		{ "card_id": "mass_driver", "mutations": [] }, { "card_id": "mass_driver", "mutations": [] },
+		{ "card_id": "battering_ram", "mutations": [] }, { "card_id": "rocket_punch", "mutations": [] },
+		{ "card_id": "point_blank", "mutations": [] }, { "card_id": "pulse", "mutations": [] },
+		{ "card_id": "hard_shell", "mutations": [] }, { "card_id": "arc_stun", "mutations": [] },
+	]
+	var configs: Array[Dictionary] = [
+		{ "label": "C4-01 Sweepers (base)", "enc": "c4_sweepers", "pool": "tauceti_pool", "sw": "debris_storm", "deck": base_4elem },
+		{ "label": "C4-O1 Reclaimer (base)", "enc": "c4_reclaimer", "pool": "tauceti_pool", "sw": "gale", "deck": base_4elem },
+		{ "label": "C4-BOSS C-1 (base4)", "enc": "c4_boss_c1", "pool": "tauceti_boss_pool", "sw": "debris_storm", "deck": base_4elem },
+		{ "label": "C4-BOSS C-1 (ch04)", "enc": "c4_boss_c1", "pool": "tauceti_boss_pool", "sw": "debris_storm", "deck": kinetic_ch04 },
+	]
+	print("=== CH04 Tau Ceti e 双牌组无头平衡模拟 (EP=5, 碰撞x150%%, trials=%d per bucket) ===" % trials)
+	var total_errs: int = 0
+	for cfg: Dictionary in configs:
+		var wins: int = 0
+		var hp_sum: float = 0.0
+		var turns_sum: float = 0.0
+		var errs: int = 0
+		for i: int in range(trials):
+			var opts: Dictionary = {
+				"weather_pool_override": str(cfg["pool"]),
+				"start_weather": str(cfg["sw"]),
+				"collision_bonus_pct": 150,
+				"unlocked_elements": ["pressure", "radiation"],
+			}
+			var eng: BattleEngine = BattleEngine.create_battle(
+				gd,
+				str(cfg["enc"]),
+				"catapult",
+				40040 + i * 31,
+				cfg["deck"] as Array,
+				["entropy_expander", "phase_battery"],
+				opts
+			)
+			if eng == null:
+				errs += 1
+				continue
+			bot.play_battle(eng)
+			if not eng.state.check_zone_invariant().is_empty():
+				errs += 1
+			if eng.state.result == "victory":
+				wins += 1
+			hp_sum += float(eng.state.player_hp) / maxf(1.0, float(eng.state.player_max_hp)) * 100.0
+			turns_sum += float(eng.state.turn)
+		total_errs += errs
+		print("%-24s | N=%2d | Win=%5.1f%% | AvgHP=%5.1f%% | AvgT=%4.1f | Errs=%d" % [
+			str(cfg["label"]), trials, float(wins) * 100.0 / float(trials), hp_sum / float(trials), turns_sum / float(trials), errs
+		])
+	print("CH04 sim total_errs=%d" % total_errs)
 
 
 func _run_prologue_battles(gd: GameData, bot: StrategyBot) -> void:

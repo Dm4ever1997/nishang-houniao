@@ -101,6 +101,17 @@
       "anchor": false,
       "same_upgrade_to": "radiation_field",
       "desc": "敌人回合末站立其上额外叠加 1 层污染（无视护盾，机械减半）。"
+    },
+    {
+      "id": "debris_field",
+      "name": "碎屑带",
+      "element": "kinetic",
+      "default_turns": 2,
+      "dot_dmg": 0,
+      "entry_dmg": 250,
+      "anchor": false,
+      "same_upgrade_to": "debris_field",
+      "desc": "单位被推拉撞入时额外受 250 碰撞伤并清除碎屑。"
     }
   ],
   "obstacles": [

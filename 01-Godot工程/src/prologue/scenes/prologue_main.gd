@@ -34,6 +34,9 @@ const AREA_SCENES: Dictionary = {
 	# 第三章《永昼》· 比邻星 b
 	"proxima_term": "res://src/prologue/scenes/areas/proxima_term.tscn",
 	"proxima_base": "res://src/prologue/scenes/areas/proxima_base.tscn",
+	# 第四章《碎环》· Tau Ceti e
+	"tauceti_ring": "res://src/prologue/scenes/areas/tauceti_ring.tscn",
+	"tauceti_surface": "res://src/prologue/scenes/areas/tauceti_surface.tscn",
 }
 
 var gd: GameData = null
@@ -59,6 +62,7 @@ var wiring_puzzle: PrologueWiringPuzzle = null
 var terminal_puzzle: PrologueTerminalPuzzle = null
 var venus_valve_puzzle: VenusValvePuzzleUI = null
 var proxima_mirror_puzzle: ProximaMirrorPuzzleUI = null
+var tauceti_ballistic_puzzle: TaucetiBallisticPuzzleUI = null
 var shop_recovery: PrologueShopRecoveryModal = null
 var skill_tree: PrologueSkillTreeModal = null
 var crafting_modal: PrologueCraftingModal = null
@@ -244,6 +248,16 @@ func _build_ui_layers() -> void:
 	proxima_mirror_puzzle.puzzle_solved.connect(_on_proxima_mirrors_solved)
 	proxima_mirror_puzzle.closed.connect(_on_modal_closed)
 	ui_layer.add_child(proxima_mirror_puzzle)
+
+	tauceti_ballistic_puzzle = TaucetiBallisticPuzzleUI.new()
+	tauceti_ballistic_puzzle.name = "TaucetiBallisticPuzzle"
+	tauceti_ballistic_puzzle.z_index = Z_PUZZLE
+	tauceti_ballistic_puzzle.deflector_rotated_sfx.connect(func() -> void: audio.play_sfx("deflector_lock", -8.0))
+	tauceti_ballistic_puzzle.probe_launch_sfx.connect(func() -> void: audio.play_sfx("rail_catapult", -6.0))
+	tauceti_ballistic_puzzle.probe_ricochet_sfx.connect(func() -> void: audio.play_sfx("debris_impact", -6.0))
+	tauceti_ballistic_puzzle.puzzle_solved.connect(_on_tauceti_ballistic_solved)
+	tauceti_ballistic_puzzle.closed.connect(_on_modal_closed)
+	ui_layer.add_child(tauceti_ballistic_puzzle)
 
 	skill_tree = PrologueSkillTreeModal.new()
 	skill_tree.name = "SkillTreeModal"
@@ -491,7 +505,9 @@ func _on_title_continue() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if p_state.load_game():
 		if p_state.prologue_complete:
-			if p_state.is_flag_true("ch3_proxima_started") or p_state.current_area.begins_with("proxima_"):
+			if p_state.is_flag_true("ch4_tauceti_started") or p_state.current_area.begins_with("tauceti_"):
+				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
+			elif p_state.is_flag_true("ch3_proxima_started") or p_state.current_area.begins_with("proxima_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
 			elif p_state.is_flag_true("ch2_venus_started") or p_state.current_area.begins_with("venus_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
@@ -630,6 +646,13 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	if area_id == "proxima_base" and not p_state.is_flag_true("ch3_p2_intro_shown"):
 		p_state.set_flag("ch3_p2_intro_shown", true)
 		_play_dialogue_id("d_p3_base_start")
+	# 第四章《碎环》首次进入
+	if area_id == "tauceti_ring" and not p_state.is_flag_true("ch4_r1_intro_shown"):
+		p_state.set_flag("ch4_r1_intro_shown", true)
+		_play_dialogue_id("d_c4_start")
+	if area_id == "tauceti_surface" and not p_state.is_flag_true("ch4_s2_intro_shown"):
+		p_state.set_flag("ch4_s2_intro_shown", true)
+		_play_dialogue_id("d_c4_surface_start")
 	return true
 
 
@@ -884,6 +907,20 @@ func _handle_hotspot(hotspot_id: String, meta: Dictionary) -> void:
 			_handle_proxima_unlock_radiation(meta)
 		"proxima_decide":
 			_handle_proxima_decide()
+		"tauceti_log":
+			_handle_tauceti_log(hotspot_id, meta)
+		"tauceti_crew":
+			_handle_tauceti_log(hotspot_id, meta)
+		"tauceti_gather":
+			_handle_mars_gather(hotspot_id, meta)
+		"tauceti_battle":
+			_handle_tauceti_battle(hotspot_id, meta)
+		"tauceti_ballistic":
+			_handle_tauceti_ballistic(meta)
+		"tauceti_supply":
+			_handle_tauceti_supply(meta)
+		"tauceti_decide":
+			_handle_tauceti_decide()
 	_refresh_area_and_hud()
 
 
@@ -1057,12 +1094,33 @@ func _on_chapter_end_next_chapter() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null and p_state.is_flag_true("ch2_venus_complete") and not p_state.is_flag_true("ch3_proxima_complete"):
+	if p_state != null and p_state.is_flag_true("ch3_proxima_complete") and not p_state.is_flag_true("ch4_tauceti_complete"):
+		await _enter_tauceti_chapter_with_comic()
+	elif p_state != null and p_state.is_flag_true("ch2_venus_complete") and not p_state.is_flag_true("ch3_proxima_complete"):
 		await _enter_proxima_chapter_with_comic()
 	elif p_state != null and p_state.is_flag_true("m5_complete") and not p_state.is_flag_true("ch2_venus_complete"):
 		await _enter_venus_chapter_with_comic()
 	else:
 		show_title()
+
+
+func _enter_tauceti_chapter_with_comic() -> void:
+	_hide_all_modals()
+	title_overlay.visible = false
+	if chapter_end_overlay != null:
+		chapter_end_overlay.visible = false
+	if p_state != null:
+		p_state.set_busy(true)
+	await _play_comic_file("res://data/prologue/comics/tauceti_arrival.json", true)
+	if not is_inside_tree():
+		return
+	if p_state != null:
+		p_state.set_busy(false)
+		p_state.set_flag("ch4_tauceti_started", true)
+		p_state.claim_ch3_phase_battery()
+		p_state.save_game()
+	_enter_gameplay_area("tauceti_ring", "start")
+	audio.set_external_music_active(false, 0.5)
 
 
 func _enter_proxima_chapter_with_comic() -> void:
@@ -1142,6 +1200,21 @@ func _open_proxima_chapter_end_overlay() -> void:
 			"新历 399 年，秋。\n离开比邻星 b 晨昏带。\nK-7 上多了一个名字：E-04 · 林砚。\n\n下一站：Tau Ceti e。",
 			"第三章《永昼》 · 完",
 			"CHAPTER 3 // YONGZHOU",
+			"启程 · Tau Ceti e《碎环》"
+		)
+
+
+func _open_tauceti_chapter_end_overlay() -> void:
+	_hide_all_modals()
+	hud.visible = false
+	_in_gameplay = false
+	if audio != null:
+		audio.set_ending_music()
+	if chapter_end_overlay != null:
+		chapter_end_overlay.open_ending(
+			"新历 400 年，春。\n离开 Tau Ceti e 碎屑带。\n带走弹射站的质量数据与第四段星图。\n\n下一站：蒂加登星 b。",
+			"第四章《碎环》 · 完",
+			"CHAPTER 4 // SUIHUAN",
 			""
 		)
 
@@ -1318,6 +1391,92 @@ func _handle_proxima_decide() -> void:
 		hud.show_toast("先停下旧基地 B-1 核心。")
 		return
 	_play_dialogue_id("d_p3_s4_decide")
+
+
+# ---------------------------------------------------------------------------
+# 第四章《碎环》· Tau Ceti e
+# ---------------------------------------------------------------------------
+
+func _handle_tauceti_log(hotspot_id: String, meta: Dictionary) -> void:
+	if p_state.current_area == "tauceti_ring" and hotspot_id != "C4-01" and hotspot_id != "C4-10" and hotspot_id != "C4-12" and not p_state.is_flag_true("ch4_r1_dock"):
+		hud.show_toast("先检查停靠坞里的 K-7 船壳伤。")
+		return
+	if p_state.current_area == "tauceti_surface" and hotspot_id == "C4S-04" and not (p_state.is_flag_true("ch4_s2_dome") and p_state.is_flag_true("ch4_s2_layers")):
+		hud.show_toast("先勘察击穿穹顶与两层旧着陆架。")
+		return
+	var sf: String = str(meta.get("sets_flag", ""))
+	if sf != "":
+		p_state.set_flag(sf, true)
+	var dlg_id: String = str(meta.get("dialogue_id", ""))
+	if dlg_id != "":
+		_play_dialogue_id(dlg_id)
+	p_state.save_game()
+	_refresh_area_and_hud()
+
+
+func _handle_tauceti_battle(_hotspot_id: String, meta: Dictionary) -> void:
+	var bid: String = str(meta.get("battle_id", ""))
+	if bid == "" or p_state.is_battle_won(bid):
+		return
+	if bid == "C4-01":
+		if not (p_state.is_flag_true("ch4_r1_dock") and p_state.is_flag_true("ch4_ballistic_clue_read")):
+			hud.show_toast("先检查停靠坞与偏转器观测台。")
+			return
+	elif bid == "C4-O1" and not p_state.is_flag_true("ch4_crew_toma"):
+		hud.show_toast("先找托马确认外舱异常频段。")
+		return
+	elif bid == "C4-BOSS" and not p_state.is_flag_true("ch4_312_seg3"):
+		hud.show_toast("先在旧营地导航终端读取 312 的第 3 段记录。")
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "")))
+
+
+func _handle_tauceti_ballistic(meta: Dictionary) -> void:
+	if not p_state.is_flag_true("ch4_r1_dock"):
+		hud.show_toast("先检查停靠坞里的 K-7 船壳伤。")
+		return
+	if p_state.is_flag_true("ch4_ballistic_solved"):
+		_open_tauceti_ballistic_puzzle()
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_c4_puzzle_intro")))
+
+
+func _open_tauceti_ballistic_puzzle() -> void:
+	if tauceti_ballistic_puzzle == null:
+		return
+	p_state.set_busy(true)
+	tauceti_ballistic_puzzle.open_puzzle(p_state)
+
+
+func _on_tauceti_ballistic_solved(_res: Dictionary) -> void:
+	audio.play_sfx("rail_catapult", -5.0)
+	audio.play_sfx("term_unlock", -6.0)
+	hud.show_toast("碎环弹道贯通！3 处碎屑堵塞点已清除。")
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id("d_c4_puzzle_done")
+
+
+func _handle_tauceti_supply(meta: Dictionary) -> void:
+	if p_state.is_flag_true("ch4_s2_supply"):
+		return
+	var res: Dictionary = p_state.claim_ch4_supply_cache()
+	audio.play_sfx("clue_get", -6.0)
+	var added: Array = res.get("cards_added", []) as Array
+	if not added.is_empty():
+		hud.show_toast("搜检补给箱：获得动能卡「碎屑弹弓」+ 40 光铸点！", 3.6)
+	else:
+		hud.show_toast("搜检补给箱：获得 40 光铸点！", 3.0)
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_c4_supply")))
+
+
+func _handle_tauceti_decide() -> void:
+	if not p_state.is_battle_won("C4-BOSS"):
+		hud.show_toast("先停下撞击平原的清道夫 C-1。")
+		return
+	_play_dialogue_id("d_c4_s4_decide")
 
 
 func _mars_element_label(elem_id: String) -> String:
@@ -1669,6 +1828,31 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		hud.show_toast("获得永久模块：相位电池（EP 上限 4 → 5）！星图已解锁 Tau Ceti e。", 4.5)
 		_open_proxima_chapter_end_overlay()
 		return
+	elif dialogue_id == "d_c4_s4_decide":
+		if choice_id == "stay":
+			p_state.set_flag("ch4_stay_seen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_c4_s4_stay")
+		elif choice_id == "leave":
+			p_state.set_flag("ch4_depart_chosen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_c4_s4_leave")
+		else:
+			_play_dialogue_id("d_c4_s4_decide")
+		return
+	elif dialogue_id == "d_c4_s4_stay":
+		p_state.set_busy(false)
+		if hud != null:
+			hud.set_dialogue_focus(false)
+			hud.show_toast("碎环驻留记录已存档。主线仍需返回结算台选择「启程」。", 3.6)
+		_refresh_area_and_hud()
+		return
+	elif dialogue_id == "d_c4_s4_leave":
+		p_state.set_flag("ch4_tauceti_complete", true)
+		p_state.save_game()
+		hud.show_toast("带走弹射站质量数据与第四段星图！星图已解锁蒂加登星 b。", 4.5)
+		_open_tauceti_chapter_end_overlay()
+		return
 	elif post_act == "ch3_linyan_joined":
 		p_state.set_flag("ch3_linyan_rescued", true)
 		p_state.set_flag("crew_linyan_joined", true)
@@ -1744,6 +1928,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			return
 		elif pid == "proxima_mirrors":
 			_open_proxima_mirrors_puzzle()
+			return
+		elif pid == "tauceti_ballistic":
+			_open_tauceti_ballistic_puzzle()
 			return
 	if _pending_clue_tutorial:
 		_pending_clue_tutorial = false
@@ -2135,6 +2322,7 @@ func _on_star_map_requested() -> void:
 		"m5_complete": p_state.is_flag_true("m5_complete"),
 		"ch2_venus_complete": p_state.is_flag_true("ch2_venus_complete"),
 		"ch3_proxima_complete": p_state.is_flag_true("ch3_proxima_complete"),
+		"ch4_tauceti_complete": p_state.is_flag_true("ch4_tauceti_complete"),
 	})
 	star_map.open_map()
 	audio.set_star_map_active(true)
@@ -2145,6 +2333,8 @@ func _on_star_map_world_enter(world_id: String) -> void:
 		await _enter_venus_chapter_with_comic()
 	elif world_id == "proxima_b":
 		await _enter_proxima_chapter_with_comic()
+	elif world_id == "tau_ceti_e":
+		await _enter_tauceti_chapter_with_comic()
 
 
 func _on_star_map_closed() -> void:
@@ -2152,8 +2342,8 @@ func _on_star_map_closed() -> void:
 	audio.set_star_map_active(false)
 	if p_state == null or p_data == null:
 		return
-	# 火星 / 金星 / 比邻星章节：星图关闭后不回夜城 6 区图
-	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_"):
+	# 火星 / 金星 / 比邻星 / 天仓五章节：星图关闭后不回夜城 6 区图
+	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_"):
 		if not _is_any_modal_open() and not _in_battle:
 			p_state.set_busy(false)
 		return
@@ -2164,8 +2354,8 @@ func _on_star_map_closed() -> void:
 func _on_hud_world_map_requested() -> void:
 	if _in_battle or _is_transitioning:
 		return
-	# 金星 / 比邻星章节：按 M 打开星域总图，可查看已解锁星域与落点
-	if p_state != null and (p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_")):
+	# 金星 / 比邻星 / 天仓五章节：按 M 打开星域总图，可查看已解锁星域与落点
+	if p_state != null and (p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_")):
 		if star_map != null and star_map.visible:
 			star_map.close_map()
 		elif not _is_any_modal_open():
@@ -2406,6 +2596,18 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 		hud.show_toast("击退暗区潜伏者！获得辐射卡：衰变场。")
 	elif battle_id == "P3-BOSS":
 		post_dlg = "d_p3_after_boss"
+	elif battle_id == "C4-01":
+		if p_state.is_flag_true("ch4_ballistic_solved"):
+			p_state.set_flag("ch4_drop_corridor_open", true)
+			p_state.save_game()
+		hud.show_toast("击退碎屑清扫机！获得动能卡：碎屑弹弓。")
+		post_dlg = "d_c4_after_sweepers"
+	elif battle_id == "C4-O1":
+		hud.show_toast("击毁轨道回收机！获得动能卡：撞击板。")
+		post_dlg = "d_c4_toma_reclaimer"
+	elif battle_id == "C4-BOSS":
+		hud.show_toast("停下清道夫 C-1！获得动能卡：质量投射。")
+		post_dlg = "d_c4_after_boss"
 
 	var sp_gain: int = int(roundf(float(p_data.get_battle(battle_id).get("reward_skill_points", 0))))
 	if sp_gain > 0:
@@ -2639,6 +2841,28 @@ func _compute_objective_text() -> String:
 			if not p_state.is_flag_true("ch3_proxima_complete"):
 				return "目标：在 B-1 导航主控台结算（留下 / 启程）"
 			return "目标：第三章《永昼》完成 · 下一站：Tau Ceti e"
+		"tauceti_ring":
+			if not p_state.is_flag_true("ch4_r1_dock"):
+				return "目标：在停靠坞检查 K-7 船壳撞击伤"
+			if not p_state.is_flag_true("ch4_ballistic_clue_read"):
+				return "目标：前往偏转器观测台读取旧弹射日志"
+			if not p_state.is_flag_true("ch4_ballistic_solved"):
+				return "目标：操作碎环弹道控制台，清出下降走廊"
+			if not p_state.is_battle_won("C4-01"):
+				return "目标：击退轨道上的碎屑清扫机×2"
+			return "目标：从右侧弹射降落舱口切入撞击平原"
+		"tauceti_surface":
+			if not p_state.is_flag_true("ch4_s2_dome"):
+				return "目标：勘察被陨石洞穿的旧穹顶残骸"
+			if not p_state.is_flag_true("ch4_s2_layers"):
+				return "目标：比对旧营地的两层旧着陆架"
+			if not p_state.is_flag_true("ch4_312_seg3"):
+				return "目标：读取旧营地导航终端里 312 的第 3 段记录"
+			if not p_state.is_battle_won("C4-BOSS"):
+				return "目标：停下撞击平原的清道夫 C-1"
+			if not p_state.is_flag_true("ch4_tauceti_complete"):
+				return "目标：在营地航线结算台结算（留下 / 启程）"
+			return "目标：第四章《碎环》完成 · 下一站：蒂加登星 b"
 	return "目标：探索夜城"
 
 
@@ -2652,6 +2876,7 @@ func _is_any_modal_open() -> bool:
 		or terminal_puzzle.visible
 		or (venus_valve_puzzle != null and venus_valve_puzzle.visible)
 		or (proxima_mirror_puzzle != null and proxima_mirror_puzzle.visible)
+		or (tauceti_ballistic_puzzle != null and tauceti_ballistic_puzzle.visible)
 		or shop_recovery.visible
 		or skill_tree.visible
 		or crafting_modal.visible
@@ -2684,6 +2909,8 @@ func _hide_all_modals() -> void:
 		venus_valve_puzzle.visible = false
 	if proxima_mirror_puzzle != null:
 		proxima_mirror_puzzle.visible = false
+	if tauceti_ballistic_puzzle != null:
+		tauceti_ballistic_puzzle.visible = false
 	shop_recovery.visible = false
 	skill_tree.visible = false
 	crafting_modal.visible = false
@@ -3153,6 +3380,178 @@ func apply_stage_preset(stage_key: String) -> void:
 			if camera != null:
 				camera.reset_smoothing()
 			_play_dialogue_id("d_p3_s4_decide")
+		"tauceti_comic":
+			p_state.new_game(400401)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.claim_ch2_pressure_unlock()
+			p_state.set_flag("ch2_venus_complete", true)
+			p_state.set_flag("ch3_proxima_started", true)
+			p_state.set_flag("ch3_linyan_rescued", true)
+			p_state.set_flag("crew_linyan_joined", true)
+			p_state.claim_ch3_radiation_unlock()
+			p_state.claim_ch3_phase_battery()
+			p_state.set_flag("ch3_proxima_complete", true)
+			_enter_tauceti_chapter_with_comic()
+		"tauceti_ring":
+			p_state.new_game(400401)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.claim_ch2_pressure_unlock()
+			p_state.set_flag("ch2_venus_complete", true)
+			p_state.set_flag("ch3_proxima_started", true)
+			p_state.set_flag("ch3_linyan_rescued", true)
+			p_state.set_flag("crew_linyan_joined", true)
+			p_state.claim_ch3_radiation_unlock()
+			p_state.claim_ch3_phase_battery()
+			p_state.set_flag("ch3_proxima_complete", true)
+			p_state.set_flag("ch4_tauceti_started", true)
+			p_state.set_flag("ch4_r1_intro_shown", true)
+			_enter_gameplay_area("tauceti_ring", "start")
+		"tauceti_surface":
+			p_state.new_game(400401)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.claim_ch2_pressure_unlock()
+			p_state.set_flag("ch2_venus_complete", true)
+			p_state.set_flag("ch3_proxima_started", true)
+			p_state.set_flag("ch3_linyan_rescued", true)
+			p_state.set_flag("crew_linyan_joined", true)
+			p_state.claim_ch3_radiation_unlock()
+			p_state.claim_ch3_phase_battery()
+			p_state.set_flag("ch3_proxima_complete", true)
+			p_state.set_flag("ch4_tauceti_started", true)
+			p_state.set_flag("ch4_r1_intro_shown", true)
+			p_state.set_flag("ch4_r1_dock", true)
+			p_state.set_flag("ch4_ballistic_clue_read", true)
+			p_state.set_flag("ch4_ballistic_solved", true)
+			p_state.set_flag("ch4_drop_corridor_open", true)
+			p_state.set_flag("ch4_s2_intro_shown", true)
+			p_state.record_battle_result("C4-01", "victory")
+			_enter_gameplay_area("tauceti_surface", "from_ring")
+		"tauceti_puzzle":
+			p_state.new_game(400401)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.claim_ch2_pressure_unlock()
+			p_state.set_flag("ch2_venus_complete", true)
+			p_state.set_flag("ch3_proxima_started", true)
+			p_state.set_flag("ch3_linyan_rescued", true)
+			p_state.set_flag("crew_linyan_joined", true)
+			p_state.claim_ch3_radiation_unlock()
+			p_state.claim_ch3_phase_battery()
+			p_state.set_flag("ch3_proxima_complete", true)
+			p_state.set_flag("ch4_tauceti_started", true)
+			p_state.set_flag("ch4_r1_intro_shown", true)
+			p_state.set_flag("ch4_r1_dock", true)
+			p_state.set_flag("ch4_ballistic_clue_read", true)
+			_enter_gameplay_area("tauceti_ring", "start")
+			_open_tauceti_ballistic_puzzle()
+		"tauceti_battle_sweeper":
+			p_state.new_game(400401)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.claim_ch2_pressure_unlock()
+			p_state.set_flag("ch2_venus_complete", true)
+			p_state.set_flag("ch3_proxima_started", true)
+			p_state.set_flag("ch3_linyan_rescued", true)
+			p_state.set_flag("crew_linyan_joined", true)
+			p_state.claim_ch3_radiation_unlock()
+			p_state.claim_ch3_phase_battery()
+			p_state.set_flag("ch3_proxima_complete", true)
+			p_state.set_flag("ch4_tauceti_started", true)
+			p_state.set_flag("ch4_r1_intro_shown", true)
+			p_state.set_flag("ch4_r1_dock", true)
+			p_state.set_flag("ch4_ballistic_clue_read", true)
+			p_state.mark_hint_seen("tut_battle_first")
+			p_state.mark_hint_seen("tut_pressure_5")
+			_enter_gameplay_area("tauceti_ring", "start")
+			_start_prologue_battle("C4-01")
+		"tauceti_boss_c1":
+			p_state.new_game(400401)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.claim_ch2_pressure_unlock()
+			p_state.set_flag("ch2_venus_complete", true)
+			p_state.set_flag("ch3_proxima_started", true)
+			p_state.set_flag("ch3_linyan_rescued", true)
+			p_state.set_flag("crew_linyan_joined", true)
+			p_state.claim_ch3_radiation_unlock()
+			p_state.claim_ch3_phase_battery()
+			p_state.set_flag("ch3_proxima_complete", true)
+			p_state.set_flag("ch4_tauceti_started", true)
+			p_state.set_flag("ch4_r1_intro_shown", true)
+			p_state.set_flag("ch4_r1_dock", true)
+			p_state.set_flag("ch4_ballistic_clue_read", true)
+			p_state.set_flag("ch4_ballistic_solved", true)
+			p_state.set_flag("ch4_drop_corridor_open", true)
+			p_state.set_flag("ch4_s2_intro_shown", true)
+			p_state.set_flag("ch4_s2_dome", true)
+			p_state.set_flag("ch4_s2_layers", true)
+			p_state.set_flag("ch4_312_seg3", true)
+			p_state.record_battle_result("C4-01", "victory")
+			p_state.record_battle_result("C4-O1", "victory")
+			p_state.mark_hint_seen("tut_battle_first")
+			p_state.mark_hint_seen("tut_pressure_5")
+			_enter_gameplay_area("tauceti_surface", "from_ring")
+			_start_prologue_battle("C4-BOSS")
+		"tauceti_s4":
+			p_state.new_game(400401)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.claim_ch2_pressure_unlock()
+			p_state.set_flag("ch2_venus_complete", true)
+			p_state.set_flag("ch3_proxima_started", true)
+			p_state.set_flag("ch3_linyan_rescued", true)
+			p_state.set_flag("crew_linyan_joined", true)
+			p_state.claim_ch3_radiation_unlock()
+			p_state.claim_ch3_phase_battery()
+			p_state.set_flag("ch3_proxima_complete", true)
+			p_state.set_flag("ch4_tauceti_started", true)
+			p_state.set_flag("ch4_r1_intro_shown", true)
+			p_state.set_flag("ch4_r1_dock", true)
+			p_state.set_flag("ch4_ballistic_clue_read", true)
+			p_state.set_flag("ch4_ballistic_solved", true)
+			p_state.set_flag("ch4_drop_corridor_open", true)
+			p_state.set_flag("ch4_s2_intro_shown", true)
+			p_state.set_flag("ch4_s2_dome", true)
+			p_state.set_flag("ch4_s2_layers", true)
+			p_state.set_flag("ch4_312_seg3", true)
+			p_state.record_battle_result("C4-01", "victory")
+			p_state.record_battle_result("C4-O1", "victory")
+			p_state.record_battle_result("C4-BOSS", "victory")
+			_enter_gameplay_area("tauceti_surface", "from_ring", Vector2(1335.0, 645.0))
+			if camera != null:
+				camera.reset_smoothing()
+			_play_dialogue_id("d_c4_s4_decide")
 		"ending":
 			p_state.new_game(398001)
 			for cid: String in p_data.clue_order:

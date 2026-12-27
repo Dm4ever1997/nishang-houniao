@@ -861,6 +861,163 @@
           }
         ]
       }
+    },
+    {
+      "id": "tauceti_sweeper",
+      "name": "碎屑清扫机",
+      "tier": "normal",
+      "hp": 3300,
+      "shield": 900,
+      "size_tiles": 1,
+      "pursuit_steps": 1,
+      "pursuit_shield": 200,
+      "weak": "kinetic",
+      "resist": "gravity",
+      "is_mechanical": true,
+      "actions": [
+        {
+          "turn": 1,
+          "name": "铲斗推撞",
+          "damage": 850,
+          "range_pattern": "front_2",
+          "push_player": -1,
+          "move_toward_player": 1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "碎屑喷射",
+          "damage": 800,
+          "range_pattern": "row",
+          "place_tile": "debris_field",
+          "place_tile_target": "target",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "清扫防盾",
+          "self_shield": 700,
+          "range_pattern": "self",
+          "friendly_fire": false
+        }
+      ]
+    },
+    {
+      "id": "tauceti_reclaimer",
+      "name": "轨道回收机",
+      "tier": "elite",
+      "hp": 3600,
+      "shield": 1000,
+      "size_tiles": 1,
+      "pursuit_steps": 2,
+      "pursuit_shield": 200,
+      "weak": "electromagnetic",
+      "resist": "kinetic",
+      "is_mechanical": true,
+      "actions": [
+        {
+          "turn": 1,
+          "name": "牵引钩锁",
+          "damage": 850,
+          "range_pattern": "global_player",
+          "push_player": 1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "切割连击",
+          "damage": 1150,
+          "range_pattern": "front_2",
+          "move_toward_player": 1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "回收干扰",
+          "self_shield": 700,
+          "range_pattern": "self",
+          "place_tile": "emp_field",
+          "place_tile_target": "player",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        }
+      ]
+    },
+    {
+      "id": "boss_c1",
+      "name": "清道夫 C-1",
+      "tier": "boss",
+      "hp": 28000,
+      "shield": 3000,
+      "size_tiles": 2,
+      "pursuit_steps": 0,
+      "pursuit_shield": 0,
+      "weak": "kinetic",
+      "resist": "thermal",
+      "is_mechanical": true,
+      "actions": [
+        {
+          "turn": 1,
+          "name": "轨道牵引",
+          "damage": 1050,
+          "range_pattern": "global_player",
+          "push_player": 1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "碎岩抛投",
+          "damage": 950,
+          "range_pattern": "player_and_adj",
+          "place_tile": "debris_field",
+          "place_tile_target": "target",
+          "place_tile_turns": 2,
+          "self_shield": 900,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "重锤砸击",
+          "damage": 1600,
+          "range_pattern": "front_3",
+          "friendly_fire": false
+        }
+      ],
+      "phase2": {
+        "hp_pct": 50,
+        "absorb_debris_shield_per_tile": 1000,
+        "absorb_debris_min_shield": 2000,
+        "spawn_edge_debris": true,
+        "actions": [
+          {
+            "turn": 1,
+            "name": "碎环合围",
+            "damage": 1100,
+            "range_pattern": "player_and_adj",
+            "spawn_edge_debris": true,
+            "self_shield": 1000,
+            "friendly_fire": false
+          },
+          {
+            "turn": 2,
+            "name": "碎屑吸盾",
+            "damage": 1200,
+            "range_pattern": "global_player",
+            "push_player": 1,
+            "absorb_debris_shield_per_tile": 1000,
+            "absorb_debris_min_shield": 1000,
+            "friendly_fire": false
+          },
+          {
+            "turn": 3,
+            "name": "质量碾压",
+            "damage": 1500,
+            "range_pattern": "front_3",
+            "friendly_fire": false
+          }
+        ]
+      }
     }
   ]
 }

@@ -286,6 +286,36 @@
       "fire_bonus_turns": 0,
       "collision_splash_pct": 0,
       "desc": "红矮星耀斑：辐射 ×250%；每次出牌过载 +10%。"
+    },
+    {
+      "id": "debris_storm",
+      "name": "碎屑风暴",
+      "overclock_id": "hyper_debris",
+      "element_mult_pct": {
+        "kinetic": 150,
+        "thermal": 100,
+        "gravity": 100,
+        "electromagnetic": 100,
+        "pressure": 100,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "bonus_draw": 0,
+      "ep_delta": 0,
+      "overload_per_play": 0,
+      "end_turn_hazard_dmg": 0,
+      "end_turn_overload": 0,
+      "shield_gain_pct": 100,
+      "displacement_mult": 1,
+      "shift_ep_cost_override": -1,
+      "phase_bonus_mult": 1,
+      "fire_bonus_turns": 0,
+      "collision_splash_pct": 0,
+      "debris_spawn_period": 2,
+      "debris_spawn_min": 1,
+      "debris_spawn_max": 2,
+      "debris_tile_turns": 2,
+      "desc": "天仓五碎屑风暴：动能 ×150%，每 2 回合随机 1–2 空格落碎屑带（撞入额外 250 伤）。"
     }
   ],
   "overclocks": [
@@ -475,6 +505,27 @@
       },
       "overload_per_play": 1500,
       "desc": "辐射 ×350%、热能/电磁 ×150%；每次出牌过载 +15%。"
+    },
+    {
+      "id": "hyper_debris",
+      "base_id": "debris_storm",
+      "name": "超频·碎环乱流",
+      "duration_turns": 2,
+      "element_mult_pct": {
+        "kinetic": 250,
+        "thermal": 100,
+        "gravity": 100,
+        "electromagnetic": 100,
+        "pressure": 100,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "collision_splash_pct": 50,
+      "debris_spawn_period": 1,
+      "debris_spawn_min": 2,
+      "debris_spawn_max": 2,
+      "debris_tile_turns": 2,
+      "desc": "动能 ×250%，每回合落 2 格碎屑带，碰撞溅射相邻格 50%。"
     }
   ],
   "zone_pools": {
@@ -536,6 +587,17 @@
       "eternal_day": 5,
       "eternal_night": 4,
       "flare": 3
+    },
+    "tauceti_pool": {
+      "debris_storm": 5,
+      "gale": 3,
+      "calm": 2,
+      "aurora": 2
+    },
+    "tauceti_boss_pool": {
+      "debris_storm": 6,
+      "gale": 4,
+      "aurora": 2
     }
   }
 }

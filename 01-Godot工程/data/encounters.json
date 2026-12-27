@@ -502,5 +502,56 @@
       ],
       "obstacles": []
     }
+  ],
+  "tauceti_encounters": [
+    {
+      "id": "c4_sweepers",
+      "name": "碎屑清扫机×2",
+      "zone": 1,
+      "tier": "normal",
+      "weather_pool": "tauceti_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "tauceti_sweeper",
+          "tile": 4
+        },
+        {
+          "enemy_id": "tauceti_sweeper",
+          "tile": 15
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "c4_reclaimer",
+      "name": "轨道回收机",
+      "zone": 1,
+      "tier": "elite",
+      "weather_pool": "tauceti_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "tauceti_reclaimer",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "c4_boss_c1",
+      "name": "清道夫 C-1",
+      "zone": 1,
+      "tier": "boss",
+      "weather_pool": "tauceti_boss_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "boss_c1",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    }
   ]
 }

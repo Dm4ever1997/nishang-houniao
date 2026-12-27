@@ -222,7 +222,7 @@ func _refresh_panel() -> void:
 		_desc_lbl.text = "点击一颗星球。拖动可以旋转星图，滚轮缩放。点亮的星球可以进入；暗着的还没有抵达。"
 		var unlocked_names: Array[String] = _unlocked_world_names()
 		var unlocked_str: String = " / ".join(unlocked_names) if not unlocked_names.is_empty() else "地球"
-		_status_lbl.text = "已解锁：%s。\n按航线逐站解锁：火星 → 金星 → 比邻星 b → Tau Ceti e。" % unlocked_str
+		_status_lbl.text = "已解锁：%s。\n按航线逐站解锁：火星 → 金星 → 比邻星 b → Tau Ceti e → 蒂加登星 b。" % unlocked_str
 		_action_btn.text = "返回"
 		return
 	var w: Dictionary = _world_by_id(_selected_id)
@@ -250,20 +250,24 @@ func _refresh_panel() -> void:
 		elif _selected_id == "proxima_b":
 			note = "第三章《永昼》已就绪，点击下方按钮执行首次虫洞跃迁。"
 		elif _selected_id == "tau_ceti_e":
-			note = "已解锁 · 第四章《碎环》（待续）。"
+			note = "第四章《碎环》已就绪，点击下方按钮前往天仓五碎屑带。"
+		elif _selected_id == "teegarden_b":
+			note = "已解锁 · 第五章《灼缘》（待续）。"
 		else:
-			note = "地球：夜城。火星：第一章《赤沙》。金星：第二章《熔压》。比邻星 b：第三章《永昼》。"
+			note = "地球：夜城。火星：第一章《赤沙》。金星：第二章《熔压》。比邻星 b：第三章《永昼》。Tau Ceti e：第四章《碎环》。"
 	_status_lbl.text = "%s · %s%s\n%s" % [str(w.get("sub", "")), status, sites_text, note]
 	if _selected_id == "venus" and unlocked:
 		_action_btn.text = "前往金星 · 《熔压》"
 	elif _selected_id == "proxima_b" and unlocked:
 		_action_btn.text = "跃迁至比邻星 b · 《永昼》"
+	elif _selected_id == "tau_ceti_e" and unlocked:
+		_action_btn.text = "前往 Tau Ceti e · 《碎环》"
 	else:
 		_action_btn.text = "返回"
 
 
 func _on_action() -> void:
-	if (_selected_id == "venus" or _selected_id == "proxima_b") and _world_unlocked(_world_by_id(_selected_id)):
+	if (_selected_id == "venus" or _selected_id == "proxima_b" or _selected_id == "tau_ceti_e") and _world_unlocked(_world_by_id(_selected_id)):
 		var wid: String = _selected_id
 		visible = false
 		closed.emit()

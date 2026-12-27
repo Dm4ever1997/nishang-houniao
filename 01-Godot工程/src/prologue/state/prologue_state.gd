@@ -957,6 +957,61 @@ func claim_ch3_phase_battery() -> Dictionary:
 	return res
 
 
+## 第四章 Tau Ceti e《碎环》碎环弹道命中堵塞点数（0..3，唯一全贯通解 D1=2, D2=1, D3=3 -> 3）
+static func compute_tauceti_ballistic_hits(d1: int, d2: int, d3: int) -> int:
+	if clampi(d1, 1, 3) != 2:
+		return 0
+	if clampi(d2, 1, 3) != 1:
+		return 1
+	if clampi(d3, 1, 3) != 3:
+		return 2
+	return 3
+
+
+func solve_tauceti_ballistic(deflectors: Dictionary) -> Dictionary:
+	ensure_data_loaded()
+	var d1: int = clampi(int(roundf(float(deflectors.get("D1", 1)))), 1, 3)
+	var d2: int = clampi(int(roundf(float(deflectors.get("D2", 3)))), 1, 3)
+	var d3: int = clampi(int(roundf(float(deflectors.get("D3", 1)))), 1, 3)
+	var hits: int = compute_tauceti_ballistic_hits(d1, d2, d3)
+	if hits < 3:
+		return {
+			"ok": false,
+			"solved": false,
+			"reason": "ricochet",
+			"hits": hits,
+		}
+	var already: bool = bool(puzzles_solved.get("tauceti_ballistic", false))
+	puzzles_solved["tauceti_ballistic"] = true
+	set_flag("ch4_ballistic_solved", true)
+	if is_battle_won("C4-01"):
+		set_flag("ch4_drop_corridor_open", true)
+	return {
+		"ok": true,
+		"solved": true,
+		"already_solved": already,
+		"hits": hits,
+	}
+
+
+func claim_ch4_supply_cache() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch4_supply_cache_reward_key", "CH4_SUPPLY_CACHE"))
+	var has_sling: bool = false
+	for d: Dictionary in deck_entries:
+		if str(d.get("card_id", "")) == "debris_sling":
+			has_sling = true
+			break
+	var payload: Dictionary = { "shards": 40 }
+	if not has_sling:
+		payload["cards"] = ["debris_sling"]
+	var res: Dictionary = claim_reward_once(key, payload)
+	set_flag("ch4_s2_supply", true)
+	return res
+
+
 func is_battle_won(battle_id: String) -> bool:
 	return bool(battles_won.get(battle_id, false))
 

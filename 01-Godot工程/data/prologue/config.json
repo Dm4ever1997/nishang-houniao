@@ -76,7 +76,10 @@
     "V2-BOSS": 39921,
     "P3-01": 39931,
     "P3-O1": 39932,
-    "P3-BOSS": 39939
+    "P3-BOSS": 39939,
+    "C4-01": 40041,
+    "C4-O1": 40042,
+    "C4-BOSS": 40049
   },
   "required_supplies": {
     "oxygen": 2,
@@ -141,5 +144,6 @@
     "rad_shield"
   ],
   "ch3_radiation_unlock_reward_key": "CH3_RADIATION_UNLOCK",
-  "ch3_phase_battery_reward_key": "CH3_PHASE_BATTERY"
+  "ch3_phase_battery_reward_key": "CH3_PHASE_BATTERY",
+  "ch4_supply_cache_reward_key": "CH4_SUPPLY_CACHE"
 }

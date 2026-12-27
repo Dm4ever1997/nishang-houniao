@@ -12,6 +12,7 @@ const BGM_PATHS: Dictionary = {
 	"planet_ambient": "res://assets/audio/bgm/planet_ambient.ogg",
 	"venus_ambient": "res://assets/audio/bgm/venus_ambient.ogg",
 	"proxima_ambient": "res://assets/audio/bgm/proxima_ambient.ogg",
+	"tauceti_ambient": "res://assets/audio/bgm/tauceti_ambient.ogg",
 	"intro_bgm": "res://assets/audio/bgm/intro_bgm.wav",
 }
 
@@ -264,6 +265,8 @@ func _explore_bgm_for_area(area_id: String) -> String:
 		return "venus_ambient"
 	if (area_id == "proxima_term" or area_id == "proxima_base") and _bgm_streams.has("proxima_ambient"):
 		return "proxima_ambient"
+	if (area_id == "tauceti_ring" or area_id == "tauceti_surface") and _bgm_streams.has("tauceti_ambient"):
+		return "tauceti_ambient"
 	return "planet_ambient"
 
 
@@ -503,6 +506,8 @@ func _generate_all_streams() -> void:
 	_amb_beds["venus_anchor"] = _make_bed_venus(2.8, 0.18)
 	_amb_beds["proxima_term"] = _make_bed_proxima(2.8, 0.16)
 	_amb_beds["proxima_base"] = _make_bed_proxima(2.8, 0.18)
+	_amb_beds["tauceti_ring"] = _make_bed_tauceti(2.8, 0.16)
+	_amb_beds["tauceti_surface"] = _make_bed_tauceti(2.8, 0.18)
 
 	# 3 varied metal-grate footsteps
 	_footstep_takes = []
@@ -530,6 +535,9 @@ func _generate_all_streams() -> void:
 	_sfx_streams["geiger_tick"] = _make_geiger_tick(0.32, 0.34)
 	_sfx_streams["fission_burst"] = _make_fission_burst(0.42, 0.44)
 	_sfx_streams["mirror_rotate"] = _make_mirror_rotate(0.26, 0.32)
+	_sfx_streams["debris_impact"] = _make_debris_impact(0.30, 0.42)
+	_sfx_streams["rail_catapult"] = _make_rail_catapult(0.36, 0.40)
+	_sfx_streams["deflector_lock"] = _make_deflector_lock(0.24, 0.34)
 
 
 func _make_bed_title(dur: float, amp: float) -> AudioStreamWAV:
@@ -935,6 +943,79 @@ func _make_mirror_rotate(dur: float, amp: float) -> AudioStreamWAV:
 		var s: float = (sin(ph) * 0.55 + sin(ph * 1.5) * 0.22 + _next_noise() * 0.14) * env * amp
 		bl[i] = s
 		br[i] = s * 0.94
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_bed_tauceti(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var lp_l: float = 0.0
+	var lp_r: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		lp_l = lp_l * 0.92 + _next_noise() * 0.08
+		lp_r = lp_r * 0.92 + _next_noise() * 0.08
+		var drone: float = sin(TAU * 65.41 * sec) * 0.32 + sin(TAU * 98.0 * sec) * 0.16 + sin(TAU * 131.2 * sec) * 0.08
+		var drift: float = 0.80 + 0.20 * sin(t * TAU)
+		bl[i] = (drone * drift + lp_l * 0.72) * amp
+		br[i] = (drone * 0.96 * drift + lp_r * 0.72) * amp
+	return _pack_wav_stereo(bl, br, true)
+
+
+func _make_debris_impact(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var ph: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		ph += TAU * lerpf(230.0, 48.0, pow(t, 0.45)) / float(MIX_RATE)
+		var thud: float = sin(ph) * exp(-5.0 * t) * 0.62
+		var grit: float = _next_noise() * exp(-12.0 * t) * 0.48
+		var clang: float = sin(TAU * 720.0 * sec) * exp(-9.0 * t) * 0.22
+		bl[i] = (thud + grit + clang) * amp
+		br[i] = (thud + grit * 0.92 + clang * 1.06) * amp
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_rail_catapult(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var ph: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		ph += TAU * lerpf(165.0, 1280.0, pow(t, 0.72)) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 14.0) * exp(-2.8 * t)
+		var s: float = (sin(ph) * 0.56 + sin(ph * 1.5) * 0.22 + _next_noise() * exp(-9.0 * t) * 0.28) * env * amp
+		bl[i] = s * (1.12 - 0.30 * t)
+		br[i] = s * (0.78 + 0.34 * t)
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_deflector_lock(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, float(i) / 24.0) * exp(-6.8 * t)
+		var chime: float = sin(TAU * 520.0 * sec) * 0.44 + sin(TAU * 780.0 * sec) * 0.30
+		var click: float = _next_noise() * exp(-34.0 * t) * 0.38
+		bl[i] = (chime + click) * env * amp
+		br[i] = (chime * 0.94 + click) * env * amp
 	return _pack_wav_stereo(bl, br)
 
 

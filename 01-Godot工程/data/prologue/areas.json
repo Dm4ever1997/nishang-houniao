@@ -2482,6 +2482,336 @@
       "ambient": "proxima_ambient",
       "optional_battles": [],
       "event_anchors": []
+    },
+    {
+      "id": "tauceti_ring",
+      "name": "碎屑带 · 旧轨道弹射站",
+      "chapter": "CH04",
+      "display_name": "Tau Ceti e · 旧轨道弹射站",
+      "map_rect": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          310,
+          720
+        ],
+        "from_surface": [
+          1545,
+          670
+        ]
+      },
+      "hotspots": [
+        {
+          "id": "C4-01",
+          "name": "K-7 受损停靠坞",
+          "type": "tauceti_log",
+          "dialogue_id": "d_c4_dock",
+          "sets_flag": "ch4_r1_dock",
+          "position": [
+            315,
+            635
+          ]
+        },
+        {
+          "id": "C4-02",
+          "name": "偏转器观测台",
+          "type": "tauceti_log",
+          "dialogue_id": "d_c4_deflector_log",
+          "sets_flag": "ch4_ballistic_clue_read",
+          "position": [
+            730,
+            545
+          ]
+        },
+        {
+          "id": "C4-03",
+          "name": "碎环弹道控制台",
+          "type": "tauceti_ballistic",
+          "dialogue_id": "d_c4_puzzle_intro",
+          "position": [
+            1065,
+            560
+          ]
+        },
+        {
+          "id": "C4-04",
+          "name": "碎屑清扫机×2",
+          "type": "tauceti_battle",
+          "battle_id": "C4-01",
+          "dialogue_id": "d_c4_sweepers_pre",
+          "position": [
+            1340,
+            725
+          ]
+        },
+        {
+          "id": "C4-05",
+          "name": "轨道回收机（可选）",
+          "type": "tauceti_battle",
+          "battle_id": "C4-O1",
+          "dialogue_id": "d_c4_reclaimer_pre",
+          "position": [
+            675,
+            910
+          ]
+        },
+        {
+          "id": "C4-10",
+          "name": "老陈",
+          "type": "tauceti_crew",
+          "dialogue_id": "d_c4_chen",
+          "sets_flag": "ch4_crew_chen",
+          "position": [
+            465,
+            650
+          ]
+        },
+        {
+          "id": "C4-11",
+          "name": "托马",
+          "type": "tauceti_crew",
+          "dialogue_id": "d_c4_toma",
+          "sets_flag": "ch4_crew_toma",
+          "position": [
+            885,
+            815
+          ]
+        },
+        {
+          "id": "C4-12",
+          "name": "伊内斯",
+          "type": "tauceti_crew",
+          "dialogue_id": "d_c4_ines",
+          "sets_flag": "ch4_crew_ines",
+          "position": [
+            245,
+            825
+          ]
+        },
+        {
+          "id": "C4-13",
+          "name": "旧弹射线圈",
+          "type": "tauceti_gather",
+          "resource_id": "coil",
+          "amount": 1,
+          "position": [
+            1145,
+            895
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "id": "C4-14",
+          "target_area": "tauceti_surface",
+          "target_spawn": "from_ring",
+          "position": [
+            1625,
+            645
+          ],
+          "requires_flag": "ch4_drop_corridor_open",
+          "unlock_hint": "先完成碎环弹道校准并击退碎屑清扫机，清出下降航道",
+          "label": "进入：撞击平原营地",
+          "direction": "right",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "code": "C4-1",
+      "floor": "C4-1",
+      "short_name": "轨道弹射站",
+      "subtitle": "碎环",
+      "scene": "res://src/prologue/scenes/areas/tauceti_ring.tscn",
+      "background": "res://assets/prologue/map/tauceti_ring/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "next": [
+        "tauceti_surface"
+      ],
+      "can_return": false,
+      "can_return_from": [],
+      "bgm": "tauceti_ambient",
+      "ambient": "tauceti_ambient",
+      "optional_battles": [
+        "C4-O1"
+      ],
+      "event_anchors": []
+    },
+    {
+      "id": "tauceti_surface",
+      "name": "撞击平原 · 旧营地",
+      "chapter": "CH04",
+      "display_name": "Tau Ceti e · 撞击平原",
+      "map_rect": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "default_spawn": "from_ring",
+      "spawns": {
+        "from_ring": [
+          240,
+          865
+        ],
+        "start": [
+          240,
+          865
+        ]
+      },
+      "hotspots": [
+        {
+          "id": "C4S-01",
+          "name": "击穿穹顶残骸",
+          "type": "tauceti_log",
+          "dialogue_id": "d_c4_dome",
+          "sets_flag": "ch4_s2_dome",
+          "position": [
+            465,
+            605
+          ]
+        },
+        {
+          "id": "C4S-02",
+          "name": "撞击层勘测点",
+          "type": "tauceti_log",
+          "dialogue_id": "d_c4_linyan_survey",
+          "sets_flag": "ch4_s2_linyan",
+          "position": [
+            685,
+            795
+          ]
+        },
+        {
+          "id": "C4S-03",
+          "name": "两层旧着陆架",
+          "type": "tauceti_log",
+          "dialogue_id": "d_c4_two_layers",
+          "sets_flag": "ch4_s2_layers",
+          "position": [
+            835,
+            565
+          ]
+        },
+        {
+          "id": "C4S-04",
+          "name": "旧营地导航终端",
+          "type": "tauceti_log",
+          "dialogue_id": "d_c4_312_seg3",
+          "sets_flag": "ch4_312_seg3",
+          "position": [
+            1110,
+            615
+          ]
+        },
+        {
+          "id": "C4S-05",
+          "name": "旧营地补给残骸",
+          "type": "tauceti_supply",
+          "dialogue_id": "d_c4_supply",
+          "position": [
+            960,
+            885
+          ]
+        },
+        {
+          "id": "C4S-06",
+          "name": "清道夫 C-1",
+          "type": "tauceti_battle",
+          "battle_id": "C4-BOSS",
+          "dialogue_id": "d_c4_boss_pre",
+          "position": [
+            1585,
+            645
+          ]
+        },
+        {
+          "id": "C4S-07",
+          "name": "营地航线结算台",
+          "type": "tauceti_decide",
+          "dialogue_id": "d_c4_s4_decide",
+          "position": [
+            1380,
+            615
+          ]
+        },
+        {
+          "id": "C4S-10",
+          "name": "7",
+          "type": "tauceti_crew",
+          "dialogue_id": "d_c4_seven",
+          "sets_flag": "ch4_crew_seven",
+          "position": [
+            560,
+            735
+          ]
+        },
+        {
+          "id": "C4S-11",
+          "name": "苗岚",
+          "type": "tauceti_crew",
+          "dialogue_id": "d_c4_miao",
+          "sets_flag": "ch4_crew_miao",
+          "position": [
+            360,
+            780
+          ]
+        },
+        {
+          "id": "C4S-12",
+          "name": "418",
+          "type": "tauceti_crew",
+          "dialogue_id": "d_c4_418",
+          "sets_flag": "ch4_crew_418",
+          "position": [
+            1245,
+            835
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "id": "C4S-00",
+          "target_area": "tauceti_ring",
+          "target_spawn": "from_surface",
+          "position": [
+            120,
+            885
+          ],
+          "requires_flag": "",
+          "unlock_hint": "",
+          "label": "返回：轨道弹射站",
+          "direction": "left",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "code": "C4-2",
+      "floor": "C4-2",
+      "short_name": "撞击平原",
+      "subtitle": "碎环",
+      "scene": "res://src/prologue/scenes/areas/tauceti_surface.tscn",
+      "background": "res://assets/prologue/map/tauceti_surface/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "next": [],
+      "can_return": true,
+      "can_return_from": [
+        "tauceti_ring"
+      ],
+      "bgm": "tauceti_ambient",
+      "ambient": "tauceti_ambient",
+      "optional_battles": [],
+      "event_anchors": []
     }
   ]
 }

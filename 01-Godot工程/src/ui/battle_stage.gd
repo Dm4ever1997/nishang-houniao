@@ -1423,6 +1423,12 @@ func _draw_stage_overlay() -> void:
 		_stage_overlay.draw_rect(Rect2(rp_top, Vector2(156.0, 17.0)), Color(0.04, 0.05, 0.09, 0.82))
 		_stage_overlay.draw_string(font, lp_top + Vector2(0.0, 13.0), left_lbl, HORIZONTAL_ALIGNMENT_CENTER, 156.0, 10, Color("#FF9A76") if left_day else Color("#93C5FD"))
 		_stage_overlay.draw_string(font, rp_top + Vector2(0.0, 13.0), right_lbl, HORIZONTAL_ALIGNMENT_CENTER, 156.0, 10, Color("#93C5FD") if left_day else Color("#FF9A76"))
+	elif font != null and _state != null and _state.collision_bonus_pct > 100:
+		var cb_lbl: String = "✦ 碎环碰撞伤害 ×%d%%" % _state.collision_bonus_pct
+		var cb_top: Vector2 = grid_point(0.5, 0.0) + Vector2(-86.0, -20.0)
+		_stage_overlay.draw_rect(Rect2(cb_top, Vector2(172.0, 17.0)), Color(0.04, 0.06, 0.10, 0.84))
+		_stage_overlay.draw_rect(Rect2(cb_top, Vector2(172.0, 17.0)), Color(0.84, 0.65, 0.35, 0.72), false, 1.0)
+		_stage_overlay.draw_string(font, cb_top + Vector2(0.0, 13.0), cb_lbl, HORIZONTAL_ALIGNMENT_CENTER, 172.0, 10, Color("#F3D58D"))
 
 	# Row labels: 后排 / 中排 / 前排 at the left edge of each row
 	if font != null:
@@ -1713,6 +1719,24 @@ func _draw_ground_fx_on(canvas: Control, tile_idx: int, te: Dictionary, font: Fo
 			canvas.draw_texture_rect(_fx_glow_tex, glow_rect, false, Color(0.65, 1.15, 0.28, 0.30 * rf_pulse))
 		canvas.draw_colored_polygon(q, Color(0.46, 0.72, 0.16, 0.20 * rf_pulse))
 		canvas.draw_polyline(rf_out, Color(0.72, 0.92, 0.30, 0.92 * rf_pulse), 2.4, true)
+	if kind == "debris_field":
+		var df_pulse: float = 0.72 + 0.28 * sin(_anim_t * 5.6 + float(tile_idx))
+		var df_out: PackedVector2Array = PackedVector2Array([q[0], q[1], q[2], q[3], q[0]])
+		if _fx_glow_tex != null:
+			canvas.draw_texture_rect(_fx_glow_tex, glow_rect, false, Color(0.86, 0.66, 0.34, 0.26 * df_pulse))
+		canvas.draw_colored_polygon(q, Color(0.42, 0.34, 0.22, 0.24 * df_pulse))
+		canvas.draw_polyline(df_out, Color(0.88, 0.68, 0.38, 0.92 * df_pulse), 2.3, true)
+		# Jagged floating rock/metal shards
+		var shard1: PackedVector2Array = PackedVector2Array([
+			c + Vector2(-tw * 0.22, -th * 0.10), c + Vector2(-tw * 0.06, -th * 0.24),
+			c + Vector2(tw * 0.04, -th * 0.06), c + Vector2(-tw * 0.12, th * 0.06),
+		])
+		var shard2: PackedVector2Array = PackedVector2Array([
+			c + Vector2(tw * 0.06, th * 0.02), c + Vector2(tw * 0.22, -th * 0.14),
+			c + Vector2(tw * 0.26, th * 0.10), c + Vector2(tw * 0.10, th * 0.18),
+		])
+		canvas.draw_colored_polygon(shard1, Color(0.72, 0.64, 0.54, 0.85))
+		canvas.draw_colored_polygon(shard2, Color(0.56, 0.66, 0.76, 0.82))
 
 	# Compact rounded terrain badge fixed to BOTTOM-LEFT corner (never overlaps top-right 危 XXX or center unit feet!)
 	if font != null:

@@ -645,6 +645,127 @@
         }
       ],
       "reward_skill_points": 12
+    },
+    {
+      "id": "C4-01",
+      "name": "碎屑清扫机",
+      "area": "tauceti_ring",
+      "hotspot_id": "C4-04",
+      "optional": false,
+      "encounter_id": "c4_sweepers",
+      "core_id": "furnace",
+      "seed": 40041,
+      "objective_label": "目标：击退轨道弹射站的两台碎屑清扫机",
+      "battle_opts": {
+        "weather_pool_override": "tauceti_pool",
+        "start_weather": "debris_storm",
+        "collision_bonus_pct": 150,
+        "backdrop_override": "res://assets/art/backgrounds/bg_tauceti_ring_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch4_r1_sweepers_won",
+      "reward_key": "C4_01",
+      "reward_cards": [
+        "debris_sling"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 0,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "c4_collision_boost",
+          "text": "碎环规则：本星所有撞墙/撞人/撞障碍伤害 ×150%；把敌人推入碎屑带再额外造成 250 伤"
+        },
+        {
+          "id": "c4_sweeper",
+          "text": "碎屑清扫机弱动能、抗重力；善用击退让两台敌机互撞或撞入碎屑带"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "C4-O1",
+      "name": "轨道回收机（可选）",
+      "area": "tauceti_ring",
+      "hotspot_id": "C4-05",
+      "optional": true,
+      "encounter_id": "c4_reclaimer",
+      "core_id": "furnace",
+      "seed": 40042,
+      "objective_label": "目标：击毁截获频段的夜城轨道回收机",
+      "battle_opts": {
+        "weather_pool_override": "tauceti_pool",
+        "start_weather": "gale",
+        "collision_bonus_pct": 150,
+        "backdrop_override": "res://assets/art/backgrounds/bg_tauceti_ring_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch4_r1_reclaimer_won",
+      "reward_key": "C4_O1",
+      "reward_cards": [
+        "impact_plate"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 50,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "c4_reclaimer",
+          "text": "轨道回收机弱电磁、抗动能，会用牵引钩锁拉近并投掷干扰场"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "C4-BOSS",
+      "name": "清道夫 C-1",
+      "area": "tauceti_surface",
+      "hotspot_id": "C4S-06",
+      "optional": false,
+      "encounter_id": "c4_boss_c1",
+      "core_id": "furnace",
+      "seed": 40049,
+      "objective_label": "目标：停下撞击平原的清道夫 C-1 核心",
+      "battle_opts": {
+        "weather_pool_override": "tauceti_boss_pool",
+        "start_weather": "debris_storm",
+        "collision_bonus_pct": 150,
+        "backdrop_override": "res://assets/art/backgrounds/bg_tauceti_ring_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch4_s2_boss_won",
+      "reward_key": "C4_BOSS",
+      "reward_cards": [
+        "mass_driver"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 80,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "c4_boss_c1",
+          "text": "清道夫 C-1 弱动能、抗热能；50% 血转入二阶段「碎环合围」会吸收场上碎屑变护盾，善用位移撞击与碎屑弹弓破局"
+        }
+      ],
+      "reward_skill_points": 12
     }
   ]
 }
