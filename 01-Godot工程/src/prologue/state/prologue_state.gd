@@ -1012,6 +1012,55 @@ func claim_ch4_supply_cache() -> Dictionary:
 	return res
 
 
+## 第五章蒂加登星 b《灼缘》热交换回路三管温度计算（0..100，唯一稳态解 HF=4, CL=2, BP=1 -> [50, 50, 50]）
+static func compute_teegarden_heat_temps(hf: int, cl: int, bp: int) -> Array[int]:
+	var dh: int = clampi(hf, 1, 4) - 4
+	var dc: int = clampi(cl, 1, 4) - 2
+	var db: int = clampi(bp, 1, 4) - 1
+	var t1: int = clampi(50 + dh * 10 - dc * 12 + db * 8, 0, 100)
+	var t2: int = clampi(50 - dh * 8 + dc * 14 + db * 10, 0, 100)
+	var t3: int = clampi(50 + dh * 12 + dc * 8 - db * 14, 0, 100)
+	return [t1, t2, t3]
+
+
+func solve_teegarden_heat_loop(valves: Dictionary) -> Dictionary:
+	ensure_data_loaded()
+	var hf: int = clampi(int(roundf(float(valves.get("HF", 2)))), 1, 4)
+	var cl: int = clampi(int(roundf(float(valves.get("CL", 4)))), 1, 4)
+	var bp: int = clampi(int(roundf(float(valves.get("BP", 3)))), 1, 4)
+	var temps: Array[int] = compute_teegarden_heat_temps(hf, cl, bp)
+	for tv: int in temps:
+		if tv < 48 or tv > 52:
+			return {
+				"ok": false,
+				"solved": false,
+				"reason": "overheat",
+				"temps": temps,
+			}
+	var already: bool = bool(puzzles_solved.get("teegarden_heat", false))
+	puzzles_solved["teegarden_heat"] = true
+	set_flag("ch5_heat_loop_solved", true)
+	return {
+		"ok": true,
+		"solved": true,
+		"already_solved": already,
+		"temps": temps,
+	}
+
+
+func claim_ch5_cooling_room_reward() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch5_cooling_room_reward_key", "CH5_COOLING_ROOM"))
+	var res: Dictionary = claim_reward_once(key, {
+		"cards": ["solar_mirror"],
+		"shards": 40,
+	})
+	set_flag("ch5_s2_cooling_claimed", true)
+	return res
+
+
 func is_battle_won(battle_id: String) -> bool:
 	return bool(battles_won.get(battle_id, false))
 

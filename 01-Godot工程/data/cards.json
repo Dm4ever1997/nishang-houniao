@@ -3017,6 +3017,83 @@
         }
       ],
       "desc": "动能：1200 伤并击退 2 格；目标已位移或邻障碍/碎屑时伤 +30%。"
+    },
+    {
+      "id": "heat_sink",
+      "name": "散热片",
+      "category": "defense",
+      "scope": "element",
+      "element": "thermal",
+      "cost": 1,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "add_overload",
+          "value": -2500
+        },
+        {
+          "op": "shield",
+          "value": 400
+        }
+      ],
+      "desc": "热能：清 25% 过载，获 400 护盾。"
+    },
+    {
+      "id": "solar_mirror",
+      "name": "聚光镜",
+      "category": "attack",
+      "scope": "element",
+      "element": "thermal",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 250,
+          "if_on_fire_value": 450,
+          "target": "tile_enemy"
+        },
+        {
+          "op": "place_tile",
+          "tile_id": "fire",
+          "turns": 3,
+          "target": "tile"
+        }
+      ],
+      "desc": "热能：选格铺 3 回合火；格内敌人受 250 伤（已在火格 450 伤）。"
+    },
+    {
+      "id": "hot_edge",
+      "name": "灼缘",
+      "category": "attack",
+      "scope": "element",
+      "element": "thermal",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 900,
+          "target": "enemy"
+        },
+        {
+          "op": "add_overload",
+          "value": 500
+        }
+      ],
+      "desc": "热能：900 伤，自身过载 +5%。"
     }
   ]
 }

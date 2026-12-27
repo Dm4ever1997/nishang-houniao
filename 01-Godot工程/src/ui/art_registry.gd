@@ -50,6 +50,10 @@ const CARD_ART_ALIASES: Dictionary = {
 	"debris_sling": "battering_ram",
 	"impact_plate": "hard_shell",
 	"mass_driver": "rocket_punch",
+	# CH05 热能 3 张卡面临时回退（Art Worker 合入真实 assets/art/cards/<id>.jpg 后自动切换真图）
+	"heat_sink": "coolant_shield",
+	"solar_mirror": "solar_beacon",
+	"hot_edge": "ember_storm",
 }
 
 const UNIT_ART_FALLBACKS: Dictionary = {
@@ -61,6 +65,10 @@ const UNIT_ART_FALLBACKS: Dictionary = {
 	"tauceti_sweeper": "mars_maintenance",
 	"tauceti_reclaimer": "venus_recycler",
 	"boss_c1": "boss_sweeper",
+	# CH05 敌方单位临时回退（Art Worker 合入真实 assets/art/units/<id>.png 后自动切换真图）
+	"teegarden_patrol": "steam_walker",
+	"teegarden_recycler": "venus_recycler",
+	"boss_t1": "boss_arbiter",
 }
 
 ## 元素徽章图标（res://assets/icons/elem_<id>.png）。7 系图标已全部就位。
@@ -266,7 +274,7 @@ static func get_status_icon(status_key: String) -> Texture2D:
 			return get_icon_texture("stat_ep")
 		"overload", "overdrive":
 			return get_icon_texture("stat_overload")
-		"burn", "burn_mult_turn", "next_thermal_extra_turn", "fire", "lava":
+		"burn", "burn_mult_turn", "next_thermal_extra_turn", "fire", "lava", "thermal_fissure", "heat_stack":
 			return get_icon_texture("stat_burn")
 		"emp", "emp_vuln", "emp_field":
 			return get_icon_texture("stat_emp")

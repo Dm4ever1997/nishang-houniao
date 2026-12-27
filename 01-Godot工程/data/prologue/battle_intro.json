@@ -96,6 +96,24 @@
       "title": "清道夫 C-1",
       "line": "碎岩尘暴里立起一台巨型工业回收船。别让它把碎屑全部吸成护盾，用位移撞开它。",
       "boss": true
+    },
+    "T5-01": {
+      "eyebrow": "CHAPTER 5 // TEEGARDEN B // HOT EDGE",
+      "title": "热边巡游机",
+      "line": "两台耐热履带机兵从玄武岩裂隙间爬了出来——别长久站在地热裂隙上。",
+      "boss": false
+    },
+    "T5-O1": {
+      "eyebrow": "OPTIONAL // OVERHEATED RECLAIMER",
+      "title": "过热回收机",
+      "line": "一台外壳烤蓝的夜城过热回收机封死了裂隙区。托马盯着它的热源轮廓，打算把它的日冕炉拆下来。",
+      "boss": false
+    },
+    "T5-BOSS": {
+      "eyebrow": "CHAPTER 5 // TEEGARDEN B // THERMAL PLANT T-1",
+      "title": "灼缘热站 T-1",
+      "line": "炉膛红光映穿了冷却塔。一阶段蓄热升温，二阶段每两回合强制排热——在空窗期爆燃收割它。",
+      "boss": true
     }
   }
 }

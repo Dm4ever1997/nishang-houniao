@@ -332,6 +332,9 @@ func _generate_all_streams() -> void:
 	_store_stream("debris_impact", _make_debris_impact(0.30, 0.60))
 	_store_stream("rail_catapult", _make_rail_catapult(0.36, 0.56))
 	_store_stream("deflector_lock", _make_deflector_lock(0.24, 0.44))
+	_store_stream("thermal_hiss", _make_thermal_hiss(0.34, 0.48))
+	_store_stream("coolant_valve", _make_coolant_valve(0.24, 0.44))
+	_store_stream("fissure_flare", _make_fissure_flare(0.40, 0.52))
 
 	_store_stream("heavy_hit", _make_heavy_punch(0.24, 0.72, 170.0, 36.0))
 	_store_stream("hit_weak_crit", _make_weak_crit(0.36, 0.74))
@@ -939,6 +942,52 @@ func _make_deflector_lock(dur: float, amp: float) -> AudioStreamWAV:
 		var click: float = _next_noise() * exp(-34.0 * t) * 0.40
 		bl[i] = (chime + click) * env * amp
 		br[i] = (chime * 0.94 + click) * env * amp
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_thermal_hiss(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	var lp: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var nz: float = _next_noise()
+		lp = lp * 0.72 + nz * 0.28
+		var env: float = minf(1.0, t * 18.0) * exp(-4.2 * t)
+		var hiss: float = (nz - lp * 0.6) * 0.72 + sin(TAU * 180.0 * sec) * exp(-8.0 * t) * 0.24
+		bl[i] = hiss * env * amp
+		br[i] = hiss * 0.94 * env * amp
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_coolant_valve(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, float(i) / 22.0) * exp(-7.2 * t)
+		var clank: float = sin(TAU * 420.0 * sec) * 0.42 + sin(TAU * 840.0 * sec) * 0.26 + _next_noise() * exp(-28.0 * t) * 0.42
+		bl[i] = clank * env * amp
+		br[i] = clank * 0.95 * env * amp
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_fissure_flare(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	var ph: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		ph += TAU * lerpf(92.0, 420.0, pow(t, 0.55)) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 14.0) * exp(-3.4 * t)
+		var flare: float = (sin(ph) * 0.54 + sin(ph * 2.0) * 0.22 + _next_noise() * exp(-7.5 * t) * 0.36) * env * amp
+		bl[i] = flare * (1.06 - 0.14 * t)
+		br[i] = flare * (0.94 + 0.14 * t)
 	return _pack_wav_stereo(bl, br)
 
 

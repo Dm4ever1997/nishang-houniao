@@ -112,6 +112,16 @@
       "anchor": false,
       "same_upgrade_to": "debris_field",
       "desc": "单位被推拉撞入时额外受 250 碰撞伤并清除碎屑。"
+    },
+    {
+      "id": "thermal_fissure",
+      "name": "地热裂隙",
+      "element": "thermal",
+      "default_turns": 2,
+      "dot_dmg": 150,
+      "anchor": false,
+      "same_upgrade_to": "thermal_fissure",
+      "desc": "回合末站立其上受 150 无视盾热伤；玩家额外 +5% 过载。"
     }
   ],
   "obstacles": [

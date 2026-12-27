@@ -4054,6 +4054,408 @@
           "bank_fallback": false
         }
       ]
+    },
+    {
+      "id": "d_t5_start",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "蒂加登星 b，永久昼面边缘。这里的太阳不落，温度每 4.9 天翻一次脸，但永远不够黑。冷却塔顶的红灯还亮着。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_start_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "苗医生批了我的外勤复健单。外侧干裂玄武岩下面全是浅层地热裂隙，别踩在发红的岩缝里，热流会直接顶高核心过载。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_start_1.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "明白。先稳住 K-7 的阴影停泊带，再沿遮阳镜阵摸进旧热力站 T-1。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_start_2.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_landing",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "船壳刚好贴在遮阳岩脊的影子里，散热翅片还能喘口气。再往太阳那边挪半里，隔热瓦就得起泡。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_landing_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "停泊带热载稳定。往东走就是地热裂隙带和旧遮阳镜阵，林砚已经在前面架好测温探针了。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_landing_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_fissure",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "岩缝深处七米就是高温干热岩，昼面辐射加热加上潮汐揉捏，表层水分早被蒸干净了。战斗时踩在裂隙上，每回合都会挨无视护盾的热伤并涨过载。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_fissure_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "反过来说，灼缘热浪会把热能出力推到一倍半，只要管住过载、躲开裂隙，也能顺着热浪把拦路的机器烧穿。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_fissure_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_mirrors",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "这一排旧金属遮阳镜是按 4.9 天天平动周期架的，底座铭牌磨平了，但折光角仍然对着旧热力站 T-1 的冷却塔。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_mirrors_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_chen",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "这热站是给人用的，不是给机器；人得住在阴影里——管子烤得再蓝，热站也烧不出家。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_chen_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_ines",
+      "nodes": [
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "每人两片盐、半壶凉茶，别嫌苦。连井水都蒸干的地方，种不出一把青菜，吹得再好听也不算家。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_ines_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_toma",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "刚帮林砚把防热面罩气密圈重新压了一遍。南边裂隙区蹲着一台外壳烤蓝的过热回收机，背舱里还挂着完好的日冕炉，要拆的话我替你盯着侧翼。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_toma_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_patrols_pre",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "两台耐热履带巡游机堵在热力站外闸前！它们弱热能、抗电磁，会往你脚下撬开地热裂隙。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_patrols_pre_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "别恋战裂隙格，趁灼缘热浪把它们清掉。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_patrols_pre_1.mp3",
+          "trigger_battle": "T5-01",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_after_patrols",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "两台巡游机停机了。从散热格栅上拆下一组完好的「散热片」，顺便把热力站外闸的机械锁拨开了。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_after_patrols_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_recycler_pre",
+      "nodes": [
+        {
+          "speaker": "过热回收机（通讯）",
+          "portrait_id": "narr",
+          "text": "检测到未登记热源。依据热边清场规程，正在回收高热核心与航行日志。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_recycler_pre_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "外壳烤蓝了还在跑清场指令——它抗热能、弱气压，按五切气压把它的架势砸散。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_recycler_pre_1.mp3",
+          "trigger_battle": "T5-O1",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_toma_recycler",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "收工。把这台「日冕炉」扣到你臂甲接口上，以后点燃能多烧一回合。外舱这块我继续守着。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_toma_recycler_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_station_start",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "旧热力站 T-1 内部。所有换热管道都被烤成了靛蓝色，控制室闸门因为冷却塔超温锁死了。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_station_start_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "先找旧操作手册核对三联阀稳态序列，把热交换回路稳回绿区，才能进控制室看主控记录仪。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_station_start_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_manual",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "操作手册和管壁压差表对上了：热边满载时，三联冷却阀的稳态序列是 4-2-1——高热进流四档、冷却回流二档、旁通泄压一档。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_manual_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "4-2-1 记下了。去中间的热交换回路控制台调好合闸，控制室就能降压开门。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_manual_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_puzzle_intro",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "三根温度梯度柱相互联动，现在冷却塔已经飙红。按 4-2-1 把三管都稳进绿色安全区。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_puzzle_intro_0.mp3",
+          "trigger_puzzle": "teegarden_heat",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_puzzle_done",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "听见这声泄汽落地了吗？三根管子总算喘匀气了，控制室的隔热闸门松开了。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_puzzle_done_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "冷却管网那边还留着一套聚光镜组件，旁边主控记录仪里能读到 312 的第四段录音。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_puzzle_done_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_cooling_room",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "把冷却管网里的「聚光镜」模块接进了核心，选定格子就能铺火，敌人已经站在火里时烧得更狠。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_cooling_room_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_miao",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "站内环境逼近热耐受警戒线，可你的右臂核心读数几乎没有热漂移。我先记在本子上——别分心，先把手头的事做完。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_miao_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_seven",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "我把热力站三百年来的底层调度指令全翻出来了。从初航队到后来每一批探索队，指令表里从头到尾都没写过返航授权码。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_seven_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_linyan",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "热边基岩裂隙失水太快，阴影带又窄得连蓄水池都修不开。综合宜居度 14% 听着比前几站高，实际上还是干涸陷阱——撑不起长期定居。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_linyan_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_312_seg4",
+      "nodes": [
+        {
+          "speaker": "312（旧录音）",
+          "portrait_id": "312",
+          "text": "初航队以为自己在找新家。探索队以为自己是被选中的人。其实都只是同一张单子上的下一行。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_312_seg4_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "难怪底层日志里压根没有返航授权……从第一行写下去的时候，就没打算让谁回去。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_312_seg4_1.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "初航队和探索队在同一张单子上……那我们就不只盯着单子，把开单的人也查到底。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_312_seg4_2.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_418",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "冷却塔顶的红灯还亮着，站里却早没人了。我们在别人已经放弃的地方，捡他们的灯。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_418_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_boss_pre",
+      "nodes": [
+        {
+          "speaker": "灼缘热站 T-1",
+          "portrait_id": "narr",
+          "text": "旧热力站 T-1 炉膛警报。未授权访问主控记录仪，启动蓄热升温与强制排热防卫协议。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_boss_pre_0.mp3",
+          "trigger_battle": "T5-BOSS",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_after_boss",
+      "nodes": [
+        {
+          "speaker": "灼缘热站 T-1",
+          "portrait_id": "narr",
+          "text": "主炉停机。冷却日志封存完毕——热站可以烧，但烧不出家。第五段星图权限已移交。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_after_boss_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_s4_decide",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "蒂加登星 b 综合宜居度 14%：窄阴影带可短期停靠检修，但地表缺水、热边干裂，无法长期定居。第五段星图已亮起下一站：TRAPPIST-1e。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_s4_decide_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "label": "留在热边阴影带（记录短结局，可继续主线）"
+        },
+        {
+          "id": "leave",
+          "label": "启程 · 前往 TRAPPIST-1e（完成第五章）"
+        }
+      ]
+    },
+    {
+      "id": "d_t5_s4_stay",
+      "nodes": [
+        {
+          "speaker": "旁白",
+          "portrait_id": "narr",
+          "text": "【短结局记录 · 阴影边缘】K-7 曾试着在热力站阴影带里借冷却回路喘息，但干涸的玄武岩给不出第二口淡水。伊内斯合上空水桶，老陈重新拧紧了舱门——活人不能靠一台迟早停机的热站过日子。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_t5_s4_leave",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "走吧。把这里剩下的灯收进航图，去看看 TRAPPIST-1e 的冷蓝脉冲。",
+          "voice": "res://assets/prologue/voice/lines/d_t5_s4_leave_0.mp3",
+          "bank_fallback": false
+        }
+      ]
     }
   ]
 }

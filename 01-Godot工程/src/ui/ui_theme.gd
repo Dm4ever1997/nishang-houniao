@@ -359,6 +359,8 @@ static func tile_badge_text(te: Dictionary) -> String:
 			return "辐射场 %dT" % turns
 		"debris_field":
 			return "碎屑 %dT" % turns
+		"thermal_fissure":
+			return "裂隙 %dT" % turns
 		_:
 			return "%s %dT" % [kind, turns]
 
@@ -382,6 +384,8 @@ static func tile_badge_color(te: Dictionary) -> Color:
 			return COL_RADIATION
 		"debris_field":
 			return Color("#D4A359")
+		"thermal_fissure":
+			return COL_THERMAL
 		_:
 			return COL_MUTED
 
@@ -441,6 +445,9 @@ static func status_cn(status_key: String, info: Dictionary = {}) -> String:
 		"push_retaliate":
 			var prv: int = val if val > 0 else 300
 			return "撞击反推 %d%s" % [prv, t_suf]
+		"heat_stack":
+			var hsv: int = val if val > 0 else 1
+			return "蓄热×%d" % hsv
 		"pressure_boost":
 			var pbp: int = val if val > 0 else 30
 			return "压缩增压+%d%%%s" % [pbp, t_suf]
@@ -476,6 +483,8 @@ static func status_icon_id(status_key: String) -> String:
 			return "stat_shield"
 		"push_retaliate":
 			return "stat_shield"
+		"heat_stack":
+			return "stat_burn"
 		"pressure_boost":
 			return "stat_resist"
 		"dodge":
@@ -517,7 +526,7 @@ static func weather_badge_color(wid: String) -> Color:
 			return Color("#60A5FA")
 		"flare":
 			return COL_RADIATION
-		"heatwave", "rich_oxygen":
+		"heatwave", "rich_oxygen", "hot_edge":
 			return COL_THERMAL
 		"gale":
 			return COL_KINETIC
@@ -551,6 +560,10 @@ static func weather_short_tag(wdef: Dictionary) -> String:
 		return "动×1.5/落碎屑"
 	if wid == "hyper_debris":
 		return "动×2.5/溅射"
+	if wid == "hot_edge":
+		return "热×1.5/热伤"
+	if wid == "hyper_hot_edge":
+		return "热×2.5/火+1"
 	var parts: Array[String] = []
 	var p: int = int(roundf(float(mults.get("pressure", 100))))
 	var r: int = int(roundf(float(mults.get("radiation", 100))))

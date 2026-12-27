@@ -818,9 +818,27 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		return
 
 	if op_name == "damage":
-		var targets: Array[Dictionary] = _resolve_enemy_targets(str(op_dict.get("target", "enemy")), target_euid)
+		var dmg_tgt_mode: String = str(op_dict.get("target", "enemy"))
+		var targets: Array[Dictionary] = []
+		if dmg_tgt_mode == "tile_enemy":
+			var tt: int = int(ctx.get("target_tile", -1))
+			if tt >= 0 and tt < state.grid_size:
+				for ae_t: Dictionary in state.get_alive_enemies():
+					if GridSystem.enemy_footprint(state, ae_t).has(tt):
+						targets.append(ae_t)
+						break
+		else:
+			targets = _resolve_enemy_targets(dmg_tgt_mode, target_euid)
 		var hits: int = maxi(1, int(roundf(float(op_dict.get("hits", 1)))))
 		var base_dmg: int = int(roundf(float(op_dict.get("value", 0))))
+		if op_dict.has("if_on_fire_value"):
+			var check_t: int = int(ctx.get("target_tile", -1))
+			if check_t < 0 and not targets.is_empty():
+				check_t = int(targets[0].get("tile", -1))
+			if check_t >= 0 and check_t < state.tile_effects.size():
+				var chk_kind: String = str(state.tile_effects[check_t].get("kind", ""))
+				if chk_kind == "fire" or chk_kind == "lava":
+					base_dmg = int(roundf(float(op_dict.get("if_on_fire_value", base_dmg))))
 		var per_elem_bonus: int = int(roundf(float(op_dict.get("bonus_per_element_played", 0))))
 		if per_elem_bonus > 0 and elem != "universal":
 			var played_n: int = maxi(0, int(state.played_element_counts.get(elem, 1)) - 1)
@@ -1595,6 +1613,8 @@ func _check_enemy_phase_transition(e: Dictionary) -> void:
 		_enemy_absorb_debris_to_shield(e, per_t, min_sh)
 	if bool(p2.get("spawn_edge_debris", false)):
 		_spawn_edge_debris_tiles(2, 2)
+	if bool(p2.get("purge_self_burn", false)):
+		_enemy_purge_burn_and_fire(e)
 	var lock_el: String = str(p2.get("lock_element", ""))
 	if lock_el != "":
 		if not state.element_locked_ids.has(lock_el):
@@ -2056,6 +2076,9 @@ func _execute_enemy_turn() -> void:
 		if dmg > 0:
 			dmg = int(floor(float(dmg * state.enemy_dmg_mult_pct) / 100.0))
 		var sts: Dictionary = e.get("statuses", {}) as Dictionary
+		if dmg > 0 and sts.has("heat_stack"):
+			var hs_stacks: int = maxi(0, int((sts["heat_stack"] as Dictionary).get("value", 0)))
+			dmg += hs_stacks * 100
 		if sts.has("weaken"):
 			dmg = int(floor(float(dmg * 70) / 100.0))
 
@@ -2179,6 +2202,16 @@ func _execute_enemy_turn() -> void:
 			_enemy_absorb_debris_to_shield(e, a_per, a_min)
 		if bool(act.get("spawn_edge_debris", false)) and bool(e.get("alive", false)):
 			_spawn_edge_debris_tiles(2, 2)
+		if act.has("self_heat_stack") and bool(e.get("alive", false)):
+			var hs_add: int = maxi(1, int(roundf(float(act.get("self_heat_stack", 1)))))
+			var e_hsts: Dictionary = e.get("statuses", {}) as Dictionary
+			_add_status(e_hsts, "heat_stack", hs_add, 99, true)
+			var cur_hs: Dictionary = e_hsts["heat_stack"] as Dictionary
+			cur_hs["value"] = mini(4, int(cur_hs.get("value", 1)))
+			e["statuses"] = e_hsts
+			state.logs.append("ENEMY_HEAT_STACK %s -> %d" % [eid, int(cur_hs["value"])])
+		if bool(act.get("purge_self_burn", false)) and bool(e.get("alive", false)):
+			_enemy_purge_burn_and_fire(e)
 		if act.has("rewrite_weather"):
 			rewrite_weather(str(act.get("rewrite_weather", "")), 0, 2, false)
 		if act.has("place_tile"):
@@ -2273,6 +2306,13 @@ func _settle_end_of_turn() -> void:
 			var e_te: Dictionary = state.tile_effects[e_tile]
 			if str(e_te.get("kind", "")) == "radiation_field":
 				_apply_pollution(e, 0, 1)
+		var on_fissure: bool = false
+		for et_idx: int in GridSystem.enemy_footprint(state, e):
+			if et_idx >= 0 and et_idx < state.tile_effects.size() and str(state.tile_effects[et_idx].get("kind", "")) == "thermal_fissure":
+				on_fissure = true
+				break
+		if on_fissure and bool(e.get("alive", false)):
+			deal_direct_damage_to_enemy(int(e.get("uid", -1)), 150, true, "thermal_fissure")
 		var sts: Dictionary = e.get("statuses", {}) as Dictionary
 		if sts.has("burn"):
 			var bd: Dictionary = sts["burn"] as Dictionary
@@ -2314,6 +2354,13 @@ func _settle_end_of_turn() -> void:
 	# 比邻星 b 昼夜半场：玩家回合末处于永夜区回复 200 生命（50 倍数）
 	if state.day_night_zones and not state.is_tile_in_day_zone(state.player_tile):
 		_heal_player(200, "eternal_night_zone")
+
+	# 蒂加登星 b 地热裂隙：玩家回合末站立其上受 150 无视盾热伤且 +500 过载
+	if state.player_tile >= 0 and state.player_tile < state.tile_effects.size():
+		if str(state.tile_effects[state.player_tile].get("kind", "")) == "thermal_fissure":
+			_apply_hazard_to_player(150)
+			add_overload(500)
+			state.logs.append("THERMAL_FISSURE_PLAYER %d" % state.player_tile)
 
 	# Overheat residue in hand triggers self-damage
 	for ci: CardInstance in state.hand:
@@ -2975,6 +3022,35 @@ func _spawn_edge_debris_tiles(max_count: int, turns: int) -> void:
 			break
 		GridSystem.place_tile(state, t, "debris_field", turns, self, false)
 		placed += 1
+
+
+## CH05 Boss T-1 二阶段强制排热：清除自身点燃/升温并清空自身及相邻格火/熔岩格。
+func _enemy_purge_burn_and_fire(enemy: Dictionary) -> int:
+	var sts: Dictionary = enemy.get("statuses", {}) as Dictionary
+	var purged_burn: bool = sts.has("burn")
+	sts.erase("burn")
+	sts.erase("heat_stack")
+	enemy["statuses"] = sts
+	var to_clear: Dictionary[int, bool] = {}
+	for et: int in GridSystem.enemy_footprint(state, enemy):
+		to_clear[et] = true
+		for nb: int in GridSystem.neighbors4(state, et):
+			to_clear[nb] = true
+	var cleared_tiles: int = 0
+	for t: int in to_clear.keys():
+		if t >= 0 and t < state.tile_effects.size():
+			var tk: String = str(state.tile_effects[t].get("kind", ""))
+			if tk == "fire" or tk == "lava":
+				state.tile_effects[t] = {}
+				cleared_tiles += 1
+	state.logs.append("BOSS_PURGE_BURN burn=%s fire_cleared=%d" % [str(purged_burn), cleared_tiles])
+	state.push_visual_event({
+		"type": "enemy_purge_burn",
+		"uid": int(enemy.get("uid", -1)),
+		"tile": int(enemy.get("tile", 0)),
+		"cleared_tiles": cleared_tiles,
+	})
+	return cleared_tiles
 
 
 func _check_battle_end(after_eot: bool = false) -> void:

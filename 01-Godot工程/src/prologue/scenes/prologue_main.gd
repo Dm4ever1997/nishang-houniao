@@ -37,6 +37,9 @@ const AREA_SCENES: Dictionary = {
 	# 第四章《碎环》· Tau Ceti e
 	"tauceti_ring": "res://src/prologue/scenes/areas/tauceti_ring.tscn",
 	"tauceti_surface": "res://src/prologue/scenes/areas/tauceti_surface.tscn",
+	# 第五章《灼缘》· 蒂加登星 b
+	"teegarden_hot": "res://src/prologue/scenes/areas/teegarden_hot.tscn",
+	"teegarden_station": "res://src/prologue/scenes/areas/teegarden_station.tscn",
 }
 
 var gd: GameData = null
@@ -63,6 +66,7 @@ var terminal_puzzle: PrologueTerminalPuzzle = null
 var venus_valve_puzzle: VenusValvePuzzleUI = null
 var proxima_mirror_puzzle: ProximaMirrorPuzzleUI = null
 var tauceti_ballistic_puzzle: TaucetiBallisticPuzzleUI = null
+var teegarden_heat_puzzle: TeegardenHeatPuzzleUI = null
 var shop_recovery: PrologueShopRecoveryModal = null
 var skill_tree: PrologueSkillTreeModal = null
 var crafting_modal: PrologueCraftingModal = null
@@ -258,6 +262,16 @@ func _build_ui_layers() -> void:
 	tauceti_ballistic_puzzle.puzzle_solved.connect(_on_tauceti_ballistic_solved)
 	tauceti_ballistic_puzzle.closed.connect(_on_modal_closed)
 	ui_layer.add_child(tauceti_ballistic_puzzle)
+
+	teegarden_heat_puzzle = TeegardenHeatPuzzleUI.new()
+	teegarden_heat_puzzle.name = "TeegardenHeatPuzzle"
+	teegarden_heat_puzzle.z_index = Z_PUZZLE
+	teegarden_heat_puzzle.valve_adjusted_sfx.connect(func() -> void: audio.play_sfx("coolant_valve", -8.0))
+	teegarden_heat_puzzle.steam_overheat_sfx.connect(func() -> void: audio.play_sfx("thermal_hiss", -6.0))
+	teegarden_heat_puzzle.loop_stabilized_sfx.connect(func() -> void: audio.play_sfx("fissure_flare", -6.0))
+	teegarden_heat_puzzle.puzzle_solved.connect(_on_teegarden_heat_solved)
+	teegarden_heat_puzzle.closed.connect(_on_modal_closed)
+	ui_layer.add_child(teegarden_heat_puzzle)
 
 	skill_tree = PrologueSkillTreeModal.new()
 	skill_tree.name = "SkillTreeModal"
@@ -505,7 +519,9 @@ func _on_title_continue() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if p_state.load_game():
 		if p_state.prologue_complete:
-			if p_state.is_flag_true("ch4_tauceti_started") or p_state.current_area.begins_with("tauceti_"):
+			if p_state.is_flag_true("ch5_teegarden_started") or p_state.current_area.begins_with("teegarden_"):
+				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
+			elif p_state.is_flag_true("ch4_tauceti_started") or p_state.current_area.begins_with("tauceti_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
 			elif p_state.is_flag_true("ch3_proxima_started") or p_state.current_area.begins_with("proxima_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
@@ -653,6 +669,13 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	if area_id == "tauceti_surface" and not p_state.is_flag_true("ch4_s2_intro_shown"):
 		p_state.set_flag("ch4_s2_intro_shown", true)
 		_play_dialogue_id("d_c4_surface_start")
+	# 第五章《灼缘》首次进入
+	if area_id == "teegarden_hot" and not p_state.is_flag_true("ch5_h1_intro_shown"):
+		p_state.set_flag("ch5_h1_intro_shown", true)
+		_play_dialogue_id("d_t5_start")
+	if area_id == "teegarden_station" and not p_state.is_flag_true("ch5_s2_intro_shown"):
+		p_state.set_flag("ch5_s2_intro_shown", true)
+		_play_dialogue_id("d_t5_station_start")
 	return true
 
 
@@ -921,6 +944,20 @@ func _handle_hotspot(hotspot_id: String, meta: Dictionary) -> void:
 			_handle_tauceti_supply(meta)
 		"tauceti_decide":
 			_handle_tauceti_decide()
+		"teegarden_log":
+			_handle_teegarden_log(hotspot_id, meta)
+		"teegarden_crew":
+			_handle_teegarden_log(hotspot_id, meta)
+		"teegarden_gather":
+			_handle_mars_gather(hotspot_id, meta)
+		"teegarden_battle":
+			_handle_teegarden_battle(hotspot_id, meta)
+		"teegarden_heat_puzzle":
+			_handle_teegarden_heat_puzzle(meta)
+		"teegarden_cooling_reward":
+			_handle_teegarden_cooling_reward(meta)
+		"teegarden_decide":
+			_handle_teegarden_decide()
 	_refresh_area_and_hud()
 
 
@@ -1094,7 +1131,9 @@ func _on_chapter_end_next_chapter() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null and p_state.is_flag_true("ch3_proxima_complete") and not p_state.is_flag_true("ch4_tauceti_complete"):
+	if p_state != null and p_state.is_flag_true("ch4_tauceti_complete") and not p_state.is_flag_true("ch5_teegarden_complete"):
+		await _enter_teegarden_chapter_with_comic()
+	elif p_state != null and p_state.is_flag_true("ch3_proxima_complete") and not p_state.is_flag_true("ch4_tauceti_complete"):
 		await _enter_tauceti_chapter_with_comic()
 	elif p_state != null and p_state.is_flag_true("ch2_venus_complete") and not p_state.is_flag_true("ch3_proxima_complete"):
 		await _enter_proxima_chapter_with_comic()
@@ -1102,6 +1141,25 @@ func _on_chapter_end_next_chapter() -> void:
 		await _enter_venus_chapter_with_comic()
 	else:
 		show_title()
+
+
+func _enter_teegarden_chapter_with_comic() -> void:
+	_hide_all_modals()
+	title_overlay.visible = false
+	if chapter_end_overlay != null:
+		chapter_end_overlay.visible = false
+	if p_state != null:
+		p_state.set_busy(true)
+	await _play_comic_file("res://data/prologue/comics/teegarden_arrival.json", true)
+	if not is_inside_tree():
+		return
+	if p_state != null:
+		p_state.set_busy(false)
+		p_state.set_flag("ch5_teegarden_started", true)
+		p_state.claim_ch3_phase_battery()
+		p_state.save_game()
+	_enter_gameplay_area("teegarden_hot", "start")
+	audio.set_external_music_active(false, 0.5)
 
 
 func _enter_tauceti_chapter_with_comic() -> void:
@@ -1215,6 +1273,21 @@ func _open_tauceti_chapter_end_overlay() -> void:
 			"新历 400 年，春。\n离开 Tau Ceti e 碎屑带。\n带走弹射站的质量数据与第四段星图。\n\n下一站：蒂加登星 b。",
 			"第四章《碎环》 · 完",
 			"CHAPTER 4 // SUIHUAN",
+			"启程 · 蒂加登星 b《灼缘》"
+		)
+
+
+func _open_teegarden_chapter_end_overlay() -> void:
+	_hide_all_modals()
+	hud.visible = false
+	_in_gameplay = false
+	if audio != null:
+		audio.set_ending_music()
+	if chapter_end_overlay != null:
+		chapter_end_overlay.open_ending(
+			"新历 400 年，夏。\n离开蒂加登星 b 热边阴影带。\n我们在别人已经放弃的地方，捡他们的灯。\n\n下一站：TRAPPIST-1e。",
+			"第五章《灼缘》 · 完",
+			"CHAPTER 5 // ZHUOYUAN",
 			""
 		)
 
@@ -1477,6 +1550,88 @@ func _handle_tauceti_decide() -> void:
 		hud.show_toast("先停下撞击平原的清道夫 C-1。")
 		return
 	_play_dialogue_id("d_c4_s4_decide")
+
+
+# ---------------------------------------------------------------------------
+# 第五章《灼缘》· 蒂加登星 b
+# ---------------------------------------------------------------------------
+
+func _handle_teegarden_log(hotspot_id: String, meta: Dictionary) -> void:
+	if p_state.current_area == "teegarden_hot" and hotspot_id != "T5-01" and hotspot_id != "T5-10" and hotspot_id != "T5-11" and not p_state.is_flag_true("ch5_h1_landing"):
+		hud.show_toast("先核查 K-7 阴影停泊带的热载读数。")
+		return
+	if p_state.current_area == "teegarden_station" and hotspot_id == "T5S-04" and not p_state.is_flag_true("ch5_heat_loop_solved"):
+		hud.show_toast("先在热交换回路控制台稳住三联冷却阀，打开控制室。")
+		return
+	var sf: String = str(meta.get("sets_flag", ""))
+	if sf != "":
+		p_state.set_flag(sf, true)
+	var dlg_id: String = str(meta.get("dialogue_id", ""))
+	if dlg_id != "":
+		_play_dialogue_id(dlg_id)
+	p_state.save_game()
+	_refresh_area_and_hud()
+
+
+func _handle_teegarden_battle(_hotspot_id: String, meta: Dictionary) -> void:
+	var bid: String = str(meta.get("battle_id", ""))
+	if bid == "" or p_state.is_battle_won(bid):
+		return
+	if bid == "T5-01":
+		if not (p_state.is_flag_true("ch5_h1_landing") and p_state.is_flag_true("ch5_h1_fissure")):
+			hud.show_toast("先检查阴影停泊带与地热裂隙勘测点。")
+			return
+	elif bid == "T5-O1" and not p_state.is_flag_true("ch5_crew_toma"):
+		hud.show_toast("先找托马确认裂隙区的过热回收机热源。")
+		return
+	elif bid == "T5-BOSS" and not p_state.is_flag_true("ch5_312_seg4"):
+		hud.show_toast("先在热站主控记录仪读取 312 的第 4 段记录。")
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "")))
+
+
+func _handle_teegarden_heat_puzzle(meta: Dictionary) -> void:
+	if p_state.is_flag_true("ch5_heat_loop_solved"):
+		_open_teegarden_heat_puzzle()
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_t5_puzzle_intro")))
+
+
+func _open_teegarden_heat_puzzle() -> void:
+	if teegarden_heat_puzzle == null:
+		return
+	p_state.set_busy(true)
+	teegarden_heat_puzzle.open_puzzle(p_state)
+
+
+func _on_teegarden_heat_solved(_res: Dictionary) -> void:
+	audio.play_sfx("fissure_flare", -5.0)
+	audio.play_sfx("term_unlock", -6.0)
+	hud.show_toast("热交换回路稳定合闸！控制室冷却管网与主控记录仪已开启。")
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id("d_t5_puzzle_done")
+
+
+func _handle_teegarden_cooling_reward(meta: Dictionary) -> void:
+	if not p_state.is_flag_true("ch5_heat_loop_solved"):
+		hud.show_toast("先稳定热交换回路打开控制室。")
+		return
+	if p_state.is_flag_true("ch5_s2_cooling_claimed"):
+		return
+	p_state.claim_ch5_cooling_room_reward()
+	audio.play_sfx("clue_get", -6.0)
+	hud.show_toast("接入冷却管网模块：获得热能卡「聚光镜」+ 40 光铸点！", 3.8)
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_t5_cooling_room")))
+
+
+func _handle_teegarden_decide() -> void:
+	if not p_state.is_battle_won("T5-BOSS"):
+		hud.show_toast("先停下旧热力站 T-1 主炉核心。")
+		return
+	_play_dialogue_id("d_t5_s4_decide")
 
 
 func _mars_element_label(elem_id: String) -> String:
@@ -1853,6 +2008,31 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		hud.show_toast("带走弹射站质量数据与第四段星图！星图已解锁蒂加登星 b。", 4.5)
 		_open_tauceti_chapter_end_overlay()
 		return
+	elif dialogue_id == "d_t5_s4_decide":
+		if choice_id == "stay":
+			p_state.set_flag("ch5_stay_seen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_t5_s4_stay")
+		elif choice_id == "leave":
+			p_state.set_flag("ch5_depart_chosen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_t5_s4_leave")
+		else:
+			_play_dialogue_id("d_t5_s4_decide")
+		return
+	elif dialogue_id == "d_t5_s4_stay":
+		p_state.set_busy(false)
+		if hud != null:
+			hud.set_dialogue_focus(false)
+			hud.show_toast("阴影边缘短结局已存档。主线仍需返回结算台选择「启程」。", 3.6)
+		_refresh_area_and_hud()
+		return
+	elif dialogue_id == "d_t5_s4_leave":
+		p_state.set_flag("ch5_teegarden_complete", true)
+		p_state.save_game()
+		hud.show_toast("第五段星图已入库！星图已解锁 TRAPPIST-1e。", 4.5)
+		_open_teegarden_chapter_end_overlay()
+		return
 	elif post_act == "ch3_linyan_joined":
 		p_state.set_flag("ch3_linyan_rescued", true)
 		p_state.set_flag("crew_linyan_joined", true)
@@ -1931,6 +2111,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			return
 		elif pid == "tauceti_ballistic":
 			_open_tauceti_ballistic_puzzle()
+			return
+		elif pid == "teegarden_heat":
+			_open_teegarden_heat_puzzle()
 			return
 	if _pending_clue_tutorial:
 		_pending_clue_tutorial = false
@@ -2323,6 +2506,7 @@ func _on_star_map_requested() -> void:
 		"ch2_venus_complete": p_state.is_flag_true("ch2_venus_complete"),
 		"ch3_proxima_complete": p_state.is_flag_true("ch3_proxima_complete"),
 		"ch4_tauceti_complete": p_state.is_flag_true("ch4_tauceti_complete"),
+		"ch5_teegarden_complete": p_state.is_flag_true("ch5_teegarden_complete"),
 	})
 	star_map.open_map()
 	audio.set_star_map_active(true)
@@ -2335,6 +2519,8 @@ func _on_star_map_world_enter(world_id: String) -> void:
 		await _enter_proxima_chapter_with_comic()
 	elif world_id == "tau_ceti_e":
 		await _enter_tauceti_chapter_with_comic()
+	elif world_id == "teegarden_b":
+		await _enter_teegarden_chapter_with_comic()
 
 
 func _on_star_map_closed() -> void:
@@ -2342,8 +2528,8 @@ func _on_star_map_closed() -> void:
 	audio.set_star_map_active(false)
 	if p_state == null or p_data == null:
 		return
-	# 火星 / 金星 / 比邻星 / 天仓五章节：星图关闭后不回夜城 6 区图
-	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_"):
+	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星章节：星图关闭后不回夜城 6 区图
+	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_"):
 		if not _is_any_modal_open() and not _in_battle:
 			p_state.set_busy(false)
 		return
@@ -2354,8 +2540,8 @@ func _on_star_map_closed() -> void:
 func _on_hud_world_map_requested() -> void:
 	if _in_battle or _is_transitioning:
 		return
-	# 金星 / 比邻星 / 天仓五章节：按 M 打开星域总图，可查看已解锁星域与落点
-	if p_state != null and (p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_")):
+	# 金星 / 比邻星 / 天仓五 / 蒂加登星章节：按 M 打开星域总图，可查看已解锁星域与落点
+	if p_state != null and (p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_")):
 		if star_map != null and star_map.visible:
 			star_map.close_map()
 		elif not _is_any_modal_open():
@@ -2608,6 +2794,17 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 	elif battle_id == "C4-BOSS":
 		hud.show_toast("停下清道夫 C-1！获得动能卡：质量投射。")
 		post_dlg = "d_c4_after_boss"
+	elif battle_id == "T5-01":
+		p_state.set_flag("ch5_h1_gate_open", true)
+		p_state.save_game()
+		hud.show_toast("击退热边巡游机！获得热能卡：散热片。")
+		post_dlg = "d_t5_after_patrols"
+	elif battle_id == "T5-O1":
+		hud.show_toast("击毁过热回收机！获得模块：日冕炉（点燃回合 +1）。")
+		post_dlg = "d_t5_toma_recycler"
+	elif battle_id == "T5-BOSS":
+		hud.show_toast("停下灼缘热站 T-1！获得热能卡：灼缘。")
+		post_dlg = "d_t5_after_boss"
 
 	var sp_gain: int = int(roundf(float(p_data.get_battle(battle_id).get("reward_skill_points", 0))))
 	if sp_gain > 0:
@@ -2863,6 +3060,28 @@ func _compute_objective_text() -> String:
 			if not p_state.is_flag_true("ch4_tauceti_complete"):
 				return "目标：在营地航线结算台结算（留下 / 启程）"
 			return "目标：第四章《碎环》完成 · 下一站：蒂加登星 b"
+		"teegarden_hot":
+			if not p_state.is_flag_true("ch5_h1_landing"):
+				return "目标：核查 K-7 阴影停泊带的热载读数"
+			if not p_state.is_flag_true("ch5_h1_fissure"):
+				return "目标：前往玄武岩地热裂隙与林砚测绘温度梯度"
+			if not p_state.is_battle_won("T5-01"):
+				return "目标：击退堵在热力站外的热边巡游机×2"
+			return "目标：从右侧外闸进入旧热力站 T-1"
+		"teegarden_station":
+			if not p_state.is_flag_true("ch5_s2_manual"):
+				return "目标：在旧操作手册终端核对热交换稳态序列"
+			if not p_state.is_flag_true("ch5_heat_loop_solved"):
+				return "目标：操作热交换回路三联阀，稳住冷却塔温度"
+			if not p_state.is_flag_true("ch5_s2_cooling_claimed"):
+				return "目标：检查控制室冷却管网，领取聚光镜模块"
+			if not p_state.is_flag_true("ch5_312_seg4"):
+				return "目标：在主控记录仪读取 312 的第 4 段记录"
+			if not p_state.is_battle_won("T5-BOSS"):
+				return "目标：停下旧热力站 T-1 主炉核心"
+			if not p_state.is_flag_true("ch5_teegarden_complete"):
+				return "目标：在热站航线结算台结算（留下 / 启程）"
+			return "目标：第五章《灼缘》完成 · 下一站：TRAPPIST-1e"
 	return "目标：探索夜城"
 
 
@@ -2877,6 +3096,7 @@ func _is_any_modal_open() -> bool:
 		or (venus_valve_puzzle != null and venus_valve_puzzle.visible)
 		or (proxima_mirror_puzzle != null and proxima_mirror_puzzle.visible)
 		or (tauceti_ballistic_puzzle != null and tauceti_ballistic_puzzle.visible)
+		or (teegarden_heat_puzzle != null and teegarden_heat_puzzle.visible)
 		or shop_recovery.visible
 		or skill_tree.visible
 		or crafting_modal.visible
@@ -2911,6 +3131,8 @@ func _hide_all_modals() -> void:
 		proxima_mirror_puzzle.visible = false
 	if tauceti_ballistic_puzzle != null:
 		tauceti_ballistic_puzzle.visible = false
+	if teegarden_heat_puzzle != null:
+		teegarden_heat_puzzle.visible = false
 	shop_recovery.visible = false
 	skill_tree.visible = false
 	crafting_modal.visible = false
@@ -3552,6 +3774,195 @@ func apply_stage_preset(stage_key: String) -> void:
 			if camera != null:
 				camera.reset_smoothing()
 			_play_dialogue_id("d_c4_s4_decide")
+		"teegarden_comic":
+			p_state.new_game(400501)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.claim_ch2_pressure_unlock()
+			p_state.set_flag("ch2_venus_complete", true)
+			p_state.set_flag("ch3_proxima_started", true)
+			p_state.set_flag("ch3_linyan_rescued", true)
+			p_state.set_flag("crew_linyan_joined", true)
+			p_state.claim_ch3_radiation_unlock()
+			p_state.claim_ch3_phase_battery()
+			p_state.set_flag("ch3_proxima_complete", true)
+			p_state.set_flag("ch4_tauceti_started", true)
+			p_state.set_flag("ch4_tauceti_complete", true)
+			_enter_teegarden_chapter_with_comic()
+		"teegarden_hot":
+			p_state.new_game(400501)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.claim_ch2_pressure_unlock()
+			p_state.set_flag("ch2_venus_complete", true)
+			p_state.set_flag("ch3_proxima_started", true)
+			p_state.set_flag("ch3_linyan_rescued", true)
+			p_state.set_flag("crew_linyan_joined", true)
+			p_state.claim_ch3_radiation_unlock()
+			p_state.claim_ch3_phase_battery()
+			p_state.set_flag("ch3_proxima_complete", true)
+			p_state.set_flag("ch4_tauceti_started", true)
+			p_state.set_flag("ch4_tauceti_complete", true)
+			p_state.set_flag("ch5_teegarden_started", true)
+			p_state.set_flag("ch5_h1_intro_shown", true)
+			_enter_gameplay_area("teegarden_hot", "start")
+		"teegarden_station":
+			p_state.new_game(400501)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.claim_ch2_pressure_unlock()
+			p_state.set_flag("ch2_venus_complete", true)
+			p_state.set_flag("ch3_proxima_started", true)
+			p_state.set_flag("ch3_linyan_rescued", true)
+			p_state.set_flag("crew_linyan_joined", true)
+			p_state.claim_ch3_radiation_unlock()
+			p_state.claim_ch3_phase_battery()
+			p_state.set_flag("ch3_proxima_complete", true)
+			p_state.set_flag("ch4_tauceti_started", true)
+			p_state.set_flag("ch4_tauceti_complete", true)
+			p_state.set_flag("ch5_teegarden_started", true)
+			p_state.set_flag("ch5_h1_intro_shown", true)
+			p_state.set_flag("ch5_h1_landing", true)
+			p_state.set_flag("ch5_h1_fissure", true)
+			p_state.set_flag("ch5_h1_gate_open", true)
+			p_state.set_flag("ch5_s2_intro_shown", true)
+			p_state.record_battle_result("T5-01", "victory")
+			_enter_gameplay_area("teegarden_station", "from_hot")
+		"teegarden_puzzle":
+			p_state.new_game(400501)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.claim_ch2_pressure_unlock()
+			p_state.set_flag("ch2_venus_complete", true)
+			p_state.set_flag("ch3_proxima_started", true)
+			p_state.set_flag("ch3_linyan_rescued", true)
+			p_state.set_flag("crew_linyan_joined", true)
+			p_state.claim_ch3_radiation_unlock()
+			p_state.claim_ch3_phase_battery()
+			p_state.set_flag("ch3_proxima_complete", true)
+			p_state.set_flag("ch4_tauceti_started", true)
+			p_state.set_flag("ch4_tauceti_complete", true)
+			p_state.set_flag("ch5_teegarden_started", true)
+			p_state.set_flag("ch5_h1_intro_shown", true)
+			p_state.set_flag("ch5_h1_landing", true)
+			p_state.set_flag("ch5_h1_fissure", true)
+			p_state.set_flag("ch5_h1_gate_open", true)
+			p_state.set_flag("ch5_s2_intro_shown", true)
+			p_state.set_flag("ch5_s2_manual", true)
+			p_state.record_battle_result("T5-01", "victory")
+			_enter_gameplay_area("teegarden_station", "from_hot")
+			_open_teegarden_heat_puzzle()
+		"teegarden_battle_patrol":
+			p_state.new_game(400501)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.claim_ch2_pressure_unlock()
+			p_state.set_flag("ch2_venus_complete", true)
+			p_state.set_flag("ch3_proxima_started", true)
+			p_state.set_flag("ch3_linyan_rescued", true)
+			p_state.set_flag("crew_linyan_joined", true)
+			p_state.claim_ch3_radiation_unlock()
+			p_state.claim_ch3_phase_battery()
+			p_state.set_flag("ch3_proxima_complete", true)
+			p_state.set_flag("ch4_tauceti_started", true)
+			p_state.set_flag("ch4_tauceti_complete", true)
+			p_state.set_flag("ch5_teegarden_started", true)
+			p_state.set_flag("ch5_h1_intro_shown", true)
+			p_state.set_flag("ch5_h1_landing", true)
+			p_state.set_flag("ch5_h1_fissure", true)
+			p_state.mark_hint_seen("tut_battle_first")
+			p_state.mark_hint_seen("tut_pressure_5")
+			_enter_gameplay_area("teegarden_hot", "start")
+			_start_prologue_battle("T5-01")
+		"teegarden_boss_t1":
+			p_state.new_game(400501)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.claim_ch2_pressure_unlock()
+			p_state.set_flag("ch2_venus_complete", true)
+			p_state.set_flag("ch3_proxima_started", true)
+			p_state.set_flag("ch3_linyan_rescued", true)
+			p_state.set_flag("crew_linyan_joined", true)
+			p_state.claim_ch3_radiation_unlock()
+			p_state.claim_ch3_phase_battery()
+			p_state.set_flag("ch3_proxima_complete", true)
+			p_state.set_flag("ch4_tauceti_started", true)
+			p_state.set_flag("ch4_tauceti_complete", true)
+			p_state.set_flag("ch5_teegarden_started", true)
+			p_state.set_flag("ch5_h1_intro_shown", true)
+			p_state.set_flag("ch5_h1_landing", true)
+			p_state.set_flag("ch5_h1_fissure", true)
+			p_state.set_flag("ch5_h1_gate_open", true)
+			p_state.set_flag("ch5_s2_intro_shown", true)
+			p_state.set_flag("ch5_s2_manual", true)
+			p_state.set_flag("ch5_heat_loop_solved", true)
+			p_state.claim_ch5_cooling_room_reward()
+			p_state.set_flag("ch5_312_seg4", true)
+			p_state.record_battle_result("T5-01", "victory")
+			p_state.record_battle_result("T5-O1", "victory")
+			p_state.mark_hint_seen("tut_battle_first")
+			p_state.mark_hint_seen("tut_pressure_5")
+			_enter_gameplay_area("teegarden_station", "from_hot")
+			_start_prologue_battle("T5-BOSS")
+		"teegarden_s4":
+			p_state.new_game(400501)
+			p_state.set_flag("prologue_complete", true)
+			p_state.set_flag("mars_chapter_started", true)
+			p_state.set_flag("m2_em_unlocked", true)
+			p_state.set_flag("m5_complete", true)
+			p_state.set_flag("chapter1_done", true)
+			p_state.set_flag("ch2_venus_started", true)
+			p_state.claim_ch2_pressure_unlock()
+			p_state.set_flag("ch2_venus_complete", true)
+			p_state.set_flag("ch3_proxima_started", true)
+			p_state.set_flag("ch3_linyan_rescued", true)
+			p_state.set_flag("crew_linyan_joined", true)
+			p_state.claim_ch3_radiation_unlock()
+			p_state.claim_ch3_phase_battery()
+			p_state.set_flag("ch3_proxima_complete", true)
+			p_state.set_flag("ch4_tauceti_started", true)
+			p_state.set_flag("ch4_tauceti_complete", true)
+			p_state.set_flag("ch5_teegarden_started", true)
+			p_state.set_flag("ch5_h1_intro_shown", true)
+			p_state.set_flag("ch5_h1_landing", true)
+			p_state.set_flag("ch5_h1_fissure", true)
+			p_state.set_flag("ch5_h1_gate_open", true)
+			p_state.set_flag("ch5_s2_intro_shown", true)
+			p_state.set_flag("ch5_s2_manual", true)
+			p_state.set_flag("ch5_heat_loop_solved", true)
+			p_state.claim_ch5_cooling_room_reward()
+			p_state.set_flag("ch5_312_seg4", true)
+			p_state.record_battle_result("T5-01", "victory")
+			p_state.record_battle_result("T5-O1", "victory")
+			p_state.record_battle_result("T5-BOSS", "victory")
+			_enter_gameplay_area("teegarden_station", "from_hot", Vector2(1335.0, 645.0))
+			if camera != null:
+				camera.reset_smoothing()
+			_play_dialogue_id("d_t5_s4_decide")
 		"ending":
 			p_state.new_game(398001)
 			for cid: String in p_data.clue_order:

@@ -13,6 +13,7 @@ const BGM_PATHS: Dictionary = {
 	"venus_ambient": "res://assets/audio/bgm/venus_ambient.ogg",
 	"proxima_ambient": "res://assets/audio/bgm/proxima_ambient.ogg",
 	"tauceti_ambient": "res://assets/audio/bgm/tauceti_ambient.ogg",
+	"teegarden_ambient": "res://assets/audio/bgm/teegarden_ambient.ogg",
 	"intro_bgm": "res://assets/audio/bgm/intro_bgm.wav",
 }
 
@@ -267,6 +268,8 @@ func _explore_bgm_for_area(area_id: String) -> String:
 		return "proxima_ambient"
 	if (area_id == "tauceti_ring" or area_id == "tauceti_surface") and _bgm_streams.has("tauceti_ambient"):
 		return "tauceti_ambient"
+	if (area_id == "teegarden_hot" or area_id == "teegarden_station") and _bgm_streams.has("teegarden_ambient"):
+		return "teegarden_ambient"
 	return "planet_ambient"
 
 
@@ -508,6 +511,8 @@ func _generate_all_streams() -> void:
 	_amb_beds["proxima_base"] = _make_bed_proxima(2.8, 0.18)
 	_amb_beds["tauceti_ring"] = _make_bed_tauceti(2.8, 0.16)
 	_amb_beds["tauceti_surface"] = _make_bed_tauceti(2.8, 0.18)
+	_amb_beds["teegarden_hot"] = _make_bed_teegarden(2.8, 0.17)
+	_amb_beds["teegarden_station"] = _make_bed_teegarden(2.8, 0.19)
 
 	# 3 varied metal-grate footsteps
 	_footstep_takes = []
@@ -538,6 +543,9 @@ func _generate_all_streams() -> void:
 	_sfx_streams["debris_impact"] = _make_debris_impact(0.30, 0.42)
 	_sfx_streams["rail_catapult"] = _make_rail_catapult(0.36, 0.40)
 	_sfx_streams["deflector_lock"] = _make_deflector_lock(0.24, 0.34)
+	_sfx_streams["thermal_hiss"] = _make_thermal_hiss(0.34, 0.38)
+	_sfx_streams["coolant_valve"] = _make_coolant_valve(0.24, 0.34)
+	_sfx_streams["fissure_flare"] = _make_fissure_flare(0.40, 0.42)
 
 
 func _make_bed_title(dur: float, amp: float) -> AudioStreamWAV:
@@ -1016,6 +1024,78 @@ func _make_deflector_lock(dur: float, amp: float) -> AudioStreamWAV:
 		var click: float = _next_noise() * exp(-34.0 * t) * 0.38
 		bl[i] = (chime + click) * env * amp
 		br[i] = (chime * 0.94 + click) * env * amp
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_bed_teegarden(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var lp_l: float = 0.0
+	var lp_r: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		lp_l = lp_l * 0.90 + _next_noise() * 0.10
+		lp_r = lp_r * 0.90 + _next_noise() * 0.10
+		var rumble: float = sin(TAU * 51.91 * sec) * 0.34 + sin(TAU * 77.78 * sec) * 0.18 + sin(TAU * 103.82 * sec) * 0.08
+		var pulse: float = 0.82 + 0.18 * sin(t * TAU)
+		bl[i] = (rumble * pulse + lp_l * 0.68) * amp
+		br[i] = (rumble * 0.96 * pulse + lp_r * 0.68) * amp
+	return _pack_wav_stereo(bl, br, true)
+
+
+func _make_thermal_hiss(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var lp: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var nz: float = _next_noise()
+		lp = lp * 0.72 + nz * 0.28
+		var env: float = minf(1.0, t * 18.0) * exp(-4.2 * t)
+		var hiss: float = (nz - lp * 0.6) * 0.72 + sin(TAU * 180.0 * sec) * exp(-8.0 * t) * 0.24
+		bl[i] = hiss * env * amp
+		br[i] = hiss * 0.94 * env * amp
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_coolant_valve(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, float(i) / 22.0) * exp(-7.2 * t)
+		var clank: float = sin(TAU * 420.0 * sec) * 0.42 + sin(TAU * 840.0 * sec) * 0.26 + _next_noise() * exp(-28.0 * t) * 0.42
+		bl[i] = clank * env * amp
+		br[i] = clank * 0.95 * env * amp
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_fissure_flare(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var ph: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		ph += TAU * lerpf(92.0, 420.0, pow(t, 0.55)) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 14.0) * exp(-3.4 * t)
+		var flare: float = (sin(ph) * 0.54 + sin(ph * 2.0) * 0.22 + _next_noise() * exp(-7.5 * t) * 0.36) * env * amp
+		bl[i] = flare * (1.06 - 0.14 * t)
+		br[i] = flare * (0.94 + 0.14 * t)
 	return _pack_wav_stereo(bl, br)
 
 

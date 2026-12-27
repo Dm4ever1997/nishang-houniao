@@ -187,10 +187,10 @@ func test_seven_elements_data() -> bool:
 
 
 func test_new_data_tables() -> bool:
-	assert_eq(gd.cards.size(), 77, "77 cards (incl. CH03 radiation 8 + CH04 kinetic 3)")
+	assert_eq(gd.cards.size(), 80, "80 cards (incl. CH03 radiation 8 + CH04 kinetic 3 + CH05 thermal 3)")
 	assert_eq(gd.modules.size(), 25, "25 modules")
-	assert_eq(gd.weathers.size(), 13, "13 weathers")
-	assert_eq(gd.overclocks.size(), 13, "13 overclocks")
+	assert_eq(gd.weathers.size(), 14, "14 weathers")
+	assert_eq(gd.overclocks.size(), 14, "14 overclocks")
 	var costs: Array[int] = [1, 1, 2, 1, 2, 1, 2, 3]
 	for i: int in range(PRESSURE_CARDS.size()):
 		var cid: String = PRESSURE_CARDS[i]
@@ -236,7 +236,8 @@ func test_new_data_tables() -> bool:
 	var b_doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/prologue/battles.json")) as Dictionary
 	for b_raw: Variant in (b_doc.get("battles", []) as Array):
 		var bd: Dictionary = b_raw as Dictionary
-		if not str(bd.get("id", "")).begins_with("V"):
+		var b_id: String = str(bd.get("id", ""))
+		if not (b_id.begins_with("V") or b_id.begins_with("P3-") or b_id.begins_with("C4-") or b_id.begins_with("T5-")):
 			pre_ch2_blob += JSON.stringify(bd)
 	for cid4: String in PRESSURE_CARDS:
 		assert_true(not pre_ch2_blob.contains("\"%s\"" % cid4), "prologue/Mars data does not grant %s yet" % cid4)

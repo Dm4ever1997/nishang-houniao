@@ -2812,6 +2812,322 @@
       "ambient": "tauceti_ambient",
       "optional_battles": [],
       "event_anchors": []
+    },
+    {
+      "id": "teegarden_hot",
+      "code": "T5-1",
+      "floor": "T5-1",
+      "short_name": "热边荒原",
+      "name": "蒂加登星 b · 热边荒原",
+      "subtitle": "灼缘",
+      "scene": "res://src/prologue/scenes/areas/teegarden_hot.tscn",
+      "background": "res://assets/prologue/map/teegarden_hot/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          290,
+          755
+        ],
+        "from_station": [
+          1545,
+          665
+        ]
+      },
+      "next": [
+        "teegarden_station"
+      ],
+      "can_return": true,
+      "can_return_from": [
+        "teegarden_station"
+      ],
+      "bgm": "teegarden_ambient",
+      "ambient": "teegarden_ambient",
+      "exits": [
+        {
+          "id": "T5-14",
+          "target_area": "teegarden_station",
+          "target_spawn": "from_hot",
+          "position": [
+            1625,
+            645
+          ],
+          "requires_flag": "ch5_h1_gate_open",
+          "unlock_hint": "先完成热边勘测并击退热边巡游机，解除热力站外闸封锁",
+          "label": "进入：旧热力站 T-1",
+          "direction": "right",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "T5-01",
+          "name": "K-7 阴影停泊带",
+          "type": "teegarden_log",
+          "dialogue_id": "d_t5_landing",
+          "sets_flag": "ch5_h1_landing",
+          "position": [
+            315,
+            640
+          ]
+        },
+        {
+          "id": "T5-02",
+          "name": "地热裂隙勘测点",
+          "type": "teegarden_log",
+          "dialogue_id": "d_t5_fissure",
+          "sets_flag": "ch5_h1_fissure",
+          "position": [
+            735,
+            555
+          ]
+        },
+        {
+          "id": "T5-03",
+          "name": "旧遮阳镜阵",
+          "type": "teegarden_log",
+          "dialogue_id": "d_t5_mirrors",
+          "sets_flag": "ch5_h1_mirrors",
+          "position": [
+            1070,
+            560
+          ]
+        },
+        {
+          "id": "T5-04",
+          "name": "热边巡游机×2",
+          "type": "teegarden_battle",
+          "battle_id": "T5-01",
+          "dialogue_id": "d_t5_patrols_pre",
+          "position": [
+            1345,
+            725
+          ]
+        },
+        {
+          "id": "T5-05",
+          "name": "过热回收机（可选）",
+          "type": "teegarden_battle",
+          "battle_id": "T5-O1",
+          "dialogue_id": "d_t5_recycler_pre",
+          "position": [
+            695,
+            910
+          ]
+        },
+        {
+          "id": "T5-10",
+          "name": "老陈",
+          "type": "teegarden_crew",
+          "dialogue_id": "d_t5_chen",
+          "sets_flag": "ch5_crew_chen",
+          "position": [
+            475,
+            655
+          ]
+        },
+        {
+          "id": "T5-11",
+          "name": "伊内斯",
+          "type": "teegarden_crew",
+          "dialogue_id": "d_t5_ines",
+          "sets_flag": "ch5_crew_ines",
+          "position": [
+            245,
+            835
+          ]
+        },
+        {
+          "id": "T5-12",
+          "name": "托马",
+          "type": "teegarden_crew",
+          "dialogue_id": "d_t5_toma",
+          "sets_flag": "ch5_crew_toma",
+          "position": [
+            895,
+            815
+          ]
+        },
+        {
+          "id": "T5-13",
+          "name": "旧散热线圈",
+          "type": "teegarden_gather",
+          "resource_id": "coil",
+          "amount": 1,
+          "position": [
+            1155,
+            895
+          ]
+        }
+      ],
+      "optional_battles": [
+        "T5-O1"
+      ],
+      "event_anchors": []
+    },
+    {
+      "id": "teegarden_station",
+      "code": "T5-2",
+      "floor": "T5-2",
+      "short_name": "旧热力站 T-1",
+      "name": "蒂加登星 b · 旧热力站 T-1",
+      "subtitle": "灼缘",
+      "scene": "res://src/prologue/scenes/areas/teegarden_station.tscn",
+      "background": "res://assets/prologue/map/teegarden_station/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "from_hot",
+      "spawns": {
+        "from_hot": [
+          240,
+          865
+        ],
+        "start": [
+          240,
+          865
+        ]
+      },
+      "next": [],
+      "can_return": true,
+      "can_return_from": [
+        "teegarden_hot"
+      ],
+      "bgm": "teegarden_ambient",
+      "ambient": "teegarden_ambient",
+      "exits": [
+        {
+          "id": "T5S-00",
+          "target_area": "teegarden_hot",
+          "target_spawn": "from_station",
+          "position": [
+            120,
+            885
+          ],
+          "requires_flag": "",
+          "unlock_hint": "",
+          "label": "返回：热边荒原",
+          "direction": "left",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "T5S-01",
+          "name": "旧操作手册终端",
+          "type": "teegarden_log",
+          "dialogue_id": "d_t5_manual",
+          "sets_flag": "ch5_s2_manual",
+          "position": [
+            465,
+            605
+          ]
+        },
+        {
+          "id": "T5S-02",
+          "name": "热交换回路控制台",
+          "type": "teegarden_heat_puzzle",
+          "dialogue_id": "d_t5_puzzle_intro",
+          "position": [
+            760,
+            565
+          ]
+        },
+        {
+          "id": "T5S-03",
+          "name": "控制室冷却管网",
+          "type": "teegarden_cooling_reward",
+          "dialogue_id": "d_t5_cooling_room",
+          "position": [
+            975,
+            605
+          ]
+        },
+        {
+          "id": "T5S-04",
+          "name": "热站主控记录仪",
+          "type": "teegarden_log",
+          "dialogue_id": "d_t5_312_seg4",
+          "sets_flag": "ch5_312_seg4",
+          "position": [
+            1170,
+            615
+          ]
+        },
+        {
+          "id": "T5S-05",
+          "name": "苗岚",
+          "type": "teegarden_crew",
+          "dialogue_id": "d_t5_miao",
+          "sets_flag": "ch5_crew_miao",
+          "position": [
+            365,
+            775
+          ]
+        },
+        {
+          "id": "T5S-06",
+          "name": "灼缘热站 T-1",
+          "type": "teegarden_battle",
+          "battle_id": "T5-BOSS",
+          "dialogue_id": "d_t5_boss_pre",
+          "position": [
+            1585,
+            645
+          ]
+        },
+        {
+          "id": "T5S-07",
+          "name": "热站航线结算台",
+          "type": "teegarden_decide",
+          "dialogue_id": "d_t5_s4_decide",
+          "position": [
+            1380,
+            615
+          ]
+        },
+        {
+          "id": "T5S-10",
+          "name": "7",
+          "type": "teegarden_crew",
+          "dialogue_id": "d_t5_seven",
+          "sets_flag": "ch5_crew_seven",
+          "position": [
+            615,
+            795
+          ]
+        },
+        {
+          "id": "T5S-11",
+          "name": "林砚 · 地质测温台",
+          "type": "teegarden_crew",
+          "dialogue_id": "d_t5_linyan",
+          "sets_flag": "ch5_crew_linyan",
+          "position": [
+            915,
+            865
+          ]
+        },
+        {
+          "id": "T5S-12",
+          "name": "418",
+          "type": "teegarden_crew",
+          "dialogue_id": "d_t5_418",
+          "sets_flag": "ch5_crew_418",
+          "position": [
+            1245,
+            835
+          ]
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
     }
   ]
 }

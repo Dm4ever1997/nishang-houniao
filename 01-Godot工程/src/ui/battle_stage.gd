@@ -1737,6 +1737,20 @@ func _draw_ground_fx_on(canvas: Control, tile_idx: int, te: Dictionary, font: Fo
 		])
 		canvas.draw_colored_polygon(shard1, Color(0.72, 0.64, 0.54, 0.85))
 		canvas.draw_colored_polygon(shard2, Color(0.56, 0.66, 0.76, 0.82))
+	if kind == "thermal_fissure":
+		var tf_pulse: float = 0.72 + 0.28 * sin(_anim_t * 6.2 + float(tile_idx))
+		var tf_out: PackedVector2Array = PackedVector2Array([q[0], q[1], q[2], q[3], q[0]])
+		if _fx_glow_tex != null:
+			canvas.draw_texture_rect(_fx_glow_tex, glow_rect, false, Color(1.0, 0.38, 0.14, 0.34 * tf_pulse))
+		canvas.draw_colored_polygon(q, Color(0.45, 0.12, 0.05, 0.28 * tf_pulse))
+		canvas.draw_polyline(tf_out, Color(1.0, 0.44, 0.22, 0.94 * tf_pulse), 2.4, true)
+		var crack: PackedVector2Array = PackedVector2Array([
+			c + Vector2(-tw * 0.28, -th * 0.12),
+			c + Vector2(-tw * 0.08, th * 0.06),
+			c + Vector2(tw * 0.06, -th * 0.08),
+			c + Vector2(tw * 0.26, th * 0.14),
+		])
+		canvas.draw_polyline(crack, Color(1.0, 0.76, 0.34, 0.96 * tf_pulse), 2.6, true)
 
 	# Compact rounded terrain badge fixed to BOTTOM-LEFT corner (never overlaps top-right 危 XXX or center unit feet!)
 	if font != null:

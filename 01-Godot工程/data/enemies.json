@@ -1018,6 +1018,166 @@
           }
         ]
       }
+    },
+    {
+      "id": "teegarden_patrol",
+      "name": "热边巡游机",
+      "tier": "normal",
+      "hp": 3400,
+      "shield": 800,
+      "size_tiles": 1,
+      "pursuit_steps": 1,
+      "pursuit_shield": 200,
+      "weak": "thermal",
+      "resist": "electromagnetic",
+      "is_mechanical": true,
+      "desc": "在干裂玄武岩热边巡逻的耐热履带机兵，会撬开地热裂隙并射出炽热射线。",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "裂隙撬开",
+          "damage": 850,
+          "range_pattern": "global_player",
+          "place_tile": "thermal_fissure",
+          "place_tile_target": "player",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "炽热射线",
+          "damage": 1050,
+          "range_pattern": "front_2",
+          "add_player_overload": 500,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "隔热架盾",
+          "damage": 750,
+          "range_pattern": "global_player",
+          "self_shield": 600,
+          "friendly_fire": false
+        }
+      ]
+    },
+    {
+      "id": "teegarden_recycler",
+      "name": "过热回收机",
+      "tier": "elite",
+      "hp": 3800,
+      "shield": 900,
+      "size_tiles": 1,
+      "pursuit_steps": 1,
+      "pursuit_shield": 250,
+      "weak": "pressure",
+      "resist": "thermal",
+      "is_mechanical": true,
+      "desc": "外壳烤蓝的夜城过热回收机，顶着热浪冲撞目标并喷涂裂隙灼流。",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "过热冲撞",
+          "damage": 1150,
+          "range_pattern": "front_2",
+          "move_toward_player": 1,
+          "push_player": -1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "灼烧喷涂",
+          "damage": 950,
+          "range_pattern": "player_and_adj",
+          "place_tile": "thermal_fissure",
+          "place_tile_target": "player",
+          "place_tile_turns": 2,
+          "add_player_overload": 500,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "高温卸压",
+          "damage": 1000,
+          "range_pattern": "global_player",
+          "self_shield": 800,
+          "friendly_fire": false
+        }
+      ]
+    },
+    {
+      "id": "boss_t1",
+      "name": "灼缘热站 T-1",
+      "tier": "boss",
+      "hp": 26000,
+      "shield": 2500,
+      "size_tiles": 2,
+      "pursuit_steps": 0,
+      "pursuit_shield": 0,
+      "weak": "thermal",
+      "resist": "electromagnetic",
+      "is_mechanical": true,
+      "desc": "建在蒂加登星 b 永久昼面边缘的旧热力站主炉守卫，一阶段蓄热升温并撬裂地热，二阶段每两回合强制排热清场。",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "熔流喷发",
+          "damage": 950,
+          "range_pattern": "global_player",
+          "place_tile": "thermal_fissure",
+          "place_tile_target": "player",
+          "place_tile_turns": 2,
+          "self_heat_stack": 1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "蓄热增压",
+          "damage": 1150,
+          "range_pattern": "front_3",
+          "self_shield": 800,
+          "add_player_overload": 500,
+          "self_heat_stack": 1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "地热涌喷",
+          "damage": 1200,
+          "range_pattern": "player_and_adj",
+          "place_tile": "thermal_fissure",
+          "place_tile_target": "target",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        }
+      ],
+      "phase2": {
+        "hp_pct": 50,
+        "phase_shield": 1500,
+        "purge_self_burn": true,
+        "actions": [
+          {
+            "turn": 1,
+            "name": "强制排热波",
+            "damage": 900,
+            "range_pattern": "all",
+            "add_player_overload": 500,
+            "purge_self_burn": true,
+            "friendly_fire": false
+          },
+          {
+            "turn": 2,
+            "name": "灼缘熔流",
+            "damage": 1350,
+            "range_pattern": "front_3",
+            "place_tile": "thermal_fissure",
+            "place_tile_target": "player",
+            "place_tile_turns": 2,
+            "self_shield": 700,
+            "friendly_fire": false
+          }
+        ]
+      }
     }
   ]
 }

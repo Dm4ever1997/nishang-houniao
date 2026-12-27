@@ -553,5 +553,56 @@
       ],
       "obstacles": []
     }
+  ],
+  "teegarden_encounters": [
+    {
+      "id": "t5_patrols",
+      "name": "热边巡游机×2",
+      "zone": 1,
+      "tier": "normal",
+      "weather_pool": "teegarden_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "teegarden_patrol",
+          "tile": 4
+        },
+        {
+          "enemy_id": "teegarden_patrol",
+          "tile": 15
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "t5_recycler",
+      "name": "过热回收机",
+      "zone": 1,
+      "tier": "elite",
+      "weather_pool": "teegarden_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "teegarden_recycler",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "t5_boss_t1",
+      "name": "灼缘热站 T-1",
+      "zone": 1,
+      "tier": "boss",
+      "weather_pool": "teegarden_boss_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "boss_t1",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    }
   ]
 }

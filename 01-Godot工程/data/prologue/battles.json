@@ -766,6 +766,124 @@
         }
       ],
       "reward_skill_points": 12
+    },
+    {
+      "id": "T5-01",
+      "name": "热边巡游机",
+      "area": "teegarden_hot",
+      "hotspot_id": "T5-04",
+      "optional": false,
+      "encounter_id": "t5_patrols",
+      "core_id": "furnace",
+      "seed": 40051,
+      "objective_label": "目标：击退热边荒原的两台热边巡游机",
+      "battle_opts": {
+        "weather_pool_override": "teegarden_pool",
+        "start_weather": "hot_edge",
+        "backdrop_override": "res://assets/art/backgrounds/bg_teegarden_station_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch5_h1_patrols_won",
+      "reward_key": "T5_01",
+      "reward_cards": [
+        "heat_sink"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 0,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "t5_fissure_heat",
+          "text": "灼缘热浪下热能 ×150%；站立在地热裂隙回合末会受 150 无视盾热伤并加 5% 过载，记得位移脱出"
+        },
+        {
+          "id": "t5_patrol",
+          "text": "热边巡游机弱热能、抗电磁；趁热浪用热能爆发清场，击败可得散热片"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "T5-O1",
+      "name": "过热回收机（可选）",
+      "area": "teegarden_hot",
+      "hotspot_id": "T5-05",
+      "optional": true,
+      "encounter_id": "t5_recycler",
+      "core_id": "furnace",
+      "seed": 40052,
+      "objective_label": "目标：击毁裂隙区的过热回收机",
+      "battle_opts": {
+        "weather_pool_override": "teegarden_pool",
+        "start_weather": "heatwave",
+        "backdrop_override": "res://assets/art/backgrounds/bg_teegarden_station_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch5_h1_recycler_won",
+      "reward_key": "T5_O1",
+      "reward_cards": [],
+      "reward_modules": [
+        "solar_furnace"
+      ],
+      "reward_clues": [],
+      "reward_shards": 50,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "t5_recycler",
+          "text": "过热回收机弱气压、抗热能；按 5 切气压破甲击退，击毁可拆下模块「日冕炉」（点燃 +1 回合）"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "T5-BOSS",
+      "name": "灼缘热站 T-1",
+      "area": "teegarden_station",
+      "hotspot_id": "T5S-06",
+      "optional": false,
+      "encounter_id": "t5_boss_t1",
+      "core_id": "furnace",
+      "seed": 40059,
+      "objective_label": "目标：停下旧热力站 T-1 主炉核心",
+      "battle_opts": {
+        "weather_pool_override": "teegarden_boss_pool",
+        "start_weather": "hot_edge",
+        "backdrop_override": "res://assets/art/backgrounds/bg_teegarden_station_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch5_s2_boss_won",
+      "reward_key": "T5_BOSS",
+      "reward_cards": [
+        "hot_edge"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 80,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "t5_boss_t1",
+          "text": "灼缘热站 T-1 弱热能、抗电磁；50% 血转入二阶段每 2 回合强制排热清除点燃与相邻火格，抓排热空窗配聚光镜或散热片稳过载"
+        }
+      ],
+      "reward_skill_points": 12
     }
   ]
 }

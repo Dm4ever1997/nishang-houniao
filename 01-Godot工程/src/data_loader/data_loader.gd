@@ -502,6 +502,11 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 		_collect_unique_ids(tauceti_enc_list, "tauceti_encounters", enc_ids, errors)
 		_validate_encounter_entries(tauceti_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
 
+	var teegarden_enc_list: Array = _get_array(encounters_doc, "teegarden_encounters")
+	if not teegarden_enc_list.is_empty():
+		_collect_unique_ids(teegarden_enc_list, "teegarden_encounters", enc_ids, errors)
+		_validate_encounter_entries(teegarden_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
+
 	return errors
 
 
@@ -671,6 +676,9 @@ static func build_game_data(bundle: Dictionary) -> GameData:
 	for tenc_raw: Variant in _get_array(encounters_doc, "tauceti_encounters"):
 		var tenc: Dictionary = (tenc_raw as Dictionary).duplicate(true)
 		gd.tauceti_encounters[str(tenc["id"])] = tenc
+	for tgenc_raw: Variant in _get_array(encounters_doc, "teegarden_encounters"):
+		var tgenc: Dictionary = (tgenc_raw as Dictionary).duplicate(true)
+		gd.teegarden_encounters[str(tgenc["id"])] = tgenc
 
 	if bundle.has("events") and typeof(bundle["events"]) == TYPE_DICTIONARY:
 		var ev_doc: Dictionary = bundle["events"] as Dictionary

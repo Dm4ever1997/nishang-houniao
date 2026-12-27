@@ -35,6 +35,10 @@ func _initialize() -> void:
 		_run_ch04_sims(gd, bot)
 		quit(0)
 		return
+	if _has_flag("--ch05"):
+		_run_ch05_sims(gd, bot)
+		quit(0)
+		return
 
 	var cells: Array[Dictionary] = []
 	for core_id: String in CORES:
@@ -249,6 +253,72 @@ func _run_ch04_sims(gd: GameData, bot: StrategyBot) -> void:
 			str(cfg["label"]), trials, float(wins) * 100.0 / float(trials), hp_sum / float(trials), turns_sum / float(trials), errs
 		])
 	print("CH04 sim total_errs=%d" % total_errs)
+
+
+func _run_ch05_sims(gd: GameData, bot: StrategyBot) -> void:
+	var trials: int = maxi(1, _parse_int_arg("--trials=", 20))
+	var base_4elem: Array = [
+		{ "card_id": "pulse", "mutations": [] }, { "card_id": "pulse", "mutations": [] },
+		{ "card_id": "hard_shell", "mutations": [] }, { "card_id": "hard_shell", "mutations": [] },
+		{ "card_id": "ember_spark", "mutations": [] }, { "card_id": "ember_storm", "mutations": [] },
+		{ "card_id": "flare_burst", "mutations": [] }, { "card_id": "coolant_shield", "mutations": [] },
+		{ "card_id": "point_blank", "mutations": [] }, { "card_id": "backdraft", "mutations": [] },
+		{ "card_id": "micro_well", "mutations": [] }, { "card_id": "arc_stun", "mutations": [] },
+	]
+	var thermal_ch05: Array = [
+		{ "card_id": "heat_sink", "mutations": [] }, { "card_id": "heat_sink", "mutations": [] },
+		{ "card_id": "solar_mirror", "mutations": [] }, { "card_id": "solar_mirror", "mutations": [] },
+		{ "card_id": "hot_edge", "mutations": [] }, { "card_id": "hot_edge", "mutations": [] },
+		{ "card_id": "ember_storm", "mutations": [] }, { "card_id": "compressed_oxygen", "mutations": [] },
+		{ "card_id": "backdraft", "mutations": [] }, { "card_id": "coolant_shield", "mutations": [] },
+		{ "card_id": "hard_shell", "mutations": [] }, { "card_id": "phase_blink", "mutations": [] },
+	]
+	var configs: Array[Dictionary] = [
+		{ "label": "T5-01 Patrols (base)", "enc": "t5_patrols", "pool": "teegarden_pool", "sw": "hot_edge", "deck": base_4elem, "mods": ["entropy_expander", "phase_battery"] },
+		{ "label": "T5-O1 Recycler (base)", "enc": "t5_recycler", "pool": "teegarden_pool", "sw": "heatwave", "deck": base_4elem, "mods": ["entropy_expander", "phase_battery"] },
+		{ "label": "T5-BOSS T-1 (base4)", "enc": "t5_boss_t1", "pool": "teegarden_boss_pool", "sw": "hot_edge", "deck": base_4elem, "mods": ["entropy_expander", "phase_battery"] },
+		{ "label": "T5-BOSS T-1 (ch05)", "enc": "t5_boss_t1", "pool": "teegarden_boss_pool", "sw": "hot_edge", "deck": thermal_ch05, "mods": ["entropy_expander", "phase_battery", "solar_furnace"] },
+	]
+	print("=== CH05 蒂加登星 b 双牌组无头平衡模拟 (EP=5, 灼缘热浪/地热裂隙, trials=%d per bucket) ===" % trials)
+	var total_errs: int = 0
+	for cfg: Dictionary in configs:
+		var wins: int = 0
+		var hp_sum: float = 0.0
+		var turns_sum: float = 0.0
+		var errs: int = 0
+		var mod_arr: Array[String] = []
+		for m_raw: Variant in (cfg["mods"] as Array):
+			mod_arr.append(str(m_raw))
+		for i: int in range(trials):
+			var opts: Dictionary = {
+				"weather_pool_override": str(cfg["pool"]),
+				"start_weather": str(cfg["sw"]),
+				"unlocked_elements": ["pressure", "radiation"],
+			}
+			var eng: BattleEngine = BattleEngine.create_battle(
+				gd,
+				str(cfg["enc"]),
+				"furnace",
+				40050 + i * 31,
+				cfg["deck"] as Array,
+				mod_arr,
+				opts
+			)
+			if eng == null:
+				errs += 1
+				continue
+			bot.play_battle(eng)
+			if not eng.state.check_zone_invariant().is_empty():
+				errs += 1
+			if eng.state.result == "victory":
+				wins += 1
+			hp_sum += float(eng.state.player_hp) / maxf(1.0, float(eng.state.player_max_hp)) * 100.0
+			turns_sum += float(eng.state.turn)
+		total_errs += errs
+		print("%-24s | N=%2d | Win=%5.1f%% | AvgHP=%5.1f%% | AvgT=%4.1f | Errs=%d" % [
+			str(cfg["label"]), trials, float(wins) * 100.0 / float(trials), hp_sum / float(trials), turns_sum / float(trials), errs
+		])
+	print("CH05 sim total_errs=%d" % total_errs)
 
 
 func _run_prologue_battles(gd: GameData, bot: StrategyBot) -> void:
