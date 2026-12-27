@@ -1588,6 +1588,121 @@
         }
       ],
       "reward_skill_points": 12
+    },
+    {
+      "id": "K12-01",
+      "name": "初航守卫×2",
+      "area": "k452_plain",
+      "hotspot_id": "K12-04H",
+      "optional": false,
+      "encounter_id": "k12_guards",
+      "core_id": "furnace",
+      "seed": 40121,
+      "objective_label": "目标：击破古道石闸前的两台初航守卫",
+      "battle_opts": {
+        "weather_pool_override": "kepler452_pool",
+        "start_weather": "ancient_sun",
+        "backdrop_override": "res://assets/art/backgrounds/bg_k452_well_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch12_p1_guards_won",
+      "reward_key": "K12_01",
+      "reward_cards": [
+        "quiet_star"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 55,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "k12_ancient_sun",
+          "text": "古日下重力/热能 ×150%，每 3 回合末全场灼烧 300 无视盾；初航守卫弱重力/电磁、抗热能，击破获「静星」"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "K12-O1",
+      "name": "深空回收机",
+      "area": "k452_plain",
+      "hotspot_id": "K12-05H",
+      "optional": true,
+      "encounter_id": "k12_reclaimer",
+      "core_id": "furnace",
+      "seed": 40122,
+      "objective_label": "目标：拦截岩棚后的夜城深空回收机",
+      "battle_opts": {
+        "weather_pool_override": "kepler452_pool",
+        "start_weather": "ancient_sun",
+        "backdrop_override": "res://assets/art/backgrounds/bg_k452_well_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch12_p1_reclaimer_won",
+      "reward_key": "K12_O1",
+      "reward_cards": [],
+      "reward_modules": [
+        "phase_anchor_kit"
+      ],
+      "reward_clues": [],
+      "reward_shards": 65,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "k12_reclaimer",
+          "text": "深空回收机弱辐射、抗热能且会抽盾；击毁可获模块「相位锚套件」（每战首次承受 AOE 伤害 -20%）"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "K12-BOSS",
+      "name": "初航之锚 P-12",
+      "area": "k452_well",
+      "hotspot_id": "K12W-05",
+      "optional": false,
+      "encounter_id": "k12_boss_p12",
+      "core_id": "furnace",
+      "seed": 40129,
+      "objective_label": "目标：击败相位井外环的初航之锚 P-12",
+      "battle_opts": {
+        "weather_pool_override": "kepler452_boss_pool",
+        "start_weather": "ancient_sun",
+        "backdrop_override": "res://assets/art/backgrounds/bg_k452_well_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch12_s2_boss_won",
+      "reward_key": "K12_BOSS",
+      "reward_cards": [
+        "phase_anchor",
+        "ancient_sun"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 100,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "k12_boss_p12",
+          "text": "P-12 弱重力/辐射、抗热能；一阶段锚定叠厚盾，半血解锚转吸盾拉拽与井啸 AOE，以重力穿盾与稳态破局"
+        }
+      ],
+      "reward_skill_points": 12
     }
   ]
 }

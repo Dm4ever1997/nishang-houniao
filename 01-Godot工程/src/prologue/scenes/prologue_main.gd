@@ -58,6 +58,9 @@ const AREA_SCENES: Dictionary = {
 	# 第十一章《长庚》· Kepler-442b
 	"k442_plateau": "res://src/prologue/scenes/areas/k442_plateau.tscn",
 	"k442_observatory": "res://src/prologue/scenes/areas/k442_observatory.tscn",
+	# 第十二章《古表》· Kepler-452b
+	"k452_plain": "res://src/prologue/scenes/areas/k452_plain.tscn",
+	"k452_well": "res://src/prologue/scenes/areas/k452_well.tscn",
 }
 
 var gd: GameData = null
@@ -91,6 +94,7 @@ var toi700_blade_puzzle: Toi700BladePuzzleUI = null
 var k218b_biovat_puzzle: K218bBiovatPuzzleUI = null
 var k186_thermal_puzzle: K186ThermalPuzzleUI = null
 var k442_lens_puzzle: K442LensPuzzleUI = null
+var k452_well_puzzle: K452WellPuzzleUI = null
 var shop_recovery: PrologueShopRecoveryModal = null
 var skill_tree: PrologueSkillTreeModal = null
 var crafting_modal: PrologueCraftingModal = null
@@ -365,6 +369,16 @@ func _build_ui_layers() -> void:
 	k442_lens_puzzle.closed.connect(_on_modal_closed)
 	ui_layer.add_child(k442_lens_puzzle)
 
+	k452_well_puzzle = K452WellPuzzleUI.new()
+	k452_well_puzzle.name = "K452WellPuzzle"
+	k452_well_puzzle.z_index = Z_PUZZLE
+	k452_well_puzzle.channel_tuned_sfx.connect(func() -> void: audio.play_sfx("channel_tune", -8.0))
+	k452_well_puzzle.well_recoil_sfx.connect(func() -> void: audio.play_sfx("well_pulse", -6.0))
+	k452_well_puzzle.well_unlocked_sfx.connect(func() -> void: audio.play_sfx("anchor_lock", -5.0))
+	k452_well_puzzle.puzzle_solved.connect(_on_k452_well_solved)
+	k452_well_puzzle.closed.connect(_on_modal_closed)
+	ui_layer.add_child(k452_well_puzzle)
+
 	skill_tree = PrologueSkillTreeModal.new()
 	skill_tree.name = "SkillTreeModal"
 	skill_tree.z_index = Z_SHOP
@@ -628,7 +642,9 @@ func _on_title_continue() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if p_state.load_game():
 		if p_state.prologue_complete:
-			if p_state.is_flag_true("ch11_kepler442_started") or p_state.current_area.begins_with("k442_"):
+			if p_state.is_flag_true("ch12_kepler452_started") or p_state.current_area.begins_with("k452_"):
+				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
+			elif p_state.is_flag_true("ch11_kepler442_started") or p_state.current_area.begins_with("k442_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
 			elif p_state.is_flag_true("ch10_kepler186_started") or p_state.current_area.begins_with("k186_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
@@ -833,6 +849,12 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	if area_id == "k442_observatory" and not p_state.is_flag_true("ch11_s2_intro_shown"):
 		p_state.set_flag("ch11_s2_intro_shown", true)
 		_play_dialogue_id("d_k11_obs_start")
+	if area_id == "k452_plain" and not p_state.is_flag_true("ch12_p1_intro_shown"):
+		p_state.set_flag("ch12_p1_intro_shown", true)
+		_play_dialogue_id("d_k12_start")
+	if area_id == "k452_well" and not p_state.is_flag_true("ch12_s2_intro_shown"):
+		p_state.set_flag("ch12_s2_intro_shown", true)
+		_play_dialogue_id("d_k12_well_start")
 	return true
 
 
@@ -1207,6 +1229,20 @@ func _handle_hotspot(hotspot_id: String, meta: Dictionary) -> void:
 			_handle_k442_seg10(meta)
 		"k442_decide":
 			_handle_k442_decide()
+		"k452_log":
+			_handle_k452_log(hotspot_id, meta)
+		"k452_crew":
+			_handle_k452_log(hotspot_id, meta)
+		"k452_battle":
+			_handle_k452_battle(hotspot_id, meta)
+		"k452_well_puzzle":
+			_handle_k452_well_puzzle(meta)
+		"k452_ledger":
+			_handle_k452_ledger(meta)
+		"k452_seg11":
+			_handle_k452_seg11(meta)
+		"k452_decide":
+			_handle_k452_decide()
 	_refresh_area_and_hud()
 
 
@@ -1380,7 +1416,9 @@ func _on_chapter_end_next_chapter() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null and p_state.is_flag_true("ch10_kepler186_complete") and not p_state.is_flag_true("ch11_kepler442_complete"):
+	if p_state != null and p_state.is_flag_true("ch11_kepler442_complete") and not p_state.is_flag_true("ch12_kepler452_complete"):
+		_enter_kepler452_chapter()
+	elif p_state != null and p_state.is_flag_true("ch10_kepler186_complete") and not p_state.is_flag_true("ch11_kepler442_complete"):
 		await _enter_kepler442_chapter_with_comic()
 	elif p_state != null and p_state.is_flag_true("ch9_k218b_complete") and not p_state.is_flag_true("ch10_kepler186_complete"):
 		await _enter_kepler186_chapter_with_comic()
@@ -1518,6 +1556,24 @@ func _enter_kepler442_chapter_with_comic() -> void:
 		p_state.claim_ch9_bio_reactor()
 		p_state.save_game()
 	_enter_gameplay_area("k442_plateau", "start")
+	audio.set_external_music_active(false, 0.5)
+
+
+## 第十二章《古表》入章：EP 7 继承前序，七元素全开；6 格真相动态漫《古表真相》在相位井四通道解开后触发。
+func _enter_kepler452_chapter() -> void:
+	_hide_all_modals()
+	title_overlay.visible = false
+	if chapter_end_overlay != null:
+		chapter_end_overlay.visible = false
+	if p_state != null:
+		p_state.set_busy(false)
+		p_state.set_flag("ch12_kepler452_started", true)
+		p_state.claim_ch3_phase_battery()
+		p_state.claim_ch6_resonance_capacitor()
+		p_state.claim_ch9_biochemical_unlock()
+		p_state.claim_ch9_bio_reactor()
+		p_state.save_game()
+	_enter_gameplay_area("k452_plain", "start")
 	audio.set_external_music_active(false, 0.5)
 
 
@@ -1756,6 +1812,21 @@ func _open_kepler442_chapter_end_overlay() -> void:
 			"新历 403 年，春。\n离开 Kepler-442b 长庚高原环形引力观测台。\n初航队抵达第十一站时还一个不少；312 第十段录音第一次说出了横在「家」与人类之间的那口井。\n\n下一站：第十二颗 · Kepler-452b。",
 			"第十一章《长庚》 · 完",
 			"CHAPTER 11 // CHANGGENG",
+			"启程 · Kepler-452b《古表》"
+		)
+
+
+func _open_kepler452_chapter_end_overlay() -> void:
+	_hide_all_modals()
+	hud.visible = false
+	_in_gameplay = false
+	if audio != null:
+		audio.set_ending_music()
+	if chapter_end_overlay != null:
+		chapter_end_overlay.open_ending(
+			"新历 403 年，冬。\n离开 Kepler-452b 古表平原与相位井外环。\n四百年的井主交易、相位迁移与夜城货款真相已全部入账；相位沉井已并网（EP 上限 7 → 8）。\n\n下一站：回航地球 · 第十三章《逆潮》。",
+			"第十二章《古表》 · 完",
+			"CHAPTER 12 // GUBIAO",
 			""
 		)
 
@@ -2695,6 +2766,120 @@ func _handle_k442_decide() -> void:
 	_play_dialogue_id("d_k11_s4_decide")
 
 
+# ---------------------------------------------------------------------------
+# 第十二章《古表》· Kepler-452b
+# ---------------------------------------------------------------------------
+
+func _handle_k452_log(hotspot_id: String, meta: Dictionary) -> void:
+	if p_state.current_area == "k452_plain" and hotspot_id != "K12-01H" and hotspot_id != "K12-10H" and not p_state.is_flag_true("ch12_p1_chairs"):
+		hud.show_toast("先检视着陆坪旁围成一圈的十二把空铁椅。")
+		return
+	var sf: String = str(meta.get("sets_flag", ""))
+	if sf != "":
+		p_state.set_flag(sf, true)
+	var dlg_id: String = str(meta.get("dialogue_id", ""))
+	if dlg_id != "":
+		_play_dialogue_id(dlg_id)
+	p_state.save_game()
+	_refresh_area_and_hud()
+
+
+func _handle_k452_battle(_hotspot_id: String, meta: Dictionary) -> void:
+	var bid: String = str(meta.get("battle_id", ""))
+	if bid == "" or p_state.is_battle_won(bid):
+		return
+	if bid == "K12-01":
+		if not (p_state.is_flag_true("ch12_p1_chairs") and p_state.is_flag_true("ch12_p1_lander") and p_state.is_flag_true("ch12_p1_survey")):
+			hud.show_toast("先检视十二把空铁椅、旧登陆舱合照与林砚的测绘桩。")
+			return
+	elif bid == "K12-O1" and not p_state.is_flag_true("ch12_crew_toma"):
+		hud.show_toast("先找托马确认东侧深空回收机的位置。")
+		return
+	elif bid == "K12-BOSS" and not p_state.is_flag_true("ch12_312_seg11"):
+		hud.show_toast("先听完 312 留在相位井外环的第十一段旧录音。")
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "")))
+
+
+func _handle_k452_well_puzzle(meta: Dictionary) -> void:
+	if p_state.is_flag_true("ch12_well_solved"):
+		_open_k452_well_puzzle()
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_k12_puzzle_intro")))
+
+
+func _open_k452_well_puzzle() -> void:
+	if k452_well_puzzle == null:
+		return
+	p_state.set_busy(true)
+	if current_area != null:
+		current_area.sync_modal_visibility(true)
+	k452_well_puzzle.open_puzzle(p_state)
+
+
+func _on_k452_well_solved(_res: Dictionary) -> void:
+	audio.play_sfx("anchor_lock", -5.0)
+	audio.play_sfx("synth_ok", -6.0)
+	if current_area != null:
+		current_area.sync_modal_visibility(false)
+	hud.show_toast("相位井四通道谐振锁稳！井心原始真相档案已向 K-7 核心解封。", 4.5)
+	p_state.save_game()
+	_refresh_area_and_hud()
+	if not p_state.is_flag_true("ch12_truth_comic_seen"):
+		await _play_k452_truth_comic()
+	else:
+		_play_dialogue_id("d_k12_after_comic")
+
+
+## 解开相位井四通道后播放 6 格高密度真相动态漫《古表真相》，结束后返回相位井外环继续 418/417/7 对白
+func _play_k452_truth_comic() -> void:
+	p_state.set_flag("ch12_truth_comic_seen", true)
+	p_state.save_game()
+	p_state.set_busy(true)
+	if current_area != null:
+		current_area.sync_modal_visibility(true)
+	var hud_was_visible: bool = hud.visible
+	hud.visible = false
+	await _play_comic_file("res://data/prologue/comics/k452_truth.json", false)
+	if not is_inside_tree():
+		return
+	hud.visible = hud_was_visible
+	if current_area != null:
+		current_area.sync_modal_visibility(false)
+	p_state.set_busy(false)
+	_refresh_area_and_hud()
+	_play_dialogue_id("d_k12_after_comic")
+
+
+func _handle_k452_ledger(meta: Dictionary) -> void:
+	if not p_state.is_flag_true("ch12_well_solved"):
+		hud.show_toast("先在相位井四通道解析台解封井心原始档案。")
+		return
+	var r: Dictionary = p_state.claim_ch12_ledger_reward()
+	if bool(r.get("claimed", false)):
+		audio.play_sfx("clue_get", -6.0)
+		hud.show_toast("已归档四百年换体与名单货款账本！获得 50 光铸点。", 3.8)
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_k12_seven_ledger")))
+
+
+func _handle_k452_seg11(meta: Dictionary) -> void:
+	if not p_state.is_flag_true("ch12_s2_ledger_done"):
+		hud.show_toast("先与 7 和苗岚核验井心账本。")
+		return
+	p_state.set_flag("ch12_312_seg11", true)
+	p_state.save_game()
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_k12_312_seg11")))
+
+
+func _handle_k452_decide() -> void:
+	if not p_state.is_battle_won("K12-BOSS"):
+		hud.show_toast("先击败相位井外环的初航之锚 P-12。")
+		return
+	_play_dialogue_id("d_k12_s4_decide")
+
+
 func _mars_element_label(elem_id: String) -> String:
 	match elem_id:
 		"gravity":
@@ -3284,6 +3469,32 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		hud.show_toast("第十段星图已入库！星图已解锁第十二颗 Kepler-452b。", 4.5)
 		_open_kepler442_chapter_end_overlay()
 		return
+	elif dialogue_id == "d_k12_s4_decide":
+		if choice_id == "stay":
+			p_state.set_flag("ch12_stay_seen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_k12_s4_stay")
+		elif choice_id == "leave":
+			p_state.set_flag("ch12_depart_chosen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_k12_s4_leave")
+		else:
+			_play_dialogue_id("d_k12_s4_decide")
+		return
+	elif dialogue_id == "d_k12_s4_stay":
+		p_state.set_busy(false)
+		if hud != null:
+			hud.set_dialogue_focus(false)
+			hud.show_toast("短结局「古表的梦」已记录。返回抉择台选择回航地球以继续主线。", 3.8)
+		_refresh_area_and_hud()
+		return
+	elif dialogue_id == "d_k12_s4_leave":
+		p_state.claim_ch12_phase_sink()
+		p_state.set_flag("ch12_kepler452_complete", true)
+		p_state.save_game()
+		hud.show_toast("装配永久模块：相位沉井（EP 上限 7 → 8）！星图已解锁回航地球（CH13）。", 4.5)
+		_open_kepler452_chapter_end_overlay()
+		return
 	elif post_act == "ch3_linyan_joined":
 		p_state.set_flag("ch3_linyan_rescued", true)
 		p_state.set_flag("crew_linyan_joined", true)
@@ -3383,6 +3594,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			return
 		elif pid == "k442_grav_lens":
 			_open_k442_lens_puzzle()
+			return
+		elif pid == "k452_phase_well":
+			_open_k452_well_puzzle()
 			return
 	if _pending_clue_tutorial:
 		_pending_clue_tutorial = false
@@ -3782,6 +3996,7 @@ func _on_star_map_requested() -> void:
 		"ch9_k218b_complete": p_state.is_flag_true("ch9_k218b_complete"),
 		"ch10_kepler186_complete": p_state.is_flag_true("ch10_kepler186_complete"),
 		"ch11_kepler442_complete": p_state.is_flag_true("ch11_kepler442_complete"),
+		"ch12_kepler452_complete": p_state.is_flag_true("ch12_kepler452_complete"),
 	})
 	star_map.open_map()
 	audio.set_star_map_active(true)
@@ -3808,6 +4023,8 @@ func _on_star_map_world_enter(world_id: String) -> void:
 		await _enter_kepler186_chapter_with_comic()
 	elif world_id == "kepler_442b":
 		await _enter_kepler442_chapter_with_comic()
+	elif world_id == "kepler_452b":
+		_enter_kepler452_chapter()
 
 
 func _on_star_map_closed() -> void:
@@ -3816,7 +4033,7 @@ func _on_star_map_closed() -> void:
 	if p_state == null or p_data == null:
 		return
 	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d / K2-18b / Kepler-186f / Kepler-442b 章节：星图关闭后不回夜城 6 区图
-	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_") or p_state.current_area.begins_with("k186_") or p_state.current_area.begins_with("k442_"):
+	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_") or p_state.current_area.begins_with("k186_") or p_state.current_area.begins_with("k442_") or p_state.current_area.begins_with("k452_"):
 		if not _is_any_modal_open() and not _in_battle:
 			p_state.set_busy(false)
 		return
@@ -4179,6 +4396,18 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 		p_state.save_game()
 		hud.show_toast("通过长庚台 K-11 引力检定！获得重力卡：长门。")
 		post_dlg = "d_k11_after_boss"
+	elif battle_id == "K12-01":
+		p_state.set_flag("ch12_p1_gate_open", true)
+		p_state.save_game()
+		hud.show_toast("击破初航守卫！获得重力卡：静星。")
+		post_dlg = "d_k12_after_guards"
+	elif battle_id == "K12-O1":
+		hud.show_toast("击毁深空回收机！获得模块：相位锚套件（首记 AOE 伤害 -20%）。")
+		post_dlg = "d_k12_after_reclaimer"
+	elif battle_id == "K12-BOSS":
+		p_state.save_game()
+		hud.show_toast("击败初航之锚 P-12！获得重力卡：相位锚、古日。")
+		post_dlg = "d_k12_after_boss"
 
 	var sp_gain: int = int(roundf(float(p_data.get_battle(battle_id).get("reward_skill_points", 0))))
 	if sp_gain > 0:
@@ -4592,6 +4821,30 @@ func _compute_objective_text() -> String:
 			if not p_state.is_flag_true("ch11_kepler442_complete"):
 				return "目标：在长庚航线结算台结算（留下 / 启程）"
 			return "目标：第十一章《长庚》完成 · 下一站：Kepler-452b"
+		"k452_plain":
+			if not p_state.is_flag_true("ch12_p1_chairs"):
+				return "目标：检视初航营地十二把空铁椅"
+			if not p_state.is_flag_true("ch12_p1_lander"):
+				return "目标：核查初航旧登陆舱与磨损合照"
+			if not p_state.is_flag_true("ch12_p1_survey"):
+				return "目标：查看林砚的古日湿温室测绘桩"
+			if not p_state.is_battle_won("K12-01"):
+				return "目标：击破古道石闸前的初航守卫"
+			return "目标：穿过古道石闸进入相位井外环"
+		"k452_well":
+			if not p_state.is_flag_true("ch12_s2_well_log"):
+				return "目标：阅读井口四通道谐波志"
+			if not p_state.is_flag_true("ch12_well_solved"):
+				return "目标：调平相位井四通道解封井心档案"
+			if not p_state.is_flag_true("ch12_s2_ledger_done"):
+				return "目标：与 7 和苗岚核验井心账本"
+			if not p_state.is_flag_true("ch12_312_seg11"):
+				return "目标：播放 312 第十一段旧录音"
+			if not p_state.is_battle_won("K12-BOSS"):
+				return "目标：击败日晷岩钢坪尽头的初航之锚 P-12"
+			if not p_state.is_flag_true("ch12_kepler452_complete"):
+				return "目标：在古表航线抉择台决定回航地球"
+			return "目标：第十二章《古表》完成 · 回航地球（CH13）"
 	return "目标：探索夜城"
 
 
@@ -4613,6 +4866,7 @@ func _is_any_modal_open() -> bool:
 		or (k218b_biovat_puzzle != null and k218b_biovat_puzzle.visible)
 		or (k186_thermal_puzzle != null and k186_thermal_puzzle.visible)
 		or (k442_lens_puzzle != null and k442_lens_puzzle.visible)
+		or (k452_well_puzzle != null and k452_well_puzzle.visible)
 		or shop_recovery.visible
 		or skill_tree.visible
 		or crafting_modal.visible
@@ -4661,6 +4915,8 @@ func _hide_all_modals() -> void:
 		k186_thermal_puzzle.visible = false
 	if k442_lens_puzzle != null:
 		k442_lens_puzzle.visible = false
+	if k452_well_puzzle != null:
+		k452_well_puzzle.visible = false
 	shop_recovery.visible = false
 	skill_tree.visible = false
 	crafting_modal.visible = false
@@ -4840,6 +5096,34 @@ func _prep_ch11_observatory_state(through_seg10: bool) -> void:
 		p_state.set_flag("ch11_s2_seven_log", true)
 		p_state.set_flag("ch11_312_seg10", true)
 		p_state.record_battle_result("K11-O1", "victory")
+
+
+func _prep_ch12_base_state() -> void:
+	_prep_ch11_observatory_state(true)
+	p_state.record_battle_result("K11-BOSS", "victory")
+	p_state.set_flag("ch11_kepler442_complete", true)
+	p_state.set_flag("ch12_kepler452_started", true)
+	_mark_ch03_plus_tutorials_seen()
+	for ch11_h: String in ["d9_divers", "d9_biomass", "d9_boss_d1", "k10_coast_guards", "k10_reclaimer", "k10_boss_furnace", "k11_long_dusk", "k11_reclaimer", "k11_boss_k11"]:
+		p_state.mark_hint_seen(ch11_h)
+
+
+func _prep_ch12_well_state(through_seg11: bool) -> void:
+	_prep_ch12_base_state()
+	p_state.set_flag("ch12_p1_intro_shown", true)
+	p_state.set_flag("ch12_p1_chairs", true)
+	p_state.set_flag("ch12_p1_lander", true)
+	p_state.set_flag("ch12_p1_survey", true)
+	p_state.set_flag("ch12_p1_gate_open", true)
+	p_state.set_flag("ch12_s2_intro_shown", true)
+	p_state.record_battle_result("K12-01", "victory")
+	if through_seg11:
+		p_state.set_flag("ch12_s2_well_log", true)
+		p_state.set_flag("ch12_well_solved", true)
+		p_state.set_flag("ch12_truth_comic_seen", true)
+		p_state.claim_ch12_ledger_reward()
+		p_state.set_flag("ch12_312_seg11", true)
+		p_state.record_battle_result("K12-O1", "victory")
 
 
 func apply_stage_preset(stage_key: String) -> void:
@@ -5927,6 +6211,45 @@ func apply_stage_preset(stage_key: String) -> void:
 			if camera != null:
 				camera.reset_smoothing()
 			_play_dialogue_id("d_k11_s4_decide")
+		"kepler452_comic":
+			_prep_ch12_well_state(false)
+			p_state.set_flag("ch12_s2_well_log", true)
+			p_state.set_flag("ch12_well_solved", true)
+			_enter_gameplay_area("k452_well", "from_plain")
+			_play_k452_truth_comic()
+		"kepler452_plain":
+			_prep_ch12_base_state()
+			p_state.set_flag("ch12_p1_intro_shown", true)
+			_enter_gameplay_area("k452_plain", "start")
+		"kepler452_well":
+			_prep_ch12_well_state(false)
+			_enter_gameplay_area("k452_well", "from_plain")
+		"kepler452_puzzle":
+			_prep_ch12_well_state(false)
+			p_state.set_flag("ch12_s2_well_log", true)
+			_enter_gameplay_area("k452_well", "from_plain")
+			_open_k452_well_puzzle()
+		"kepler452_battle_guard":
+			_prep_ch12_base_state()
+			p_state.set_flag("ch12_p1_intro_shown", true)
+			p_state.set_flag("ch12_p1_chairs", true)
+			p_state.set_flag("ch12_p1_lander", true)
+			p_state.set_flag("ch12_p1_survey", true)
+			_enter_gameplay_area("k452_plain", "start")
+			_start_prologue_battle("K12-01")
+		"kepler452_boss_p12":
+			_prep_ch12_well_state(true)
+			_enter_gameplay_area("k452_well", "from_plain")
+			_start_prologue_battle("K12-BOSS")
+		"kepler452_s4":
+			_prep_ch12_well_state(true)
+			p_state.record_battle_result("K12-BOSS", "victory")
+			_enter_gameplay_area("k452_well", "s4_decision")
+			if current_area != null and player != null:
+				current_area.place_player_at_spawn(player, "s4_decision", "right", camera)
+			if camera != null:
+				camera.reset_smoothing()
+			_play_dialogue_id("d_k12_s4_decide")
 		"settings_title":
 			show_title()
 			_open_pause_settings(false)

@@ -63,6 +63,10 @@ func _initialize() -> void:
 		_run_ch11_sims(gd, bot)
 		quit(0)
 		return
+	if _has_flag("--ch12"):
+		_run_ch12_sims(gd, bot)
+		quit(0)
+		return
 
 	var cells: Array[Dictionary] = []
 	for core_id: String in CORES:
@@ -759,6 +763,76 @@ func _run_ch11_sims(gd: GameData, bot: StrategyBot) -> void:
 			str(cfg["label"]), trials, float(wins) * 100.0 / float(trials), hp_sum / float(trials), turns_sum / float(trials), errs
 		])
 	print("CH11 sim total_errs=%d" % total_errs)
+
+
+func _run_ch12_sims(gd: GameData, bot: StrategyBot) -> void:
+	var trials: int = maxi(1, _parse_int_arg("--trials=", 20))
+	var base_4elem: Array = [
+		{ "card_id": "pulse", "mutations": [] }, { "card_id": "pulse", "mutations": [] },
+		{ "card_id": "hard_shell", "mutations": [] }, { "card_id": "hard_shell", "mutations": [] },
+		{ "card_id": "coolant_shield", "mutations": [] }, { "card_id": "coolant_shield", "mutations": [] },
+		{ "card_id": "micro_well", "mutations": [] }, { "card_id": "gravity_pull", "mutations": [] },
+		{ "card_id": "heavy_press", "mutations": [] }, { "card_id": "counterweight_drop", "mutations": [] },
+		{ "card_id": "ember_spark", "mutations": [] }, { "card_id": "phase_blink", "mutations": [] },
+	]
+	var gravity_ch12: Array = [
+		{ "card_id": "quiet_star", "mutations": [] }, { "card_id": "phase_anchor", "mutations": [] },
+		{ "card_id": "ancient_sun", "mutations": [] }, { "card_id": "gravity_crush", "mutations": [] },
+		{ "card_id": "gravity_crush", "mutations": [] }, { "card_id": "long_gate", "mutations": [] },
+		{ "card_id": "tidal_lash", "mutations": [] }, { "card_id": "deep_well", "mutations": [] },
+		{ "card_id": "penetrating_beam", "mutations": [] }, { "card_id": "hard_shell", "mutations": [] },
+		{ "card_id": "coolant_shield", "mutations": [] }, { "card_id": "bio_armor", "mutations": [] },
+	]
+	var mods_ep7: Array[String] = ["phase_battery", "resonance_capacitor", "bio_reactor"]
+	var mods_ch12: Array[String] = ["phase_battery", "resonance_capacitor", "bio_reactor", "phase_anchor_kit", "grav_death_boom"]
+	var configs: Array[Dictionary] = [
+		{ "label": "K12-01 Guards (base)", "enc": "k12_guards", "pool": "kepler452_pool", "sw": "ancient_sun", "deck": base_4elem, "mods": mods_ep7 },
+		{ "label": "K12-O1 Reclaimer (base)", "enc": "k12_reclaimer", "pool": "kepler452_pool", "sw": "ancient_sun", "deck": base_4elem, "mods": mods_ep7 },
+		{ "label": "K12-BOSS P-12 (base4)", "enc": "k12_boss_p12", "pool": "kepler452_boss_pool", "sw": "ancient_sun", "deck": base_4elem, "mods": mods_ep7 },
+		{ "label": "K12-BOSS P-12 (ch12)", "enc": "k12_boss_p12", "pool": "kepler452_boss_pool", "sw": "ancient_sun", "deck": gravity_ch12, "mods": mods_ch12 },
+	]
+	print("=== CH12 Kepler-452b 双牌组无头平衡模拟 (EP=7, 古日/相位锚重力, trials=%d per bucket) ===" % trials)
+	var total_errs: int = 0
+	for cfg: Dictionary in configs:
+		var wins: int = 0
+		var hp_sum: float = 0.0
+		var turns_sum: float = 0.0
+		var errs: int = 0
+		var mod_arr: Array[String] = []
+		for m_raw: Variant in (cfg["mods"] as Array):
+			mod_arr.append(str(m_raw))
+		for i: int in range(trials):
+			var opts: Dictionary = {
+				"weather_pool_override": str(cfg["pool"]),
+				"start_weather": str(cfg["sw"]),
+				"unlocked_elements": ["pressure", "radiation", "biochemical"],
+			}
+			var eng: BattleEngine = BattleEngine.create_battle(
+				gd,
+				str(cfg["enc"]),
+				"furnace",
+				40120 + i * 37,
+				cfg["deck"] as Array,
+				mod_arr,
+				opts
+			)
+			if eng == null:
+				errs += 1
+				continue
+			if eng.state.ep_max != 7:
+				errs += 1
+			bot.play_battle(eng)
+			if not eng.state.check_zone_invariant().is_empty():
+				errs += 1
+			if eng.state.result == "victory":
+				wins += 1
+			hp_sum += float(eng.state.player_hp) / maxf(1.0, float(eng.state.player_max_hp)) * 100.0
+			turns_sum += float(eng.state.turn)
+		total_errs += errs
+		print("%-26s | N=%2d | Win=%5.1f%% | AvgHP=%5.1f%% | AvgT=%4.1f | Errs=%d" % [
+			str(cfg["label"]), trials, float(wins) * 100.0 / float(trials), hp_sum / float(trials), turns_sum / float(trials), errs
+		])
+	print("CH12 sim total_errs=%d" % total_errs)
 
 
 func _run_prologue_battles(gd: GameData, bot: StrategyBot) -> void:

@@ -4215,6 +4215,109 @@
         "displacement",
         "shield_break"
       ]
+    },
+    {
+      "id": "quiet_star",
+      "name": "静星",
+      "category": "defense",
+      "scope": "element",
+      "element": "gravity",
+      "cost": 1,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": true,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "shield",
+          "value": 500
+        },
+        {
+          "op": "gain_ep",
+          "value": 2
+        },
+        {
+          "op": "add_overload",
+          "value": -1500
+        },
+        {
+          "op": "draw",
+          "value": 1
+        }
+      ],
+      "desc": "重力：获 500 盾，回 2 EP，清 15% 过载，抽 1 牌，消耗。",
+      "tags": [
+        "gravity",
+        "shield",
+        "ep_economy",
+        "overload_vent",
+        "draw"
+      ]
+    },
+    {
+      "id": "phase_anchor",
+      "name": "相位锚",
+      "category": "defense",
+      "scope": "element",
+      "element": "gravity",
+      "cost": 2,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "shield",
+          "value": 800
+        },
+        {
+          "op": "apply_status",
+          "status": "anchor_self",
+          "value": 1,
+          "turns": 2,
+          "target": "player"
+        }
+      ],
+      "desc": "重力：获 800 护盾，锚定自身 2 回合，免疫推拉位移。",
+      "tags": [
+        "gravity",
+        "shield",
+        "sustain"
+      ]
+    },
+    {
+      "id": "ancient_sun",
+      "name": "古日",
+      "category": "attack",
+      "scope": "element",
+      "element": "gravity",
+      "cost": 3,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 750,
+          "bonus_if_in_well_flat": 300,
+          "target": "all_enemies"
+        },
+        {
+          "op": "add_overload",
+          "value": 1000
+        }
+      ],
+      "desc": "重力：全体 750 伤（井内 +300），自身过载 +10%。",
+      "tags": [
+        "gravity",
+        "aoe",
+        "tile_gravity",
+        "overload_build"
+      ]
     }
   ]
 }

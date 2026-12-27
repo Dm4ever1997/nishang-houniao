@@ -6891,6 +6891,460 @@
           "bank_fallback": false
         }
       ]
+    },
+    {
+      "id": "d_k12_start",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "新历四百零三年冬，第十二颗 Kepler-452b。古日透过厚重水汽云层洒在古表平原上，远方那口倒扣的巨型日晷……就是三一二说的相位井。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_start_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "先检查着陆坪与初航营地。这里太安静了。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_start_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_chairs",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "十二把旧铁椅围成一圈，却没有一座坟、也没有任何交火痕迹。这里看起来最好。好得不像真的。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_chairs_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "十二个人全坐过这里，最后却只有一个人活着回去了。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_chairs_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_lander",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "登陆舱的生命维持阀被从外侧手动封死，仓内合照里十一个人的脸全被高温化学剂刮花，只留着最边上一枚领队徽记。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_lander_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "我把这十一个被抹去的初航队工号记进《名字簿》——他们不是迷失在深空，是被人留在了这里。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_lander_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_survey",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "古老 G2V 类太阳星比太阳多燃了十五亿年，一点一倍日照把地表推向湿温室边缘，再叠加一点八八倍高重岩石地壳，勉强能站人，却绝不长久。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_survey_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "我顺手测了井口四通道的谐波耦合：引力锚对锚定矩起双倍杠杆，磁相位会反向压低谱线差与逆熵残差，而生化基线过高同样会拖垮残差，必须与热寂滤波协同拉平。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_survey_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_chen_chairs",
+      "category": "side",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "我摸了这十二把椅脚的防松焊——和咱们第三车间是同一个师父带出来的老手艺。当年初航队里，准有几个像我一样的老船工。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_chen_chairs_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "椅子摆得整整齐齐，人却连块铁牌都没留下。这笔账，老头子记下了。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_chen_chairs_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_toma",
+      "category": "side",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "东侧岩棚后蹲着一台夜城深空回收队的高级回收机，背着当年初航遗留的相位锚套件，专门拦截靠近井口的船。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_toma_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "它是热抗高盾机兵，怕辐射穿甲。顺手拆了它，相位锚套件能替咱们扛住井口第一波大范围震荡。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_toma_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_ines",
+      "category": "side",
+      "nodes": [
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "你们听那风声，温乎乎的、水汽也重，换作半年前我差点以为真能在这里架锅种青菜了。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_ines_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "可这土里连一根杂草根都没有，井口底下吸得人发冷。让人心里发毛的暖和，算不上家。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_ines_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_guards_pre",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "初航守卫（通讯）",
+          "portrait_id": "narr",
+          "text": "初航外围警戒启动。未经领队授权的载体严禁踏入古道石闸——执行重力封锁。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_guards_pre_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "初航守卫弱重力与电磁、抗热能；古日每三回合末会触发全场无视盾灼烧，击破它们可夺取「静星」稳态组件。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_guards_pre_1.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "triggers_battle": "K12-01"
+    },
+    {
+      "id": "d_k12_after_guards",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "「静星」模块已写入核心，古道石闸锁扣弹开了——往前走就是相位井外环。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_after_guards_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_reclaimer_pre",
+      "category": "side",
+      "nodes": [
+        {
+          "speaker": "深空回收机（通讯）",
+          "portrait_id": "narr",
+          "text": "检测到未登记深空目标。启动相位抽盾束，执行回收清场协议。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_reclaimer_pre_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "别跟它拼热能，切辐射穿盾直接拆它的抽盾仓，把相位锚套件抢下来！",
+          "voice": "res://assets/prologue/voice/lines/d_k12_reclaimer_pre_1.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "triggers_battle": "K12-O1"
+    },
+    {
+      "id": "d_k12_after_reclaimer",
+      "category": "side",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "好家伙，相位锚套件完好无损！装在护盾回路上，敌方首记大范围猛攻能硬生生卸掉两成力道。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_after_reclaimer_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "留着对付井口深处那头大块头。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_after_reclaimer_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_well_start",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "倒扣的青铜日晷就在脚下，冷白几何波纹从井口深处一圈圈向外呼吸——这就是连向夜城头顶的相位井。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_well_start_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "我右臂的核心在发烫。先查四通道谐波志，把井心档案解封出来。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_well_start_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_well_log",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "井环刻着四项耦合约束：井口相位和由引力、热寂与生化三项叠加，七系谱线差则是热寂加生化减去磁相位。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_well_log_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "小心存在三项同时亮绿的假稳态——一旦磁相位与生化基线偏高，逆熵残差就会崩塌触发反冲，必须用引力锚与低磁相位把残差稳住。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_well_log_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_puzzle_intro",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "四组相位调谐通道已接通核心。按林砚的耦合约束把四项仪表全部压进绿区，就能读出初航队封存在井心的原始记录。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_puzzle_intro_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "triggers_puzzle": "k452_phase_well"
+    },
+    {
+      "id": "d_k12_after_comic",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "档案全都对上了……初航十一人是被凡恩卖给井主的。他用换体与相位迁移续命，把地球罩进寂光穹顶，每一份迁徙名单都是交给外方的货款。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_after_comic_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "所以夜城那些说去新家园的人，从来就没有新家园。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_after_comic_1.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "井心账本末尾还留着一条被刮缺的残缺第13颗坐标。第 13 颗不在名单里不是因为它不好；是因为井吃不到它。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_after_comic_2.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "真彻底……井主把吃不下的星球从星表里删干净了。剩下那半份完整坐标，肯定还在地球的接收层里！",
+          "voice": "res://assets/prologue/voice/lines/d_k12_after_comic_3.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_seven_ledger",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "我把四百年的货款账本全烤进记忆卡了——每一任出航队、每一批被划掉的编号，全都连着夜城天幕之上的接收层。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_seven_ledger_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "从生理记录看，凡恩每次衰老都会启动一次相位迁移完成永生换体。这解释了为什么四百年来名单从未断过，也解释了你父亲为什么要造第七号载体。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_seven_ledger_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_312_seg11",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "312（旧录音）",
+          "portrait_id": "narr",
+          "text": "我偷到的不是技术，是账本。每一页都是他们换命的名字。我把账本分成两半，一半给我儿子，一半留给后来的人。别替我报仇。先活着，然后把门打开。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_312_seg11_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "你父亲不是第一个发现这口井的人。他是第一个逃回来的人。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_312_seg11_1.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "这回轮到我们回去，把头顶那层东西拆了。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_312_seg11_2.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_boss_pre",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "初航之锚 P-12",
+          "portrait_id": "narr",
+          "text": "相位井封锁协议生效。外来逆熵载体已触及井心账本——初航之锚 P-12 执行清除程序。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_boss_pre_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "它弱重力与辐射、抗热能！一阶段锚定叠厚盾并铺重力井，半血进入井口潮涌会吸盾拉拽并灌过载，留好护盾与穿盾爆发！",
+          "voice": "res://assets/prologue/voice/lines/d_k12_boss_pre_1.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "triggers_battle": "K12-BOSS"
+    },
+    {
+      "id": "d_k12_after_boss",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "初航之锚 P-12",
+          "portrait_id": "narr",
+          "text": "主锚核心失联……相位锚与古日火控模组脱落。第十二段星图归档完毕，回航航道已解除封锁。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_after_boss_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "连带着这枚相位沉井也一起拆走。去结算台，定回地球的航线。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_after_boss_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_s4_decide",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "Kepler-452b 宜居度评估 33%——十二颗候选星里的最高分，可整片平原都泡在相位井的阴影里。留在这里，不过是走进井主的食盘。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_s4_decide_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "第 13 颗完整坐标还在地球，夜城的人也都在地球。要留在这片古表平原，还是装上相位沉井、掉头回航地球？",
+          "voice": "res://assets/prologue/voice/lines/d_k12_s4_decide_1.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "label": "留在古表平原（查看短结局「古表的梦」）"
+        },
+        {
+          "id": "leave",
+          "label": "装上相位沉井 · 回航地球拆掉天幕"
+        }
+      ]
+    },
+    {
+      "id": "d_k12_s4_stay",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "旁白",
+          "portrait_id": "narr",
+          "text": "【短结局 · 古表的梦】K-7 熄火停在十二把空铁椅旁。看似最像地球的古表平原在三个月内被相位井无声抽干，灯光一盏接一盏熄灭在空椅之间。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_s4_stay_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "不——不能停在井主的餐盘上。把航线拉回来，我们要回地球。",
+          "voice": "res://assets/prologue/voice/lines/d_k12_s4_stay_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k12_s4_leave",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "相位沉井已并网，熵上限升至八格。全员系好安全带——我们不再找下一颗了，我们回地球！",
+          "voice": "res://assets/prologue/voice/lines/d_k12_s4_leave_0.mp3",
+          "bank_fallback": false
+        }
+      ]
     }
   ]
 }

@@ -60,6 +60,8 @@ const BG_GRID: Dictionary = {
 	"bg_k186_station_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
 	# 第十一章《长庚》Kepler-442b 环形引力观测台石钢甲板战斗底图（PIL 校准：甲板后沿在 y=0.502，网格贴合 y=0.515..0.700）
 	"bg_k442_observatory_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第十二章《古表》Kepler-452b 相位井外环古铜玄武岩日晷甲板战斗底图（Stage 3A 合图后 PIL 复核微调；初值落于 y=0.515..0.700）
+	"bg_k452_well_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
 }
 const BG_GRID_DEFAULT: Dictionary = { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] }
 
@@ -111,6 +113,9 @@ const UNIT_HEIGHT_SCALE: Dictionary = {
 	"k442_long_guard": 0.92,
 	"k442_reclaimer": 0.95,
 	"boss_k11": 1.28,
+	"k452_guard": 0.92,
+	"k452_reclaimer": 0.95,
+	"boss_p12": 1.28,
 }
 
 var _state: BattleState = null
@@ -1411,6 +1416,11 @@ func _draw_weather_particles(canvas: Control, arr: Array[Dictionary], is_front: 
 				var ld_col: Color = Color(0.74, 0.48, 1.12, a_scale * 0.78) if k == 0 else Color(1.12, 0.68, 0.36, a_scale * 0.62)
 				canvas.draw_arc(Vector2(px, py), sz * 1.15, 0.0, TAU, 12, ld_col, 1.3, true)
 				canvas.draw_circle(Vector2(px, py), sz * 0.45, Color(ld_col.r, ld_col.g, ld_col.b, ld_col.a * 0.65))
+			"ancient_sun", "hyper_ancient_sun":
+				var as_col: Color = Color(1.18, 0.94, 0.56, a_scale * 0.78) if k == 0 else Color(0.86, 0.78, 1.08, a_scale * 0.58)
+				canvas.draw_circle(Vector2(px, py), sz * 0.82, as_col)
+				if is_front and k == 0:
+					canvas.draw_arc(Vector2(px, py), sz * 1.45, 0.0, TAU, 10, Color(as_col.r, as_col.g, as_col.b, as_col.a * 0.45), 1.1, true)
 			"aurora", "prism_aurora":
 				var ca: Color = Color(0.45, 1.55, 1.15, a_scale * 0.8) if k == 0 else (Color(1.55, 0.52, 1.35, a_scale * 0.75) if k == 1 else Color(1.65, 1.32, 0.55, a_scale * 0.70))
 				canvas.draw_circle(Vector2(px, py), sz * 0.72, ca)

@@ -1453,6 +1453,83 @@ func claim_ch11_photo_log_reward() -> Dictionary:
 	return res
 
 
+## 第十二章 Kepler-452b《古表》相位井四通道谐波解析（引力锚 A / 热寂滤波 B / 磁相位 C / 生化基线 D，各 1-4 档）
+## 井口相位和 M1 = A + B + D（目标 9）；七系谱线差 M2 = B - C + D（目标 6）；
+## 相位锚定矩 M3 = 2*A + C + D（目标 8）；逆熵残差 M4 = 4 + A + B - 2*C - D（目标 5）。
+## 系数矩阵满秩，256 种组合中仅唯一一组同时满足四项；存在三绿反冲伪解 (1,4,2,4) 仅 M4=1!=5。
+const K452_M1_TARGET: int = 9
+const K452_M2_TARGET: int = 6
+const K452_M3_TARGET: int = 8
+const K452_M4_TARGET: int = 5
+
+
+static func compute_k452_well_metrics(a: int, b: int, c: int, d: int) -> Dictionary:
+	var ca: int = clampi(a, 1, 4)
+	var cb: int = clampi(b, 1, 4)
+	var cc: int = clampi(c, 1, 4)
+	var cd: int = clampi(d, 1, 4)
+	var m1: int = ca + cb + cd
+	var m2: int = cb - cc + cd
+	var m3: int = 2 * ca + cc + cd
+	var m4: int = 4 + ca + cb - 2 * cc - cd
+	return {
+		"phase_sum": m1,
+		"spectrum_diff": m2,
+		"anchor_moment": m3,
+		"negentropy_residual": m4,
+		"aligned": (m1 == K452_M1_TARGET and m2 == K452_M2_TARGET and m3 == K452_M3_TARGET and m4 == K452_M4_TARGET),
+	}
+
+
+func solve_k452_phase_well(channels: Dictionary) -> Dictionary:
+	ensure_data_loaded()
+	var ca: int = clampi(int(roundf(float(channels.get("A", 4)))), 1, 4)
+	var cb: int = clampi(int(roundf(float(channels.get("B", 1)))), 1, 4)
+	var cc: int = clampi(int(roundf(float(channels.get("C", 4)))), 1, 4)
+	var cd: int = clampi(int(roundf(float(channels.get("D", 1)))), 1, 4)
+	var m: Dictionary = compute_k452_well_metrics(ca, cb, cc, cd)
+	if not bool(m.get("aligned", false)):
+		return {
+			"ok": false,
+			"solved": false,
+			"reason": "well_harmonic_mismatch",
+			"metrics": m,
+		}
+	var already: bool = bool(puzzles_solved.get("k452_phase_well", false))
+	puzzles_solved["k452_phase_well"] = true
+	set_flag("ch12_well_solved", true)
+	return {
+		"ok": true,
+		"solved": true,
+		"already_solved": already,
+		"metrics": m,
+	}
+
+
+## 第十二章井心四百年换体账本核验奖励（发放 50 光铸点，幂等）
+func claim_ch12_ledger_reward() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch12_ledger_reward_key", "CH12_LEDGER"))
+	var res: Dictionary = claim_reward_once(key, { "shards": 50 })
+	set_flag("ch12_s2_ledger_done", true)
+	return res
+
+
+## 第十二章 S4 永久模块：相位沉井（EP 上限 7 -> 8，含 entropy_expander 最高 9，幂等）
+func claim_ch12_phase_sink() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch12_phase_sink_reward_key", "CH12_PHASE_SINK"))
+	var res: Dictionary = claim_reward_once(key, { "modules": ["phase_sink"] })
+	if not modules.has("phase_sink"):
+		modules.append("phase_sink")
+	set_flag("ch12_phase_sink_claimed", true)
+	return res
+
+
 func is_battle_won(battle_id: String) -> bool:
 	return bool(battles_won.get(battle_id, false))
 

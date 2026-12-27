@@ -204,6 +204,13 @@
       "counter_tags": ["gravity", "tile_gravity", "shield_break", "thermal"],
       "anti_tags": ["kinetic"],
       "hint_zh": "Kepler-442b 长庚潮汐：重力 ×150%、热能 ×150%，回合末奇数回合向右推、偶数回合向左拉未锚定敌方 1 格（重力井内免疫）；善用潮汐索与长门打井位连击。"
+    },
+    {
+      "weather_id": "ancient_sun",
+      "boosted_tags": ["gravity", "thermal", "tile_gravity", "overload_build"],
+      "counter_tags": ["gravity", "radiation", "shield", "overload_vent", "sustain"],
+      "anti_tags": [],
+      "hint_zh": "Kepler-452b 古日湿温室：重力 ×150%、热能 ×150%，每 3 回合末全场古日灼烧 300 无视盾；善用相位锚抗拉与静星稳态，重力井内可触发古日额外增伤。"
     }
   ],
   "trait_counter_rules": [
@@ -407,6 +414,24 @@
         "counterweight_drop"
       ],
       "hint_zh": "长庚台 K-11 弱重力/热能、抗动能；一阶段观测锁定挂易伤并叠厚盾，优先以「重力压榨」50% 穿盾压血；二阶段投放双重力井并牵引时，用「长门」与「潮汐索」反向借井连击收官。"
+    },
+    {
+      "enemy_id": "boss_p12",
+      "chapter_id": "ch12",
+      "required_unlock_flags": [],
+      "primary_counter_tags": ["gravity", "radiation", "shield_break", "tile_gravity"],
+      "avoid_tags": ["thermal"],
+      "recommended_cards": [
+        "quiet_star",
+        "phase_anchor",
+        "ancient_sun",
+        "gravity_crush",
+        "long_gate",
+        "tidal_lash",
+        "deep_well",
+        "penetrating_beam"
+      ],
+      "hint_zh": "初航之锚 P-12 弱重力/辐射、抗热能；一阶段锚定叠厚盾并铺重力井，用重力压榨与辐射穿盾压血；二阶段解除锚定转入井口潮涌吸盾 40% 并强拉灌载，以相位锚抗拉、静星稳态与古日/重力井连击收官。"
     }
   ],
   "chapter_deck_prep": [
@@ -489,6 +514,14 @@
       "avoid_tags": ["kinetic"],
       "key_mechanic_zh": "Kepler-442b 稳定继承 EP = 7；长庚潮汐令重力/热能 ×150% 并于回合末周期推拉未锚定敌方 1 格；Boss K-11 一阶段观测锁定挂易伤叠盾、二阶段投放双重力井。",
       "prep_tip_zh": "以潮汐索 + 重力压榨 + 长门 + 深重力井构筑重力穿盾位移轴，面对弱电磁的观测台回收机可切电磁破防。"
+    },
+    {
+      "chapter_id": "ch12",
+      "weather_pool": "kepler452_pool",
+      "recommended_tags": ["gravity", "radiation", "shield_break", "shield", "overload_vent"],
+      "avoid_tags": ["thermal"],
+      "key_mechanic_zh": "Kepler-452b 入章继承 EP = 7，章末获相位沉井升至 EP = 8；古日湿温室每 3 回合末全场灼烧 300 无视盾，P-12 一阶段锚定厚盾、二阶段吸盾 40% 并强拉灌载。",
+      "prep_tip_zh": "先在古表平原拿静星与可选深空回收机的相位锚套件（首记 AOE -20%），以重力穿盾与辐射破防稳压 P-12。"
     }
   ]
 }

@@ -14,7 +14,9 @@
     "ch09_k2_18b": "新历 402 年春",
     "ch10_kepler_186f": "新历 402 年冬",
     "ch11_kepler_442b": "新历 403 年春",
-    "ch14_homecoming": "新历 404 年春"
+    "ch12_kepler_452b": "新历 403 年冬",
+    "ch13_earth_final": "新历 404 年春",
+    "ch14_homecoming": "新历 404 年夏"
   },
   "world_survival_invariants": {
     "venus": {
@@ -76,6 +78,17 @@
       "esi": 0.84,
       "s4_score_pct": 26,
       "first_legal_well_reveal": true
+    },
+    "kepler_452b": {
+      "host_spectral_type": "G2V",
+      "distance_ly": 1402,
+      "radius_earth": 1.63,
+      "gravity_g": 1.88,
+      "insolation_earth_ratio": 1.1,
+      "eq_temp_k": 265,
+      "s4_score_pct": 33,
+      "first_legal_well_master_reveal": true,
+      "cannot_stay_well_contaminated": true
     },
     "no_natural_satellites_rule": {
       "enforced": true,
@@ -385,29 +398,37 @@
       {
         "id": "ch12",
         "unlock_chapter": 12,
-        "label_zh": "第 12 章完整揭示井主 / 永生换体 / 第 13 颗坐标",
+        "label_zh": "第 12 章完整揭示井主 / 永生换体 / 相位迁移 / 第 13 颗残缺坐标",
         "forbidden_before_terms": [
           "井主",
           "永生换体",
           "相位迁移",
           "换体",
           "第13颗坐标",
-          "第十三颗坐标",
-          "守巢者"
+          "第十三颗坐标"
         ],
         "allowlist_compounds": []
       },
       {
         "id": "ch13",
         "unlock_chapter": 13,
-        "label_zh": "第 13 章凡恩当面承认永生王身份与交易，并揭示第 13 颗「归巢」",
+        "label_zh": "第 13 章凡恩当面承认隐藏之王永生身份与井主交易",
         "forbidden_before_terms": [
           "隐藏之王",
           "凡恩永生",
           "每任王都是凡恩",
           "凡恩与井主交易",
-          "凡恩亲口承认",
-          "归巢"
+          "凡恩亲口承认"
+        ],
+        "allowlist_compounds": []
+      },
+      {
+        "id": "ch14",
+        "unlock_chapter": 14,
+        "label_zh": "第 14 章首次合法揭示第 13 颗行星正名「归巢」与「守巢者」",
+        "forbidden_before_terms": [
+          "归巢",
+          "守巢者"
         ],
         "allowlist_compounds": []
       }
@@ -445,10 +466,10 @@
     },
     {
       "id": "fs_312_tapes_1_to_4",
-      "title_zh": "312 旧录音链路（第 1–7 段 → CH12 完整真相）",
+      "title_zh": "312 旧录音链路（第 1–11 段 → CH12 完整真相与账本）",
       "planted_chapter": 2,
       "payoff_chapter": 12,
-      "status": "in_progress",
+      "status": "paid_off",
       "character_ids": [
         "v312",
         "417",
@@ -496,8 +517,17 @@
           "id": "d_k11_312_seg10"
         }
       ],
-      "payoff_refs": [],
-      "summary_zh": "金星「换十二个名字」→ 比邻星「更安静的牧场」→ 天仓五「名单不是地图，是交货单」→ 蒂加登「同一张单子上的下一行」→ TRAPPIST-1e「名单是写给收走你的人看的」→ LHS 1140 b「我把核心放进我儿子身上」→ TOI-700 d「第十三颗被删掉了，是因为它太好」→ K2-18b「凡恩按名单做事。可名单是他写的。」→ Kepler-186f「第十三颗不是被毁掉的。它是被‘删掉’的。文件还在，只是没人再被允许想起它。」"
+      "payoff_refs": [
+        {
+          "kind": "dialogue",
+          "id": "d_k12_312_seg11"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k12_after_comic"
+        }
+      ],
+      "summary_zh": "从金星到 Kepler-442b 的十段旧录音在 CH12 第十一段完整收束：「我偷到的不是技术，是账本。每一页都是他们换命的名字……别替我报仇。先活着，然后把门打开。」"
     },
     {
       "id": "fs_seventh_carrier_medical",
@@ -634,6 +664,10 @@
         {
           "kind": "dialogue",
           "id": "d_k10_puzzle_done"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k12_chen_chairs"
         }
       ],
       "payoff_refs": [],
@@ -694,6 +728,10 @@
         {
           "kind": "dialogue",
           "id": "d_k9_after_comic"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k12_seven_ledger"
         }
       ],
       "payoff_refs": [],
@@ -744,6 +782,10 @@
         {
           "kind": "dialogue",
           "id": "d_k9_ines"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k12_ines"
         }
       ],
       "payoff_refs": [],
@@ -834,14 +876,18 @@
         {
           "kind": "dialogue",
           "id": "d_k11_s4_leave"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k12_s4_leave"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "金星「从这里开始我来做决定」→ 比邻星带走林砚与记录 → 天仓五记下每一站账 → 蒂加登决心查清开单的人 → TRAPPIST-1e 握紧共振电容 → LHS 1140 b 自己定义为何而活 → TOI-700 d 确立寻找被删第十三颗 → K2-18b 集齐七元素并网生物反应堆（EP 6→7）→ Kepler-186f 守住旧工人炉火并确认文件仍在 → Kepler-442b 听完 312 第 10 段首次提及「井」，直视第十二颗 Kepler-452b 启程。"
+      "summary_zh": "金星「从这里开始我来做决定」→ 比邻星带走林砚与记录 → 天仓五记下每一站账 → 蒂加登决心查清开单的人 → TRAPPIST-1e 握紧共振电容 → LHS 1140 b 自己定义为何而活 → TOI-700 d 确立寻找被删第十三颗 → K2-18b 集齐七元素并网生物反应堆（EP 6→7）→ Kepler-186f 守住旧工人炉火并确认文件仍在 → Kepler-442b 直视第十二颗启程 → Kepler-452b 拒绝古表 33% 骗局并装配相位沉井（EP 7→8），主动决定回航地球拆掉天幕。"
     },
     {
       "id": "fs_deleted_13th_planet",
-      "title_zh": "被抹零的第 13 号星表槽位（CH08 首次合法揭示 → CH13 坐标与真相）",
+      "title_zh": "被抹零的第 13 号星表槽位（CH08 首次合法揭示 → CH12 残缺坐标原因 → CH13/CH14 真相）",
       "planted_chapter": 8,
       "payoff_chapter": 13,
       "status": "in_progress",
@@ -876,17 +922,21 @@
         {
           "kind": "dialogue",
           "id": "d_k11_seven"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k12_after_comic"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "7 在 TOI-700 d 发现被抹零的 13 号星表槽位，在 Kepler-186f 冷备份铁柜挖出被手工覆零的文件头哈希，又在 Kepler-442b 发现第十二颗旁被强行擦除的第十三号校验尾标；坐标与真名仍严格封锁至终章。"
+      "summary_zh": "7 在 TOI-700 d 发现被抹零的 13 号星表槽位，在 Kepler-186f 挖出被手工覆零的哈希，在 Kepler-442b 发现被擦除的尾标；CH12 418 读完井心账本点破「第 13 颗不在名单里不是因为它不好；是因为井吃不到它」，完整坐标锁至 CH13、真名锁至 CH14。"
     },
     {
       "id": "fs_well_first_mention",
-      "title_zh": "312 第 10 段首次提及「井」与初航队 12 人全员抵达第 11 站（CH11 合法解封 → CH12 揭示）",
+      "title_zh": "312 第 10 段首次提及「井」与初航队 12 人全员抵达第 11 站（CH11 合法解封 → CH12 完整揭示）",
       "planted_chapter": 11,
       "payoff_chapter": 12,
-      "status": "in_progress",
+      "status": "paid_off",
       "character_ids": [
         "v312",
         "417",
@@ -903,8 +953,17 @@
           "id": "d_k11_crew_photo"
         }
       ],
-      "payoff_refs": [],
-      "summary_zh": "CH11 Kepler-442b 苗岚核对初航队最后一次全员到齐体检合影（12 人尚无减员），312 第 10 段全作首次合法提及「家和你们之间，多了一口井」，CH12/CH13 其余剧透保持 100% 锁死。"
+      "payoff_refs": [
+        {
+          "kind": "dialogue",
+          "id": "d_k12_after_comic"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k12_312_seg11"
+        }
+      ],
+      "summary_zh": "CH11 Kepler-442b 首次合法提及「井」；CH12 Kepler-452b《古表真相》动态漫与 312 第 11 段完整揭示井主、初航十一人献祭、相位迁移永生换体与夜城货款真相，同时仍严守 CH13/CH14 剧透闸门。"
     }
   ]
 }

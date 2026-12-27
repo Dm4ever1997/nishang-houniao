@@ -2387,6 +2387,167 @@
         "tile_gravity",
         "disruptor"
       ]
+    },
+    {
+      "id": "k452_guard",
+      "name": "初航守卫",
+      "tier": "normal",
+      "is_mechanical": true,
+      "hp": 3900,
+      "shield": 1200,
+      "size_tiles": 1,
+      "weak": "gravity",
+      "weak_extra": [
+        "electromagnetic"
+      ],
+      "resist": "thermal",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "日晷盾击",
+          "damage": 850,
+          "self_shield": 500,
+          "range_pattern": "front_3",
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "相位脉冲矛",
+          "damage": 1150,
+          "range_pattern": "all",
+          "add_player_overload": 500,
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "overload_pressure"
+      ]
+    },
+    {
+      "id": "k452_reclaimer",
+      "name": "深空回收机",
+      "tier": "elite",
+      "is_mechanical": true,
+      "hp": 4500,
+      "shield": 1400,
+      "size_tiles": 1,
+      "weak": "radiation",
+      "resist": "thermal",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "相位抽盾束",
+          "damage": 1100,
+          "range_pattern": "all",
+          "absorb_player_shield_pct": 35,
+          "absorb_player_shield_cap": 1000,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "高能激光扫射",
+          "damage": 1350,
+          "self_shield": 900,
+          "range_pattern": "row",
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "disruptor"
+      ]
+    },
+    {
+      "id": "boss_p12",
+      "name": "初航之锚 P-12",
+      "tier": "boss",
+      "is_mechanical": true,
+      "hp": 31000,
+      "shield": 4000,
+      "size_tiles": 2,
+      "weak": "gravity",
+      "weak_extra": [
+        "radiation"
+      ],
+      "resist": "thermal",
+      "phase1_name": "初航锚定",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "初航锚定",
+          "damage": 900,
+          "self_shield": 800,
+          "self_anchor_turns": 2,
+          "range_pattern": "row",
+          "place_tile": "gravity_well",
+          "place_tile_target": "player",
+          "place_tile_turns": 3,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "日晷重压",
+          "damage": 1200,
+          "range_pattern": "player_and_adj",
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "井口锁格",
+          "damage": 850,
+          "self_shield": 600,
+          "range_pattern": "all",
+          "random_wells": 2,
+          "random_wells_turns": 2,
+          "friendly_fire": false
+        }
+      ],
+      "phase2": {
+        "hp_pct": 50,
+        "name": "井口潮涌",
+        "clear_anchor": true,
+        "actions": [
+          {
+            "turn": 1,
+            "name": "井口吸盾·拉拽",
+            "damage": 900,
+            "range_pattern": "all",
+            "absorb_player_shield_pct": 40,
+            "absorb_player_shield_cap": 1000,
+            "push_player": 1,
+            "friendly_fire": false
+          },
+          {
+            "turn": 2,
+            "name": "全场井啸",
+            "damage": 1300,
+            "range_pattern": "all",
+            "add_player_overload": 1000,
+            "friendly_fire": false
+          },
+          {
+            "turn": 3,
+            "name": "相位潮涌压击",
+            "damage": 1050,
+            "self_shield": 600,
+            "range_pattern": "player_and_adj",
+            "random_wells": 2,
+            "random_wells_turns": 2,
+            "friendly_fire": false
+          }
+        ]
+      },
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "multi_tile",
+        "phase_boss",
+        "overload_pressure",
+        "disruptor"
+      ]
     }
   ]
 }

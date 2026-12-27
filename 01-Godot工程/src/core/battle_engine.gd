@@ -967,6 +967,8 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 					break
 				var eid_uid: int = int(e.get("uid", -1))
 				var local_base: int = base_dmg
+				if op_dict.has("bonus_if_in_well_flat") and GridSystem.is_enemy_in_well(state, e):
+					local_base += int(roundf(float(op_dict.get("bonus_if_in_well_flat", 0))))
 				var sts: Dictionary = e.get("statuses", {}) as Dictionary
 				var cond_pct: int = 100
 				if op_dict.has("bonus_if_burning_pct") and sts.has("burn"):
@@ -2717,6 +2719,15 @@ func _settle_end_of_turn() -> void:
 		for e: Dictionary in state.get_alive_enemies():
 			deal_direct_damage_to_enemy(int(e.get("uid", -1)), hazard, true, "weather_hazard")
 		_apply_hazard_to_player(hazard)
+	# CH12 古日周期灼烧：每 periodic_hazard_period 回合末对全场造成无视护盾热伤
+	var p_haz_period: int = int(roundf(float(w.get("periodic_hazard_period", 0))))
+	var p_haz_dmg: int = int(roundf(float(w.get("periodic_hazard_dmg", 0))))
+	if p_haz_period > 0 and p_haz_dmg > 0 and (state.turn % p_haz_period) == 0:
+		for e: Dictionary in state.get_alive_enemies():
+			deal_direct_damage_to_enemy(int(e.get("uid", -1)), p_haz_dmg, true, "periodic_weather_hazard")
+		_apply_hazard_to_player(p_haz_dmg)
+		state.logs.append("PERIODIC_WEATHER_HAZARD turn=%d dmg=%d" % [state.turn, p_haz_dmg])
+		state.push_visual_event({ "type": "ancient_sun_pulse", "dmg": p_haz_dmg, "turn": state.turn })
 	var end_ov: int = int(roundf(float(w.get("end_turn_overload", 0))))
 	if end_ov > 0:
 		add_overload(end_ov)

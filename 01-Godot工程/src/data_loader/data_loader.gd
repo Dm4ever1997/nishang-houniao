@@ -146,9 +146,11 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 		var oc_id: String = str(w.get("overclock_id", ""))
 		if oc_id != "" and not overclock_ids.has(oc_id):
 			errors.append("weather %s references unknown overclock_id: %s" % [wid, oc_id])
-		for sk: String in ["end_turn_hazard_dmg", "end_turn_overload", "overload_per_play"]:
+		for sk: String in ["end_turn_hazard_dmg", "end_turn_overload", "overload_per_play", "periodic_hazard_dmg"]:
 			if w.has(sk) and not _is_scaled_50(w.get(sk)):
 				errors.append("weather %s field %s must be integer multiple of 50" % [wid, sk])
+		if w.has("periodic_hazard_period") and (not _is_whole_int(w.get("periodic_hazard_period")) or _to_int(w.get("periodic_hazard_period")) < 1):
+			errors.append("weather %s periodic_hazard_period must be integer >= 1" % wid)
 		if w.has("end_turn_shield_crush_pct") and (not _is_whole_int(w.get("end_turn_shield_crush_pct")) or _to_int(w.get("end_turn_shield_crush_pct")) < 0 or _to_int(w.get("end_turn_shield_crush_pct")) > 100):
 			errors.append("weather %s end_turn_shield_crush_pct must be integer 0..100" % wid)
 		_validate_optional_tags(w, "weather %s" % wid, errors)
@@ -542,6 +544,11 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 		_collect_unique_ids(kepler442_enc_list, "kepler442_encounters", enc_ids, errors)
 		_validate_encounter_entries(kepler442_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
 
+	var kepler452_enc_list: Array = _get_array(encounters_doc, "kepler452_encounters")
+	if not kepler452_enc_list.is_empty():
+		_collect_unique_ids(kepler452_enc_list, "kepler452_encounters", enc_ids, errors)
+		_validate_encounter_entries(kepler452_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
+
 	return errors
 
 
@@ -732,6 +739,9 @@ static func build_game_data(bundle: Dictionary) -> GameData:
 	for k11enc_raw: Variant in _get_array(encounters_doc, "kepler442_encounters"):
 		var k11enc: Dictionary = (k11enc_raw as Dictionary).duplicate(true)
 		gd.kepler442_encounters[str(k11enc["id"])] = k11enc
+	for k12enc_raw: Variant in _get_array(encounters_doc, "kepler452_encounters"):
+		var k12enc: Dictionary = (k12enc_raw as Dictionary).duplicate(true)
+		gd.kepler452_encounters[str(k12enc["id"])] = k12enc
 
 	if bundle.has("events") and typeof(bundle["events"]) == TYPE_DICTIONARY:
 		var ev_doc: Dictionary = bundle["events"] as Dictionary

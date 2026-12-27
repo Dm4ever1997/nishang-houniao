@@ -774,6 +774,72 @@
         "res://assets/art/cards/long_gate.jpg",
         "res://assets/art/cards/gravity_crush.jpg"
       ]
+    },
+    {
+      "chapter_id": "ch12",
+      "chapter_num": 12,
+      "title_zh": "古表",
+      "planet_id": "kepler_452b",
+      "calendar_label": "新历 403 年冬",
+      "unlocks_element": "",
+      "ep_max": 7,
+      "ep_reward_module": "phase_sink",
+      "optional_reward_module": "phase_anchor_kit",
+      "areas": [
+        "k452_plain",
+        "k452_well"
+      ],
+      "puzzle_id": "k452_phase_well",
+      "extra_puzzles": [],
+      "boss_battle_id": "K12-BOSS",
+      "boss_encounter_id": "k12_boss_p12",
+      "boss_enemy_id": "boss_p12",
+      "comic_id": "k452_truth",
+      "ending_comic_id": "",
+      "bgm_id": "kepler452_ambient",
+      "s4_decision_dialogue": "d_k12_s4_decide",
+      "s4_spawn": {
+        "area_id": "k452_well",
+        "spawn_id": "s4_decision",
+        "pos": [
+          1335.0,
+          645.0
+        ]
+      },
+      "next_planet_unlock": {
+        "planet_id": "earth",
+        "flag": "ch12_kepler452_complete",
+        "return_route": true
+      },
+      "qa_presets": [
+        "kepler452_comic",
+        "kepler452_plain",
+        "kepler452_well",
+        "kepler452_puzzle",
+        "kepler452_battle_guard",
+        "kepler452_boss_p12",
+        "kepler452_s4"
+      ],
+      "voice_prefix": "d_k12_",
+      "required_art_paths": [
+        "res://assets/prologue/star/kepler_452b.png",
+        "res://assets/prologue/star/earth.png",
+        "res://assets/prologue/map/k452_plain/background.png",
+        "res://assets/prologue/map/k452_well/background.png",
+        "res://assets/art/backgrounds/bg_k452_well_2d.png",
+        "res://assets/art/units/k452_guard.png",
+        "res://assets/art/units/k452_reclaimer.png",
+        "res://assets/art/units/boss_p12.png",
+        "res://assets/prologue/comic/k452_truth/panel_01.png",
+        "res://assets/prologue/comic/k452_truth/panel_02.png",
+        "res://assets/prologue/comic/k452_truth/panel_03.png",
+        "res://assets/prologue/comic/k452_truth/panel_04.png",
+        "res://assets/prologue/comic/k452_truth/panel_05.png",
+        "res://assets/prologue/comic/k452_truth/panel_06.png",
+        "res://assets/art/cards/phase_anchor.jpg",
+        "res://assets/art/cards/ancient_sun.jpg",
+        "res://assets/art/cards/quiet_star.jpg"
+      ]
     }
   ]
 }

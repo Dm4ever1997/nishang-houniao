@@ -672,6 +672,40 @@
         "displacement",
         "tile_gravity"
       ]
+    },
+    {
+      "id": "ancient_sun",
+      "name": "古日",
+      "overclock_id": "hyper_ancient_sun",
+      "element_mult_pct": {
+        "kinetic": 100,
+        "thermal": 150,
+        "gravity": 150,
+        "electromagnetic": 100,
+        "pressure": 100,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "bonus_draw": 0,
+      "ep_delta": 0,
+      "overload_per_play": 0,
+      "end_turn_hazard_dmg": 0,
+      "end_turn_overload": 0,
+      "periodic_hazard_period": 3,
+      "periodic_hazard_dmg": 300,
+      "shield_gain_pct": 100,
+      "displacement_mult": 1,
+      "shift_ep_cost_override": -1,
+      "phase_bonus_mult": 1,
+      "fire_bonus_turns": 0,
+      "collision_splash_pct": 0,
+      "desc": "Kepler-452b 古日湿温室：重力 ×150%、热能 ×150%，每 3 回合末全场古日灼烧 300 无视盾。",
+      "tags": [
+        "gravity",
+        "thermal",
+        "tile_hazard",
+        "overload_build"
+      ]
     }
   ],
   "overclocks": [
@@ -1178,6 +1212,31 @@
         "displacement",
         "tile_gravity"
       ]
+    },
+    {
+      "id": "hyper_ancient_sun",
+      "base_id": "ancient_sun",
+      "name": "超频·古日焚天",
+      "duration_turns": 2,
+      "element_mult_pct": {
+        "kinetic": 100,
+        "thermal": 200,
+        "gravity": 250,
+        "electromagnetic": 100,
+        "pressure": 100,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "periodic_hazard_period": 2,
+      "periodic_hazard_dmg": 400,
+      "well_crush_dmg": 250,
+      "desc": "重力 ×250%、热能 ×200%；每 2 回合末全场灼烧 400 无视盾，重力井内敌人回合末额外受 250 压伤。",
+      "tags": [
+        "gravity",
+        "thermal",
+        "tile_gravity",
+        "tile_hazard"
+      ]
     }
   ],
   "zone_pools": {
@@ -1330,6 +1389,17 @@
       "long_dusk": 6,
       "high_gravity": 3,
       "aurora": 3
+    },
+    "kepler452_pool": {
+      "ancient_sun": 5,
+      "high_gravity": 3,
+      "aurora": 2,
+      "calm": 2
+    },
+    "kepler452_boss_pool": {
+      "ancient_sun": 6,
+      "high_gravity": 4,
+      "aurora": 2
     }
   }
 }

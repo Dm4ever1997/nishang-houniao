@@ -910,5 +910,56 @@
       ],
       "obstacles": []
     }
+  ],
+  "kepler452_encounters": [
+    {
+      "id": "k12_guards",
+      "name": "初航守卫×2",
+      "zone": 1,
+      "tier": "normal",
+      "weather_pool": "kepler452_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "k452_guard",
+          "tile": 4
+        },
+        {
+          "enemy_id": "k452_guard",
+          "tile": 15
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "k12_reclaimer",
+      "name": "深空回收机",
+      "zone": 1,
+      "tier": "elite",
+      "weather_pool": "kepler452_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "k452_reclaimer",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "k12_boss_p12",
+      "name": "初航之锚 P-12",
+      "zone": 1,
+      "tier": "boss",
+      "weather_pool": "kepler452_boss_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "boss_p12",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    }
   ]
 }

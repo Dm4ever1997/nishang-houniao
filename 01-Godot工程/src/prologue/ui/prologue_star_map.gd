@@ -236,11 +236,15 @@ func _refresh_panel() -> void:
 		_action_btn.text = "返回"
 		return
 	var w: Dictionary = _world_by_id(_selected_id)
-	_title_lbl.text = str(w.get("name", _selected_id))
-	_desc_lbl.text = _wrap_panel_text(str(w.get("desc", "")), 14)
+	var earth_return_ready: bool = (_selected_id == "earth" and bool(_unlock_flags.get("ch12_kepler452_complete", false)))
+	_title_lbl.text = "地球 · 逆潮回航" if earth_return_ready else str(w.get("name", _selected_id))
+	var desc_src: String = str(w.get("return_desc", w.get("desc", ""))) if earth_return_ready else str(w.get("desc", ""))
+	_desc_lbl.text = _wrap_panel_text(desc_src, 14)
 	var unlocked: bool = _world_unlocked(w)
 	var status: String = "未抵达"
-	if bool(w.get("current", false)):
+	if earth_return_ready:
+		status = "回航航线已解锁"
+	elif bool(w.get("current", false)):
 		status = "当前所在"
 	elif unlocked:
 		status = "已解锁 · 可前往"
@@ -255,7 +259,9 @@ func _refresh_panel() -> void:
 			sites_text = "\n落点：%s" % " / ".join(site_names)
 	var note: String = "尚未抵达 —— 后续章节会到达这里。"
 	if unlocked:
-		if _selected_id == "venus":
+		if earth_return_ready:
+			note = "第十二章《古表》真相已明，已解锁回航地球航线（第十三章《逆潮》即将开启）。"
+		elif _selected_id == "venus":
 			note = "第二章《熔压》已就绪，点击下方按钮启程。"
 		elif _selected_id == "proxima_b":
 			note = "第三章《永昼》已就绪，点击下方按钮执行首次虫洞跃迁。"
@@ -276,10 +282,11 @@ func _refresh_panel() -> void:
 		elif _selected_id == "kepler_442b":
 			note = "第十一章《长庚》已就绪，点击下方按钮前往 Kepler-442b 环形引力观测台。"
 		elif _selected_id == "kepler_452b":
-			note = "已解锁 · 第十二章《古表》（即将开启）——初航队停下脚步并折返之地，星表旁留着一道空白擦痕。"
+			note = "第十二章《古表》已就绪，点击下方按钮前往 Kepler-452b 古表平原与相位井。"
 		else:
-			note = "地球：夜城。火星：第一章《赤沙》。金星：第二章《熔压》。比邻星 b：第三章《永昼》。Tau Ceti e：第四章《碎环》。蒂加登星 b：第五章《灼缘》。TRAPPIST-1e：第六章《磁暴》。LHS 1140 b：第七章《高重》。TOI-700 d：第八章《长夜》。K2-18b：第九章《深蓝》。Kepler-186f：第十章《寒岸》。Kepler-442b：第十一章《长庚》。"
-	_status_lbl.text = _wrap_panel_text("%s · %s%s\n%s" % [str(w.get("sub", "")), status, sites_text, note], 13)
+			note = "地球：夜城。火星：第一章《赤沙》。金星：第二章《熔压》。比邻星 b：第三章《永昼》。Tau Ceti e：第四章《碎环》。蒂加登星 b：第五章《灼缘》。TRAPPIST-1e：第六章《磁暴》。LHS 1140 b：第七章《高重》。TOI-700 d：第八章《长夜》。K2-18b：第九章《深蓝》。Kepler-186f：第十章《寒岸》。Kepler-442b：第十一章《长庚》。Kepler-452b：第十二章《古表》。"
+	var sub_src: String = str(w.get("return_sub", w.get("sub", ""))) if earth_return_ready else str(w.get("sub", ""))
+	_status_lbl.text = _wrap_panel_text("%s · %s%s\n%s" % [sub_src, status, sites_text, note], 13)
 	if _selected_id == "venus" and unlocked:
 		_action_btn.text = "前往金星 · 《熔压》"
 	elif _selected_id == "proxima_b" and unlocked:
@@ -300,12 +307,14 @@ func _refresh_panel() -> void:
 		_action_btn.text = "前往 Kepler-186f · 《寒岸》"
 	elif _selected_id == "kepler_442b" and unlocked:
 		_action_btn.text = "前往 Kepler-442b · 《长庚》"
+	elif _selected_id == "kepler_452b" and unlocked:
+		_action_btn.text = "前往 Kepler-452b · 《古表》"
 	else:
 		_action_btn.text = "返回"
 
 
 func _on_action() -> void:
-	if (_selected_id == "venus" or _selected_id == "proxima_b" or _selected_id == "tau_ceti_e" or _selected_id == "teegarden_b" or _selected_id == "trappist_1e" or _selected_id == "lhs_1140_b" or _selected_id == "toi_700_d" or _selected_id == "k2_18b" or _selected_id == "kepler_186f" or _selected_id == "kepler_442b") and _world_unlocked(_world_by_id(_selected_id)):
+	if (_selected_id == "venus" or _selected_id == "proxima_b" or _selected_id == "tau_ceti_e" or _selected_id == "teegarden_b" or _selected_id == "trappist_1e" or _selected_id == "lhs_1140_b" or _selected_id == "toi_700_d" or _selected_id == "k2_18b" or _selected_id == "kepler_186f" or _selected_id == "kepler_442b" or _selected_id == "kepler_452b") and _world_unlocked(_world_by_id(_selected_id)):
 		var wid: String = _selected_id
 		visible = false
 		closed.emit()

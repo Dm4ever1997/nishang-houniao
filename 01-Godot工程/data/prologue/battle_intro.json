@@ -186,6 +186,24 @@
       "title": "长庚台 K-11",
       "line": "双层同心引力透镜环在紫暮穹顶下缓缓展开。一阶段穿盾破除轨道观测，二阶段在双重力井与长庚潮汐里反向压碎它。",
       "boss": true
+    },
+    "K12-01": {
+      "eyebrow": "CHAPTER 12 // KEPLER-452B // ANCIENT PLAIN",
+      "title": "初航守卫",
+      "line": "两台古铜重盾守卫封住了通往相位井的石闸。古日每三回合灼烧全场——以重力与电磁撕开它们的防线。",
+      "boss": false
+    },
+    "K12-O1": {
+      "eyebrow": "OPTIONAL // DEEP-SPACE RECLAIMER",
+      "title": "深空回收机",
+      "line": "潜伏在岩棚后的夜城深空回收机携带着相位锚套件。切辐射穿盾摧毁它的抽盾仓。",
+      "boss": false
+    },
+    "K12-BOSS": {
+      "eyebrow": "CHAPTER 12 // KEPLER-452B // PHASE WELL ANCHOR P-12",
+      "title": "初航之锚 P-12",
+      "line": "被相位井冷光改写的初代巨锚轰然抬升。一阶段锚定厚盾，半血解锚引发井口吸盾与全场井啸——以重力与辐射破局。",
+      "boss": true
     }
   }
 }

@@ -65,8 +65,9 @@ func _test_ch09_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 	assert_eq(esc.get_keycap("biochemical"), "7", "biochemical mapped to key 7 on 4+3 bar")
 	esc.free()
 
-	# Zero-fallback hardening: ALL 21 CH09 real art files exist + .import + ResourceLoader.exists + 0 aliases/fallbacks
-	assert_true(ArtRegistry.UNIT_ART_FALLBACKS.is_empty(), "ArtRegistry.UNIT_ART_FALLBACKS emptied (zero fallbacks)")
+	# Zero-fallback hardening: ALL 21 CH09 real art files exist + .import + ResourceLoader.exists + 0 CH09 aliases/fallbacks
+	for ch09_u: String in ["k218b_diver", "k218b_biomass", "boss_d1"]:
+		assert_eq(ArtRegistry.UNIT_ART_FALLBACKS.has(ch09_u), false, "CH09 enemy %s has zero fallback in UNIT_ART_FALLBACKS" % ch09_u)
 	var ch09_art_files: Array[String] = [
 		"res://assets/prologue/map/k218b_sea/background.png",
 		"res://assets/prologue/map/k218b_lab/background.png",

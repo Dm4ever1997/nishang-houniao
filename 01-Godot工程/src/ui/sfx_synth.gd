@@ -359,6 +359,9 @@ func _generate_all_streams() -> void:
 	_store_stream("lens_ring_shift", _make_lens_ring_shift(0.28, 0.45))
 	_store_stream("tidal_hum", _make_tidal_hum(0.56, 0.46))
 	_store_stream("gate_warp", _make_gate_warp(0.48, 0.50))
+	_store_stream("well_pulse", _make_well_pulse(0.58, 0.48))
+	_store_stream("channel_tune", _make_channel_tune(0.26, 0.45))
+	_store_stream("anchor_lock", _make_anchor_lock(0.46, 0.52))
 
 	_store_stream("heavy_hit", _make_heavy_punch(0.24, 0.72, 170.0, 36.0))
 	_store_stream("hit_weak_crit", _make_weak_crit(0.36, 0.74))
@@ -1324,6 +1327,52 @@ func _make_gate_warp(dur: float, amp: float) -> AudioStreamWAV:
 		var v: float = (sweep + shimmer) * env * amp
 		bl[i] = v * (0.95 + 0.05 * sin(TAU * 5.0 * t))
 		br[i] = v * (0.95 - 0.05 * sin(TAU * 5.0 * t))
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_well_pulse(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = sin(PI * t) * (0.82 + 0.18 * sin(TAU * 4.0 * t))
+		var sub: float = sin(TAU * lerpf(54.0, 36.0, t) * sec) * 0.50 + sin(TAU * 108.0 * sec) * 0.20 + sin(TAU * 216.0 * sec) * 0.08
+		var v: float = sub * env * amp
+		bl[i] = v * (0.94 + 0.06 * sin(TAU * 3.0 * t))
+		br[i] = v * (0.94 - 0.06 * sin(TAU * 3.0 * t))
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_channel_tune(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 24.0) * exp(-7.8 * t)
+		var dial: float = sin(TAU * lerpf(360.0, 540.0, t) * sec) * 0.36 + sin(TAU * 720.0 * sec) * 0.16 + sin(TAU * 1080.0 * sec) * 0.07 * exp(-14.0 * t)
+		var v: float = dial * env * amp
+		bl[i] = v * 1.03
+		br[i] = v * 0.95
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_anchor_lock(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 28.0) * exp(-4.2 * t)
+		var thud: float = sin(TAU * lerpf(145.0, 48.0, pow(t, 0.55)) * sec) * 0.46
+		var lock_ring: float = sin(TAU * 440.0 * sec) * 0.18 * exp(-8.0 * t) + sin(TAU * 660.0 * sec) * 0.12 * exp(-10.0 * t)
+		var v: float = (thud + lock_ring) * env * amp
+		bl[i] = v * 1.02
+		br[i] = v * 0.98
 	return _pack_wav_stereo(bl, br)
 
 
