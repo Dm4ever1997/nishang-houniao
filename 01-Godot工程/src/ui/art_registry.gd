@@ -37,9 +37,23 @@ const FRAME_SOCKETS: Dictionary = {
 const CARD_ART_ALIASES: Dictionary = {
 	"tactical_dash": "phase_blink",
 	"forward_lunge": "rocket_punch",
+	# Stage 3 merge removes these temporary CH09 aliases once real biochemical card art lands (ResourceLoader checks real card jpg first!)
+	"bite": "contaminate",
+	"corrode": "irradiate",
+	"blight": "decay_field",
+	"spore_burst": "half_life",
+	"spore_cloud": "isotope",
+	"regrow": "field_patch",
+	"parasite": "ray",
+	"bio_armor": "rad_shield",
 }
 
-const UNIT_ART_FALLBACKS: Dictionary = {}
+const UNIT_ART_FALLBACKS: Dictionary = {
+	# Stage 3 merge removes these temporary CH09 fallbacks once real unit pngs land (ResourceLoader checks real unit png first!)
+	"k218b_diver": "riot_unit",
+	"k218b_biomass": "hound_unit",
+	"boss_d1": "boss_a1",
+}
 
 ## 元素徽章图标（res://assets/icons/elem_<id>.png）。7 系图标已全部就位。
 const ELEMENT_ICON_IDS: Dictionary = {
@@ -249,6 +263,10 @@ static func get_status_icon(status_key: String) -> Texture2D:
 			return get_icon_texture("stat_weak")
 		"pollution", "radiation_field":
 			return get_icon_texture("elem_radiation")
+		"blight_mat":
+			return get_icon_texture("elem_biochemical")
+		"next_turn_draw":
+			return get_icon_texture("stat_shield")
 		"rad_barrier":
 			return get_icon_texture("stat_shield")
 		"push_retaliate":

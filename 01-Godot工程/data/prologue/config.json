@@ -91,7 +91,10 @@
     "L7-BOSS": 40079,
     "N8-01": 40081,
     "N8-O1": 40082,
-    "N8-BOSS": 40089
+    "N8-BOSS": 40089,
+    "D9-01": 40091,
+    "D9-O1": 40092,
+    "D9-BOSS": 40099
   },
   "required_supplies": {
     "oxygen": 2,
@@ -162,5 +165,14 @@
   "ch6_capacitor_room_reward_key": "CH6_CAPACITOR_ROOM",
   "ch6_resonance_capacitor_reward_key": "CH6_RESONANCE_CAPACITOR",
   "ch7_core_bus_reward_key": "CH7_CORE_BUS",
-  "ch8_nav_cabinet_reward_key": "CH8_NAV_CABINET"
+  "ch8_nav_cabinet_reward_key": "CH8_NAV_CABINET",
+  "ch9_biochemical_unlock_cards": [
+    "bite",
+    "corrode",
+    "blight",
+    "spore_burst"
+  ],
+  "ch9_biochemical_unlock_reward_key": "CH9_BIOCHEMICAL_UNLOCK",
+  "ch9_split_comms_reward_key": "CH9_SPLIT_COMMS",
+  "ch9_bio_reactor_reward_key": "CH9_BIO_REACTOR"
 }

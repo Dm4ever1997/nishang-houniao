@@ -353,6 +353,11 @@ static func place_tile(state: BattleState, tile_idx: int, tile_id: String, turns
 		state.logs.append("TILE_REFRESH %d charged_field" % tile_idx)
 		state.push_visual_event({ "type": "tile_place", "tile": tile_idx, "tile_id": "charged_field", "upgraded": false })
 		return
+	if ex_kind == "blight_mat" and tile_id == "blight_mat":
+		existing["turns"] = maxi(int(existing.get("turns", 1)), effective_turns)
+		state.logs.append("TILE_REFRESH %d blight_mat" % tile_idx)
+		state.push_visual_event({ "type": "tile_place", "tile": tile_idx, "tile_id": "blight_mat", "upgraded": false })
+		return
 	if tile_id == "singularity_well" and (ex_kind == "gravity_well" or ex_kind == "singularity_well"):
 		var s2: Dictionary = _make_tile_entry(state, "singularity_well", maxi(3, effective_turns), 2)
 		state.tile_effects[tile_idx] = s2
@@ -822,7 +827,7 @@ static func _origin_hazard_score(state: BattleState, origin: int, size_tiles: in
 	var pen: int = 0
 	for ft: int in footprint_at(state, origin, size_tiles):
 		var tk: String = str(state.tile_effects[ft].get("kind", ""))
-		if tk == "fire" or tk == "lava" or tk == "gravity_well" or tk == "singularity_well" or tk == "emp_field" or tk == "radiation_field" or tk == "debris_field" or tk == "thermal_fissure" or tk == "charged_field":
+		if tk == "fire" or tk == "lava" or tk == "gravity_well" or tk == "singularity_well" or tk == "emp_field" or tk == "radiation_field" or tk == "debris_field" or tk == "thermal_fissure" or tk == "charged_field" or tk == "blight_mat":
 			pen += 1
 	return pen
 

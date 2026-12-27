@@ -242,7 +242,7 @@
     {
       "id": "k2_18b",
       "name": "K2-18b",
-      "sub": "深海 · 第九站",
+      "sub": "深蓝 · 第九站",
       "unlocked_by": "ch8_toi700_complete",
       "current": false,
       "pos3": [
@@ -251,8 +251,35 @@
         -0.67
       ],
       "color": "#2f7fa6",
-      "desc": "约 124 光年外的全海洋亚海王星，无尽深蓝洋面被高压氢氦云层与巨型风暴涡旋笼罩。",
+      "desc": "约 124 光年外的富氢亚海王星，1.27 g 重力下是无尽深蓝全海洋与巨型风暴涡旋，检出甲烷、二氧化碳与微弱二甲基硫醚线索，却没有一寸陆地。",
       "sprite": "res://assets/prologue/star/k2_18b.png",
+      "landing_sites": [
+        {
+          "id": "k218b_sea",
+          "name": "漂浮前哨外环",
+          "desc": "全海洋中随浪起伏的环状漂浮前哨甲板，K-7 唯一的系泊点。"
+        },
+        {
+          "id": "k218b_lab",
+          "name": "水下耐压培养舱",
+          "desc": "三培养槽菌群配比台、旧队分裂记录与深海主机 D-1 所在。"
+        }
+      ]
+    },
+    {
+      "id": "kepler_186f",
+      "name": "Kepler-186f",
+      "sub": "寒岸 · 第十站",
+      "unlocked_by": "ch9_k218b_complete",
+      "current": false,
+      "pos3": [
+        -0.55,
+        -0.58,
+        -0.6
+      ],
+      "color": "#4f6d96",
+      "desc": "约 580 光年外 M1V 红矮星宜居带外缘的地球尺寸冷行星，低辐照猩红日光下是冰崖、黑海与尚存余温的旧地热站。",
+      "sprite": "res://assets/prologue/star/kepler_186f.png",
       "landing_sites": []
     }
   ]

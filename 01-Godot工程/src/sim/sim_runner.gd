@@ -51,6 +51,10 @@ func _initialize() -> void:
 		_run_ch08_sims(gd, bot)
 		quit(0)
 		return
+	if _has_flag("--ch09"):
+		_run_ch09_sims(gd, bot)
+		quit(0)
+		return
 
 	var cells: Array[Dictionary] = []
 	for core_id: String in CORES:
@@ -536,6 +540,77 @@ func _run_ch08_sims(gd: GameData, bot: StrategyBot) -> void:
 			str(cfg["label"]), trials, float(wins) * 100.0 / float(trials), hp_sum / float(trials), turns_sum / float(trials), errs
 		])
 	print("CH08 sim total_errs=%d" % total_errs)
+
+
+func _run_ch09_sims(gd: GameData, bot: StrategyBot) -> void:
+	var trials: int = maxi(1, _parse_int_arg("--trials=", 20))
+	var base_4elem: Array = [
+		{ "card_id": "pulse", "mutations": [] }, { "card_id": "pulse", "mutations": [] },
+		{ "card_id": "hard_shell", "mutations": [] }, { "card_id": "hard_shell", "mutations": [] },
+		{ "card_id": "arc_lance", "mutations": [] }, { "card_id": "arc_lance", "mutations": [] },
+		{ "card_id": "charge_primer", "mutations": [] }, { "card_id": "ion_storm", "mutations": [] },
+		{ "card_id": "magnet_shield", "mutations": [] }, { "card_id": "coolant_shield", "mutations": [] },
+		{ "card_id": "phase_blink", "mutations": [] }, { "card_id": "static_needle", "mutations": [] },
+	]
+	var bio_ch09: Array = [
+		{ "card_id": "bite", "mutations": [] }, { "card_id": "bite", "mutations": [] },
+		{ "card_id": "corrode", "mutations": [] }, { "card_id": "corrode", "mutations": [] },
+		{ "card_id": "blight", "mutations": [] }, { "card_id": "spore_burst", "mutations": [] },
+		{ "card_id": "spore_cloud", "mutations": [] }, { "card_id": "regrow", "mutations": [] },
+		{ "card_id": "parasite", "mutations": [] }, { "card_id": "parasite", "mutations": [] },
+		{ "card_id": "bio_armor", "mutations": [] }, { "card_id": "bio_armor", "mutations": [] },
+	]
+	var mods_ep6: Array[String] = ["phase_battery", "resonance_capacitor"]
+	var mods_bio: Array[String] = ["phase_battery", "resonance_capacitor", "bio_loop"]
+	var configs: Array[Dictionary] = [
+		{ "label": "D9-01 Divers (base)", "enc": "d9_divers", "pool": "k218b_pool", "sw": "deep_sea", "deck": base_4elem, "mods": mods_ep6 },
+		{ "label": "D9-O1 Biomass (base)", "enc": "d9_biomass", "pool": "k218b_pool", "sw": "deep_sea", "deck": base_4elem, "mods": mods_ep6 },
+		{ "label": "D9-BOSS D-1 (base4)", "enc": "d9_boss_d1", "pool": "k218b_boss_pool", "sw": "deep_sea", "deck": base_4elem, "mods": mods_ep6 },
+		{ "label": "D9-BOSS D-1 (bio)", "enc": "d9_boss_d1", "pool": "k218b_boss_pool", "sw": "deep_sea", "deck": bio_ch09, "mods": mods_bio },
+	]
+	print("=== CH09 K2-18b 双牌组无头平衡模拟 (EP=6, 深蓝洋面/no_ground, trials=%d per bucket) ===" % trials)
+	var total_errs: int = 0
+	for cfg: Dictionary in configs:
+		var wins: int = 0
+		var hp_sum: float = 0.0
+		var turns_sum: float = 0.0
+		var errs: int = 0
+		var mod_arr: Array[String] = []
+		for m_raw: Variant in (cfg["mods"] as Array):
+			mod_arr.append(str(m_raw))
+		for i: int in range(trials):
+			var opts: Dictionary = {
+				"weather_pool_override": str(cfg["pool"]),
+				"start_weather": str(cfg["sw"]),
+				"no_ground": true,
+				"unlocked_elements": ["pressure", "radiation", "biochemical"],
+			}
+			var eng: BattleEngine = BattleEngine.create_battle(
+				gd,
+				str(cfg["enc"]),
+				"furnace",
+				40090 + i * 31,
+				cfg["deck"] as Array,
+				mod_arr,
+				opts
+			)
+			if eng == null:
+				errs += 1
+				continue
+			if eng.state.ep_max != 6:
+				errs += 1
+			bot.play_battle(eng)
+			if not eng.state.check_zone_invariant().is_empty():
+				errs += 1
+			if eng.state.result == "victory":
+				wins += 1
+			hp_sum += float(eng.state.player_hp) / maxf(1.0, float(eng.state.player_max_hp)) * 100.0
+			turns_sum += float(eng.state.turn)
+		total_errs += errs
+		print("%-24s | N=%2d | Win=%5.1f%% | AvgHP=%5.1f%% | AvgT=%4.1f | Errs=%d" % [
+			str(cfg["label"]), trials, float(wins) * 100.0 / float(trials), hp_sum / float(trials), turns_sum / float(trials), errs
+		])
+	print("CH09 sim total_errs=%d" % total_errs)
 
 
 func _run_prologue_battles(gd: GameData, bot: StrategyBot) -> void:

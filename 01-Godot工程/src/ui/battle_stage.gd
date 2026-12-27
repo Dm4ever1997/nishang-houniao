@@ -54,6 +54,8 @@ const BG_GRID: Dictionary = {
 	"bg_lhs_mine_2d": { "tl": Vector2(0.11, 0.608), "tr": Vector2(0.89, 0.632), "bl": Vector2(0.05, 0.720), "br": Vector2(0.95, 0.720), "v": [0.0, 0.32, 0.65, 1.0] },
 	# 第八章《长夜》TOI-700 d 风带发电站控制甲板战斗底图（结霜铆接钢板 PIL 校准：甲板后沿在 y=0.50，网格落于 y=0.515..0.700）
 	"bg_toi700_tower_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第九章《深蓝》K2-18b 水下耐压培养舱战斗底图（Stage 3A 合图后 PIL 复核微调；网格初值落于 y=0.50..0.695）
+	"bg_k218b_lab_2d": { "tl": Vector2(0.10, 0.50), "tr": Vector2(0.90, 0.50), "bl": Vector2(0.03, 0.695), "br": Vector2(0.97, 0.695), "v": [0.0, 0.30, 0.63, 1.0] },
 }
 const BG_GRID_DEFAULT: Dictionary = { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] }
 
@@ -1197,7 +1199,7 @@ func _dispatch_single_event(ev: Dictionary, vfx: VfxLayer, juice: ArenaJuice, sf
 		var tp_turns: int = int(ev.get("turns", 2))
 		apply_preview_tile_effect(tp_t, tp_id, tp_turns)
 		var tp_pos2: Vector2 = get_tile_floor_global(tp_t) - Vector2(0.0, 4.0)
-		var tc2: Color = UiTheme.COL_THERMAL if (tp_id == "fire" or tp_id == "lava") else (UiTheme.COL_RADIATION if tp_id == "radiation_field" else (Color("#7C6EF8") if tp_id == "emp_field" else (UiTheme.COL_GRAVITY if tp_id.contains("well") else UiTheme.COL_KINETIC)))
+		var tc2: Color = UiTheme.COL_THERMAL if (tp_id == "fire" or tp_id == "lava") else (UiTheme.COL_BIOCHEMICAL if tp_id == "blight_mat" else (UiTheme.COL_RADIATION if tp_id == "radiation_field" else (Color("#7C6EF8") if tp_id == "emp_field" else (UiTheme.COL_GRAVITY if tp_id.contains("well") else UiTheme.COL_KINETIC))))
 		vfx.spawn_ring(tp_pos2, 74.0, tc2, 0.28)
 		vfx.spawn_burst(tp_pos2, 12, tc2, 210.0, Vector2.UP)
 	elif t == "emp_debuff":
@@ -1376,6 +1378,10 @@ func _draw_weather_particles(canvas: Control, arr: Array[Dictionary], is_front: 
 			"rich_oxygen":
 				canvas.draw_circle(Vector2(px, py), sz * 1.2, Color(0.32, 0.92, 1.25, a_scale * 0.28))
 				canvas.draw_arc(Vector2(px, py), sz * 1.2, 0.0, TAU, 10, Color(0.62, 1.35, 1.65, a_scale * 0.68), 1.2, true)
+			"deep_sea", "hyper_deep_sea":
+				var bio_c: Color = Color(0.76, 0.36, 0.60, a_scale * 0.72) if k == 0 else Color(0.32, 0.88, 0.84, a_scale * 0.62)
+				canvas.draw_circle(Vector2(px, py), sz * 1.05, Color(bio_c.r, bio_c.g, bio_c.b, bio_c.a * 0.34))
+				canvas.draw_arc(Vector2(px, py), sz * 1.05, 0.0, TAU, 10, bio_c, 1.2, true)
 			"cold_snap", "absolute_zero", "eternal_frost", "hyper_eternal_frost":
 				var c_ice: Color = Color(0.85, 1.18, 1.45, a_scale * 0.85)
 				canvas.draw_circle(Vector2(px, py), sz * 0.75, c_ice)
@@ -1852,6 +1858,15 @@ func _draw_ground_fx_on(canvas: Control, tile_idx: int, te: Dictionary, font: Fo
 			c + Vector2(tw * 0.26, th * 0.12),
 		])
 		canvas.draw_polyline(bolt, Color(0.84, 0.96, 1.0, 0.96 * cf_pulse), 2.4, true)
+	if kind == "blight_mat":
+		var bm_pulse: float = 0.70 + 0.30 * sin(_anim_t * 5.2 + float(tile_idx))
+		var bm_out: PackedVector2Array = PackedVector2Array([q[0], q[1], q[2], q[3], q[0]])
+		if _fx_glow_tex != null:
+			canvas.draw_texture_rect(_fx_glow_tex, glow_rect, false, Color(0.78, 0.34, 0.56, 0.34 * bm_pulse))
+		canvas.draw_colored_polygon(q, Color(0.38, 0.14, 0.28, 0.28 * bm_pulse))
+		canvas.draw_polyline(bm_out, Color(0.86, 0.44, 0.66, 0.94 * bm_pulse), 2.4, true)
+		canvas.draw_circle(c + Vector2(-tw * 0.16, -th * 0.06), maxf(3.0, th * 0.14), Color(0.42, 0.92, 0.78, 0.68 * bm_pulse))
+		canvas.draw_circle(c + Vector2(tw * 0.14, th * 0.08), maxf(2.5, th * 0.11), Color(0.92, 0.50, 0.74, 0.74 * bm_pulse))
 
 	# Compact rounded terrain badge fixed to BOTTOM-LEFT corner (never overlaps top-right 危 XXX or center unit feet!)
 	if font != null:

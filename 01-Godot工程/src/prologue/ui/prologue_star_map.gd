@@ -232,7 +232,7 @@ func _refresh_panel() -> void:
 		_desc_lbl.text = _wrap_panel_text("点击一颗星球。拖动可以旋转星图，滚轮缩放。点亮的星球可以进入；暗着的还没有抵达。", 14)
 		var unlocked_names: Array[String] = _unlocked_world_names()
 		var unlocked_str: String = " / ".join(unlocked_names) if not unlocked_names.is_empty() else "地球"
-		_status_lbl.text = _wrap_panel_text("已解锁：%s。\n按航线逐站解锁：火星 → 金星 → 比邻星 b → Tau Ceti e → 蒂加登星 b → TRAPPIST-1e → LHS 1140 b → TOI-700 d。" % unlocked_str, 13)
+		_status_lbl.text = _wrap_panel_text("已解锁：%s。\n按航线逐站解锁：火星 → 金星 → 比邻星 b → Tau Ceti e → 蒂加登星 b → TRAPPIST-1e → LHS 1140 b → TOI-700 d → K2-18b。" % unlocked_str, 13)
 		_action_btn.text = "返回"
 		return
 	var w: Dictionary = _world_by_id(_selected_id)
@@ -270,9 +270,11 @@ func _refresh_panel() -> void:
 		elif _selected_id == "toi_700_d":
 			note = "第八章《长夜》已就绪，点击下方按钮前往 TOI-700 d 永夜冰海。"
 		elif _selected_id == "k2_18b":
-			note = "已解锁 · 第九章《深海》（即将开启）。"
+			note = "第九章《深蓝》已就绪，点击下方按钮前往 K2-18b 漂浮前哨。"
+		elif _selected_id == "kepler_186f":
+			note = "已解锁 · 第十章《寒岸》（即将开启）。"
 		else:
-			note = "地球：夜城。火星：第一章《赤沙》。金星：第二章《熔压》。比邻星 b：第三章《永昼》。Tau Ceti e：第四章《碎环》。蒂加登星 b：第五章《灼缘》。TRAPPIST-1e：第六章《磁暴》。LHS 1140 b：第七章《高重》。TOI-700 d：第八章《长夜》。"
+			note = "地球：夜城。火星：第一章《赤沙》。金星：第二章《熔压》。比邻星 b：第三章《永昼》。Tau Ceti e：第四章《碎环》。蒂加登星 b：第五章《灼缘》。TRAPPIST-1e：第六章《磁暴》。LHS 1140 b：第七章《高重》。TOI-700 d：第八章《长夜》。K2-18b：第九章《深蓝》。"
 	_status_lbl.text = _wrap_panel_text("%s · %s%s\n%s" % [str(w.get("sub", "")), status, sites_text, note], 13)
 	if _selected_id == "venus" and unlocked:
 		_action_btn.text = "前往金星 · 《熔压》"
@@ -288,12 +290,14 @@ func _refresh_panel() -> void:
 		_action_btn.text = "前往 LHS 1140 b · 《高重》"
 	elif _selected_id == "toi_700_d" and unlocked:
 		_action_btn.text = "前往 TOI-700 d · 《长夜》"
+	elif _selected_id == "k2_18b" and unlocked:
+		_action_btn.text = "前往 K2-18b · 《深蓝》"
 	else:
 		_action_btn.text = "返回"
 
 
 func _on_action() -> void:
-	if (_selected_id == "venus" or _selected_id == "proxima_b" or _selected_id == "tau_ceti_e" or _selected_id == "teegarden_b" or _selected_id == "trappist_1e" or _selected_id == "lhs_1140_b" or _selected_id == "toi_700_d") and _world_unlocked(_world_by_id(_selected_id)):
+	if (_selected_id == "venus" or _selected_id == "proxima_b" or _selected_id == "tau_ceti_e" or _selected_id == "teegarden_b" or _selected_id == "trappist_1e" or _selected_id == "lhs_1140_b" or _selected_id == "toi_700_d" or _selected_id == "k2_18b") and _world_unlocked(_world_by_id(_selected_id)):
 		var wid: String = _selected_id
 		visible = false
 		closed.emit()

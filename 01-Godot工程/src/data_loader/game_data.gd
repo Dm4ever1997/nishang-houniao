@@ -35,6 +35,7 @@ var teegarden_encounters: Dictionary[String, Dictionary] = {}
 var trappist_encounters: Dictionary[String, Dictionary] = {}
 var lhs1140_encounters: Dictionary[String, Dictionary] = {}
 var toi700_encounters: Dictionary[String, Dictionary] = {}
+var k218b_encounters: Dictionary[String, Dictionary] = {}
 var events: Dictionary[String, Dictionary] = {}
 var event_order: Array[String] = []
 var ascensions: Array[Dictionary] = []
@@ -126,11 +127,14 @@ func get_encounter(id: String) -> Dictionary:
 	var lh_item: Dictionary = lhs1140_encounters.get(id, {})
 	if not lh_item.is_empty():
 		return lh_item
-	return toi700_encounters.get(id, {})
+	var t7_item: Dictionary = toi700_encounters.get(id, {})
+	if not t7_item.is_empty():
+		return t7_item
+	return k218b_encounters.get(id, {})
 
 
 func has_encounter(id: String) -> bool:
-	return encounters.has(id) or prologue_encounters.has(id) or mars_encounters.has(id) or venus_encounters.has(id) or proxima_encounters.has(id) or tauceti_encounters.has(id) or teegarden_encounters.has(id) or trappist_encounters.has(id) or lhs1140_encounters.has(id) or toi700_encounters.has(id)
+	return encounters.has(id) or prologue_encounters.has(id) or mars_encounters.has(id) or venus_encounters.has(id) or proxima_encounters.has(id) or tauceti_encounters.has(id) or teegarden_encounters.has(id) or trappist_encounters.has(id) or lhs1140_encounters.has(id) or toi700_encounters.has(id) or k218b_encounters.has(id)
 
 
 func get_event(id: String) -> Dictionary:

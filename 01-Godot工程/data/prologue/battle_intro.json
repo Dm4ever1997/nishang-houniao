@@ -132,6 +132,24 @@
       "title": "夜航守卫 N-1",
       "line": "帆状双翼在冷绿极光下完全展开。二阶段极光加速将连续二动——用极光冲刺与风带连击以快制快。",
       "boss": true
+    },
+    "D9-01": {
+      "eyebrow": "CHAPTER 9 // K2-18B // FLOATING RING",
+      "title": "深海潜航机",
+      "line": "两台耐压潜航机滑上外环湿滑甲板。全海洋浮台令非生化位移少一格——切电磁撕开它们的耐压壳。",
+      "boss": false
+    },
+    "D9-O1": {
+      "eyebrow": "OPTIONAL // HYCEAN BIOMASS",
+      "title": "深海有机物群",
+      "line": "泄漏培养液在富氢海流中聚成的厌氧生物簇，正缠绕着旧生物循环模组。非机械活体，弱生化与热能。",
+      "boss": false
+    },
+    "D9-BOSS": {
+      "eyebrow": "CHAPTER 9 // K2-18B // DEEP CORE D-1",
+      "title": "深海主机 D-1",
+      "line": "品红菌脉已与耐压主机彻底融生。一阶段持续呼吸自愈，二阶段抽吸护盾释放孢子震荡——以腐蚀与增殖压制它。",
+      "boss": true
     }
   }
 }

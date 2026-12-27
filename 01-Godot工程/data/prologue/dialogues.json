@@ -5671,6 +5671,450 @@
           "bank_fallback": false
         }
       ]
+    },
+    {
+      "id": "d_k9_start",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "这里没有「下船」这回事。整颗星都是海，我们只能漂着。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_start_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "重力只有 1.27 g，不算极端，但头顶压着几倍大气压的富氢还原大气，混着甲烷和二氧化碳，零大陆、零浅滩，破舱就是死局。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_start_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_landing",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "浮环甲板还在吃浪，机械推进器在海水和高压里打滑，不过我右臂的核心不受机械浮力拖累。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_landing_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "先去大气采样桅核对光谱，再顺着外环甲板查清旧前哨的封存记录，找到下潜舱的闸口。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_landing_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_atmo",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "光谱仪在富氢大气里抓到了甲烷、二氧化碳和一丝极微弱的二甲基硫醚线索——洋流表层存在原始厌氧代谢，但这只停留在低等菌群假设，绝没有高等生态。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_atmo_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "水下三座培养槽靠氧化还原与渗透压耦合稳态运转：甲烷主槽双倍拉高生物量，硫化物槽双倍主导氧化还原，碳酸盐缓冲槽则反向压低渗透压——全按物理读数倒推就能配平。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_atmo_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_ines",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "水多得漫过天边，可从南极到北极连一捧能扎根的土都没有，外面全是氢和呛人的臭气。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_ines_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "把几十万人一辈子吊在随时会被气旋撕碎的铁环上，算哪门子家？这地方充其量是个补水站。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_ines_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_toma",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "外环系泊墩上的封存漆印不是夜城回收队打的——是当年旧队自己封的，他们甚至改写了潜航机的警戒逻辑，怕后来者乱碰水下主机。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_toma_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "北侧浮环水线下还聚着一团失控的深海有机物群，缠着一块旧生物循环模组。想拆的话随时跟我去清掉。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_toma_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_chen",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "高盐海水把外圈铆钉咬得全是坑，可培养舱底架的防松补丁焊缝——跟我们第三车间当年教的一模一样，是自己人留的手艺。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_chen_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "舱底还埋着一座老式生物反应堆，等把下面那台主机停下来，我连夜把它改接进 K-7 主总线，熵能上限又能再抬一格。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_chen_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_divers_pre",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "深海潜航机（通讯）",
+          "portrait_id": "narr",
+          "text": "外环警戒协议触发。检测到未授权耐压接入，启动高压水刃驱离。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_divers_pre_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "两台机械潜航机，电磁克制它们。浮台甲板湿滑，非生化位移会少一格，先站稳再拆。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_divers_pre_1.mp3",
+          "trigger_battle": "D9-01",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_after_divers",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "潜航机停转了。孢子云和再生模组已经收回，水密升降闸口的锁也松开了，可以下潜进培养舱。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_after_divers_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_biomass_pre",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "小心，那是培养槽泄漏后在洋流里聚成的厌氧有机物群，非机械活体，弱生化与热能。清掉它就能取出里面的生物循环模组。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_biomass_pre_0.mp3",
+          "trigger_battle": "D9-O1",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_after_biomass",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "有机物群散开了。生物循环模组完好——以后所有带吸血效果的生化牌都能额外多回血，寄生样本我也一并封存了。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_after_biomass_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_lab_start",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "水下耐压培养舱。隔着弧形观景窗全是漆黑深蓝的海流，三座巨型培养槽正对着主机舱门。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_lab_start_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "别急着拧阀门，先看我的酶系记录台。三座槽子的配比卡在临界点，调稳之后，我就能把第七系生化接口稳稳接入你的右臂核心。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_lab_start_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_miao_log",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "实测三槽酶系：甲烷古菌槽拉高总生物量且推高渗透压，碳酸盐缓冲槽偏高会立刻把渗透压拉垮导致浑浊，硫化物光养槽则主导氧化还原比。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_miao_log_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "如果前两项读数亮绿、培养液却发浑报警，说明缓冲槽给得太猛——把缓冲槽压下去，拉高甲烷主槽，三项读数就能同时落进绿区。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_miao_log_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_puzzle_intro",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "三座培养槽都在这里。对照林砚和我的物化约束调平生物量、氧化还原与渗透压，配平后主机门开启，生化核心同步解封。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_puzzle_intro_0.mp3",
+          "trigger_puzzle": "k218b_biovats",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_puzzle_done",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "三槽菌群稳态锁定，基因兼容波形完全平稳！你的右臂核心正式接通第七元素——生化。按 7 键就能切换，增殖、吸血和腐蚀全解封了。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_puzzle_done_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "七个槽位终于全部亮了。噬咬、腐蚀、菌毯、爆裂孢子都已写入卡组，继续往主机室深处走。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_puzzle_done_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_seven",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "我把旧前哨分裂那晚的加密内线全撬开了。当年两派在这条走廊里吵得差点动扳手——一派要按凡恩的名单筛人回地球，另一派死活不肯扔下底层的人。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_seven_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "留下来守海的人把主机锁死、把通讯掐断，连名字都自己从回航单上划掉了。312 的第八段录音就压在主机室侧台里。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_seven_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_312_seg8",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "312（旧录音）",
+          "portrait_id": "312",
+          "text": "凡恩按名单做事。他觉得名单是公平的。可名单是他写的。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_312_seg8_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "录音后面还嵌着一段完整的全息影像残片——是旧探索队在深蓝前哨分裂那一晚的记录。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_312_seg8_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_after_comic",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "他们不是坏人。可你父亲想救所有人，这在夜城眼里就是最危险的事。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_after_comic_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "他想救所有人，凡恩只想留名单上的人。等我们把被删掉的第十三颗翻出来，这笔账总得算清。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_after_comic_1.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "我把留下守海那几个旧队员的编号，也都补写进名字簿了。前面的深海主机 D-1 醒了，做好迎战准备。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_after_comic_2.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_miao_bio",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "记住生化元素的脾气：对付深海有机物群和 D-1 这种有机融合体威力极强，但打纯机械单位会减伤四分之一——看清目标再切 7 号槽。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_miao_bio_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_linyan",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "深蓝海底是几千公里深的高压冰相层，根本不存在可供耕种的岩地。12% 的宜居度只够做生化补给环，绝不可能承载整座夜城。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_linyan_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_boss_pre",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "深海主机 D-1",
+          "portrait_id": "narr",
+          "text": "深海主机 D-1 生物融合协议启动。一阶段深海呼吸维持自愈，二阶段执行护盾抽吸与孢子清场。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_boss_pre_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "它已经和菌毯长成一体，弱生化、抗热能。先挂腐蚀打断它的自愈节奏，二阶段小心护盾被吸。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_boss_pre_1.mp3",
+          "trigger_battle": "D9-BOSS",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_after_boss",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "深海主机 D-1",
+          "portrait_id": "narr",
+          "text": "融合核心停转。第八段星图与生物护甲模组已解除封存……祝你们找到能靠岸的陆地。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_after_boss_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "干得漂亮！底舱的生物反应堆我已经接稳进 K-7 总线了，启程时直接并网，最大熵能正式升到 7！",
+          "voice": "res://assets/prologue/voice/lines/d_k9_after_boss_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_s4_decide",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "K2-18b 综合宜居度 12%。有液态水、有温和的 1.27 g 重力和生化线索，却没有一寸陆地，头顶全是高压富氢毒气。第八段星图指向下一站 Kepler-186f，{hero}，留下还是启程？",
+          "voice": "res://assets/prologue/voice/lines/d_k9_s4_decide_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "label": "留在深蓝漂浮环（记录短结局，可继续主线）"
+        },
+        {
+          "id": "leave",
+          "label": "启程 · 前往 Kepler-186f（完成第九章，并网生物反应堆 EP 6→7）"
+        }
+      ]
+    },
+    {
+      "id": "d_k9_s4_stay",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "旁白",
+          "portrait_id": "narr",
+          "text": "【短结局记录 · 漂浮环守望】K-7 在深蓝海面的风暴间隙停靠了整整一季。培养槽里长出的菌丝蛋白能填饱八个人的肚子，可每次超强气旋压顶、锚链发出撕裂哀鸣时，所有人都明白这枚铁环托不起一座城。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k9_s4_leave",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "七元素齐了，生物反应堆也并网了。我们不漂在海面上等死——启程，去 Kepler-186f。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_s4_leave_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "航线已锁定第十站 Kepler-186f，生物反应堆并网完成，最大熵能提升至 7。全员就位，起航。",
+          "voice": "res://assets/prologue/voice/lines/d_k9_s4_leave_1.mp3",
+          "bank_fallback": false
+        }
+      ]
     }
   ]
 }

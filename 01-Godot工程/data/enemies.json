@@ -1859,6 +1859,192 @@
         "phase_boss",
         "disruptor"
       ]
+    },
+    {
+      "id": "k218b_diver",
+      "name": "深海潜航机",
+      "tier": "normal",
+      "hp": 3600,
+      "shield": 1000,
+      "size_tiles": 1,
+      "pursuit_steps": 1,
+      "pursuit_shield": 250,
+      "weak": "electromagnetic",
+      "resist": "kinetic",
+      "is_mechanical": true,
+      "desc": "旧漂浮前哨封存的耐压潜航机兵，以高压水刃突袭并释放低频声呐压制敌手攻势。",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "高压水刃",
+          "damage": 900,
+          "range_pattern": "front_3",
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "声呐压制",
+          "damage": 700,
+          "range_pattern": "global_player",
+          "apply_player_status": "weaken",
+          "apply_player_status_value": 30,
+          "apply_player_status_turns": 1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "耐压闭壳",
+          "damage": 500,
+          "range_pattern": "front_2",
+          "self_shield": 700,
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "mechanical",
+        "disruptor"
+      ]
+    },
+    {
+      "id": "k218b_biomass",
+      "name": "深海有机物群",
+      "tier": "elite",
+      "hp": 4200,
+      "shield": 600,
+      "size_tiles": 1,
+      "pursuit_steps": 1,
+      "pursuit_shield": 200,
+      "weak": "biochemical",
+      "weak_extra": [
+        "thermal"
+      ],
+      "resist": "pressure",
+      "is_mechanical": false,
+      "desc": "富氢海洋厌氧菌群与废弃培养液失控聚合成的耐压生物囊簇，能缓慢自愈并铺开菌毯。",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "菌丝缠击",
+          "damage": 950,
+          "range_pattern": "front_3",
+          "place_tile": "blight_mat",
+          "place_tile_target": "self",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "囊膜自愈",
+          "damage": 650,
+          "range_pattern": "global_player",
+          "heal_self": 600,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "孢雾喷涌",
+          "damage": 1100,
+          "range_pattern": "player_and_adj",
+          "add_player_overload": 500,
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "organic",
+        "sustain",
+        "tile_bio"
+      ]
+    },
+    {
+      "id": "boss_d1",
+      "name": "深海主机 D-1",
+      "tier": "boss",
+      "hp": 29000,
+      "shield": 3000,
+      "size_tiles": 2,
+      "pursuit_steps": 0,
+      "pursuit_shield": 0,
+      "weak": "biochemical",
+      "weak_extra": [
+        "electromagnetic"
+      ],
+      "resist": "thermal",
+      "is_mechanical": false,
+      "desc": "被培养槽厌氧菌毯寄生融生的巨型深海主机，一阶段深海呼吸持续自愈并铺菌毯，二阶段转为抽吸护盾与全场孢子震荡。",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "深海呼吸",
+          "damage": 1100,
+          "range_pattern": "front_3",
+          "heal_self": 1000,
+          "place_tile": "blight_mat",
+          "place_tile_target": "self",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "压水冲击",
+          "damage": 1500,
+          "range_pattern": "player_and_adj",
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "菌毯蔓延",
+          "damage": 900,
+          "range_pattern": "global_player",
+          "heal_self": 1000,
+          "place_tile": "blight_mat",
+          "place_tile_target": "player",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        }
+      ],
+      "phase2": {
+        "hp_pct": 50,
+        "phase_shield": 1200,
+        "actions": [
+          {
+            "turn": 1,
+            "name": "菌群增殖·吸盾",
+            "damage": 1200,
+            "range_pattern": "front_3",
+            "absorb_player_shield_pct": 50,
+            "absorb_player_shield_cap": 1500,
+            "friendly_fire": false
+          },
+          {
+            "turn": 2,
+            "name": "孢子震荡",
+            "damage": 1800,
+            "range_pattern": "all",
+            "add_player_overload": 1000,
+            "friendly_fire": false
+          },
+          {
+            "turn": 3,
+            "name": "深渊绞缆",
+            "damage": 1350,
+            "range_pattern": "player_and_adj",
+            "absorb_player_shield_pct": 50,
+            "absorb_player_shield_cap": 1500,
+            "place_tile": "blight_mat",
+            "place_tile_target": "player",
+            "place_tile_turns": 2,
+            "friendly_fire": false
+          }
+        ]
+      },
+      "tags": [
+        "organic",
+        "heavy_shield",
+        "multi_tile",
+        "phase_boss",
+        "disruptor",
+        "tile_bio"
+      ]
     }
   ]
 }

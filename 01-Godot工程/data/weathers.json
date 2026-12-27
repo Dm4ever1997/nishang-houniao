@@ -571,6 +571,42 @@
         "displacement",
         "collision"
       ]
+    },
+    {
+      "id": "deep_sea",
+      "name": "深蓝洋面",
+      "overclock_id": "hyper_deep_sea",
+      "element_mult_pct": {
+        "kinetic": 100,
+        "thermal": 100,
+        "gravity": 100,
+        "electromagnetic": 100,
+        "pressure": 120,
+        "radiation": 100,
+        "biochemical": 200
+      },
+      "bonus_draw": 1,
+      "ep_delta": 0,
+      "overload_per_play": 0,
+      "end_turn_hazard_dmg": 0,
+      "end_turn_overload": 0,
+      "shield_gain_pct": 100,
+      "displacement_mult": 1,
+      "displacement_penalty": 1,
+      "displacement_penalty_exempt_elements": [
+        "biochemical"
+      ],
+      "shift_ep_cost_override": -1,
+      "phase_bonus_mult": 1,
+      "fire_bonus_turns": 0,
+      "collision_splash_pct": 0,
+      "desc": "K2-18b 深蓝洋面：生化 ×200%、气压 ×120%、每回合多抽 1 张；全海洋浮台令非生化位移 -1 格。",
+      "tags": [
+        "biochemical",
+        "pressure",
+        "draw",
+        "displacement"
+      ]
     }
   ],
   "overclocks": [
@@ -1000,6 +1036,33 @@
         "collision",
         "aoe"
       ]
+    },
+    {
+      "id": "hyper_deep_sea",
+      "base_id": "deep_sea",
+      "name": "超频·深渊增殖",
+      "duration_turns": 2,
+      "element_mult_pct": {
+        "kinetic": 100,
+        "thermal": 100,
+        "gravity": 100,
+        "electromagnetic": 100,
+        "pressure": 130,
+        "radiation": 100,
+        "biochemical": 300
+      },
+      "bonus_draw": 2,
+      "displacement_penalty": 1,
+      "displacement_penalty_exempt_elements": [
+        "biochemical"
+      ],
+      "biochemical_lifesteal_bonus_pct": 15,
+      "desc": "生化 ×300%、每回合多抽 2 张；全生化牌吸血比例额外 +15%。",
+      "tags": [
+        "biochemical",
+        "sustain",
+        "draw"
+      ]
     }
   ],
   "zone_pools": {
@@ -1119,6 +1182,17 @@
       "wind_band": 5,
       "aurora": 4,
       "eternal_frost": 3
+    },
+    "k218b_pool": {
+      "deep_sea": 5,
+      "high_pressure": 3,
+      "gale": 2,
+      "aurora": 2
+    },
+    "k218b_boss_pool": {
+      "deep_sea": 6,
+      "high_pressure": 4,
+      "aurora": 2
     }
   }
 }

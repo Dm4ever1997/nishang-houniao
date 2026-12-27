@@ -476,6 +476,8 @@ static func tile_badge_text(te: Dictionary) -> String:
 			return "裂隙 %dT" % turns
 		"charged_field":
 			return "磁暴格 %dT" % turns
+		"blight_mat":
+			return "菌毯 %dT" % turns
 		_:
 			return "%s %dT" % [kind, turns]
 
@@ -501,6 +503,10 @@ static func tile_badge_color(te: Dictionary) -> Color:
 			return Color("#D4A359")
 		"thermal_fissure":
 			return COL_THERMAL
+		"charged_field":
+			return Color("#3FE0C8")
+		"blight_mat":
+			return COL_BIOCHEMICAL
 		_:
 			return COL_MUTED
 
@@ -568,6 +574,8 @@ static func status_cn(status_key: String, info: Dictionary = {}) -> String:
 		"pressure_boost":
 			var pbp: int = val if val > 0 else 30
 			return "压缩增压+%d%%%s" % [pbp, t_suf]
+		"next_turn_draw":
+			return "下回抽+%d" % maxi(1, val)
 		"collapse":
 			return ("坍缩×%d" % maxi(1, val)) + t_suf
 		"dodge":

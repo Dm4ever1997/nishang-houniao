@@ -74,6 +74,7 @@ static func create_battle(
 	var boss_hp_mult: int = int(battle_opts.get("boss_hp_mult_pct", enemy_hp_mult))
 	st.enemy_dmg_mult_pct = int(battle_opts.get("enemy_dmg_mult_pct", 100))
 	st.displacement_penalty_opt = maxi(0, int(battle_opts.get("displacement_penalty", 0)))
+	st.no_ground = bool(battle_opts.get("no_ground", false))
 	var elite_sh_bonus: int = int(battle_opts.get("elite_shield_bonus", 0))
 	var start_ov: int = int(battle_opts.get("start_overload", 0))
 	if start_ov > 0:
@@ -340,6 +341,14 @@ func start_turn() -> void:
 	# 元素树「场感知」：每回合额外抽 1 张牌
 	if state.has_skill("field_awareness"):
 		draw_n += 1
+	# CH09 生物护甲：下回合开始额外抽牌（触发一次后清空）
+	if state.player_statuses.has("next_turn_draw"):
+		var ntd: Dictionary = state.player_statuses["next_turn_draw"] as Dictionary
+		if int(ntd.get("turns", 0)) > 0:
+			var ex_draw: int = maxi(1, int(ntd.get("value", 1)))
+			draw_n += ex_draw
+			state.logs.append("NEXT_TURN_DRAW +%d" % ex_draw)
+		state.player_statuses.erase("next_turn_draw")
 	draw_cards(draw_n)
 
 	# 7. Pending overdrive triggered during enemy turn fires now
@@ -685,7 +694,10 @@ func can_play_card(instance_id: int, target_info: Dictionary = {}) -> Dictionary
 			if int(anchor_st.get("turns", 0)) > 0:
 				return { "ok": false, "reason": "player_anchored" }
 			var mtidx: int = int(target_info.get("tile", -1))
-			var max_st: int = _apply_self_move_penalty(_get_move_to_tile_max_steps(cdef))
+			var mv_el: String = str(cdef.get("element", ""))
+			if str(cdef.get("scope", "")) == "form":
+				mv_el = state.current_element
+			var max_st: int = _apply_self_move_penalty(_get_move_to_tile_max_steps(cdef), mv_el)
 			if mtidx < 0 or mtidx >= state.grid_size:
 				return { "ok": false, "reason": "invalid_tile" }
 			if not state.get_entity_at_tile(mtidx).is_empty():
@@ -916,10 +928,16 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 			bio_prolif = true
 			state.phase_bonus_charges -= 1
 			state.active_phase_bonus = ""
-		# 吸血：按实际造成的生命伤害回复（生物循环模块：生化牌吸血 +15%）
+		# 吸血：按实际造成的生命伤害回复（生物循环模块与超频深蓝洋面：生化牌吸血额外 +15%）
 		var lifesteal_pct: int = maxi(0, int(roundf(float(op_dict.get("lifesteal_pct", 0)))))
-		if lifesteal_pct > 0 and elem == "biochemical" and state.has_module("bio_loop"):
-			lifesteal_pct += _module_effect_value("bio_loop", 15)
+		var bonus_ls_vuln_pct: int = maxi(0, int(roundf(float(op_dict.get("bonus_lifesteal_if_vulnerable_pct", 0)))))
+		if lifesteal_pct > 0 and elem == "biochemical":
+			if state.has_module("bio_loop"):
+				lifesteal_pct += _module_effect_value("bio_loop", 15)
+			var w_bio_ls: int = int(roundf(float(state.get_effective_weather_dict().get("biochemical_lifesteal_bonus_pct", 0))))
+			if w_bio_ls > 0:
+				lifesteal_pct += w_bio_ls
+		var total_vuln_hp_dmg: int = 0
 		# 气压：压缩腔（pressure_boost）+ 增压（对已位移目标）
 		var pr_boost_pct: int = 0
 		var pr_displaced_pct: int = 0
@@ -955,6 +973,8 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 					cond_pct += int(roundf(float(op_dict.get("bonus_if_in_well_pct", 0))))
 				if op_dict.has("bonus_if_polluted_pct") and pollution_stacks(e) > 0:
 					cond_pct += int(roundf(float(op_dict.get("bonus_if_polluted_pct", 0))))
+				if op_dict.has("bonus_if_vulnerable_pct") and sts.has("vulnerable"):
+					cond_pct += int(roundf(float(op_dict.get("bonus_if_vulnerable_pct", 0))))
 				# 比邻星 b 昼夜半场：处于永昼区的目标受辐射/热能伤害 +30%
 				if state.day_night_zones and (elem == "radiation" or elem == "thermal") and state.is_tile_in_day_zone(int(e.get("tile", 0))):
 					cond_pct += 30
@@ -1007,8 +1027,11 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 						cond_pct = int(floor(float(cond_pct * w_atk_pct) / 100.0))
 				var card_m: int = int(ctx.get("card_dmg_mult_pct", 100))
 				var final_dmg: int = compute_damage(e, local_base, scope, elem, buff_pct, cond_pct, card_m)
+				var had_vuln_pre: bool = sts.has("vulnerable")
 				var hp_dealt: int = _deal_card_damage(eid_uid, final_dmg, int(roundf(float(op_dict.get("pierce_pct", 0)))), 0, ignore_sh, elem)
 				total_hp_dmg += hp_dealt
+				if had_vuln_pre:
+					total_vuln_hp_dmg += hp_dealt
 				if not hit_targets.has(e):
 					hit_targets.append(e)
 				# 电磁「强起电」：命中后叠电荷（上限 charge_max）
@@ -1064,8 +1087,8 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 				s2.erase("charge")
 		if rad_fission:
 			_resolve_fission(hit_targets, target_euid)
-		if lifesteal_pct > 0 and total_hp_dmg > 0:
-			var ls_heal: int = int(floor(float(total_hp_dmg * lifesteal_pct) / 100.0))
+		if (lifesteal_pct > 0 or bonus_ls_vuln_pct > 0) and total_hp_dmg > 0:
+			var ls_heal: int = int(floor(float(total_hp_dmg * lifesteal_pct + total_vuln_hp_dmg * bonus_ls_vuln_pct) / 100.0))
 			var _ls_over: int = _heal_player(ls_heal, "lifesteal")
 		if bio_prolif:
 			_resolve_proliferate(hit_targets, total_hp_dmg)
@@ -1185,13 +1208,13 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		var d: int = int(roundf(float(op_dict.get("delta", 0))))
 		if d != 0:
 			var mv_dir: Vector2i = _resolve_move_self_dir(str(op_dict.get("direction", "")), d)
-			var mv_steps: int = _apply_self_move_penalty(absi(d))
+			var mv_steps: int = _apply_self_move_penalty(absi(d), elem)
 			var moved: int = GridSystem.displace_unit_dir(state, "player", 0, mv_dir, mv_steps, self, 0, source_card, false, true)
 			if moved > 0:
 				state.self_moves_this_turn += 1
 				if state.has_module("thruster_boots"):
 					gain_player_shield(300)
-				_apply_high_g_move_overload()
+				_apply_high_g_move_overload(elem)
 		return
 
 	if op_name == "free_shift":
@@ -1229,11 +1252,11 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		var max_st2: int = maxi(1, int(roundf(float(op_dict.get("max_steps", 2)))))
 		if dest_t < 0 or dest_t >= state.grid_size or not state.get_entity_at_tile(dest_t).is_empty():
 			return
-		max_st2 = _apply_self_move_penalty(max_st2)
+		max_st2 = _apply_self_move_penalty(max_st2, elem)
 		var step_d: int = GridSystem.manhattan(state, state.player_tile, dest_t)
 		if step_d < 1 or step_d > max_st2:
 			return
-		_apply_high_g_move_overload()
+		_apply_high_g_move_overload(elem)
 		var old_pt: int = state.player_tile
 		var alive_pre: Array[Dictionary] = state.get_alive_enemies()
 		var old_min_d: int = 999
@@ -1268,8 +1291,8 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 			state.phase_bonus_charges -= 1
 			state.active_phase_bonus = ""
 		dist += _pressure_displacement_bonus(elem)
-		# CH07 高重压境：敌方被推/拉格数 -N（最低 0）
-		var disp_pen: int = get_displacement_penalty()
+		# CH07 高重压境 / CH09 全海洋浮台：敌方被推/拉格数 -N（最低 0；生化牌在全海洋浮台豁免）
+		var disp_pen: int = get_displacement_penalty(elem)
 		if disp_pen > 0:
 			dist = maxi(0, dist - disp_pen)
 			state.logs.append("HIGH_G_DISPLACE_PENALTY -%d -> %d" % [disp_pen, dist])
@@ -1545,8 +1568,15 @@ func compute_damage(enemy: Dictionary, base_dmg: int, scope: String, elem: Strin
 		var te: Dictionary = state.tile_effects[int(enemy.get("tile", 0))]
 		well_pct = maxi(150, int(te.get("gravity_dmg_mult_pct", 150)))
 
+	# Biochemical -25% vs mechanical enemies (unless explicitly weak to biochemical)
+	var mech_bio_pct: int = 100
+	if elem == "biochemical" and state.enemy_is_mechanical(enemy) and not state.enemy_is_weak(enemy, "biochemical"):
+		var bio_tr: Dictionary = edef.get("trait", {}) as Dictionary
+		mech_bio_pct = clampi(int(roundf(float(bio_tr.get("mechanical_pct", 75)))), 1, 100)
+
 	dmg = int(floor(float(dmg) * float(elem_pct) / 100.0))
 	dmg = int(floor(float(dmg) * float(wr_pct) / 100.0))
+	dmg = int(floor(float(dmg) * float(mech_bio_pct) / 100.0))
 	dmg = int(floor(float(dmg) * float(weather_pct) / 100.0))
 	dmg = int(floor(float(dmg) * float(crit_pct) / 100.0))
 	dmg = int(floor(float(dmg) * float(well_pct) / 100.0))
@@ -1601,6 +1631,10 @@ func _deal_card_damage(uid: int, dmg: int, pierce_pct: int, sunder: int, ignore_
 	if GridSystem.is_enemy_in_tile_kind(state, e, "emp_field"):
 		var emp_v: int = int(roundf(float(state.gd.get_tile("emp_field").get("vuln_pct", 20))))
 		final_dmg = int(floor(float(final_dmg * (100 + emp_v)) / 100.0))
+	# CH09 blight_mat vulnerability (+15% all damage taken while standing in blight_mat)
+	if GridSystem.is_enemy_in_tile_kind(state, e, "blight_mat"):
+		var bm_v: int = int(roundf(float(state.gd.get_tile("blight_mat").get("vuln_pct", 15))))
+		final_dmg = int(floor(float(final_dmg * (100 + bm_v)) / 100.0))
 
 	# Status vulnerability (from card control, e.g. shock_sweep): target takes +value% damage.
 	if sts.has("vulnerable"):
@@ -1670,6 +1704,9 @@ func deal_direct_damage_to_enemy(uid: int, dmg: int, ignore_shield: bool, _reaso
 	if GridSystem.is_enemy_in_tile_kind(state, e, "emp_field"):
 		var emp_v2: int = int(roundf(float(state.gd.get_tile("emp_field").get("vuln_pct", 20))))
 		final_dmg = int(floor(float(final_dmg * (100 + emp_v2)) / 100.0))
+	if GridSystem.is_enemy_in_tile_kind(state, e, "blight_mat"):
+		var bm_v2: int = int(roundf(float(state.gd.get_tile("blight_mat").get("vuln_pct", 15))))
+		final_dmg = int(floor(float(final_dmg * (100 + bm_v2)) / 100.0))
 	if sts.has("vulnerable"):
 		var vuln_pct2: int = maxi(0, int((sts["vulnerable"] as Dictionary).get("value", 20)))
 		final_dmg = int(floor(float(final_dmg * (100 + vuln_pct2)) / 100.0))
@@ -2246,6 +2283,17 @@ func _execute_enemy_single_action(e: Dictionary, od_in_pct: int) -> bool:
 
 		var ff: bool = bool(act.get("friendly_fire", false))
 		var retaliate_triggered: bool = false
+		if act.has("absorb_player_shield_pct") and bool(e.get("alive", false)) and state.player_shield > 0:
+			var abs_pct: int = clampi(int(roundf(float(act.get("absorb_player_shield_pct", 50)))), 0, 100)
+			var abs_cap: int = maxi(0, int(roundf(float(act.get("absorb_player_shield_cap", 1500)))))
+			var stolen: int = int(floor(float(state.player_shield * abs_pct) / 100.0))
+			if abs_cap > 0:
+				stolen = mini(stolen, abs_cap)
+			if stolen > 0:
+				state.player_shield = maxi(0, state.player_shield - stolen)
+				e["shield"] = int(e.get("shield", 0)) + stolen
+				state.logs.append("BOSS_ABSORB_SHIELD %s +%d" % [eid, stolen])
+				state.push_visual_event({ "type": "shield_absorb", "uid": euid, "tile": int(e.get("tile", 0)), "amount": stolen })
 		if dmg > 0:
 			var in_box: bool = intent_tiles.has(state.player_tile)
 			var evaded_by_dodge: bool = false
@@ -2557,6 +2605,11 @@ func _settle_end_of_turn() -> void:
 			_apply_hazard_to_player(150)
 			add_overload(500)
 			state.logs.append("CHARGED_FIELD_PLAYER %d" % state.player_tile)
+		elif str(state.tile_effects[state.player_tile].get("kind", "")) == "blight_mat":
+			var bm_sh: int = int(roundf(float(state.gd.get_tile("blight_mat").get("player_shield_end_turn", 200))))
+			if bm_sh > 0:
+				gain_player_shield(bm_sh)
+				state.logs.append("BLIGHT_MAT_PLAYER_SHIELD +%d" % bm_sh)
 
 	# Overheat residue in hand triggers self-damage
 	for ci: CardInstance in state.hand:
@@ -2792,23 +2845,33 @@ func _infer_card_target_kind(cdef: Dictionary) -> String:
 	return "enemy"
 
 
-## CH07 高重压境：位移惩罚（星象 displacement_penalty 与 battle_opts 取大）。
-func get_displacement_penalty() -> int:
-	var w_pen: int = int(roundf(float(state.get_effective_weather_dict().get("displacement_penalty", 0))))
-	return maxi(0, maxi(w_pen, state.displacement_penalty_opt))
+## CH07 高重压境 / CH09 全海洋浮台：位移惩罚（星象 displacement_penalty 与 battle_opts 取大；生化牌在全海洋浮台豁免）。
+func get_displacement_penalty(elem: String = "") -> int:
+	var w: Dictionary = state.get_effective_weather_dict()
+	var w_pen: int = int(roundf(float(w.get("displacement_penalty", 0))))
+	var base_pen: int = maxi(0, maxi(w_pen, state.displacement_penalty_opt))
+	if state.no_ground:
+		base_pen = maxi(base_pen, 1)
+	if base_pen <= 0:
+		return 0
+	if elem == "biochemical":
+		var exempt: Array = w.get("displacement_penalty_exempt_elements", []) as Array
+		if state.no_ground or exempt.has("biochemical"):
+			return 0
+	return base_pen
 
 
-## 玩家自身位移牌在高重下距离 -N，但保底可移 1 格（防止 1 格走位牌彻底失效）。
-func _apply_self_move_penalty(steps: int) -> int:
-	var pen: int = get_displacement_penalty()
+## 玩家自身位移牌在高重/全海洋浮台下距离 -N，但保底可移 1 格（防止 1 格走位牌彻底失效）。
+func _apply_self_move_penalty(steps: int, elem: String = "") -> int:
+	var pen: int = get_displacement_penalty(elem)
 	if pen <= 0:
 		return steps
 	return maxi(1, steps - pen)
 
 
-## 高重下每次自身位移额外 +500 过载。
-func _apply_high_g_move_overload() -> void:
-	if get_displacement_penalty() > 0:
+## 高重/全海洋浮台下每次自身位移额外 +500 过载（生化牌在浮台豁免）。
+func _apply_high_g_move_overload(elem: String = "") -> void:
+	if get_displacement_penalty(elem) > 0:
 		add_overload(500)
 		state.logs.append("HIGH_G_SELF_MOVE_OVERLOAD +500")
 

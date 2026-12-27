@@ -757,5 +757,56 @@
       ],
       "obstacles": []
     }
+  ],
+  "k218b_encounters": [
+    {
+      "id": "d9_divers",
+      "name": "深海潜航机×2",
+      "zone": 1,
+      "tier": "normal",
+      "weather_pool": "k218b_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "k218b_diver",
+          "tile": 4
+        },
+        {
+          "enemy_id": "k218b_diver",
+          "tile": 15
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "d9_biomass",
+      "name": "深海有机物群",
+      "zone": 1,
+      "tier": "elite",
+      "weather_pool": "k218b_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "k218b_biomass",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "d9_boss_d1",
+      "name": "深海主机 D-1",
+      "zone": 1,
+      "tier": "boss",
+      "weather_pool": "k218b_boss_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "boss_d1",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    }
   ]
 }

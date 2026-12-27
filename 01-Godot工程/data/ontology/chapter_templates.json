@@ -579,6 +579,77 @@
         "res://assets/art/cards/gale_combo.jpg",
         "res://assets/art/cards/wind_shear.jpg"
       ]
+    },
+    {
+      "chapter_id": "ch09",
+      "chapter_num": 9,
+      "planet_id": "k2_18b",
+      "title_zh": "第九章 · K2-18b《深蓝》",
+      "calendar_date": "新历 402 年春",
+      "element_unlock_flag": "ch9_biochemical_unlocked",
+      "element_unlocked": "biochemical",
+      "ep_max": 6,
+      "ep_reward_module": "bio_reactor",
+      "areas": [
+        "k218b_sea",
+        "k218b_lab"
+      ],
+      "puzzle_id": "k218b_biovats",
+      "extra_puzzles": [],
+      "boss_battle_id": "D9-BOSS",
+      "boss_encounter_id": "d9_boss_d1",
+      "boss_enemy_id": "boss_d1",
+      "comic_id": "k218b_split",
+      "ending_comic_id": "",
+      "bgm_id": "k218b_ambient",
+      "s4_decision_dialogue": "d_k9_s4_decide",
+      "s4_spawn": {
+        "area_id": "k218b_lab",
+        "spawn_id": "s4_decision",
+        "pos": [
+          1335.0,
+          645.0
+        ]
+      },
+      "next_planet_unlock": {
+        "planet_id": "kepler_186f",
+        "flag": "ch9_k218b_complete"
+      },
+      "qa_presets": [
+        "k218b_comic",
+        "k218b_sea",
+        "k218b_lab",
+        "k218b_puzzle",
+        "k218b_battle_diver",
+        "k218b_boss_d1",
+        "k218b_s4"
+      ],
+      "voice_prefix": "d_k9_",
+      "required_art_paths": [
+        "res://assets/icons/elem_biochemical.png",
+        "res://assets/prologue/star/k2_18b.png",
+        "res://assets/prologue/star/kepler_186f.png",
+        "res://assets/prologue/map/k218b_sea/background.png",
+        "res://assets/prologue/map/k218b_lab/background.png",
+        "res://assets/art/backgrounds/bg_k218b_lab_2d.png",
+        "res://assets/art/units/k218b_diver.png",
+        "res://assets/art/units/k218b_biomass.png",
+        "res://assets/art/units/boss_d1.png",
+        "res://assets/prologue/comic/k218b_split/panel_01.png",
+        "res://assets/prologue/comic/k218b_split/panel_02.png",
+        "res://assets/prologue/comic/k218b_split/panel_03.png",
+        "res://assets/prologue/comic/k218b_split/panel_04.png",
+        "res://assets/prologue/comic/k218b_split/panel_05.png",
+        "res://assets/prologue/comic/k218b_split/panel_06.png",
+        "res://assets/art/cards/bite.jpg",
+        "res://assets/art/cards/corrode.jpg",
+        "res://assets/art/cards/spore_cloud.jpg",
+        "res://assets/art/cards/regrow.jpg",
+        "res://assets/art/cards/parasite.jpg",
+        "res://assets/art/cards/blight.jpg",
+        "res://assets/art/cards/bio_armor.jpg",
+        "res://assets/art/cards/spore_burst.jpg"
+      ]
     }
   ]
 }

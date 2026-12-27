@@ -49,6 +49,9 @@ const AREA_SCENES: Dictionary = {
 	# 第八章《长夜》· TOI-700 d
 	"toi700_night": "res://src/prologue/scenes/areas/toi700_night.tscn",
 	"toi700_tower": "res://src/prologue/scenes/areas/toi700_tower.tscn",
+	# 第九章《深蓝》· K2-18b
+	"k218b_sea": "res://src/prologue/scenes/areas/k218b_sea.tscn",
+	"k218b_lab": "res://src/prologue/scenes/areas/k218b_lab.tscn",
 }
 
 var gd: GameData = null
@@ -79,6 +82,7 @@ var teegarden_heat_puzzle: TeegardenHeatPuzzleUI = null
 var trappist_antenna_puzzle: TrappistAntennaPuzzleUI = null
 var lhs_counterweight_puzzle: LhsCounterweightPuzzleUI = null
 var toi700_blade_puzzle: Toi700BladePuzzleUI = null
+var k218b_biovat_puzzle: K218bBiovatPuzzleUI = null
 var shop_recovery: PrologueShopRecoveryModal = null
 var skill_tree: PrologueSkillTreeModal = null
 var crafting_modal: PrologueCraftingModal = null
@@ -322,6 +326,16 @@ func _build_ui_layers() -> void:
 	toi700_blade_puzzle.puzzle_solved.connect(_on_toi700_blades_solved)
 	toi700_blade_puzzle.closed.connect(_on_modal_closed)
 	ui_layer.add_child(toi700_blade_puzzle)
+
+	k218b_biovat_puzzle = K218bBiovatPuzzleUI.new()
+	k218b_biovat_puzzle.name = "K218bBiovatPuzzle"
+	k218b_biovat_puzzle.z_index = Z_PUZZLE
+	k218b_biovat_puzzle.vat_adjusted_sfx.connect(func() -> void: audio.play_sfx("vat_mix", -8.0))
+	k218b_biovat_puzzle.vat_turbid_sfx.connect(func() -> void: audio.play_sfx("bio_bubble", -6.0))
+	k218b_biovat_puzzle.vat_locked_sfx.connect(func() -> void: audio.play_sfx("ocean_surge", -5.0))
+	k218b_biovat_puzzle.puzzle_solved.connect(_on_k218b_biovats_solved)
+	k218b_biovat_puzzle.closed.connect(_on_modal_closed)
+	ui_layer.add_child(k218b_biovat_puzzle)
 
 	skill_tree = PrologueSkillTreeModal.new()
 	skill_tree.name = "SkillTreeModal"
@@ -569,7 +583,9 @@ func _on_title_continue() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if p_state.load_game():
 		if p_state.prologue_complete:
-			if p_state.is_flag_true("ch8_toi700_started") or p_state.current_area.begins_with("toi700_"):
+			if p_state.is_flag_true("ch9_k218b_started") or p_state.current_area.begins_with("k218b_"):
+				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
+			elif p_state.is_flag_true("ch8_toi700_started") or p_state.current_area.begins_with("toi700_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
 			elif p_state.is_flag_true("ch7_lhs1140_started") or p_state.current_area.begins_with("lhs_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
@@ -750,6 +766,12 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	if area_id == "toi700_tower" and not p_state.is_flag_true("ch8_s2_intro_shown"):
 		p_state.set_flag("ch8_s2_intro_shown", true)
 		_play_dialogue_id("d_n8_tower_start")
+	if area_id == "k218b_sea" and not p_state.is_flag_true("ch9_p1_intro_shown"):
+		p_state.set_flag("ch9_p1_intro_shown", true)
+		_play_dialogue_id("d_k9_start")
+	if area_id == "k218b_lab" and not p_state.is_flag_true("ch9_s2_intro_shown"):
+		p_state.set_flag("ch9_s2_intro_shown", true)
+		_play_dialogue_id("d_k9_lab_start")
 	return true
 
 
@@ -1080,6 +1102,20 @@ func _handle_hotspot(hotspot_id: String, meta: Dictionary) -> void:
 			_handle_toi700_nav_cabinet(meta)
 		"toi700_decide":
 			_handle_toi700_decide()
+		"k218b_log":
+			_handle_k218b_log(hotspot_id, meta)
+		"k218b_crew":
+			_handle_k218b_log(hotspot_id, meta)
+		"k218b_battle":
+			_handle_k218b_battle(hotspot_id, meta)
+		"k218b_biovat_puzzle":
+			_handle_k218b_biovat_puzzle(meta)
+		"k218b_split_comms":
+			_handle_k218b_split_comms(meta)
+		"k218b_seg8":
+			_handle_k218b_seg8(meta)
+		"k218b_decide":
+			_handle_k218b_decide()
 	_refresh_area_and_hud()
 
 
@@ -1253,7 +1289,9 @@ func _on_chapter_end_next_chapter() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null and p_state.is_flag_true("ch7_lhs1140_complete") and not p_state.is_flag_true("ch8_toi700_complete"):
+	if p_state != null and p_state.is_flag_true("ch8_toi700_complete") and not p_state.is_flag_true("ch9_k218b_complete"):
+		_enter_k218b_chapter()
+	elif p_state != null and p_state.is_flag_true("ch7_lhs1140_complete") and not p_state.is_flag_true("ch8_toi700_complete"):
 		await _enter_toi700_chapter_with_comic()
 	elif p_state != null and p_state.is_flag_true("ch6_trappist_complete") and not p_state.is_flag_true("ch7_lhs1140_complete"):
 		_enter_lhs1140_chapter()
@@ -1323,6 +1361,22 @@ func _enter_toi700_chapter_with_comic() -> void:
 		p_state.claim_ch6_resonance_capacitor()
 		p_state.save_game()
 	_enter_gameplay_area("toi700_night", "start")
+	audio.set_external_music_active(false, 0.5)
+
+
+## 第九章《深蓝》入章：EP 6 继承前序；《深蓝裂隙》6 格动态漫在 S2 水下培养舱读取 312 第 8 段时触发。
+func _enter_k218b_chapter() -> void:
+	_hide_all_modals()
+	title_overlay.visible = false
+	if chapter_end_overlay != null:
+		chapter_end_overlay.visible = false
+	if p_state != null:
+		p_state.set_busy(false)
+		p_state.set_flag("ch9_k218b_started", true)
+		p_state.claim_ch3_phase_battery()
+		p_state.claim_ch6_resonance_capacitor()
+		p_state.save_game()
+	_enter_gameplay_area("k218b_sea", "start")
 	audio.set_external_music_active(false, 0.5)
 
 
@@ -1516,6 +1570,21 @@ func _open_toi700_chapter_end_overlay() -> void:
 			"新历 401 年，冬。\n离开 TOI-700 d 永夜冰海。\n档案里原来有十三颗——把被删掉的那一颗找出来。\n\n下一站：K2-18b。",
 			"第八章《长夜》 · 完",
 			"CHAPTER 8 // CHANGYE",
+			"启程 · K2-18b《深蓝》"
+		)
+
+
+func _open_k218b_chapter_end_overlay() -> void:
+	_hide_all_modals()
+	hud.visible = false
+	_in_gameplay = false
+	if audio != null:
+		audio.set_ending_music()
+	if chapter_end_overlay != null:
+		chapter_end_overlay.open_ending(
+			"新历 402 年，春。\n离开 K2-18b 深蓝全海洋。\n七元素终于齐备，生物反应堆并网完毕（最大熵能 6→7）。\n他想救所有人；我们要去把被删掉的第十三颗找出来。\n\n下一站：Kepler-186f。",
+			"第九章《深蓝》 · 完",
+			"CHAPTER 9 // SHENLAN",
 			""
 		)
 
@@ -2151,6 +2220,118 @@ func _handle_toi700_decide() -> void:
 	_play_dialogue_id("d_n8_s4_decide")
 
 
+# ---------------------------------------------------------------------------
+# 第九章《深蓝》· K2-18b
+# ---------------------------------------------------------------------------
+
+func _handle_k218b_log(hotspot_id: String, meta: Dictionary) -> void:
+	if p_state.current_area == "k218b_sea" and hotspot_id != "D9-01H" and hotspot_id != "D9-10H" and not p_state.is_flag_true("ch9_p1_landing"):
+		hud.show_toast("先检查 K-7 浮环系泊坪的系泊索与核心读数。")
+		return
+	if p_state.current_area == "k218b_lab" and hotspot_id == "D9L-11" and not p_state.is_flag_true("ch9_biovats_solved"):
+		hud.show_toast("先在三培养槽配比控制台调稳菌群。")
+		return
+	var sf: String = str(meta.get("sets_flag", ""))
+	if sf != "":
+		p_state.set_flag(sf, true)
+	var dlg_id: String = str(meta.get("dialogue_id", ""))
+	if dlg_id != "":
+		_play_dialogue_id(dlg_id)
+	p_state.save_game()
+	_refresh_area_and_hud()
+
+
+func _handle_k218b_battle(_hotspot_id: String, meta: Dictionary) -> void:
+	var bid: String = str(meta.get("battle_id", ""))
+	if bid == "" or p_state.is_battle_won(bid):
+		return
+	if bid == "D9-01":
+		if not (p_state.is_flag_true("ch9_p1_landing") and p_state.is_flag_true("ch9_p1_atmo")):
+			hud.show_toast("先核对浮环系泊读数与 Hycean 大气采样桅。")
+			return
+	elif bid == "D9-O1" and not p_state.is_flag_true("ch9_crew_toma"):
+		hud.show_toast("先找托马确认北侧浮环水线下深海有机物群的位置。")
+		return
+	elif bid == "D9-BOSS" and not p_state.is_flag_true("ch9_312_seg8"):
+		hud.show_toast("先破译旧队分裂通讯并播放 312 第八段旧录音。")
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "")))
+
+
+func _handle_k218b_biovat_puzzle(meta: Dictionary) -> void:
+	if p_state.is_flag_true("ch9_biovats_solved"):
+		_open_k218b_biovat_puzzle()
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_k9_puzzle_intro")))
+
+
+func _open_k218b_biovat_puzzle() -> void:
+	if k218b_biovat_puzzle == null:
+		return
+	p_state.set_busy(true)
+	if current_area != null:
+		current_area.sync_modal_visibility(true)
+	k218b_biovat_puzzle.open_puzzle(p_state)
+
+
+func _on_k218b_biovats_solved(_res: Dictionary) -> void:
+	audio.play_sfx("ocean_surge", -5.0)
+	audio.play_sfx("synth_ok", -6.0)
+	if current_area != null:
+		current_area.sync_modal_visibility(false)
+	hud.show_toast("第七元素「生化」（键 7）正式解封！获得 4 张核心生化牌。", 4.5)
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id("d_k9_puzzle_done")
+
+
+func _handle_k218b_split_comms(meta: Dictionary) -> void:
+	if not p_state.is_flag_true("ch9_biovats_solved"):
+		hud.show_toast("先在三培养槽配比控制台调稳菌群并打开主机舱门。")
+		return
+	var r: Dictionary = p_state.claim_ch9_split_comms_reward()
+	if bool(r.get("claimed", false)):
+		audio.play_sfx("clue_get", -6.0)
+		hud.show_toast("已破译旧队分裂加密通讯！获得 40 光铸点。", 3.8)
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_k9_seven")))
+
+
+func _handle_k218b_seg8(meta: Dictionary) -> void:
+	if not p_state.is_flag_true("ch9_s2_split_comms"):
+		hud.show_toast("先让 7 破译旧队分裂通讯终端。")
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_k9_312_seg8")))
+
+
+## 312 第 8 段播完后触发 6 格动态漫《深蓝裂隙》，结束后回到水下培养舱继续 418/417 对白
+func _play_k218b_split_comic() -> void:
+	p_state.set_flag("ch9_312_seg8", true)
+	p_state.save_game()
+	p_state.set_busy(true)
+	if current_area != null:
+		current_area.sync_modal_visibility(true)
+	var hud_was_visible: bool = hud.visible
+	hud.visible = false
+	await _play_comic_file("res://data/prologue/comics/k218b_split.json", false)
+	if not is_inside_tree():
+		return
+	hud.visible = hud_was_visible
+	if current_area != null:
+		current_area.sync_modal_visibility(false)
+	p_state.set_busy(false)
+	_refresh_area_and_hud()
+	_play_dialogue_id("d_k9_after_comic")
+
+
+func _handle_k218b_decide() -> void:
+	if not p_state.is_battle_won("D9-BOSS"):
+		hud.show_toast("先停下培养舱深处的深海主机 D-1。")
+		return
+	_play_dialogue_id("d_k9_s4_decide")
+
+
 func _mars_element_label(elem_id: String) -> String:
 	match elem_id:
 		"gravity":
@@ -2653,6 +2834,35 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		hud.show_toast("第七段星图已入库！星图已解锁 K2-18b。", 4.5)
 		_open_toi700_chapter_end_overlay()
 		return
+	elif dialogue_id == "d_k9_312_seg8":
+		_play_k218b_split_comic()
+		return
+	elif dialogue_id == "d_k9_s4_decide":
+		if choice_id == "stay":
+			p_state.set_flag("ch9_stay_seen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_k9_s4_stay")
+		elif choice_id == "leave":
+			p_state.set_flag("ch9_depart_chosen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_k9_s4_leave")
+		else:
+			_play_dialogue_id("d_k9_s4_decide")
+		return
+	elif dialogue_id == "d_k9_s4_stay":
+		p_state.set_busy(false)
+		if hud != null:
+			hud.set_dialogue_focus(false)
+			hud.show_toast("漂浮环守望短结局已存档。主线仍需返回结算台选择「启程」。", 3.6)
+		_refresh_area_and_hud()
+		return
+	elif dialogue_id == "d_k9_s4_leave":
+		p_state.claim_ch9_bio_reactor()
+		p_state.set_flag("ch9_k218b_complete", true)
+		p_state.save_game()
+		hud.show_toast("获得「生物反应堆」（EP 上限 6→7）！星图已解锁 Kepler-186f。", 4.5)
+		_open_k218b_chapter_end_overlay()
+		return
 	elif post_act == "ch3_linyan_joined":
 		p_state.set_flag("ch3_linyan_rescued", true)
 		p_state.set_flag("crew_linyan_joined", true)
@@ -2743,6 +2953,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			return
 		elif pid == "toi700_wind_blades":
 			_open_toi700_blade_puzzle()
+			return
+		elif pid == "k218b_biovats":
+			_open_k218b_biovat_puzzle()
 			return
 	if _pending_clue_tutorial:
 		_pending_clue_tutorial = false
@@ -3139,6 +3352,7 @@ func _on_star_map_requested() -> void:
 		"ch6_trappist_complete": p_state.is_flag_true("ch6_trappist_complete"),
 		"ch7_lhs1140_complete": p_state.is_flag_true("ch7_lhs1140_complete"),
 		"ch8_toi700_complete": p_state.is_flag_true("ch8_toi700_complete"),
+		"ch9_k218b_complete": p_state.is_flag_true("ch9_k218b_complete"),
 	})
 	star_map.open_map()
 	audio.set_star_map_active(true)
@@ -3159,6 +3373,8 @@ func _on_star_map_world_enter(world_id: String) -> void:
 		_enter_lhs1140_chapter()
 	elif world_id == "toi_700_d":
 		await _enter_toi700_chapter_with_comic()
+	elif world_id == "k2_18b":
+		_enter_k218b_chapter()
 
 
 func _on_star_map_closed() -> void:
@@ -3166,8 +3382,8 @@ func _on_star_map_closed() -> void:
 	audio.set_star_map_active(false)
 	if p_state == null or p_data == null:
 		return
-	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d 章节：星图关闭后不回夜城 6 区图
-	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_"):
+	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d / K2-18b 章节：星图关闭后不回夜城 6 区图
+	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_"):
 		if not _is_any_modal_open() and not _in_battle:
 			p_state.set_busy(false)
 		return
@@ -3178,8 +3394,8 @@ func _on_star_map_closed() -> void:
 func _on_hud_world_map_requested() -> void:
 	if _in_battle or _is_transitioning:
 		return
-	# 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d 章节：按 M 打开星域总图，可查看已解锁星域与落点
-	if p_state != null and (p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_")):
+	# 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d / K2-18b 章节：按 M 打开星域总图，可查看已解锁星域与落点
+	if p_state != null and (p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_")):
 		if star_map != null and star_map.visible:
 			star_map.close_map()
 		elif not _is_any_modal_open():
@@ -3480,6 +3696,18 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 		p_state.save_game()
 		hud.show_toast("停下夜航守卫 N-1！获得动能卡：风切。")
 		post_dlg = "d_n8_after_boss"
+	elif battle_id == "D9-01":
+		p_state.set_flag("ch9_p1_gate_open", true)
+		p_state.save_game()
+		hud.show_toast("击退深海潜航机！获得生化卡：孢子云、再生。")
+		post_dlg = "d_k9_after_divers"
+	elif battle_id == "D9-O1":
+		hud.show_toast("清理深海有机物群！获得模块「生物循环」与生化卡：寄生。")
+		post_dlg = "d_k9_after_biomass"
+	elif battle_id == "D9-BOSS":
+		p_state.save_game()
+		hud.show_toast("停下深海主机 D-1！获得生化卡：生物护甲。")
+		post_dlg = "d_k9_after_boss"
 
 	var sp_gain: int = int(roundf(float(p_data.get_battle(battle_id).get("reward_skill_points", 0))))
 	if sp_gain > 0:
@@ -3825,6 +4053,28 @@ func _compute_objective_text() -> String:
 			if not p_state.is_flag_true("ch8_toi700_complete"):
 				return "目标：在风塔航线结算台结算（留下 / 启程）"
 			return "目标：第八章《长夜》完成 · 下一站：K2-18b"
+		"k218b_sea":
+			if not p_state.is_flag_true("ch9_p1_landing"):
+				return "目标：检查 K-7 浮环系泊坪的系泊索与右臂核心读数"
+			if not p_state.is_flag_true("ch9_p1_atmo"):
+				return "目标：前往 Hycean 大气采样桅与林砚核对光谱与培养槽规律"
+			if not p_state.is_battle_won("D9-01"):
+				return "目标：击退外环浮台的深海潜航机×2"
+			return "目标：从右侧水密升降闸口下潜进入水下耐压培养舱"
+		"k218b_lab":
+			if not p_state.is_flag_true("ch9_s2_miao_log"):
+				return "目标：读取苗岚的菌群酶系日志"
+			if not p_state.is_flag_true("ch9_biovats_solved"):
+				return "目标：在三培养槽配比控制台调稳菌群，解封第七元素「生化」"
+			if not p_state.is_flag_true("ch9_s2_split_comms"):
+				return "目标：让 7 破译旧队分裂通讯终端"
+			if not p_state.is_flag_true("ch9_312_seg8"):
+				return "目标：播放 312 第八段旧录音与《深蓝裂隙》影像"
+			if not p_state.is_battle_won("D9-BOSS"):
+				return "目标：停下培养舱深处的深海主机 D-1"
+			if not p_state.is_flag_true("ch9_k218b_complete"):
+				return "目标：在深蓝航线结算台结算（留下 / 启程）"
+			return "目标：第九章《深蓝》完成 · 下一站：Kepler-186f"
 	return "目标：探索夜城"
 
 
@@ -3843,6 +4093,7 @@ func _is_any_modal_open() -> bool:
 		or (trappist_antenna_puzzle != null and trappist_antenna_puzzle.visible)
 		or (lhs_counterweight_puzzle != null and lhs_counterweight_puzzle.visible)
 		or (toi700_blade_puzzle != null and toi700_blade_puzzle.visible)
+		or (k218b_biovat_puzzle != null and k218b_biovat_puzzle.visible)
 		or shop_recovery.visible
 		or skill_tree.visible
 		or crafting_modal.visible
@@ -3885,6 +4136,8 @@ func _hide_all_modals() -> void:
 		lhs_counterweight_puzzle.visible = false
 	if toi700_blade_puzzle != null:
 		toi700_blade_puzzle.visible = false
+	if k218b_biovat_puzzle != null:
+		k218b_biovat_puzzle.visible = false
 	shop_recovery.visible = false
 	skill_tree.visible = false
 	crafting_modal.visible = false
@@ -3985,6 +4238,31 @@ func _prep_ch08_tower_state(through_seg7: bool) -> void:
 		p_state.claim_ch8_nav_cabinet_reward()
 		p_state.set_flag("ch8_312_seg7", true)
 		p_state.record_battle_result("N8-O1", "victory")
+
+
+func _prep_ch09_base_state() -> void:
+	_prep_ch08_tower_state(true)
+	p_state.record_battle_result("N8-BOSS", "victory")
+	p_state.set_flag("ch8_toi700_complete", true)
+	p_state.set_flag("ch9_k218b_started", true)
+	_mark_ch03_plus_tutorials_seen()
+
+
+func _prep_ch09_lab_state(through_seg8: bool) -> void:
+	_prep_ch09_base_state()
+	p_state.set_flag("ch9_p1_intro_shown", true)
+	p_state.set_flag("ch9_p1_landing", true)
+	p_state.set_flag("ch9_p1_atmo", true)
+	p_state.set_flag("ch9_p1_gate_open", true)
+	p_state.set_flag("ch9_s2_intro_shown", true)
+	p_state.record_battle_result("D9-01", "victory")
+	if through_seg8:
+		p_state.set_flag("ch9_s2_miao_log", true)
+		p_state.set_flag("ch9_biovats_solved", true)
+		p_state.claim_ch9_biochemical_unlock()
+		p_state.claim_ch9_split_comms_reward()
+		p_state.set_flag("ch9_312_seg8", true)
+		p_state.record_battle_result("D9-O1", "victory")
 
 
 func apply_stage_preset(stage_key: String) -> void:
@@ -4965,6 +5243,43 @@ func apply_stage_preset(stage_key: String) -> void:
 			if camera != null:
 				camera.reset_smoothing()
 			_play_dialogue_id("d_n8_s4_decide")
+		"k218b_comic":
+			_prep_ch09_lab_state(true)
+			_enter_gameplay_area("k218b_lab", "from_sea")
+			_play_k218b_split_comic()
+		"k218b_sea":
+			_prep_ch09_base_state()
+			p_state.set_flag("ch9_p1_intro_shown", true)
+			_enter_gameplay_area("k218b_sea", "start")
+		"k218b_lab":
+			_prep_ch09_lab_state(false)
+			_enter_gameplay_area("k218b_lab", "from_sea")
+		"k218b_puzzle":
+			_prep_ch09_lab_state(false)
+			p_state.set_flag("ch9_s2_miao_log", true)
+			_enter_gameplay_area("k218b_lab", "from_sea")
+			_open_k218b_biovat_puzzle()
+		"k218b_battle_diver":
+			_prep_ch09_base_state()
+			p_state.set_flag("ch9_p1_intro_shown", true)
+			p_state.set_flag("ch9_p1_landing", true)
+			p_state.set_flag("ch9_p1_atmo", true)
+			p_state.claim_ch9_biochemical_unlock()
+			_enter_gameplay_area("k218b_sea", "start")
+			_start_prologue_battle("D9-01")
+		"k218b_boss_d1":
+			_prep_ch09_lab_state(true)
+			_enter_gameplay_area("k218b_lab", "from_sea")
+			_start_prologue_battle("D9-BOSS")
+		"k218b_s4":
+			_prep_ch09_lab_state(true)
+			p_state.record_battle_result("D9-BOSS", "victory")
+			_enter_gameplay_area("k218b_lab", "s4_decision")
+			if current_area != null and player != null:
+				current_area.place_player_at_spawn(player, "s4_decision", "right", camera)
+			if camera != null:
+				camera.reset_smoothing()
+			_play_dialogue_id("d_k9_s4_decide")
 		"settings_title":
 			show_title()
 			_open_pause_settings(false)

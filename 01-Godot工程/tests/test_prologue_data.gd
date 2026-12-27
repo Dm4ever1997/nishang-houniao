@@ -82,8 +82,8 @@ func test_load_all_seven_files_and_cross_refs() -> bool:
 	assert_eq((pd.config.get("start_deck", []) as Array).size(), 11, "start deck has 11 cards")
 	assert_eq(pd.shop_order.size(), 4, "4 fixed shop items")
 
-	assert_eq(pd.area_order.size(), 23, "23 areas: 6 prologue P1-P6 + Mars (3) + Venus (2) + Proxima b (2) + Tau Ceti e (2) + Teegarden b (2) + TRAPPIST-1e (2) + LHS 1140 b (2) + TOI-700 d (2)")
-	for aid: String in ["p1_pipe", "p2_homes", "p3_bridge", "p4_market", "p5_dock", "p6_launch", "m1_utopia", "m2_valles", "m3_polar", "venus_cloud", "venus_anchor", "proxima_term", "proxima_base", "tauceti_ring", "tauceti_surface", "teegarden_hot", "teegarden_station", "trappist_plain", "trappist_relay", "lhs_canyon", "lhs_mine", "toi700_night", "toi700_tower"]:
+	assert_eq(pd.area_order.size(), 25, "25 areas: 6 prologue P1-P6 + Mars (3) + Venus (2) + Proxima b (2) + Tau Ceti e (2) + Teegarden b (2) + TRAPPIST-1e (2) + LHS 1140 b (2) + TOI-700 d (2) + K2-18b (2)")
+	for aid: String in ["p1_pipe", "p2_homes", "p3_bridge", "p4_market", "p5_dock", "p6_launch", "m1_utopia", "m2_valles", "m3_polar", "venus_cloud", "venus_anchor", "proxima_term", "proxima_base", "tauceti_ring", "tauceti_surface", "teegarden_hot", "teegarden_station", "trappist_plain", "trappist_relay", "lhs_canyon", "lhs_mine", "toi700_night", "toi700_tower", "k218b_sea", "k218b_lab"]:
 		assert_true(pd.areas.has(aid), "area exists: %s" % aid)
 
 	assert_eq(pd.event_anchor_order.size(), 4, "4 event anchors B1/C1/D1/E1")
@@ -104,8 +104,8 @@ func test_load_all_seven_files_and_cross_refs() -> bool:
 	assert_eq(bool(s01.get("tutorial", false)), true, "S01 is tutorial synth")
 	assert_eq(s01.get("requires", []), ["C01", "C03", "C04"], "S01 requires C01+C03+C04")
 
-	assert_eq(pd.battle_order.size(), 31, "31 battles: B01-B04 + O01-O02 + Mars (3) + Venus (4) + Proxima b (3) + Tau Ceti e (3) + Teegarden b (3) + TRAPPIST-1e (3) + LHS 1140 b (3) + TOI-700 d (3)")
-	for bid: String in ["B01", "B02", "B03", "B04", "O01", "O02", "M1-01", "M2-01", "M3-01", "V1-01", "V1-O1", "V1-O2", "V2-BOSS", "P3-01", "P3-O1", "P3-BOSS", "C4-01", "C4-O1", "C4-BOSS", "T5-01", "T5-O1", "T5-BOSS", "E6-01", "E6-O1", "E6-BOSS", "L7-01", "L7-O1", "L7-BOSS", "N8-01", "N8-O1", "N8-BOSS"]:
+	assert_eq(pd.battle_order.size(), 34, "34 battles: B01-B04 + O01-O02 + Mars (3) + Venus (4) + Proxima b (3) + Tau Ceti e (3) + Teegarden b (3) + TRAPPIST-1e (3) + LHS 1140 b (3) + TOI-700 d (3) + K2-18b (3)")
+	for bid: String in ["B01", "B02", "B03", "B04", "O01", "O02", "M1-01", "M2-01", "M3-01", "V1-01", "V1-O1", "V1-O2", "V2-BOSS", "P3-01", "P3-O1", "P3-BOSS", "C4-01", "C4-O1", "C4-BOSS", "T5-01", "T5-O1", "T5-BOSS", "E6-01", "E6-O1", "E6-BOSS", "L7-01", "L7-O1", "L7-BOSS", "N8-01", "N8-O1", "N8-BOSS", "D9-01", "D9-O1", "D9-BOSS"]:
 		var bdef: Dictionary = pd.get_battle(bid)
 		assert_true(not bdef.is_empty(), "battle exists: %s" % bid)
 		assert_true(gd.has_encounter(str(bdef.get("encounter_id", ""))), "battle %s encounter exists in GameData" % bid)
@@ -149,12 +149,15 @@ func test_mainline_dialogue_spoiler_boundary() -> bool:
 
 	var restricted_mainline: Array[String] = ["牧者", "外方", "保留地"]
 	var restricted_pre_ch08: Array[String] = ["第13颗", "第十三颗", "十三颗", "归巢", "井主", "永生换体", "第13颗坐标", "第十三颗坐标"]
-	var restricted_ch08_still_locked: Array[String] = ["归巢", "井主", "永生换体", "换体", "第13颗坐标", "第十三颗坐标", "相位井", "那口井", "守巢者", "隐藏之王"]
+	var restricted_ch08_to_ch10_locked: Array[String] = ["归巢", "井主", "永生换体", "换体", "第13颗坐标", "第十三颗坐标", "相位井", "那口井", "守巢者", "隐藏之王", "凡恩永生"]
+	var restricted_ch11_still_locked: Array[String] = ["归巢", "井主", "永生换体", "换体", "相位迁移", "第13颗坐标", "第十三颗坐标", "相位井", "守巢者", "隐藏之王", "凡恩永生"]
 	var ch08_thirteenth_hits: int = 0
 	for did: String in pd.dialogue_order:
 		var dlg: Dictionary = pd.get_dialogue(did)
 		var is_main: bool = (str(dlg.get("category", "")) == "main")
-		var is_pre_ch08: bool = not did.begins_with("d_n8_")
+		var is_ch08_to_ch10: bool = did.begins_with("d_n8_") or did.begins_with("d_k9_") or did.begins_with("d_k10_")
+		var is_ch11: bool = did.begins_with("d_k11_")
+		var is_pre_ch08: bool = (not is_ch08_to_ch10) and (not is_ch11)
 		for n_raw: Variant in (dlg.get("nodes", []) as Array):
 			var txt: String = str((n_raw as Dictionary).get("text", ""))
 			if is_main:
@@ -163,12 +166,15 @@ func test_mainline_dialogue_spoiler_boundary() -> bool:
 			if is_pre_ch08:
 				for sp: String in restricted_pre_ch08:
 					assert_true(not txt.contains(sp), "pre-CH08 dialogue %s does not leak '%s'" % [did, sp])
-			else:
+			elif is_ch08_to_ch10:
 				if txt.contains("十三颗"):
 					ch08_thirteenth_hits += 1
-				for lk: String in restricted_ch08_still_locked:
-					assert_true(not txt.contains(lk), "CH08 dialogue %s keeps '%s' locked" % [did, lk])
-	assert_true(ch08_thirteenth_hits >= 1, "CH08 executes first legal reveal of 十三颗 (%d hits)" % ch08_thirteenth_hits)
+				for lk: String in restricted_ch08_to_ch10_locked:
+					assert_true(not txt.contains(lk), "CH08-CH10 dialogue %s keeps '%s' locked" % [did, lk])
+			elif is_ch11:
+				for lk11: String in restricted_ch11_still_locked:
+					assert_true(not txt.contains(lk11), "CH11 dialogue %s keeps '%s' locked" % [did, lk11])
+	assert_true(ch08_thirteenth_hits >= 1, "CH08+ executes legal reveal of 十三颗 (%d hits)" % ch08_thirteenth_hits)
 	return true
 
 

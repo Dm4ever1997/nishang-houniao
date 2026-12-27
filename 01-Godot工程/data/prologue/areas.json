@@ -4055,6 +4055,250 @@
       ],
       "optional_battles": [],
       "event_anchors": []
+    },
+    {
+      "id": "k218b_sea",
+      "code": "D9-1",
+      "floor": "D9-1",
+      "short_name": "漂浮前哨外环",
+      "name": "K2-18b · 漂浮前哨外环",
+      "chapter": 9,
+      "subtitle": "深蓝",
+      "scene": "res://src/prologue/scenes/areas/k218b_sea.tscn",
+      "background": "res://assets/prologue/map/k218b_sea/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          300,
+          645
+        ],
+        "from_lab": [
+          1485,
+          500
+        ]
+      },
+      "exits": [
+        {
+          "id": "D9-14H",
+          "target_area": "k218b_lab",
+          "target_spawn": "from_sea",
+          "label": "下潜：水下耐压培养舱",
+          "requires_flag": "ch9_p1_gate_open"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "D9-01H",
+          "name": "K-7 浮环系泊坪",
+          "type": "k218b_log",
+          "dialogue_id": "d_k9_landing",
+          "sets_flag": "ch9_p1_landing",
+          "position": [
+            420,
+            575
+          ]
+        },
+        {
+          "id": "D9-02H",
+          "name": "Hycean 大气采样桅",
+          "type": "k218b_log",
+          "dialogue_id": "d_k9_atmo",
+          "sets_flag": "ch9_p1_atmo",
+          "position": [
+            980,
+            625
+          ]
+        },
+        {
+          "id": "D9-03H",
+          "name": "深海潜航机×2",
+          "type": "k218b_battle",
+          "battle_id": "D9-01",
+          "dialogue_id": "d_k9_divers_pre",
+          "position": [
+            1365,
+            520
+          ]
+        },
+        {
+          "id": "D9-04H",
+          "name": "深海有机物群（可选）",
+          "type": "k218b_battle",
+          "battle_id": "D9-O1",
+          "dialogue_id": "d_k9_biomass_pre",
+          "position": [
+            480,
+            485
+          ]
+        },
+        {
+          "id": "D9-10H",
+          "name": "伊内斯",
+          "type": "k218b_crew",
+          "dialogue_id": "d_k9_ines",
+          "sets_flag": "ch9_crew_ines",
+          "position": [
+            235,
+            565
+          ]
+        },
+        {
+          "id": "D9-11H",
+          "name": "托马",
+          "type": "k218b_crew",
+          "dialogue_id": "d_k9_toma",
+          "sets_flag": "ch9_crew_toma",
+          "position": [
+            860,
+            710
+          ]
+        },
+        {
+          "id": "D9-12H",
+          "name": "老陈",
+          "type": "k218b_crew",
+          "dialogue_id": "d_k9_chen",
+          "sets_flag": "ch9_crew_chen",
+          "position": [
+            1170,
+            680
+          ]
+        }
+      ],
+      "optional_battles": [
+        "D9-O1"
+      ],
+      "event_anchors": []
+    },
+    {
+      "id": "k218b_lab",
+      "code": "D9-2",
+      "floor": "D9-2",
+      "short_name": "水下耐压培养舱",
+      "name": "K2-18b · 水下耐压培养舱",
+      "chapter": 9,
+      "subtitle": "深蓝",
+      "scene": "res://src/prologue/scenes/areas/k218b_lab.tscn",
+      "background": "res://assets/prologue/map/k218b_lab/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "from_sea",
+      "spawns": {
+        "start": [
+          390,
+          685
+        ],
+        "from_sea": [
+          390,
+          685
+        ],
+        "s4_decision": [
+          1335,
+          645
+        ]
+      },
+      "exits": [
+        {
+          "id": "D9L-00",
+          "target_area": "k218b_sea",
+          "target_spawn": "from_lab",
+          "label": "返回：漂浮前哨外环"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "D9L-01",
+          "name": "菌群酶系日志",
+          "type": "k218b_log",
+          "dialogue_id": "d_k9_miao_log",
+          "sets_flag": "ch9_s2_miao_log",
+          "position": [
+            500,
+            745
+          ]
+        },
+        {
+          "id": "D9L-02",
+          "name": "三培养槽配比控制台",
+          "type": "k218b_biovat_puzzle",
+          "dialogue_id": "d_k9_puzzle_intro",
+          "position": [
+            825,
+            725
+          ]
+        },
+        {
+          "id": "D9L-03",
+          "name": "旧队分裂通讯终端",
+          "type": "k218b_split_comms",
+          "dialogue_id": "d_k9_seven",
+          "position": [
+            1055,
+            695
+          ]
+        },
+        {
+          "id": "D9L-04",
+          "name": "312 第 8 段录音终端",
+          "type": "k218b_seg8",
+          "dialogue_id": "d_k9_312_seg8",
+          "position": [
+            1235,
+            620
+          ]
+        },
+        {
+          "id": "D9L-06",
+          "name": "深海主机 D-1",
+          "type": "k218b_battle",
+          "battle_id": "D9-BOSS",
+          "dialogue_id": "d_k9_boss_pre",
+          "position": [
+            1595,
+            665
+          ]
+        },
+        {
+          "id": "D9L-07",
+          "name": "深蓝航线结算台",
+          "type": "k218b_decide",
+          "dialogue_id": "d_k9_s4_decide",
+          "position": [
+            1385,
+            615
+          ]
+        },
+        {
+          "id": "D9L-05",
+          "name": "苗岚",
+          "type": "k218b_crew",
+          "dialogue_id": "d_k9_miao_bio",
+          "sets_flag": "ch9_crew_miao",
+          "position": [
+            615,
+            845
+          ]
+        },
+        {
+          "id": "D9L-11",
+          "name": "林砚 · 深海高压冰相台",
+          "type": "k218b_crew",
+          "dialogue_id": "d_k9_linyan",
+          "sets_flag": "ch9_crew_linyan",
+          "position": [
+            920,
+            855
+          ]
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
     }
   ]
 }

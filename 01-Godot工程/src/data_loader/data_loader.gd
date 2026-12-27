@@ -527,6 +527,11 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 		_collect_unique_ids(toi700_enc_list, "toi700_encounters", enc_ids, errors)
 		_validate_encounter_entries(toi700_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
 
+	var k218b_enc_list: Array = _get_array(encounters_doc, "k218b_encounters")
+	if not k218b_enc_list.is_empty():
+		_collect_unique_ids(k218b_enc_list, "k218b_encounters", enc_ids, errors)
+		_validate_encounter_entries(k218b_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
+
 	return errors
 
 
@@ -708,6 +713,9 @@ static func build_game_data(bundle: Dictionary) -> GameData:
 	for t7enc_raw: Variant in _get_array(encounters_doc, "toi700_encounters"):
 		var t7enc: Dictionary = (t7enc_raw as Dictionary).duplicate(true)
 		gd.toi700_encounters[str(t7enc["id"])] = t7enc
+	for k9enc_raw: Variant in _get_array(encounters_doc, "k218b_encounters"):
+		var k9enc: Dictionary = (k9enc_raw as Dictionary).duplicate(true)
+		gd.k218b_encounters[str(k9enc["id"])] = k9enc
 
 	if bundle.has("events") and typeof(bundle["events"]) == TYPE_DICTIONARY:
 		var ev_doc: Dictionary = bundle["events"] as Dictionary

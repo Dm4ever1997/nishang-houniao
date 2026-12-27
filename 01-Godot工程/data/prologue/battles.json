@@ -1240,6 +1240,126 @@
         }
       ],
       "reward_skill_points": 12
+    },
+    {
+      "id": "D9-01",
+      "name": "深海潜航机×2",
+      "area": "k218b_sea",
+      "hotspot_id": "D9-03H",
+      "optional": false,
+      "encounter_id": "d9_divers",
+      "core_id": "furnace",
+      "seed": 40091,
+      "objective_label": "目标：击退外环浮台的两台深海潜航机",
+      "battle_opts": {
+        "weather_pool_override": "k218b_pool",
+        "start_weather": "deep_sea",
+        "no_ground": true,
+        "backdrop_override": "res://assets/art/backgrounds/bg_k218b_lab_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch9_p1_divers_won",
+      "reward_key": "D9_01",
+      "reward_cards": [
+        "spore_cloud",
+        "regrow"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 45,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "d9_divers",
+          "text": "深海潜航机为机械单位，弱电磁、抗动能；全海洋浮台下非生化位移 -1 格，击退可获「孢子云」与「再生」"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "D9-O1",
+      "name": "深海有机物群（可选）",
+      "area": "k218b_sea",
+      "hotspot_id": "D9-04H",
+      "optional": true,
+      "encounter_id": "d9_biomass",
+      "core_id": "furnace",
+      "seed": 40092,
+      "objective_label": "目标：清理浮环水线下的深海有机物群",
+      "battle_opts": {
+        "weather_pool_override": "k218b_pool",
+        "start_weather": "deep_sea",
+        "no_ground": true,
+        "backdrop_override": "res://assets/art/backgrounds/bg_k218b_lab_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch9_p1_biomass_won",
+      "reward_key": "D9_O1",
+      "reward_cards": [
+        "parasite"
+      ],
+      "reward_modules": [
+        "bio_loop"
+      ],
+      "reward_clues": [],
+      "reward_shards": 50,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "d9_biomass",
+          "text": "深海有机物群为非机械活体，弱生化与热能、抗气压；清理可获「生物循环」模块（生化吸血 +15%）与「寄生」"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "D9-BOSS",
+      "name": "深海主机 D-1",
+      "area": "k218b_lab",
+      "hotspot_id": "D9L-06",
+      "optional": false,
+      "encounter_id": "d9_boss_d1",
+      "core_id": "furnace",
+      "seed": 40099,
+      "objective_label": "目标：停下培养舱深处的深海主机 D-1",
+      "battle_opts": {
+        "weather_pool_override": "k218b_boss_pool",
+        "start_weather": "deep_sea",
+        "no_ground": true,
+        "backdrop_override": "res://assets/art/backgrounds/bg_k218b_lab_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch9_s2_boss_won",
+      "reward_key": "D9_BOSS",
+      "reward_cards": [
+        "bio_armor"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 85,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "d9_boss_d1",
+          "text": "深海主机 D-1 为有机融合体，弱生化/电磁、抗热能；一阶段自愈铺菌毯，二阶段抽吸玩家 50% 护盾并释放孢子震荡——用腐蚀+噬咬/增殖与菌毯反打"
+        }
+      ],
+      "reward_skill_points": 12
     }
   ]
 }

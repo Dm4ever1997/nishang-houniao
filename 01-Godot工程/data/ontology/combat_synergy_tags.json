@@ -38,6 +38,7 @@
     { "id": "tile_gravity", "category": "terrain", "label_zh": "重力井地形", "desc_zh": "铺设重力井/奇点井聚怪与压伤。" },
     { "id": "tile_radiation", "category": "terrain", "label_zh": "辐射衰变场", "desc_zh": "铺设衰变场在回合末持续叠加污染。" },
     { "id": "tile_debris", "category": "terrain", "label_zh": "碎屑与障碍", "desc_zh": "生成障碍物或碎屑带，放大撞击与位移收益。" },
+    { "id": "tile_bio", "category": "terrain", "label_zh": "菌毯地形", "desc_zh": "铺设生化菌毯：己方回合末获盾，敌方站立其上承受全伤害 +15%。" },
     { "id": "tile_hazard", "category": "terrain", "label_zh": "环境灾害", "desc_zh": "星象或地形造成持续灼伤、沙暴、裂隙或护盾压制。" },
 
     { "id": "mechanical", "category": "enemy_trait", "label_zh": "机械体", "desc_zh": "金属机兵与旧站主机；易吃电磁眩晕，污染单层为 50%。" },
@@ -182,6 +183,13 @@
       "counter_tags": ["kinetic", "displacement", "collision", "shield"],
       "anti_tags": ["gravity"],
       "hint_zh": "TOI-700 d 极夜风带：动能 ×180%、碰撞溅射 30%；回合末顺风推 1 名未锚定敌人 1 格（撞墙触发 400 伤），无护盾玩家亦顺风漂移。"
+    },
+    {
+      "weather_id": "deep_sea",
+      "boosted_tags": ["biochemical", "pressure", "sustain", "draw", "tile_bio"],
+      "counter_tags": ["biochemical", "vulnerable", "shield"],
+      "anti_tags": ["displacement"],
+      "hint_zh": "K2-18b 深蓝洋面：生化 ×200%、气压 ×120%、每回合多抽 1 张；全海洋浮台令非生化位移 -1 格，生化牌完全豁免。"
     }
   ],
   "trait_counter_rules": [
@@ -334,6 +342,23 @@
         "impact_plate"
       ],
       "hint_zh": "夜航守卫 N-1 弱动能、抗重力；一阶段帆翼切风推人，二阶段极光加速每回合二动——用极光冲刺 0 费切态叠满风带连击并用风切推撞施加易伤。"
+    },
+    {
+      "enemy_id": "boss_d1",
+      "chapter_id": "ch09",
+      "required_unlock_flags": ["ch9_biochemical_unlocked"],
+      "primary_counter_tags": ["biochemical", "vulnerable", "sustain", "tile_bio"],
+      "avoid_tags": ["thermal"],
+      "recommended_cards": [
+        "bite",
+        "corrode",
+        "blight",
+        "spore_burst",
+        "spore_cloud",
+        "parasite",
+        "bio_armor"
+      ],
+      "hint_zh": "深海主机 D-1 为有机融合体，弱生化/电磁、抗热能；一阶段自愈铺菌毯，二阶段抽吸玩家 50% 护盾并释放孢子震荡——用腐蚀叠加增殖与爆裂孢子压制自愈并稳血收割。"
     }
   ],
   "chapter_deck_prep": [
@@ -392,6 +417,14 @@
       "avoid_tags": ["gravity"],
       "key_mechanic_zh": "TOI-700 d 极夜风带（动能 ×180%、碰撞溅射 30%、回合末顺风推 1 格）与长夜冰原（0 熵切态、多抽 1 张）；Boss N-1 二阶段每回合二动。",
       "prep_tip_zh": "以极光冲刺 + 风带连击 + 风切构筑位移连击动能轴，善用极光 0 费切态与护盾稳住顺风漂移；面对弱热能的风带回收机可切热能破防。"
+    },
+    {
+      "chapter_id": "ch09",
+      "weather_pool": "k218b_pool",
+      "recommended_tags": ["biochemical", "vulnerable", "sustain", "tile_bio", "electromagnetic"],
+      "avoid_tags": ["thermal"],
+      "key_mechanic_zh": "K2-18b 全海洋浮台（非生化位移 -1 格）与深蓝洋面（生化 ×200%、多抽 1 张）；解封第七元素「生化」（对机械 -25%，对有机融合体极具克制），章末获生物反应堆 EP 6→7。",
+      "prep_tip_zh": "外环机械潜航机用电磁击破；解封生化后以腐蚀 + 噬咬/寄生 + 菌毯 + 爆裂孢子构建续航爆发轴，并清理有机物群夺取生物循环模块。"
     }
   ]
 }

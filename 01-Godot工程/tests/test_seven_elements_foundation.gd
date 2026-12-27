@@ -187,10 +187,10 @@ func test_seven_elements_data() -> bool:
 
 
 func test_new_data_tables() -> bool:
-	assert_eq(gd.cards.size(), 89, "89 cards (incl. CH03 radiation 8 + CH04 kinetic 3 + CH05 thermal 3 + CH06 EM 3 + CH07 gravity 3 + CH08 kinetic 3)")
+	assert_eq(gd.cards.size(), 97, "97 cards (89 + CH09 8 biochemical cards)")
 	assert_eq(gd.modules.size(), 25, "25 modules")
-	assert_eq(gd.weathers.size(), 19, "19 weathers")
-	assert_eq(gd.overclocks.size(), 19, "19 overclocks")
+	assert_eq(gd.weathers.size(), 20, "20 weathers")
+	assert_eq(gd.overclocks.size(), 20, "20 overclocks")
 	var costs: Array[int] = [1, 1, 2, 1, 2, 1, 2, 3]
 	for i: int in range(PRESSURE_CARDS.size()):
 		var cid: String = PRESSURE_CARDS[i]
@@ -237,7 +237,7 @@ func test_new_data_tables() -> bool:
 	for b_raw: Variant in (b_doc.get("battles", []) as Array):
 		var bd: Dictionary = b_raw as Dictionary
 		var b_id: String = str(bd.get("id", ""))
-		if not (b_id.begins_with("V") or b_id.begins_with("P3-") or b_id.begins_with("C4-") or b_id.begins_with("T5-") or b_id.begins_with("E6-") or b_id.begins_with("L7-") or b_id.begins_with("N8-")):
+		if not (b_id.begins_with("V") or b_id.begins_with("P3-") or b_id.begins_with("C4-") or b_id.begins_with("T5-") or b_id.begins_with("E6-") or b_id.begins_with("L7-") or b_id.begins_with("N8-") or b_id.begins_with("D9-")):
 			pre_ch2_blob += JSON.stringify(bd)
 	for cid4: String in PRESSURE_CARDS:
 		assert_true(not pre_ch2_blob.contains("\"%s\"" % cid4), "prologue/Mars data does not grant %s yet" % cid4)

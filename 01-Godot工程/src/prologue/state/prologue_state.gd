@@ -1244,6 +1244,92 @@ func claim_ch8_nav_cabinet_reward() -> Dictionary:
 	return res
 
 
+## 第九章 K2-18b《深蓝》三培养槽配比耦合解算（V1 甲烷古菌主槽 / V2 碳酸盐缓冲槽 / V3 硫化物光养槽，各 1-4 档）
+## 生物量平衡 B1 = 2V1 + V2 + V3（目标 12）；氧化还原比 B2 = V1 + V2 + 2V3（目标 11）；渗透压盐度 B3 = 4 + V1 - 2V2 + V3（目标 9）。
+## 系数矩阵行列式 det = -12 != 0，64 种组合中仅唯一一组同时满足三项。
+const K218_B1_TARGET: int = 12
+const K218_B2_TARGET: int = 11
+const K218_B3_TARGET: int = 9
+
+
+static func compute_k218b_biovat_metrics(v1: int, v2: int, v3: int) -> Dictionary:
+	var c1: int = clampi(v1, 1, 4)
+	var c2: int = clampi(v2, 1, 4)
+	var c3: int = clampi(v3, 1, 4)
+	var b1: int = 2 * c1 + c2 + c3
+	var b2: int = c1 + c2 + 2 * c3
+	var b3: int = 4 + c1 - 2 * c2 + c3
+	return {
+		"biomass": b1,
+		"redox": b2,
+		"osmotic": b3,
+		"aligned": (b1 == K218_B1_TARGET and b2 == K218_B2_TARGET and b3 == K218_B3_TARGET),
+	}
+
+
+func solve_k218b_biovats(vats: Dictionary) -> Dictionary:
+	ensure_data_loaded()
+	var c1: int = clampi(int(roundf(float(vats.get("V1", 1)))), 1, 4)
+	var c2: int = clampi(int(roundf(float(vats.get("V2", 3)))), 1, 4)
+	var c3: int = clampi(int(roundf(float(vats.get("V3", 1)))), 1, 4)
+	var m: Dictionary = compute_k218b_biovat_metrics(c1, c2, c3)
+	if not bool(m.get("aligned", false)):
+		return {
+			"ok": false,
+			"solved": false,
+			"reason": "vat_turbid",
+			"metrics": m,
+		}
+	var already: bool = bool(puzzles_solved.get("k218b_biovats", false))
+	puzzles_solved["k218b_biovats"] = true
+	set_flag("ch9_biovats_solved", true)
+	var unlock_res: Dictionary = claim_ch9_biochemical_unlock()
+	return {
+		"ok": true,
+		"solved": true,
+		"already_solved": already,
+		"metrics": m,
+		"unlock_reward": unlock_res,
+	}
+
+
+## 第九章三培养槽配平后正式解封第七元素「生化」（键 7），并赠予 4 张生化核心牌（幂等）
+func claim_ch9_biochemical_unlock() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch9_biochemical_unlock_reward_key", "CH9_BIOCHEMICAL_UNLOCK"))
+	var cards: Array = data.config.get(
+		"ch9_biochemical_unlock_cards",
+		["bite", "corrode", "blight", "spore_burst"]
+	) as Array
+	var res: Dictionary = claim_reward_once(key, { "cards": cards })
+	set_flag("ch9_biochemical_unlocked", true)
+	return res
+
+
+## 第九章旧队分裂通讯终端：7 破译分裂记录（发放 40 光铸点，幂等）
+func claim_ch9_split_comms_reward() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch9_split_comms_reward_key", "CH9_SPLIT_COMMS"))
+	var res: Dictionary = claim_reward_once(key, { "shards": 40 })
+	set_flag("ch9_s2_split_comms", true)
+	return res
+
+
+## 第九章章末发放永久模块「生物反应堆」（EP 上限 6->7，幂等，跨存档继承）
+func claim_ch9_bio_reactor() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch9_bio_reactor_reward_key", "CH9_BIO_REACTOR"))
+	var res: Dictionary = claim_reward_once(key, { "modules": ["bio_reactor"] })
+	set_flag("ch9_bio_reactor_claimed", true)
+	return res
+
+
 func is_battle_won(battle_id: String) -> bool:
 	return bool(battles_won.get(battle_id, false))
 

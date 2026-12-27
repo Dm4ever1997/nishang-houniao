@@ -3785,6 +3785,250 @@
         "collision",
         "vulnerable"
       ]
+    },
+    {
+      "id": "bite",
+      "name": "噬咬",
+      "category": "attack",
+      "scope": "element",
+      "element": "biochemical",
+      "cost": 1,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 400,
+          "lifesteal_pct": 50,
+          "target": "enemy"
+        }
+      ],
+      "desc": "生化：400 伤，按实际生命伤吸血 50%。",
+      "tags": [
+        "biochemical",
+        "sustain"
+      ]
+    },
+    {
+      "id": "corrode",
+      "name": "腐蚀",
+      "category": "attack",
+      "scope": "element",
+      "element": "biochemical",
+      "cost": 1,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 250,
+          "target": "enemy"
+        },
+        {
+          "op": "apply_status",
+          "status": "vulnerable",
+          "value": 20,
+          "turns": 2,
+          "target": "enemy"
+        }
+      ],
+      "desc": "生化：250 伤，施加腐蚀（易伤 +20%）2 回合。",
+      "tags": [
+        "biochemical",
+        "vulnerable"
+      ]
+    },
+    {
+      "id": "blight",
+      "name": "菌毯",
+      "category": "special",
+      "scope": "element",
+      "element": "biochemical",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "place_tile",
+          "tile_id": "blight_mat",
+          "turns": 2,
+          "target": "tile_and_lr"
+        }
+      ],
+      "desc": "生化：目标及左右格铺菌毯 2 回合（己末 +200 盾，敌受伤 +15%）。",
+      "tags": [
+        "biochemical",
+        "tile_bio",
+        "shield",
+        "vulnerable"
+      ]
+    },
+    {
+      "id": "spore_burst",
+      "name": "爆裂孢子",
+      "category": "attack",
+      "scope": "element",
+      "element": "biochemical",
+      "cost": 3,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 600,
+          "bonus_if_vulnerable_pct": 50,
+          "target": "all_enemies"
+        }
+      ],
+      "desc": "生化：全体 600 伤；目标带腐蚀（易伤）时伤害 +50%。",
+      "tags": [
+        "biochemical",
+        "aoe",
+        "vulnerable"
+      ]
+    },
+    {
+      "id": "spore_cloud",
+      "name": "孢子云",
+      "category": "attack",
+      "scope": "element",
+      "element": "biochemical",
+      "cost": 2,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 350,
+          "target": "all_enemies"
+        },
+        {
+          "op": "draw",
+          "value": 1
+        }
+      ],
+      "desc": "生化：全体 350 伤，抽 1 张。",
+      "tags": [
+        "biochemical",
+        "aoe",
+        "draw"
+      ]
+    },
+    {
+      "id": "regrow",
+      "name": "再生",
+      "category": "special",
+      "scope": "element",
+      "element": "biochemical",
+      "cost": 1,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": true,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "heal",
+          "value": 500
+        },
+        {
+          "op": "shield",
+          "value": 300
+        },
+        {
+          "op": "draw",
+          "value": 1
+        }
+      ],
+      "desc": "生化：回复 500 生命，获 300 护盾，抽 1 张（消耗）。",
+      "tags": [
+        "biochemical",
+        "sustain",
+        "shield",
+        "draw"
+      ]
+    },
+    {
+      "id": "parasite",
+      "name": "寄生",
+      "category": "attack",
+      "scope": "element",
+      "element": "biochemical",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 500,
+          "lifesteal_pct": 30,
+          "bonus_lifesteal_if_vulnerable_pct": 15,
+          "target": "enemy"
+        },
+        {
+          "op": "apply_status",
+          "status": "vulnerable",
+          "value": 20,
+          "turns": 1,
+          "target": "enemy"
+        }
+      ],
+      "desc": "生化：500 伤吸血 30%（带腐蚀则 45%），施加腐蚀 1 回合。",
+      "tags": [
+        "biochemical",
+        "sustain",
+        "vulnerable"
+      ]
+    },
+    {
+      "id": "bio_armor",
+      "name": "生物护甲",
+      "category": "defense",
+      "scope": "element",
+      "element": "biochemical",
+      "cost": 2,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "shield",
+          "value": 900
+        },
+        {
+          "op": "apply_status",
+          "status": "next_turn_draw",
+          "value": 1,
+          "turns": 2,
+          "target": "player"
+        }
+      ],
+      "desc": "生化：获 900 护盾；下回合开始额外抽 1 张。",
+      "tags": [
+        "biochemical",
+        "shield",
+        "draw"
+      ]
     }
   ]
 }
