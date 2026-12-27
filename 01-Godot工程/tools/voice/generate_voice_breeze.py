@@ -253,6 +253,8 @@ SPEAKER_ROUTE = {
     "312（旧录音）": ("breeze", "v312"), "顾长明": ("breeze", "v312"),
     "凡恩": ("breeze", "fann"), "凡恩（通讯器）": ("breeze", "fann"),
     "井主": ("breeze", "well_master"), "天幕·牧者": ("breeze", "well_master"), "井主（投影）": ("breeze", "well_master"),
+    # CH14 守巢者使用非独占公共预设香农小姐（0 新增个人音色槽位，维持 13/20）
+    "守巢者": ("breeze", "xiangnong"),
     # 普通杂兵 / 回收机兵通讯走非独占预设（绝不复用上述独占音色）
     "门房老李": ("breeze", "translator"), "老板": ("breeze", "translator"),
     "回收机兵（通讯）": ("breeze", "recycler"),
@@ -327,6 +329,7 @@ BREEZE_INSTRUCTIONS = {
     "井主": "极度冷静、完全平直单调、毫无情绪起伏的古老非人深沉低音，匀速冰冷宣读，像跨越星系的几何共振投影，无呼吸叹息，吐字清晰克制，不要嘶吼，不要老年烟嗓。",
     "天幕·牧者": "极度冷静、完全平直单调、毫无情绪起伏的古老非人深沉低音，匀速冰冷宣读，像跨越星系的几何共振投影，无呼吸叹息，吐字清晰克制，不要嘶吼，不要老年烟嗓。",
     "井主（投影）": "极度冷静、完全平直单调、毫无情绪起伏的古老非人深沉低音，匀速冰冷宣读，像跨越星系的几何共振投影，无呼吸叹息，吐字清晰克制，不要嘶吼，不要老年烟嗓。",
+    "守巢者": "古老候鸟文明留下的温和庄严守门构造体，清澈沉静而遥远的中性柔和声线，语速偏缓稳重，带轻微古白石塔厅空灵回响与长者的慈悲试探，绝不凶狠，不要播音腔。",
     "林砚": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。",
     "E-04": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。",
     "回收机兵（通讯）": "夜城回收机兵的机械通讯广播：冰冷、平直、无情绪起伏、带低沉金属感，短句干脆，不要播音腔。",
@@ -1002,11 +1005,13 @@ def main() -> int:
                     return j, True, meta_ef
                 return j, False, None
             print("GEN", j["id"], "|", who, "| BREEZE", key, "|", text[:30], flush=True)
-            ex_af = "lowpass=f=3600,aecho=0.88:0.88:14:0.12," if key == "well_master" else ""
+            ex_af = "lowpass=f=3600,aecho=0.88:0.88:14:0.12," if key == "well_master" else ("aecho=0.86:0.86:24:0.10," if who == "守巢者" else "")
+            sp_spd = 0.86 if who == "守巢者" else BREEZE_SPEED.get(key, 0.95)
+            sp_pit = 0.94 if who == "守巢者" else BREEZE_PITCH.get(key, 0.97)
             ok = synth_full(
                 text,
-                lambda ch, out: breeze_chunk(ch, VOICES[key], instr, BREEZE_SPEED.get(key, 0.95), out),
-                BREEZE_PITCH.get(key, 0.97), dst, trim, extra_af=ex_af,
+                lambda ch, out: breeze_chunk(ch, VOICES[key], instr, sp_spd, out),
+                sp_pit, dst, trim, extra_af=ex_af,
             )
             return j, ok, None
         spec = EDGE_VOICES[key]

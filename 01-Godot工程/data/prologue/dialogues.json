@@ -7920,6 +7920,424 @@
           "bank_fallback": false
         }
       ]
+    },
+    {
+      "id": "d_h14_start",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "穿出最后一跳了……没有天幕，没有井。这里的天然逆熵静区彻底屏蔽了井主网络——这颗星的真名，应该叫「归巢」。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_start_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "风是真的，太阳也是真的。先沿着海岸和白色森林把环境与旧遗迹摸清，再去那座古塔前把迁徙门打开。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_start_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_forest",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "我抓了一把白树下的黑土，是温的，没有酸味也没有灰味。我从 K-7 带了一路的青菜种子，终于能种下去了。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_forest_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "走了十二颗星，你每一站都在问能不能种出青菜、烧热一锅水。这一回，答案是能。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_forest_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_stele",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "碑面上没有字母也没有编号，只有三道嵌套的同心环刻痕——跟守巢者塔顶的信标是同一套相位语言。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_stele_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "旁白",
+          "portrait_id": "",
+          "text": "石碑底座还刻着一行渐浅的物理约束：三环总档位定通道载量；名册完整度由双倍全体通道加静区门锁扣除名册环决定；而门锁双倍压低相位锁值。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_stele_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_linyan",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "氧氮比例与气压全在海平面舒适带，辐射本底接近地球海平面，淡水河谷就在林子后面。走了十颗星，这一次没有「但是」。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_linyan_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "我把勘测记录全部汇进星图总档了。去守巢者塔吧——把夜城的人全接过来，这里够所有人安家。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_linyan_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_chen_toma",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "海岸地基结实，背风面还能直接架净水塔和木码头。这回用第三车间防松焊立柱，三道并排往回勾，能给子孙用一百年。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_chen_toma_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "我把旧治安队的封锁章摘下来扔进海里了。往后这片海岸不需要封锁线，只需要多搭几排挡风的屋檐。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_chen_toma_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_miao",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "你看读数——进了归巢的逆熵静区后，你右臂第七号核心的排异波动第一次彻底归零。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_miao_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "它安静下来了。古石桥就在前面，我们去见守巢者。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_miao_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_tower_start",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "那就是守巢者塔和迁徙门广场。青铜星环正在缓缓自转，它早就感应到我们来了。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_tower_start_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "守巢者",
+          "portrait_id": "keeper",
+          "text": "外来的候鸟，请止步于白石环外。你们身负逆熵火种，却也带着一整颗星球的旧影。在门开启之前，先回答我的试炼。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_tower_start_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_keeper_pre",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "守巢者",
+          "portrait_id": "keeper",
+          "text": "我将依次展开七系观测。我不欲摧毁来客，只想亲眼确认——你们是否真的懂得把不同的火种带进同一片天空。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_keeper_pre_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "triggers_battle": "H14-BOSS-KEEPER"
+    },
+    {
+      "id": "d_h14_keeper_choice",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "守巢者",
+          "portrait_id": "keeper",
+          "text": "七系观测已毕。我看到了你右臂上的逆熵核心，也看到了你们一路背负的伤痕。现在回答最后一个问题：如果这扇门只能为一种答案打开，你要带谁走？",
+          "voice": "res://assets/prologue/voice/lines/d_h14_keeper_choice_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "crew_only",
+          "label": "只带 K-7 船员与核心技术人员先活下来"
+        },
+        {
+          "id": "by_list",
+          "label": "按夜城旧名单筛选最适合迁徙的人"
+        },
+        {
+          "id": "all_people",
+          "label": "带所有人走——无论有没有编号，把门向整座夜城打开"
+        }
+      ]
+    },
+    {
+      "id": "d_h14_keeper_reject",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "守巢者",
+          "portrait_id": "keeper",
+          "text": "上一代也是按名单挑选的。凡是把人切成名单与余数的文明，最终都会把井带进静区。门不会为名单打开——再想一次。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_keeper_reject_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_keeper_accept",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "守巢者",
+          "portrait_id": "keeper",
+          "text": "上一代也曾这样说过。你们最好是真的——试炼到此为止，我收下你们的承诺，愿做这座新海岸的园丁。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_keeper_accept_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "多谢。三环迁徙信标已经解除封锁——我们去把门从「名单模式」彻底切到「全体通道」。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_keeper_accept_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_puzzle_intro",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "这就是守巢者塔的三环迁徙信标：全体通道、无删名册与静区相位锁。配平三项耦合读数，就能把迁徙门向整个夜城彻底敞开。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_puzzle_intro_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "triggers_puzzle": "home_migration_beacon"
+    },
+    {
+      "id": "d_h14_puzzle_done",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "守巢者",
+          "portrait_id": "keeper",
+          "text": "三环合鸣，相位门锁已全数放开。现在只要以你右臂的逆熵核心锚定十二小时，整座夜城的人都能安稳穿门。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_puzzle_done_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "十二小时足够了。在启动巨门之前，再去听完父亲留在核心里的最后一段影像吧。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_puzzle_done_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_312_echo",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "312（旧录音）",
+          "portrait_id": "",
+          "text": "如果你听见这段最后的备份，说明你已经走过所有谎言，站在真正有阳光的地方了。别再替我背着旧账，把门撑开，然后好好活下去。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_312_echo_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "门撑住了。爸爸，我把他们全带来了。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_312_echo_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_gate_launch",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "夜城那边接通了！最先动身的孩子和老人已经踏上光桥——{hero}，锚定完最后一步就立刻跨过来，我在门这边等你！",
+          "voice": "res://assets/prologue/voice/lines/d_h14_gate_launch_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "别担心，我不会留在这里。等最后一个人走过门槛，我就晚一步跟上。启动迁徙巨门！",
+          "voice": "res://assets/prologue/voice/lines/d_h14_gate_launch_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_fann_witness",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "旁白",
+          "portrait_id": "",
+          "text": "失去换体系统的老人凡恩远远站在迁徙门外侧的日光里，望着昔日的夜城人群一步步走过门槛，始终一言不发。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_fann_witness_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_fann_fall",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "旁白",
+          "portrait_id": "",
+          "text": "迁徙门边的无字纪念石旁，有人悄悄放了一把空椅子和一件旧深灰大衣，替那段长达四百年的黑夜画上句号。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_fann_fall_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_epilogue_417",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "门撑住了。爸爸，我把他们全带来了——以后再也没有编号，只有活在阳光下的名字。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_epilogue_417_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_epilogue_418",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "顾长明、老陈的女儿、还有没来得及领号的人——名字都带过来了，本子最后一页留给新生的孩子。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_epilogue_418_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_epilogue_chen",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "这回不用再拿废铁凑合了。三道并排，最后一道往回勾，这排码头和净水塔能用一百年。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_epilogue_chen_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_epilogue_toma",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "以后这儿不需要封锁线了。谁想推门出去看海，就尽管推。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_epilogue_toma_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_epilogue_ines",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "泥是温的，水是甜的，葱芽冒头了——这回，总算能热热乎乎开饭了。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_epilogue_ines_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_epilogue_miao",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "排异曲线归零了。从今天起，你不用再当谁的载体，只要当个普通人。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_epilogue_miao_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_epilogue_seven",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "这回谁也删不掉了。所有名字都刻在太阳照得到的石头上——叫我 7 就行，这是我自己挑的名字。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_epilogue_seven_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_h14_epilogue_linyan",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "大气氧氮比合格，辐射本底接近地球海平面，宜居度——这一次，是百分之百。",
+          "voice": "res://assets/prologue/voice/lines/d_h14_epilogue_linyan_0.mp3",
+          "bank_fallback": false
+        }
+      ]
     }
   ]
 }

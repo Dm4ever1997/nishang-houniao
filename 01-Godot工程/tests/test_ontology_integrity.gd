@@ -10,7 +10,7 @@ const CH00_P3_DIALOGUES: Array[String] = [
 	"d_p3_scope",
 ]
 
-## Batch 4 Stage 1A + 1B: 15 CH12 + 18 CH13 + 1 CH14 star (guichao) Blueprint-reserved art assets & 7 enemies pending Stage 3A art merge (auto-loaded via ResourceLoader.exists!)
+## Batch 4 Stage 1A + 1B + 1C: 15 CH12 + 18 CH13 + 15 CH14 = 48 Blueprint-reserved art assets & 8 enemies pending Stage 3A art merge (auto-loaded via ResourceLoader.exists!)
 const PENDING_STAGE3_ART: Array[String] = [
 	"res://assets/prologue/map/k452_plain/background.png",
 	"res://assets/prologue/map/k452_well/background.png",
@@ -46,6 +46,20 @@ const PENDING_STAGE3_ART: Array[String] = [
 	"res://assets/prologue/comic/earth_tide/panel_06.png",
 	"res://assets/prologue/portraits/well_master.png",
 	"res://assets/prologue/star/guichao.png",
+	"res://assets/prologue/map/home_coast/background.png",
+	"res://assets/prologue/map/home_tower/background.png",
+	"res://assets/art/backgrounds/bg_home_tower_2d.png",
+	"res://assets/art/units/boss_keeper.png",
+	"res://assets/prologue/portraits/keeper.png",
+	"res://assets/art/cards/all_hands.jpg",
+	"res://assets/art/cards/homecoming.jpg",
+	"res://assets/art/cards/nest.jpg",
+	"res://assets/prologue/comic/homecoming_migrant/panel_01.png",
+	"res://assets/prologue/comic/homecoming_migrant/panel_02.png",
+	"res://assets/prologue/comic/homecoming_migrant/panel_03.png",
+	"res://assets/prologue/comic/homecoming_migrant/panel_04.png",
+	"res://assets/prologue/comic/homecoming_migrant/panel_05.png",
+	"res://assets/prologue/comic/homecoming_migrant/panel_06.png",
 ]
 const PENDING_STAGE3_ENEMIES: Array[String] = [
 	"k452_guard",
@@ -55,6 +69,7 @@ const PENDING_STAGE3_ENEMIES: Array[String] = [
 	"earth_reclaimer",
 	"boss_fann",
 	"boss_shepherd",
+	"boss_keeper",
 ]
 
 
@@ -167,6 +182,8 @@ func _chapter_num_for_dialogue_id(did: String) -> int:
 		return 12
 	if did.begins_with("d_e13_"):
 		return 13
+	if did.begins_with("d_h14_"):
+		return 14
 	return -1
 
 
@@ -361,6 +378,7 @@ func test_03_epistemic_spoiler_gates_and_banned_terms() -> bool:
 		"kepler442_arrival": 11,
 		"k452_truth": 12,
 		"earth_tide": 13,
+		"homecoming_migrant": 14,
 	}
 	var comic_violations: Array[String] = []
 	for cname_var: Variant in comic_map.keys():
@@ -438,6 +456,7 @@ func test_04_foreshadowing_ledger_ids_exist() -> bool:
 	for item: Dictionary in ledger:
 		var fid: String = str(item.get("id", ""))
 		assert_true(fid != "", "foreshadowing entry has id")
+		assert_eq(str(item.get("status", "")), "paid_off", "foreshadowing %s is paid_off in v1.0 finale" % fid)
 		for cid_raw: Variant in (item.get("character_ids", []) as Array):
 			assert_true(not reg.get_crew_entry(str(cid_raw)).is_empty(), "foreshadowing %s character exists: %s" % [fid, str(cid_raw)])
 
@@ -520,8 +539,8 @@ func test_05_combat_tags_coverage_and_vocabulary() -> bool:
 				assert_true(vocab.has(str(t_raw)), "weather %s %s tag '%s' in vocab" % [wid, tk, str(t_raw)])
 	assert_true(not reg.get_weather_synergies("hyper_pressure", gd).is_empty(), "overclock weather resolves via base_id")
 
-	# 6. Chapter deck prep for ch02..ch13
-	for chid: String in ["ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13"]:
+	# 6. Chapter deck prep for ch02..ch14
+	for chid: String in ["ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14"]:
 		var prep: Dictionary = reg.get_chapter_deck_prep(chid)
 		assert_true(not prep.is_empty(), "chapter_deck_prep exists for %s" % chid)
 		var wp: String = str(prep.get("weather_pool", ""))
@@ -571,6 +590,7 @@ func test_06_chapter_boss_counter_synergy_cards() -> bool:
 		{ "id": "boss_p12", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked", "ch9_biochemical_unlocked"] as Array[String] },
 		{ "id": "boss_fann", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked", "ch9_biochemical_unlocked"] as Array[String] },
 		{ "id": "boss_shepherd", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked", "ch9_biochemical_unlocked"] as Array[String] },
+		{ "id": "boss_keeper", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked", "ch9_biochemical_unlocked"] as Array[String] },
 	]
 	for sc: Dictionary in boss_unlock_scenarios:
 		var bid: String = str(sc["id"])
@@ -614,8 +634,8 @@ func test_07_chapter_templates_and_real_art_resolution() -> bool:
 
 	var pm_text: String = FileAccess.get_file_as_string("res://src/prologue/scenes/prologue_main.gd")
 
-	var expected_chapters: Array[String] = ["ch00", "ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13"]
-	assert_eq(reg.get_chapter_ids().size(), expected_chapters.size(), "chapter_templates covers CH00-CH13 (14 chapters)")
+	var expected_chapters: Array[String] = ["ch00", "ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07", "ch08", "ch09", "ch10", "ch11", "ch12", "ch13", "ch14"]
+	assert_eq(reg.get_chapter_ids().size(), expected_chapters.size(), "chapter_templates covers CH00-CH14 (15 chapters)")
 
 	var total_art_checked: int = 0
 	for chid: String in expected_chapters:
@@ -671,7 +691,7 @@ func test_07_chapter_templates_and_real_art_resolution() -> bool:
 		assert_true(worlds_by_id.has(nxt_pid), "%s next_planet_unlock planet exists: %s" % [chid, nxt_pid])
 		if worlds_by_id.has(nxt_pid):
 			var sw_entry: Dictionary = worlds_by_id[nxt_pid] as Dictionary
-			var unlock_field: String = "return_unlocked_by" if bool(nxt.get("return_route", false)) else "unlocked_by"
+			var unlock_field: String = "revealed_by" if bool(nxt.get("is_finale", false)) else ("return_unlocked_by" if bool(nxt.get("return_route", false)) else "unlocked_by")
 			assert_eq(str(sw_entry.get(unlock_field, "")), nxt_flag, "%s next_planet_unlock flag matches star_worlds.json (%s)" % [chid, unlock_field])
 
 		# QA presets exist in prologue_main.gd
@@ -702,9 +722,9 @@ func test_07_chapter_templates_and_real_art_resolution() -> bool:
 
 	assert_true(total_art_checked >= 80, "verified >= 80 required art paths on disk (%d)" % total_art_checked)
 
-	# All 14 Star Map worlds (earth .. guichao) registered; CH12 (15) + CH13 (18) + guichao (1) art & 7 enemies tracked for Stage 3A merge
-	assert_eq(PENDING_STAGE3_ART.size(), 34, "PENDING_STAGE3_ART tracks CH12(15)+CH13(18)+guichao(1)=34 Blueprint-reserved art paths for Stage 3A")
-	assert_eq(PENDING_STAGE3_ENEMIES.size(), 7, "PENDING_STAGE3_ENEMIES tracks CH12(3)+CH13(4)=7 enemies for Stage 3A")
+	# All 14 Star Map worlds (earth .. guichao) registered; CH12 (15) + CH13 (18) + CH14 (15) = 48 art & 8 enemies tracked for Stage 3A merge
+	assert_eq(PENDING_STAGE3_ART.size(), 48, "PENDING_STAGE3_ART tracks exact Blueprint 48 art paths (CH12 15 + CH13 18 + CH14 15) for Stage 3A")
+	assert_eq(PENDING_STAGE3_ENEMIES.size(), 8, "PENDING_STAGE3_ENEMIES tracks CH12(3)+CH13(4)+CH14(1)=8 enemies for Stage 3A")
 	for wid: String in ["earth", "mars", "venus", "proxima_b", "tau_ceti_e", "teegarden_b", "trappist_1e", "lhs_1140_b", "toi_700_d", "k2_18b", "kepler_186f", "kepler_442b", "kepler_452b", "guichao"]:
 		assert_true(worlds_by_id.has(wid), "star_worlds.json contains %s" % wid)
 		if worlds_by_id.has(wid):
@@ -1002,6 +1022,7 @@ func test_09_bundled_font_glyph_coverage_and_cjk_wrap() -> bool:
 			"ch11_kepler442_complete": true,
 			"ch12_kepler452_complete": true,
 			"ch13_earth_complete": true,
+			"ch14_guichao_named": true,
 		})
 		sm.open_map()
 		for lbl_txt: String in [sm._desc_lbl.text, sm._status_lbl.text]:
@@ -1041,7 +1062,7 @@ func test_10_all_enemies_render_and_ctex_gate() -> bool:
 	for eid_var: Variant in gd.enemies.keys():
 		enemy_ids.append(str(eid_var))
 	enemy_ids.sort()
-	assert_true(enemy_ids.size() >= 51, "enemies.json defines >= 51 enemies across CH00-CH13 (%d)" % enemy_ids.size())
+	assert_true(enemy_ids.size() >= 52, "enemies.json defines >= 52 enemies across CH00-CH14 (%d)" % enemy_ids.size())
 
 	for eid: String in enemy_ids:
 		var res_path: String = "res://assets/art/units/%s.png" % eid
@@ -1065,7 +1086,7 @@ func test_10_all_enemies_render_and_ctex_gate() -> bool:
 			assert_true(float(uentry.get("aspect", 0.0)) > 0.2 and float(uentry.get("foot_row_norm", 0.0)) > 0.5, "unit_layout valid aspect/foot for %s" % eid)
 
 	# 1b. Multi-enemy stagger gate: every >=2-enemy chapter encounter uses distinct columns AND distinct rows
-	for pool_dict: Dictionary in [gd.mars_encounters, gd.venus_encounters, gd.proxima_encounters, gd.tauceti_encounters, gd.teegarden_encounters, gd.trappist_encounters, gd.lhs1140_encounters, gd.toi700_encounters, gd.k218b_encounters, gd.kepler186_encounters, gd.kepler442_encounters, gd.kepler452_encounters, gd.earth_final_encounters]:
+	for pool_dict: Dictionary in [gd.mars_encounters, gd.venus_encounters, gd.proxima_encounters, gd.tauceti_encounters, gd.teegarden_encounters, gd.trappist_encounters, gd.lhs1140_encounters, gd.toi700_encounters, gd.k218b_encounters, gd.kepler186_encounters, gd.kepler442_encounters, gd.kepler452_encounters, gd.earth_final_encounters, gd.homecoming_encounters]:
 		for enc_id_var: Variant in pool_dict.keys():
 			var enc_d: Dictionary = pool_dict[enc_id_var] as Dictionary
 			var elist: Array = enc_d.get("enemies", []) as Array
@@ -1115,6 +1136,7 @@ func test_10_all_enemies_render_and_ctex_gate() -> bool:
 		"e13_guards",
 		"e13_boss_fann",
 		"e13_boss_shepherd",
+		"h14_boss_keeper",
 	]
 	for enc_id: String in sample_encounters:
 		var eng: BattleEngine = BattleEngine.create_battle(gd, enc_id, "furnace", 41701)
@@ -1213,6 +1235,12 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 		"DOME=2",
 		"LIST=3",
 		"SUN=4",
+		"4-3-1",
+		"4 - 3 - 1",
+		"P=4,",
+		" P=4",
+		"N=3",
+		"G=1",
 	]
 	var puzzle_scripts: Array[String] = [
 		"res://src/prologue/ui/wiring_puzzle_ui.gd",
@@ -1229,6 +1257,7 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 		"res://src/prologue/ui/k442_lens_puzzle_ui.gd",
 		"res://src/prologue/ui/k452_well_puzzle_ui.gd",
 		"res://src/prologue/ui/earth_receiver_puzzle_ui.gd",
+		"res://src/prologue/ui/home_beacon_puzzle_ui.gd",
 		"res://src/prologue/scenes/prologue_main.gd",
 	]
 	for sp: String in puzzle_scripts:
@@ -1251,6 +1280,7 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 		"d_k11_survey", "d_k11_lens_log", "d_k11_puzzle_intro",
 		"d_k12_survey", "d_k12_well_log", "d_k12_puzzle_intro",
 		"d_e13_receiver_log", "d_e13_puzzle_intro",
+		"d_h14_stele", "d_h14_puzzle_intro",
 	]
 	for did: String in puzzle_dlgs:
 		var dlg: Dictionary = pd.get_dialogue(did)
@@ -1476,6 +1506,23 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 	er.set_node("DOME", 2); er.set_node("LIST", 3); er.set_node("SUN", 4)
 	assert_true(bool(er.confirm_release().get("ok", false)), "Earth Return: deduced (2,3,4) succeeds")
 	er.free()
+
+	# 15. CH14 Homecoming Migration Beacon Three-Ring Console
+	var hb: HomeBeaconPuzzleUI = HomeBeaconPuzzleUI.new()
+	hb._build_ui()
+	hb.open_puzzle(st)
+	assert_eq(bool(hb.confirm_beacon().get("ok", true)), false, "Homecoming: immediate confirm fails")
+	hb.set_ring("P", 1); hb.set_ring("N", 1); hb.set_ring("G", 1)
+	assert_eq(bool(hb.confirm_beacon().get("ok", true)), false, "Homecoming: spamming all-1s (1,1,1) fails")
+	hb.set_ring("P", 2); hb.set_ring("N", 2); hb.set_ring("G", 4)
+	assert_eq(bool(hb.confirm_beacon().get("ok", true)), false, "Homecoming: dual-green list-lock decoy (2,2,4) fails")
+	hb.set_ring("P", 3); hb.set_ring("N", 4); hb.set_ring("G", 1)
+	assert_eq(bool(hb.confirm_beacon().get("ok", true)), false, "Homecoming: dual-green decoy (3,4,1) fails")
+	hb.reset_rings()
+	assert_eq(int(hb._rings.get("G", 0)), 4, "Homecoming: Reset restores initial ring positions")
+	hb.set_ring("P", 4); hb.set_ring("N", 3); hb.set_ring("G", 1)
+	assert_true(bool(hb.confirm_beacon().get("ok", false)), "Homecoming: deduced (4,3,1) succeeds")
+	hb.free()
 
 	st.free()
 	return true

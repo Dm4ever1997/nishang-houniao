@@ -2797,6 +2797,90 @@
         "weak_rotate",
         "overload_pressure"
       ]
+    },
+    {
+      "id": "boss_keeper",
+      "name": "守巢者",
+      "tier": "boss",
+      "zone": 1,
+      "size_tiles": 2,
+      "is_mechanical": true,
+      "hp": 26000,
+      "shield": 4000,
+      "weak": "kinetic",
+      "resist": "",
+      "weak_rotate_period": 2,
+      "weak_rotate_order": [
+        "kinetic",
+        "thermal",
+        "gravity",
+        "electromagnetic",
+        "pressure",
+        "radiation",
+        "biochemical"
+      ],
+      "phase1_name": "七系观测",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "七系试测环",
+          "damage": 950,
+          "self_shield": 1500,
+          "range_pattern": "row",
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "古塔观测光环",
+          "damage": 1150,
+          "range_pattern": "player_and_adj",
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "静区稳态波",
+          "damage": 1000,
+          "self_shield": 1000,
+          "range_pattern": "all",
+          "friendly_fire": false
+        }
+      ],
+      "phase2": {
+        "hp_pct": 50,
+        "name": "门槛问答",
+        "actions": [
+          {
+            "turn": 1,
+            "name": "双环门槛脉冲",
+            "damage": 1350,
+            "self_shield": 1200,
+            "range_pattern": "all",
+            "friendly_fire": false
+          },
+          {
+            "turn": 2,
+            "name": "静区共鸣测试",
+            "damage": 1450,
+            "range_pattern": "player_and_adj",
+            "friendly_fire": false
+          },
+          {
+            "turn": 3,
+            "name": "古文明校准波",
+            "damage": 1250,
+            "self_shield": 1000,
+            "range_pattern": "row",
+            "friendly_fire": false
+          }
+        ]
+      },
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "multi_tile",
+        "phase_boss",
+        "weak_rotate"
+      ]
     }
   ]
 }

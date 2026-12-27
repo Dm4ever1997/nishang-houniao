@@ -40,6 +40,7 @@ var kepler186_encounters: Dictionary[String, Dictionary] = {}
 var kepler442_encounters: Dictionary[String, Dictionary] = {}
 var kepler452_encounters: Dictionary[String, Dictionary] = {}
 var earth_final_encounters: Dictionary[String, Dictionary] = {}
+var homecoming_encounters: Dictionary[String, Dictionary] = {}
 var events: Dictionary[String, Dictionary] = {}
 var event_order: Array[String] = []
 var ascensions: Array[Dictionary] = []
@@ -146,11 +147,14 @@ func get_encounter(id: String) -> Dictionary:
 	var k12_item: Dictionary = kepler452_encounters.get(id, {})
 	if not k12_item.is_empty():
 		return k12_item
-	return earth_final_encounters.get(id, {})
+	var e13_item: Dictionary = earth_final_encounters.get(id, {})
+	if not e13_item.is_empty():
+		return e13_item
+	return homecoming_encounters.get(id, {})
 
 
 func has_encounter(id: String) -> bool:
-	return encounters.has(id) or prologue_encounters.has(id) or mars_encounters.has(id) or venus_encounters.has(id) or proxima_encounters.has(id) or tauceti_encounters.has(id) or teegarden_encounters.has(id) or trappist_encounters.has(id) or lhs1140_encounters.has(id) or toi700_encounters.has(id) or k218b_encounters.has(id) or kepler186_encounters.has(id) or kepler442_encounters.has(id) or kepler452_encounters.has(id) or earth_final_encounters.has(id)
+	return encounters.has(id) or prologue_encounters.has(id) or mars_encounters.has(id) or venus_encounters.has(id) or proxima_encounters.has(id) or tauceti_encounters.has(id) or teegarden_encounters.has(id) or trappist_encounters.has(id) or lhs1140_encounters.has(id) or toi700_encounters.has(id) or k218b_encounters.has(id) or kepler186_encounters.has(id) or kepler442_encounters.has(id) or kepler452_encounters.has(id) or earth_final_encounters.has(id) or homecoming_encounters.has(id)
 
 
 func get_event(id: String) -> Dictionary:

@@ -65,6 +65,8 @@ const BG_GRID: Dictionary = {
 	# 第十三章《逆潮》地球中央塔王座厅 & 天幕之上接收层战斗底图（Stage 3A 合图后 PIL 复核微调；初值落于 y=0.515..0.700）
 	"bg_earth_tower_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
 	"bg_earth_receiver_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第十四章《候鸟》第 13 颗「归巢」守巢者塔白石广场战斗底图（Stage 3A 合图后 PIL 复核微调；初值落于 y=0.515..0.700）
+	"bg_home_tower_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
 }
 const BG_GRID_DEFAULT: Dictionary = { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] }
 
@@ -123,6 +125,7 @@ const UNIT_HEIGHT_SCALE: Dictionary = {
 	"earth_reclaimer": 0.95,
 	"boss_fann": 1.22,
 	"boss_shepherd": 1.32,
+	"boss_keeper": 1.32,
 }
 
 var _state: BattleState = null
@@ -1437,6 +1440,11 @@ func _draw_weather_particles(canvas: Control, arr: Array[Dictionary], is_front: 
 				canvas.draw_circle(Vector2(px, py), sz * 0.92, sw_col)
 				if is_front:
 					canvas.draw_line(Vector2(px - sz * 2.4, py - sz * 1.0), Vector2(px + sz * 2.4, py + sz * 1.0), Color(sw_col.r, sw_col.g, sw_col.b, sw_col.a * 0.55), 1.5, true)
+			"homecoming", "hyper_homecoming":
+				var hc_col: Color = Color(0.55, 1.28, 1.08, a_scale * 0.78) if k == 0 else Color(1.32, 1.12, 0.64, a_scale * 0.72)
+				canvas.draw_circle(Vector2(px, py), sz * 0.86, hc_col)
+				if is_front:
+					canvas.draw_arc(Vector2(px, py), sz * 1.55, 0.0, TAU, 10, Color(hc_col.r, hc_col.g, hc_col.b, hc_col.a * 0.42), 1.1, true)
 			"aurora", "prism_aurora":
 				var ca: Color = Color(0.45, 1.55, 1.15, a_scale * 0.8) if k == 0 else (Color(1.55, 0.52, 1.35, a_scale * 0.75) if k == 1 else Color(1.65, 1.32, 0.55, a_scale * 0.70))
 				canvas.draw_circle(Vector2(px, py), sz * 0.72, ca)

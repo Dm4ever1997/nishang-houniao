@@ -71,6 +71,10 @@ func _initialize() -> void:
 		_run_ch13_sims(gd, bot)
 		quit(0)
 		return
+	if _has_flag("--ch14"):
+		_run_ch14_sims(gd, bot)
+		quit(0)
+		return
 
 	var cells: Array[Dictionary] = []
 	for core_id: String in CORES:
@@ -910,6 +914,74 @@ func _run_ch13_sims(gd: GameData, bot: StrategyBot) -> void:
 			str(cfg["label"]), trials, float(wins) * 100.0 / float(trials), hp_sum / float(trials), turns_sum / float(trials), errs
 		])
 	print("CH13 sim total_errs=%d" % total_errs)
+
+
+func _run_ch14_sims(gd: GameData, bot: StrategyBot) -> void:
+	var trials: int = maxi(1, _parse_int_arg("--trials=", 20))
+	var base_4elem: Array = [
+		{ "card_id": "ember_storm", "mutations": [] }, { "card_id": "ember_storm", "mutations": [] },
+		{ "card_id": "deflagration", "mutations": [] }, { "card_id": "deflagration", "mutations": [] },
+		{ "card_id": "backdraft", "mutations": [] }, { "card_id": "solar_beacon", "mutations": [] },
+		{ "card_id": "gravity_crush", "mutations": [] }, { "card_id": "gravity_crush", "mutations": [] },
+		{ "card_id": "coolant_shield", "mutations": [] }, { "card_id": "coolant_shield", "mutations": [] },
+		{ "card_id": "hard_shell", "mutations": [] }, { "card_id": "phase_anchor", "mutations": [] },
+	]
+	var ch14_finale_deck: Array = [
+		{ "card_id": "all_hands", "mutations": [] }, { "card_id": "homecoming", "mutations": [] },
+		{ "card_id": "nest", "mutations": [] }, { "card_id": "sunrise", "mutations": [] },
+		{ "card_id": "inverse_entropy", "mutations": [] }, { "card_id": "inverse_entropy", "mutations": [] },
+		{ "card_id": "ancient_sun", "mutations": [] }, { "card_id": "ancient_sun", "mutations": [] },
+		{ "card_id": "gravity_crush", "mutations": [] }, { "card_id": "gravity_crush", "mutations": [] },
+		{ "card_id": "ember_storm", "mutations": [] }, { "card_id": "deflagration", "mutations": [] },
+	]
+	var mods_ep8: Array[String] = ["phase_battery", "resonance_capacitor", "bio_reactor", "phase_sink"]
+	var mods_ch14: Array[String] = ["phase_battery", "resonance_capacitor", "bio_reactor", "phase_sink", "phase_anchor_kit", "entropy_expander"]
+	var configs: Array[Dictionary] = [
+		{ "label": "H14-BOSS Keeper (base4)", "enc": "h14_boss_keeper", "pool": "homecoming_boss_pool", "sw": "homecoming", "deck": base_4elem, "mods": mods_ep8 },
+		{ "label": "H14-BOSS Keeper (ch14)", "enc": "h14_boss_keeper", "pool": "homecoming_boss_pool", "sw": "homecoming", "deck": ch14_finale_deck, "mods": mods_ch14 },
+	]
+	print("=== CH14 第 13 颗「归巢」《候鸟》终章试炼无头平衡模拟 (EP=8/9, 静区全系×125%%/0切态/相变×2, trials=%d per bucket) ===" % trials)
+	var total_errs: int = 0
+	for cfg: Dictionary in configs:
+		var wins: int = 0
+		var hp_sum: float = 0.0
+		var turns_sum: float = 0.0
+		var errs: int = 0
+		var mod_arr: Array[String] = []
+		for m_raw: Variant in (cfg["mods"] as Array):
+			mod_arr.append(str(m_raw))
+		for i: int in range(trials):
+			var opts: Dictionary = {
+				"weather_pool_override": str(cfg["pool"]),
+				"start_weather": str(cfg["sw"]),
+				"unlocked_elements": ["pressure", "radiation", "biochemical"],
+			}
+			var eng: BattleEngine = BattleEngine.create_battle(
+				gd,
+				str(cfg["enc"]),
+				"furnace",
+				40140 + i * 37,
+				cfg["deck"] as Array,
+				mod_arr,
+				opts
+			)
+			if eng == null:
+				errs += 1
+				continue
+			if eng.state.ep_max < 8:
+				errs += 1
+			bot.play_battle(eng)
+			if not eng.state.check_zone_invariant().is_empty():
+				errs += 1
+			if eng.state.result == "victory":
+				wins += 1
+			hp_sum += float(eng.state.player_hp) / maxf(1.0, float(eng.state.player_max_hp)) * 100.0
+			turns_sum += float(eng.state.turn)
+		total_errs += errs
+		print("%-26s | N=%2d | Win=%5.1f%% | AvgHP=%5.1f%% | AvgT=%4.1f | Errs=%d" % [
+			str(cfg["label"]), trials, float(wins) * 100.0 / float(trials), hp_sum / float(trials), turns_sum / float(trials), errs
+		])
+	print("CH14 sim total_errs=%d" % total_errs)
 
 
 func _run_prologue_battles(gd: GameData, bot: StrategyBot) -> void:

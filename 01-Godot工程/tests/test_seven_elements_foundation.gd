@@ -187,10 +187,10 @@ func test_seven_elements_data() -> bool:
 
 
 func test_new_data_tables() -> bool:
-	assert_eq(gd.cards.size(), 108, "108 cards (106 + CH13 2 universal cards)")
+	assert_eq(gd.cards.size(), 111, "111 cards (108 + CH14 3 finale universal cards)")
 	assert_eq(gd.modules.size(), 25, "25 modules")
-	assert_eq(gd.weathers.size(), 25, "25 weathers")
-	assert_eq(gd.overclocks.size(), 25, "25 overclocks")
+	assert_eq(gd.weathers.size(), 26, "26 weathers")
+	assert_eq(gd.overclocks.size(), 26, "26 overclocks")
 	var costs: Array[int] = [1, 1, 2, 1, 2, 1, 2, 3]
 	for i: int in range(PRESSURE_CARDS.size()):
 		var cid: String = PRESSURE_CARDS[i]

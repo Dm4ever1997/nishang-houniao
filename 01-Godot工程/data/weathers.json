@@ -771,6 +771,37 @@
         "adaptive_form",
         "overload_build"
       ]
+    },
+    {
+      "id": "homecoming",
+      "name": "归巢静区",
+      "overclock_id": "hyper_homecoming",
+      "element_mult_pct": {
+        "kinetic": 125,
+        "thermal": 125,
+        "gravity": 125,
+        "electromagnetic": 125,
+        "pressure": 125,
+        "radiation": 125,
+        "biochemical": 125
+      },
+      "bonus_draw": 1,
+      "ep_delta": 0,
+      "overload_per_play": 0,
+      "end_turn_hazard_dmg": 0,
+      "end_turn_overload": 0,
+      "shield_gain_pct": 100,
+      "displacement_mult": 1,
+      "shift_ep_cost_override": 0,
+      "phase_bonus_mult": 2,
+      "fire_bonus_turns": 0,
+      "collision_splash_pct": 0,
+      "desc": "逆熵静区：七系全 ×125%、切态 0 熵、相变红利翻倍且每回合多抽 1 张。",
+      "tags": [
+        "phase_shift",
+        "draw",
+        "sustain"
+      ]
     }
   ],
   "overclocks": [
@@ -1352,6 +1383,32 @@
         "draw",
         "adaptive_form"
       ]
+    },
+    {
+      "id": "hyper_homecoming",
+      "base_id": "homecoming",
+      "name": "超频·归巢长晴",
+      "duration_turns": 2,
+      "element_mult_pct": {
+        "kinetic": 150,
+        "thermal": 150,
+        "gravity": 150,
+        "electromagnetic": 150,
+        "pressure": 150,
+        "radiation": 150,
+        "biochemical": 150
+      },
+      "bonus_draw": 2,
+      "shield_gain_pct": 125,
+      "shift_ep_cost_override": 0,
+      "phase_bonus_mult": 3,
+      "desc": "七系全 ×150%、切态 0 熵、相变红利三倍、获盾 ×125% 且多抽 2 张。",
+      "tags": [
+        "phase_shift",
+        "draw",
+        "shield",
+        "sustain"
+      ]
     }
   ],
   "zone_pools": {
@@ -1529,6 +1586,14 @@
     "earth_shepherd_pool": {
       "receiver_veil": 5,
       "solar_wind": 4,
+      "aurora": 3
+    },
+    "homecoming_pool": {
+      "homecoming": 9,
+      "aurora": 3
+    },
+    "homecoming_boss_pool": {
+      "homecoming": 9,
       "aurora": 3
     }
   }

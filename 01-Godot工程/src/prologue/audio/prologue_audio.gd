@@ -23,6 +23,7 @@ const BGM_PATHS: Dictionary = {
 	"kepler442_ambient": "res://assets/audio/bgm/kepler442_ambient.ogg",
 	"kepler452_ambient": "res://assets/audio/bgm/kepler452_ambient.ogg",
 	"earth_final_ambient": "res://assets/audio/bgm/earth_final_ambient.ogg",
+	"homecoming_theme": "res://assets/audio/bgm/homecoming_theme.ogg",
 	"intro_bgm": "res://assets/audio/bgm/intro_bgm.wav",
 }
 
@@ -263,6 +264,8 @@ func _desired_mode() -> String:
 		return "battle"
 	if current_area_id == "title":
 		return "title"
+	if current_area_id == "ending_migrant":
+		return "ending_migrant"
 	if current_area_id == "ending":
 		return "ending"
 	if _star_map_active:
@@ -295,6 +298,8 @@ func _explore_bgm_for_area(area_id: String) -> String:
 		return "kepler452_ambient"
 	if (area_id == "earth_return" or area_id == "earth_tower" or area_id == "earth_receiver") and _bgm_streams.has("earth_final_ambient"):
 		return "earth_final_ambient"
+	if (area_id == "home_coast" or area_id == "home_tower") and _bgm_streams.has("homecoming_theme"):
+		return "homecoming_theme"
 	return "planet_ambient"
 
 
@@ -310,6 +315,8 @@ func _apply_desired_bgm(fade_sec: float) -> void:
 		"explore":
 			# 正常探索只放当前星球安静环境循环，不叠 main_bgm。
 			_switch_bgm_track(_explore_bgm_for_area(current_area_id), BGM_EXPLORE_DB, fade_sec)
+		"ending_migrant":
+			_switch_bgm_track("homecoming_theme" if _bgm_streams.has("homecoming_theme") else "main_bgm", BGM_MAIN_DB, fade_sec)
 		"battle":
 			_switch_bgm_track("main_bgm", BGM_BATTLE_DB, fade_sec)
 		_:
@@ -406,6 +413,10 @@ func _stop_zone_beds() -> void:
 
 func set_ending_music(fade_sec: float = 1.1) -> void:
 	set_area_ambience("ending", fade_sec)
+
+
+func set_homecoming_ending_music(fade_sec: float = 1.1) -> void:
+	set_area_ambience("ending_migrant", fade_sec)
 
 
 ## 供主场景在打开/关闭星际地图时调用：打开→激昂 main_bgm，关闭→恢复当前区域（探索即安静循环）。
@@ -555,6 +566,9 @@ func _generate_all_streams() -> void:
 	_amb_beds["earth_return"] = _make_bed_earth_final(2.8, 0.17)
 	_amb_beds["earth_tower"] = _make_bed_earth_final(2.8, 0.18)
 	_amb_beds["earth_receiver"] = _make_bed_earth_final(2.8, 0.19)
+	_amb_beds["home_coast"] = _make_bed_homecoming(2.8, 0.16)
+	_amb_beds["home_tower"] = _make_bed_homecoming(2.8, 0.17)
+	_amb_beds["ending_migrant"] = _make_bed_homecoming(2.8, 0.15)
 
 	# 3 varied metal-grate footsteps
 	_footstep_takes = []
@@ -612,6 +626,9 @@ func _generate_all_streams() -> void:
 	_sfx_streams["dome_crack"] = _make_dome_crack(0.64, 0.50)
 	_sfx_streams["node_flip"] = _make_node_flip(0.26, 0.46)
 	_sfx_streams["pulse_interrupt"] = _make_pulse_interrupt(0.48, 0.52)
+	_sfx_streams["beacon_chime"] = _make_beacon_chime(0.44, 0.44)
+	_sfx_streams["gate_open"] = _make_gate_open(0.76, 0.48)
+	_sfx_streams["flock_rise"] = _make_flock_rise(0.68, 0.44)
 
 
 func _make_bed_title(dur: float, amp: float) -> AudioStreamWAV:
@@ -1751,6 +1768,80 @@ func _make_pulse_interrupt(dur: float, amp: float) -> AudioStreamWAV:
 		var v: float = (shatter + ring) * env * amp
 		bl[i] = v * 1.02
 		br[i] = v * 0.98
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_bed_homecoming(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var lp_l: float = 0.0
+	var lp_r: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		lp_l = lp_l * 0.985 + _next_noise() * 0.015
+		lp_r = lp_r * 0.985 + _next_noise() * 0.015
+		var tide: float = 0.62 + 0.38 * sin(t * TAU)
+		var chord: float = sin(TAU * 130.81 * sec) * 0.20 + sin(TAU * 196.0 * sec) * 0.14 + sin(TAU * 246.94 * sec) * 0.09
+		bl[i] = (chord * 0.72 + lp_l * 1.45 * tide) * amp
+		br[i] = (chord * 0.72 + lp_r * 1.45 * (0.62 + 0.38 * cos(t * TAU))) * amp
+	return _pack_wav_stereo(bl, br, true)
+
+
+func _make_beacon_chime(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 28.0) * exp(-4.8 * t)
+		var chime: float = sin(TAU * 523.25 * sec) * 0.36 + sin(TAU * 659.25 * sec) * 0.24 + sin(TAU * 783.99 * sec) * 0.18
+		var v: float = chime * env * amp
+		bl[i] = v * (0.96 + 0.04 * sin(TAU * 5.0 * t))
+		br[i] = v * (0.96 - 0.04 * sin(TAU * 5.0 * t))
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_gate_open(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 12.0) * exp(-2.2 * t)
+		var sweep: float = sin(TAU * lerpf(130.81, 261.63, pow(t, 0.6)) * sec) * 0.34
+		var choir: float = sin(TAU * 329.63 * sec) * 0.22 + sin(TAU * 392.0 * sec) * 0.20 + sin(TAU * 523.25 * sec) * 0.16
+		var v: float = (sweep + choir) * env * amp
+		bl[i] = v * 1.03
+		br[i] = v * 0.97
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_flock_rise(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var lp: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		lp = lp * 0.94 + _next_noise() * 0.06
+		var env: float = sin(t * PI) * exp(-1.2 * t)
+		var shimmer: float = sin(TAU * lerpf(392.0, 784.0, t) * sec) * 0.22 + sin(TAU * 587.33 * sec) * 0.14
+		var v: float = (lp * 1.35 + shimmer) * env * amp
+		bl[i] = v * (0.85 + 0.15 * (1.0 - t))
+		br[i] = v * (0.85 + 0.15 * t)
 	return _pack_wav_stereo(bl, br)
 
 

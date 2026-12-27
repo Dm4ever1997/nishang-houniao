@@ -1182,6 +1182,19 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		return
 
 	if op_name == "gain_ep":
+		if op_dict.has("if_weather_in"):
+			var allowed_w: Array = op_dict.get("if_weather_in", []) as Array
+			var cur_w_id: String = state.current_weather_id
+			var cur_w_def: Dictionary = state.gd.get_weather(cur_w_id) if state.gd != null else {}
+			var base_w_id: String = str(cur_w_def.get("base_id", cur_w_id))
+			var matched_w: bool = false
+			for aw_raw: Variant in allowed_w:
+				var aws: String = str(aw_raw)
+				if cur_w_id == aws or base_w_id == aws:
+					matched_w = true
+					break
+			if not matched_w:
+				return
 		state.ep += int(roundf(float(op_dict.get("value", 0))))
 		return
 

@@ -568,6 +568,11 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 		_collect_unique_ids(earth_final_enc_list, "earth_final_encounters", enc_ids, errors)
 		_validate_encounter_entries(earth_final_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
 
+	var homecoming_enc_list: Array = _get_array(encounters_doc, "homecoming_encounters")
+	if not homecoming_enc_list.is_empty():
+		_collect_unique_ids(homecoming_enc_list, "homecoming_encounters", enc_ids, errors)
+		_validate_encounter_entries(homecoming_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
+
 	return errors
 
 
@@ -764,6 +769,9 @@ static func build_game_data(bundle: Dictionary) -> GameData:
 	for e13enc_raw: Variant in _get_array(encounters_doc, "earth_final_encounters"):
 		var e13enc: Dictionary = (e13enc_raw as Dictionary).duplicate(true)
 		gd.earth_final_encounters[str(e13enc["id"])] = e13enc
+	for h14enc_raw: Variant in _get_array(encounters_doc, "homecoming_encounters"):
+		var h14enc: Dictionary = (h14enc_raw as Dictionary).duplicate(true)
+		gd.homecoming_encounters[str(h14enc["id"])] = h14enc
 
 	if bundle.has("events") and typeof(bundle["events"]) == TYPE_DICTIONARY:
 		var ev_doc: Dictionary = bundle["events"] as Dictionary

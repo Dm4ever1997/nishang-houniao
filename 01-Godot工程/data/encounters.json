@@ -1027,5 +1027,22 @@
       ],
       "obstacles": []
     }
+  ],
+  "homecoming_encounters": [
+    {
+      "id": "h14_boss_keeper",
+      "name": "守巢者",
+      "zone": 1,
+      "tier": "boss",
+      "weather_pool": "homecoming_boss_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "boss_keeper",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    }
   ]
 }

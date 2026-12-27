@@ -65,6 +65,9 @@ const AREA_SCENES: Dictionary = {
 	"earth_return": "res://src/prologue/scenes/areas/earth_return.tscn",
 	"earth_tower": "res://src/prologue/scenes/areas/earth_tower.tscn",
 	"earth_receiver": "res://src/prologue/scenes/areas/earth_receiver.tscn",
+	# 第十四章《候鸟》· 第 13 颗「归巢」终章
+	"home_coast": "res://src/prologue/scenes/areas/home_coast.tscn",
+	"home_tower": "res://src/prologue/scenes/areas/home_tower.tscn",
 }
 
 var gd: GameData = null
@@ -100,6 +103,7 @@ var k186_thermal_puzzle: K186ThermalPuzzleUI = null
 var k442_lens_puzzle: K442LensPuzzleUI = null
 var k452_well_puzzle: K452WellPuzzleUI = null
 var earth_receiver_puzzle: EarthReceiverPuzzleUI = null
+var home_beacon_puzzle: HomeBeaconPuzzleUI = null
 var shop_recovery: PrologueShopRecoveryModal = null
 var skill_tree: PrologueSkillTreeModal = null
 var crafting_modal: PrologueCraftingModal = null
@@ -108,6 +112,8 @@ var confirm_modal: PrologueConfirmModal = null
 var pause_settings: ProloguePauseSettingsModal = null
 var ending_overlay: PrologueEndingOverlay = null
 var chapter_end_overlay: PrologueChapterEndOverlay = null
+var grand_finale_overlay: GrandFinaleOverlay = null
+var _return_to_grand_finale_after_starmap: bool = false
 var battle_transition: PrologueBattleTransition = null
 var comic_player: PrologueComicPlayer = null
 var _fade_curtain: ColorRect = null
@@ -394,6 +400,16 @@ func _build_ui_layers() -> void:
 	earth_receiver_puzzle.closed.connect(_on_modal_closed)
 	ui_layer.add_child(earth_receiver_puzzle)
 
+	home_beacon_puzzle = HomeBeaconPuzzleUI.new()
+	home_beacon_puzzle.name = "HomeBeaconPuzzle"
+	home_beacon_puzzle.z_index = Z_PUZZLE
+	home_beacon_puzzle.ring_shifted_sfx.connect(func() -> void: audio.play_sfx("beacon_chime", -8.0))
+	home_beacon_puzzle.beacon_mismatch_sfx.connect(func() -> void: audio.play_sfx("ui_click", -8.0))
+	home_beacon_puzzle.beacon_aligned_sfx.connect(func() -> void: audio.play_sfx("gate_open", -5.0))
+	home_beacon_puzzle.puzzle_solved.connect(_on_home_beacon_solved)
+	home_beacon_puzzle.closed.connect(_on_modal_closed)
+	ui_layer.add_child(home_beacon_puzzle)
+
 	skill_tree = PrologueSkillTreeModal.new()
 	skill_tree.name = "SkillTreeModal"
 	skill_tree.z_index = Z_SHOP
@@ -454,6 +470,13 @@ func _build_ui_layers() -> void:
 	chapter_end_overlay.return_to_title_pressed.connect(_on_chapter_end_return_title)
 	chapter_end_overlay.next_chapter_pressed.connect(_on_chapter_end_next_chapter)
 	ui_layer.add_child(chapter_end_overlay)
+
+	grand_finale_overlay = GrandFinaleOverlay.new()
+	grand_finale_overlay.name = "GrandFinaleOverlay"
+	grand_finale_overlay.z_index = Z_ENDING
+	grand_finale_overlay.open_starmap_pressed.connect(_on_grand_finale_starmap)
+	grand_finale_overlay.return_to_title_pressed.connect(_on_grand_finale_return_title)
+	ui_layer.add_child(grand_finale_overlay)
 
 	# Full-screen 3s battle lead-in / "暂时安全了" outro (reused by every battle).
 	battle_transition = PrologueBattleTransition.new()
@@ -573,6 +596,9 @@ func show_title() -> void:
 	ending_overlay.visible = false
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
+	if grand_finale_overlay != null:
+		grand_finale_overlay.visible = false
+	_return_to_grand_finale_after_starmap = false
 	title_overlay.visible = true
 	title_overlay.set_has_save(p_state.has_save())
 	title_overlay.grab_default_focus()
@@ -657,7 +683,9 @@ func _on_title_continue() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if p_state.load_game():
 		if p_state.prologue_complete:
-			if p_state.is_flag_true("ch13_earth_started") or p_state.current_area.begins_with("earth_"):
+			if p_state.is_flag_true("ch14_homecoming_started") or p_state.current_area.begins_with("home_"):
+				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
+			elif p_state.is_flag_true("ch13_earth_started") or p_state.current_area.begins_with("earth_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
 			elif p_state.is_flag_true("ch12_kepler452_started") or p_state.current_area.begins_with("k452_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
@@ -881,6 +909,14 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	if area_id == "earth_receiver" and not p_state.is_flag_true("ch13_s3_intro_shown"):
 		p_state.set_flag("ch13_s3_intro_shown", true)
 		_play_dialogue_id("d_e13_receiver_start")
+	if area_id == "home_coast":
+		p_state.set_flag("ch14_guichao_named", true)
+		if not p_state.is_flag_true("ch14_p1_intro_shown"):
+			p_state.set_flag("ch14_p1_intro_shown", true)
+			_play_dialogue_id("d_h14_start")
+	if area_id == "home_tower" and not p_state.is_flag_true("ch14_s2_intro_shown"):
+		p_state.set_flag("ch14_s2_intro_shown", true)
+		_play_dialogue_id("d_h14_tower_start")
 	return true
 
 
@@ -1283,6 +1319,18 @@ func _handle_hotspot(hotspot_id: String, meta: Dictionary) -> void:
 			_handle_e13_seg_final(meta)
 		"e13_decide":
 			_handle_e13_decide()
+		"h14_log":
+			_handle_h14_log(hotspot_id, meta)
+		"h14_miao_check":
+			_handle_h14_miao_check(meta)
+		"h14_battle":
+			_handle_h14_battle(hotspot_id, meta)
+		"h14_beacon_puzzle":
+			_handle_h14_beacon_puzzle(meta)
+		"h14_312_echo":
+			_handle_h14_312_echo(meta)
+		"h14_gate_launch":
+			_handle_h14_gate_launch()
 	_refresh_area_and_hud()
 
 
@@ -1456,7 +1504,9 @@ func _on_chapter_end_next_chapter() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null and p_state.is_flag_true("ch12_kepler452_complete") and not p_state.is_flag_true("ch13_earth_complete"):
+	if p_state != null and p_state.is_flag_true("ch13_earth_complete") and not p_state.is_flag_true("ending_migrant"):
+		_enter_homecoming_chapter()
+	elif p_state != null and p_state.is_flag_true("ch12_kepler452_complete") and not p_state.is_flag_true("ch13_earth_complete"):
 		_enter_earth_final_chapter()
 	elif p_state != null and p_state.is_flag_true("ch11_kepler442_complete") and not p_state.is_flag_true("ch12_kepler452_complete"):
 		_enter_kepler452_chapter()
@@ -1635,6 +1685,28 @@ func _enter_earth_final_chapter() -> void:
 		p_state.claim_ch12_phase_sink()
 		p_state.save_game()
 	_enter_gameplay_area("earth_return", "start")
+	audio.set_external_music_active(false, 0.5)
+
+
+## 第十四章《候鸟》入章：EP 8（持有 phase_sink，含 entropy_expander 为 9），七元素全开；首次合法解锁正名「归巢」与「守巢者」。
+func _enter_homecoming_chapter() -> void:
+	_hide_all_modals()
+	title_overlay.visible = false
+	if chapter_end_overlay != null:
+		chapter_end_overlay.visible = false
+	if grand_finale_overlay != null:
+		grand_finale_overlay.visible = false
+	if p_state != null:
+		p_state.set_busy(false)
+		p_state.set_flag("ch14_homecoming_started", true)
+		p_state.set_flag("ch14_guichao_named", true)
+		p_state.claim_ch3_phase_battery()
+		p_state.claim_ch6_resonance_capacitor()
+		p_state.claim_ch9_biochemical_unlock()
+		p_state.claim_ch9_bio_reactor()
+		p_state.claim_ch12_phase_sink()
+		p_state.save_game()
+	_enter_gameplay_area("home_coast", "start")
 	audio.set_external_music_active(false, 0.5)
 
 
@@ -1904,8 +1976,43 @@ func _open_earth_final_chapter_end_overlay() -> void:
 			"新历 404 年，春。\n寂光穹顶彻底崩裂，四百零四年来第一束真太阳照亮夜城。\n%s\n第 13 颗逆熵静区完整坐标已写入星图冠顶——全城即将启航，进入最终章。" % fate_note,
 			"第十三章《逆潮》 · 完",
 			"CHAPTER 13 // EARTH RETURN",
-			""
+			"启航 · 终章《候鸟》"
 		)
+
+
+func _open_grand_finale_overlay() -> void:
+	_hide_all_modals()
+	hud.visible = false
+	_in_gameplay = false
+	_return_to_grand_finale_after_starmap = false
+	if p_state != null:
+		p_state.set_flag("ch14_guichao_named", true)
+		p_state.set_flag("ending_migrant", true)
+		p_state.set_flag("ch14_homecoming_complete", true)
+		p_state.save_game()
+	if audio != null:
+		audio.set_homecoming_ending_music()
+		audio.play_sfx("flock_rise", -5.0)
+	if grand_finale_overlay != null:
+		grand_finale_overlay.open_finale(p_state)
+
+
+func _on_grand_finale_starmap() -> void:
+	audio.play_sfx("ui_click", -8.0)
+	if grand_finale_overlay != null:
+		grand_finale_overlay.visible = false
+	_return_to_grand_finale_after_starmap = true
+	_on_star_map_requested()
+
+
+func _on_grand_finale_return_title() -> void:
+	audio.play_sfx("ui_click", -8.0)
+	if grand_finale_overlay != null:
+		grand_finale_overlay.visible = false
+	_return_to_grand_finale_after_starmap = false
+	if p_state != null:
+		p_state.save_game()
+	show_title()
 
 
 # ---------------------------------------------------------------------------
@@ -3075,6 +3182,122 @@ func _play_earth_tide_comic(open_s4_after: bool = true) -> void:
 		_play_dialogue_id("d_e13_s4_decide")
 
 
+# ---------------------------------------------------------------------------
+# 第十四章《候鸟》· 第 13 颗「归巢」终章（守巢者试炼、迁徙信标、真结局与 8 人尾声）
+# ---------------------------------------------------------------------------
+
+func _handle_h14_log(_hotspot_id: String, meta: Dictionary) -> void:
+	var sf: String = str(meta.get("sets_flag", ""))
+	if sf != "":
+		p_state.set_flag(sf, true)
+	var dlg_id: String = str(meta.get("dialogue_id", ""))
+	if dlg_id != "":
+		_play_dialogue_id(dlg_id)
+	p_state.save_game()
+	_refresh_area_and_hud()
+
+
+func _handle_h14_miao_check(meta: Dictionary) -> void:
+	if not (p_state.is_flag_true("ch14_p1_forest") and p_state.is_flag_true("ch14_p1_stele") and p_state.is_flag_true("ch14_p1_linyan")):
+		hud.show_toast("先沿海岸巡视白色古树林、无字石碑与林砚的终局测绘点。")
+		return
+	p_state.set_flag("ch14_p1_miao", true)
+	p_state.claim_ch14_coast_support()
+	p_state.save_game()
+	audio.play_sfx("beacon_chime", -6.0)
+	hud.show_toast("获得终章支援卡：全体上船、归来！通往守巢者塔的古石桥已开启。", 4.5)
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_h14_miao")))
+	_refresh_area_and_hud()
+
+
+func _handle_h14_battle(_hotspot_id: String, meta: Dictionary) -> void:
+	var bid: String = str(meta.get("battle_id", ""))
+	if bid == "":
+		return
+	if p_state.is_flag_true("ch14_keeper_accepted"):
+		return
+	if p_state.is_battle_won(bid):
+		_play_dialogue_id("d_h14_keeper_choice")
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_h14_keeper_pre")))
+
+
+func _handle_h14_beacon_puzzle(meta: Dictionary) -> void:
+	if not p_state.is_flag_true("ch14_keeper_accepted"):
+		hud.show_toast("先通过守巢者的七系试炼并回答门槛之问。")
+		return
+	if p_state.is_flag_true("ch14_beacon_solved"):
+		_open_home_beacon_puzzle()
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_h14_puzzle_intro")))
+
+
+func _open_home_beacon_puzzle() -> void:
+	if home_beacon_puzzle == null:
+		return
+	p_state.set_busy(true)
+	if current_area != null:
+		current_area.sync_modal_visibility(true)
+	home_beacon_puzzle.open_puzzle(p_state)
+
+
+func _on_home_beacon_solved(_res: Dictionary) -> void:
+	audio.play_sfx("gate_open", -5.0)
+	audio.play_sfx("synth_ok", -6.0)
+	if current_area != null:
+		current_area.sync_modal_visibility(false)
+	hud.show_toast("迁徙信标三环合鸣！相位巨门已切换为「允许所有人」全体通道！", 4.5)
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id("d_h14_puzzle_done")
+
+
+func _handle_h14_312_echo(meta: Dictionary) -> void:
+	if not p_state.is_flag_true("ch14_beacon_solved"):
+		hud.show_toast("先配平三环迁徙信标，将巨门切至全体通道。")
+		return
+	p_state.set_flag("ch14_312_echo_done", true)
+	p_state.save_game()
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_h14_312_echo")))
+	_refresh_area_and_hud()
+
+
+func _handle_h14_gate_launch() -> void:
+	if not p_state.is_flag_true("ch14_312_echo_done"):
+		hud.show_toast("先听完父亲顾长明封存在逆熵核心里的最后影像。")
+		return
+	_play_dialogue_id("d_h14_gate_launch")
+
+
+## 终章 6 格动态漫《候鸟归巢》：点击第 6 格后切入 GrandFinaleOverlay（或在 QA 预设 homecoming_comic 下回到 home_tower）
+func _play_homecoming_migrant_comic(open_finale_after: bool = true) -> void:
+	p_state.set_flag("ch14_migrant_comic_seen", true)
+	p_state.save_game()
+	p_state.set_busy(true)
+	if current_area != null:
+		current_area.sync_modal_visibility(true)
+	var hud_was_visible: bool = hud.visible
+	hud.visible = false
+	await _play_comic_file("res://data/prologue/comics/homecoming_migrant.json", false)
+	if not is_inside_tree():
+		return
+	if open_finale_after:
+		p_state.set_busy(false)
+		_open_grand_finale_overlay()
+		return
+	if current_area == null or p_state.current_area != "home_tower":
+		_enter_gameplay_area("home_tower", "s4_decision")
+		if current_area != null and player != null:
+			current_area.place_player_at_spawn(player, "s4_decision", "right", camera)
+		if camera != null:
+			camera.reset_smoothing()
+	hud.visible = hud_was_visible or _in_gameplay
+	if current_area != null:
+		current_area.sync_modal_visibility(false)
+	p_state.set_busy(false)
+	_refresh_area_and_hud()
+
+
 func _mars_element_label(elem_id: String) -> String:
 	match elem_id:
 		"gravity":
@@ -3722,6 +3945,30 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		hud.show_toast("天幕破开！星图已解锁第 13 颗逆熵静区完整坐标。", 4.5)
 		_open_earth_final_chapter_end_overlay()
 		return
+	elif dialogue_id == "d_h14_keeper_choice":
+		if choice_id == "all_people":
+			p_state.claim_ch14_nest_card()
+			p_state.save_game()
+			audio.play_sfx("beacon_chime", -5.0)
+			hud.show_toast("守巢者认可了你们的回答！获得终章仪式卡：归巢，三环迁徙信标已解锁。", 4.5)
+			_play_dialogue_id("d_h14_keeper_accept")
+		else:
+			_play_dialogue_id("d_h14_keeper_reject")
+		return
+	elif dialogue_id == "d_h14_keeper_reject":
+		_play_dialogue_id("d_h14_keeper_choice")
+		return
+	elif dialogue_id == "d_h14_gate_launch":
+		audio.play_sfx("gate_open", -4.0)
+		var fann_fate: String = str(p_state.get_flag("ch13_fann_fate", "witness_sun"))
+		if fann_fate == "let_fall":
+			_play_dialogue_id("d_h14_fann_fall")
+		else:
+			_play_dialogue_id("d_h14_fann_witness")
+		return
+	elif dialogue_id == "d_h14_fann_witness" or dialogue_id == "d_h14_fann_fall":
+		await _play_homecoming_migrant_comic(true)
+		return
 	elif post_act == "ch3_linyan_joined":
 		p_state.set_flag("ch3_linyan_rescued", true)
 		p_state.set_flag("crew_linyan_joined", true)
@@ -3826,6 +4073,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			_open_k452_well_puzzle()
 		elif pid == "earth_receiver_nodes":
 			_open_earth_receiver_puzzle()
+			return
+		elif pid == "home_migration_beacon":
+			_open_home_beacon_puzzle()
 			return
 	if _pending_clue_tutorial:
 		_pending_clue_tutorial = false
@@ -4258,15 +4508,21 @@ func _on_star_map_world_enter(world_id: String) -> void:
 		_enter_kepler452_chapter()
 	elif world_id == "earth_return":
 		_enter_earth_final_chapter()
+	elif world_id == "guichao":
+		_enter_homecoming_chapter()
 
 
 func _on_star_map_closed() -> void:
 	# Returning from the star chart lands back on the Night City map (same modal session).
 	audio.set_star_map_active(false)
+	if _return_to_grand_finale_after_starmap:
+		_return_to_grand_finale_after_starmap = false
+		_open_grand_finale_overlay()
+		return
 	if p_state == null or p_data == null:
 		return
-	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d / K2-18b / Kepler-186f / Kepler-442b 章节：星图关闭后不回夜城 6 区图
-	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_") or p_state.current_area.begins_with("k186_") or p_state.current_area.begins_with("k442_") or p_state.current_area.begins_with("k452_") or p_state.current_area.begins_with("earth_"):
+	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d / K2-18b / Kepler-186f / Kepler-442b / Kepler-452b / 地球终局 / 归巢章节：星图关闭后不回夜城 6 区图
+	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_") or p_state.current_area.begins_with("k186_") or p_state.current_area.begins_with("k442_") or p_state.current_area.begins_with("k452_") or p_state.current_area.begins_with("earth_") or p_state.current_area.begins_with("home_"):
 		if not _is_any_modal_open() and not _in_battle:
 			p_state.set_busy(false)
 		return
@@ -4657,6 +4913,10 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 		p_state.save_game()
 		hud.show_toast("击碎天幕·牧者！获得终局卡：日出。")
 		post_dlg = "d_e13_after_shepherd"
+	elif battle_id == "H14-BOSS-KEEPER":
+		p_state.save_game()
+		hud.show_toast("通过守巢者的七系观测试炼！回答它的门槛之问以开启迁徙门。")
+		post_dlg = "d_h14_keeper_choice"
 
 	var sp_gain: int = int(roundf(float(p_data.get_battle(battle_id).get("reward_skill_points", 0))))
 	if sp_gain > 0:
@@ -5124,6 +5384,26 @@ func _compute_objective_text() -> String:
 			if not p_state.is_flag_true("ch13_earth_complete"):
 				return "目标：在天幕破晓抉择台决定凡恩命运并启程"
 			return "目标：第十三章《逆潮》完成 · 终章坐标已亮"
+		"home_coast":
+			if not p_state.is_flag_true("ch14_p1_forest"):
+				return "目标：与伊内斯察看白色古树林下的温热黑土"
+			if not p_state.is_flag_true("ch14_p1_stele"):
+				return "目标：与 7 辨识无字几何石碑上的三环约束"
+			if not p_state.is_flag_true("ch14_p1_linyan"):
+				return "目标：听取林砚的归巢地质终局测绘报告"
+			if not p_state.is_flag_true("ch14_p1_miao"):
+				return "目标：让苗岚复核静区内的核心排异曲线"
+			return "目标：跨过古石桥前往守巢者塔与迁徙门广场"
+		"home_tower":
+			if not p_state.is_flag_true("ch14_keeper_accepted"):
+				return "目标：通过守巢者七系试炼并回答门槛之问"
+			if not p_state.is_flag_true("ch14_beacon_solved"):
+				return "目标：配平三环迁徙信标，将巨门切至允许所有人"
+			if not p_state.is_flag_true("ch14_312_echo_done"):
+				return "目标：听完父亲顾长明留在核心里的最后影像"
+			if not p_state.is_flag_true("ending_migrant"):
+				return "目标：启动相位迁徙巨门，带夜城所有人走进归巢"
+			return "目标：终章《候鸟》完成 · 全体夜城居民已抵达归巢"
 	return "目标：探索夜城"
 
 
@@ -5147,6 +5427,7 @@ func _is_any_modal_open() -> bool:
 		or (k442_lens_puzzle != null and k442_lens_puzzle.visible)
 		or (k452_well_puzzle != null and k452_well_puzzle.visible)
 		or (earth_receiver_puzzle != null and earth_receiver_puzzle.visible)
+		or (home_beacon_puzzle != null and home_beacon_puzzle.visible)
 		or shop_recovery.visible
 		or skill_tree.visible
 		or crafting_modal.visible
@@ -5154,6 +5435,7 @@ func _is_any_modal_open() -> bool:
 		or confirm_modal.visible
 		or pause_settings.visible
 		or ending_overlay.visible
+		or (grand_finale_overlay != null and grand_finale_overlay.visible)
 		or title_overlay.visible
 		or (battle_transition != null and battle_transition.visible)
 		or (comic_player != null and comic_player.visible)
@@ -5199,6 +5481,10 @@ func _hide_all_modals() -> void:
 		k452_well_puzzle.visible = false
 	if earth_receiver_puzzle != null:
 		earth_receiver_puzzle.visible = false
+	if home_beacon_puzzle != null:
+		home_beacon_puzzle.visible = false
+	if grand_finale_overlay != null:
+		grand_finale_overlay.visible = false
 	shop_recovery.visible = false
 	skill_tree.visible = false
 	crafting_modal.visible = false
@@ -5445,6 +5731,35 @@ func _prep_ch13_receiver_state(through_final: bool) -> void:
 		p_state.set_flag("ch13_receiver_solved", true)
 		p_state.set_flag("receiver_off", true)
 		p_state.set_flag("ch13_312_final", true)
+
+
+func _prep_ch14_coast_state() -> void:
+	_prep_ch13_receiver_state(true)
+	p_state.record_battle_result("E13-BOSS-SHEPHERD", "victory")
+	p_state.claim_ch13_receiver_coord()
+	p_state.set_flag("ch13_tide_comic_seen", true)
+	p_state.set_flag("ch13_fann_fate", "witness_sun")
+	p_state.set_flag("ch13_earth_complete", true)
+	p_state.set_flag("homecoming_unlocked", true)
+	p_state.set_flag("ch14_homecoming_started", true)
+	p_state.set_flag("ch14_guichao_named", true)
+	for ch13_h: String in ["e13_guards", "e13_reclaimer", "e13_boss_fann", "e13_boss_shepherd"]:
+		p_state.mark_hint_seen(ch13_h)
+
+
+func _prep_ch14_tower_state(through_keeper: bool) -> void:
+	_prep_ch14_coast_state()
+	p_state.set_flag("ch14_p1_intro_shown", true)
+	p_state.set_flag("ch14_p1_forest", true)
+	p_state.set_flag("ch14_p1_stele", true)
+	p_state.set_flag("ch14_p1_linyan", true)
+	p_state.set_flag("ch14_p1_chen", true)
+	p_state.set_flag("ch14_p1_miao", true)
+	p_state.claim_ch14_coast_support()
+	p_state.set_flag("ch14_s2_intro_shown", true)
+	if through_keeper:
+		p_state.record_battle_result("H14-BOSS-KEEPER", "victory")
+		p_state.claim_ch14_nest_card()
 
 
 func apply_stage_preset(stage_key: String) -> void:
@@ -6621,6 +6936,47 @@ func apply_stage_preset(stage_key: String) -> void:
 			if camera != null:
 				camera.reset_smoothing()
 			_play_dialogue_id("d_e13_s4_decide")
+		"homecoming_comic":
+			_prep_ch14_tower_state(true)
+			p_state.set_flag("ch14_beacon_solved", true)
+			p_state.set_flag("ch14_312_echo_done", true)
+			_enter_gameplay_area("home_tower", "s4_decision")
+			if current_area != null and player != null:
+				current_area.place_player_at_spawn(player, "s4_decision", "right", camera)
+			if camera != null:
+				camera.reset_smoothing()
+			_play_homecoming_migrant_comic(false)
+		"homecoming_coast":
+			_prep_ch14_coast_state()
+			p_state.set_flag("ch14_p1_intro_shown", true)
+			_enter_gameplay_area("home_coast", "start")
+		"homecoming_tower":
+			_prep_ch14_tower_state(false)
+			_enter_gameplay_area("home_tower", "from_coast")
+		"homecoming_puzzle":
+			_prep_ch14_tower_state(true)
+			_enter_gameplay_area("home_tower", "from_coast")
+			_open_home_beacon_puzzle()
+		"homecoming_boss_keeper":
+			_prep_ch14_tower_state(false)
+			_enter_gameplay_area("home_tower", "from_coast")
+			_start_prologue_battle("H14-BOSS-KEEPER")
+		"homecoming_ending":
+			_prep_ch14_tower_state(true)
+			p_state.set_flag("ch14_beacon_solved", true)
+			p_state.set_flag("ch14_312_echo_done", true)
+			p_state.set_flag("ch14_migrant_comic_seen", true)
+			for cid: String in p_data.clue_order:
+				p_state.add_clue(cid, false)
+			p_state.record_battle_result("O01", "victory")
+			p_state.record_battle_result("O02", "victory")
+			p_state.playtime_seconds = 16240.0
+			_open_grand_finale_overlay()
+		"homecoming_starmap_all14":
+			_prep_ch14_coast_state()
+			p_state.set_flag("ch14_p1_intro_shown", true)
+			_enter_gameplay_area("home_coast", "start")
+			_on_star_map_requested()
 		"settings_title":
 			show_title()
 			_open_pause_settings(false)

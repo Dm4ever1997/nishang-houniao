@@ -107,7 +107,8 @@
     "E13-01": 40131,
     "E13-O1": 40132,
     "E13-BOSS-FANN": 40138,
-    "E13-BOSS-SHEPHERD": 40139
+    "E13-BOSS-SHEPHERD": 40139,
+    "H14-BOSS-KEEPER": 40149
   },
   "required_supplies": {
     "oxygen": 2,
@@ -192,5 +193,11 @@
   "ch11_photo_log_reward_key": "CH11_PHOTO_LOG",
   "ch12_ledger_reward_key": "CH12_LEDGER",
   "ch12_phase_sink_reward_key": "CH12_PHASE_SINK",
-  "ch13_receiver_coord_reward_key": "CH13_RECEIVER_COORD"
+  "ch13_receiver_coord_reward_key": "CH13_RECEIVER_COORD",
+  "ch14_coast_support_cards": [
+    "all_hands",
+    "homecoming"
+  ],
+  "ch14_coast_support_reward_key": "CH14_COAST_SUPPORT",
+  "ch14_nest_card_reward_key": "CH14_NEST_CARD"
 }

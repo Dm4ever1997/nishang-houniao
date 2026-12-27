@@ -912,6 +912,68 @@
         "res://assets/prologue/comic/earth_tide/panel_05.png",
         "res://assets/prologue/comic/earth_tide/panel_06.png"
       ]
+    },
+    {
+      "chapter_id": "ch14",
+      "chapter_num": 14,
+      "title_zh": "候鸟",
+      "planet_id": "guichao",
+      "calendar_label": "新历 404 年夏",
+      "unlocks_element": "",
+      "ep_max": 8,
+      "areas": [
+        "home_coast",
+        "home_tower"
+      ],
+      "puzzle_id": "home_migration_beacon",
+      "extra_puzzles": [],
+      "boss_battle_id": "H14-BOSS-KEEPER",
+      "boss_encounter_id": "h14_boss_keeper",
+      "boss_enemy_id": "boss_keeper",
+      "comic_id": "homecoming_migrant",
+      "ending_comic_id": "homecoming_migrant",
+      "bgm_id": "homecoming_theme",
+      "s4_decision_dialogue": "d_h14_gate_launch",
+      "s4_spawn": {
+        "area_id": "home_tower",
+        "spawn_id": "s4_decision",
+        "pos": [
+          1335.0,
+          645.0
+        ]
+      },
+      "next_planet_unlock": {
+        "planet_id": "guichao",
+        "flag": "ch14_guichao_named",
+        "is_finale": true
+      },
+      "qa_presets": [
+        "homecoming_comic",
+        "homecoming_coast",
+        "homecoming_tower",
+        "homecoming_puzzle",
+        "homecoming_boss_keeper",
+        "homecoming_ending",
+        "homecoming_starmap_all14"
+      ],
+      "voice_prefix": "d_h14_",
+      "required_art_paths": [
+        "res://assets/prologue/star/guichao.png",
+        "res://assets/prologue/portraits/keeper.png",
+        "res://assets/prologue/map/home_coast/background.png",
+        "res://assets/prologue/map/home_tower/background.png",
+        "res://assets/art/backgrounds/bg_home_tower_2d.png",
+        "res://assets/art/units/boss_keeper.png",
+        "res://assets/prologue/comic/homecoming_migrant/panel_01.png",
+        "res://assets/prologue/comic/homecoming_migrant/panel_02.png",
+        "res://assets/prologue/comic/homecoming_migrant/panel_03.png",
+        "res://assets/prologue/comic/homecoming_migrant/panel_04.png",
+        "res://assets/prologue/comic/homecoming_migrant/panel_05.png",
+        "res://assets/prologue/comic/homecoming_migrant/panel_06.png",
+        "res://assets/art/cards/all_hands.jpg",
+        "res://assets/art/cards/homecoming.jpg",
+        "res://assets/art/cards/nest.jpg"
+      ]
     }
   ]
 }

@@ -1590,6 +1590,40 @@ func claim_ch13_receiver_coord() -> Dictionary:
 	return res
 
 
+func claim_ch14_coast_support() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch14_coast_support_reward_key", "CH14_COAST_SUPPORT"))
+	var cards_arr: Array = data.config.get("ch14_coast_support_cards", ["all_hands", "homecoming"]) as Array
+	var res: Dictionary = claim_reward_once(key, { "cards": cards_arr })
+	set_flag("ch14_bridge_open", true)
+	return res
+
+
+func claim_ch14_nest_card() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch14_nest_card_reward_key", "CH14_NEST_CARD"))
+	var res: Dictionary = claim_reward_once(key, { "cards": ["nest"] })
+	set_flag("ch14_keeper_accepted", true)
+	return res
+
+
+func is_all_names_complete() -> bool:
+	ensure_data_loaded()
+	var total_clues: int = data.clue_order.size() if data != null else 12
+	var found_all_clues: bool = (clues_found.size() >= total_clues)
+	var opt_battles: Array[String] = ["O01", "O02", "K12-O1", "E13-O1"]
+	var opt_all_won: bool = true
+	for ob: String in opt_battles:
+		if not is_battle_won(ob):
+			opt_all_won = false
+			break
+	return found_all_clues and opt_all_won
+
+
 func is_battle_won(battle_id: String) -> bool:
 	return bool(battles_won.get(battle_id, false))
 

@@ -5356,6 +5356,188 @@
       ],
       "optional_battles": [],
       "event_anchors": []
+    },
+    {
+      "id": "home_coast",
+      "name": "归巢海岸 · 白色森林",
+      "short_name": "归巢海岸",
+      "scene": "res://src/prologue/scenes/areas/home_coast.tscn",
+      "bg": "res://assets/prologue/map/home_coast/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          360,
+          625
+        ],
+        "from_tower": [
+          1595,
+          595
+        ]
+      },
+      "exits": [
+        {
+          "id": "H14C-06",
+          "target_area": "home_tower",
+          "target_spawn": "from_coast",
+          "label": "前往：守巢者塔 · 迁徙门广场",
+          "requires_flag": "ch14_bridge_open",
+          "unlock_hint": "先在海岸与船员完成环境与核心复核，再踏上通往守巢者塔的古石桥。"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "H14C-01",
+          "name": "伊内斯 · 白色古树林",
+          "type": "h14_log",
+          "dialogue_id": "d_h14_forest",
+          "sets_flag": "ch14_p1_forest",
+          "position": [
+            540,
+            620
+          ]
+        },
+        {
+          "id": "H14C-02",
+          "name": "无字几何石碑",
+          "type": "h14_log",
+          "dialogue_id": "d_h14_stele",
+          "sets_flag": "ch14_p1_stele",
+          "position": [
+            820,
+            585
+          ]
+        },
+        {
+          "id": "H14C-03",
+          "name": "林砚 · 归巢测绘标尺",
+          "type": "h14_log",
+          "dialogue_id": "d_h14_linyan",
+          "sets_flag": "ch14_p1_linyan",
+          "position": [
+            1070,
+            650
+          ]
+        },
+        {
+          "id": "H14C-04",
+          "name": "老陈与托马 · 海岸平地",
+          "type": "h14_log",
+          "dialogue_id": "d_h14_chen_toma",
+          "sets_flag": "ch14_p1_chen",
+          "position": [
+            760,
+            770
+          ]
+        },
+        {
+          "id": "H14C-05",
+          "name": "苗岚 · 静区核心监测",
+          "type": "h14_miao_check",
+          "dialogue_id": "d_h14_miao",
+          "sets_flag": "ch14_p1_miao",
+          "position": [
+            1320,
+            635
+          ]
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
+    },
+    {
+      "id": "home_tower",
+      "name": "守巢者塔 · 迁徙门广场",
+      "short_name": "守巢者塔",
+      "scene": "res://src/prologue/scenes/areas/home_tower.tscn",
+      "bg": "res://assets/prologue/map/home_tower/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "from_coast",
+      "spawns": {
+        "from_coast": [
+          360,
+          610
+        ],
+        "start": [
+          360,
+          610
+        ],
+        "s4_decision": [
+          1335,
+          645
+        ]
+      },
+      "exits": [
+        {
+          "id": "H14T-00",
+          "target_area": "home_coast",
+          "target_spawn": "from_tower",
+          "label": "返回：归巢海岸 · 白色森林",
+          "requires_flag": ""
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "H14T-01",
+          "name": "守巢者（七系试炼）",
+          "type": "h14_battle",
+          "battle_id": "H14-BOSS-KEEPER",
+          "dialogue_id": "d_h14_keeper_pre",
+          "position": [
+            690,
+            620
+          ]
+        },
+        {
+          "id": "H14T-02",
+          "name": "迁徙信标三环控制台",
+          "type": "h14_beacon_puzzle",
+          "dialogue_id": "d_h14_puzzle_intro",
+          "position": [
+            955,
+            595
+          ]
+        },
+        {
+          "id": "H14T-03",
+          "name": "312 最后核心影像",
+          "type": "h14_312_echo",
+          "dialogue_id": "d_h14_312_echo",
+          "position": [
+            1170,
+            665
+          ]
+        },
+        {
+          "id": "H14T-04",
+          "name": "相位迁徙巨门启动台",
+          "type": "h14_gate_launch",
+          "dialogue_id": "d_h14_gate_launch",
+          "position": [
+            1415,
+            615
+          ]
+        },
+        {
+          "id": "H14T-10",
+          "name": "418 · 门边《名字簿》",
+          "type": "h14_log",
+          "dialogue_id": "d_h14_epilogue_418",
+          "sets_flag": "ch14_crew_418",
+          "position": [
+            1305,
+            765
+          ]
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
     }
   ]
 }

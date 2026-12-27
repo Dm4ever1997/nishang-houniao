@@ -1851,6 +1851,44 @@
         }
       ],
       "reward_skill_points": 14
+    },
+    {
+      "id": "H14-BOSS-KEEPER",
+      "name": "守巢者",
+      "area": "home_tower",
+      "hotspot_id": "H14T-01",
+      "optional": false,
+      "encounter_id": "h14_boss_keeper",
+      "core_id": "furnace",
+      "seed": 40149,
+      "objective_label": "目标：通过守巢者的七系观测试炼，开启迁徙巨门",
+      "battle_opts": {
+        "weather_pool_override": "homecoming_boss_pool",
+        "start_weather": "homecoming",
+        "backdrop_override": "res://assets/art/backgrounds/bg_home_tower_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch14_s2_keeper_won",
+      "reward_key": "H14_BOSS_KEEPER",
+      "reward_cards": [
+        "nest"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 150,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "h14_boss_keeper",
+          "text": "归巢静区下全系 ×125%、切态 0 熵、相变红利翻倍且每回合多抽 1 张；守巢者每 2 回合轮换七系弱点"
+        }
+      ],
+      "reward_skill_points": 16
     }
   ]
 }

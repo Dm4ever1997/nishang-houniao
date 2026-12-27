@@ -4398,6 +4398,120 @@
         "aoe",
         "weather_control"
       ]
+    },
+    {
+      "id": "all_hands",
+      "name": "全体上船",
+      "category": "defense",
+      "scope": "universal",
+      "element": "",
+      "cost": 1,
+      "range": "self",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "shield",
+          "value": 700
+        },
+        {
+          "op": "draw",
+          "value": 2
+        },
+        {
+          "op": "gain_ep",
+          "value": 1,
+          "if_weather_in": [
+            "homecoming",
+            "solar_wind"
+          ]
+        }
+      ],
+      "desc": "获 700 盾并抽 2 张；静区或破幕日光下额外回 1 熵。",
+      "tags": [
+        "universal",
+        "shield",
+        "draw",
+        "ep_economy"
+      ]
+    },
+    {
+      "id": "homecoming",
+      "name": "归来",
+      "category": "special",
+      "scope": "universal",
+      "element": "",
+      "cost": 2,
+      "range": "self",
+      "needs_target": false,
+      "exhaust": true,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "heal",
+          "value": 1000
+        },
+        {
+          "op": "vent_overload",
+          "mode": "pct",
+          "clear_pct": 100,
+          "ratio_pct": 0
+        },
+        {
+          "op": "draw",
+          "value": 1
+        }
+      ],
+      "desc": "消耗：回复 1000 生命，清空全部过载，抽 1 张牌。",
+      "tags": [
+        "universal",
+        "sustain",
+        "overload_vent",
+        "draw"
+      ]
+    },
+    {
+      "id": "nest",
+      "name": "归巢",
+      "category": "special",
+      "scope": "universal",
+      "element": "",
+      "cost": 0,
+      "range": "self",
+      "needs_target": false,
+      "exhaust": true,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "shield",
+          "value": 500
+        },
+        {
+          "op": "vent_overload",
+          "mode": "pct",
+          "clear_pct": 20,
+          "ratio_pct": 0
+        },
+        {
+          "op": "free_shift"
+        },
+        {
+          "op": "draw",
+          "value": 1
+        }
+      ],
+      "desc": "消耗：获 500 盾、清 20% 过载，免费切态一次并抽 1 张。",
+      "tags": [
+        "universal",
+        "shield",
+        "overload_vent",
+        "phase_shift",
+        "draw"
+      ]
     }
   ]
 }

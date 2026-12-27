@@ -99,6 +99,15 @@
       "first_legal_fann_king_confession": true,
       "ch14_terms_strictly_locked": true
     },
+    "guichao": {
+      "is_fictional_13th_planet": true,
+      "negentropy_quiet_zone": true,
+      "well_cannot_harvest": true,
+      "habitability_pct": 100,
+      "no_30_seat_cap_all_migrate": true,
+      "hero_417_survives_and_arrives": true,
+      "first_legal_guichao_and_keeper_reveal": true
+    },
     "no_natural_satellites_rule": {
       "enforced": true,
       "forbidden_satellite_names": [
@@ -652,10 +661,10 @@
     },
     {
       "id": "fs_chen_daughter_weld",
-      "title_zh": "老陈女儿与第三车间防松焊工艺差（CH02–CH05）",
+      "title_zh": "老陈女儿与第三车间防松焊工艺差（CH02–CH14 完整回收）",
       "planted_chapter": 2,
-      "payoff_chapter": 12,
-      "status": "in_progress",
+      "payoff_chapter": 14,
+      "status": "paid_off",
       "character_ids": [
         "chen"
       ],
@@ -705,15 +714,24 @@
           "id": "d_e13_chen"
         }
       ],
-      "payoff_refs": [],
-      "summary_zh": "老陈沿途辨认旧焊缝并核对名册，替被敷衍的名字保留实物凭证。"
+      "payoff_refs": [
+        {
+          "kind": "dialogue",
+          "id": "d_h14_chen_toma"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_h14_epilogue_chen"
+        }
+      ],
+      "summary_zh": "老陈沿途辨认旧焊缝并核对名册；终章在归巢亲手用第三车间防松焊焊牢净水塔与码头，把女儿的名字牌挂在有风与阳光的廊柱上。"
     },
     {
       "id": "fs_name_book_and_memory_card",
-      "title_zh": "418《名字簿》与 7 的记忆卡（CH02–CH05）",
+      "title_zh": "418《名字簿》与 7 的记忆卡（CH02–CH14 完整回收）",
       "planted_chapter": 2,
       "payoff_chapter": 14,
-      "status": "in_progress",
+      "status": "paid_off",
       "character_ids": [
         "418",
         "seven",
@@ -773,15 +791,24 @@
           "id": "d_e13_312_final"
         }
       ],
-      "payoff_refs": [],
-      "summary_zh": "418 将林砚写入「活着」一栏并在蒂加登捡起前人的灯、在 TRAPPIST-1e 补录失事旧船编号、在 K2-18b 补录守海旧队员；7 把每个被划掉的编号录入记忆卡对抗抹除。"
+      "payoff_refs": [
+        {
+          "kind": "dialogue",
+          "id": "d_h14_epilogue_418"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_h14_epilogue_seven"
+        }
+      ],
+      "summary_zh": "418 终章在迁徙门旁把《名字簿》从顾长明念到最后一人；7 把历代被划掉的编号接入守巢者塔公共碑林，永不再被抹除。"
     },
     {
       "id": "fs_ines_habitability_anchor",
-      "title_zh": "伊内斯的日常宜居底线（CH02–CH05）",
+      "title_zh": "伊内斯的日常宜居底线（CH02–CH14 完整回收）",
       "planted_chapter": 2,
       "payoff_chapter": 14,
-      "status": "in_progress",
+      "status": "paid_off",
       "character_ids": [
         "ines"
       ],
@@ -831,8 +858,17 @@
           "id": "d_e13_ines"
         }
       ],
-      "payoff_refs": [],
-      "summary_zh": "用热汤、盐片、低气压沸点、全海洋无土与能否种出青菜拆穿数字宜居度幻觉，贯穿全航程。"
+      "payoff_refs": [
+        {
+          "kind": "dialogue",
+          "id": "d_h14_forest"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_h14_epilogue_ines"
+        }
+      ],
+      "summary_zh": "用热汤、盐片、低气压沸点与能否种出青菜拆穿数字宜居度幻觉；终章在归巢温热黑土种下青菜、架起热汤大锅，十二颗星的底线终于兑现。"
     },
     {
       "id": "fs_dome_and_twelve_nodes",
@@ -885,10 +921,10 @@
     },
     {
       "id": "fs_417_agency_arc",
-      "title_zh": "417 从被动求生到主动决断（CH02–CH05）",
+      "title_zh": "417 从被动求生到主动决断（CH02–CH14 完整回收）",
       "planted_chapter": 2,
       "payoff_chapter": 14,
-      "status": "in_progress",
+      "status": "paid_off",
       "character_ids": [
         "417"
       ],
@@ -942,15 +978,28 @@
           "id": "d_e13_s4_depart"
         }
       ],
-      "payoff_refs": [],
-      "summary_zh": "金星「从这里开始我来做决定」→ 比邻星带走林砚与记录 → 天仓五记下每一站账 → 蒂加登决心查清开单的人 → TRAPPIST-1e 握紧共振电容 → LHS 1140 b 自己定义为何而活 → TOI-700 d 确立寻找被删第十三颗 → K2-18b 集齐七元素并网生物反应堆（EP 6→7）→ Kepler-186f 守住旧工人炉火并确认文件仍在 → Kepler-442b 直视第十二颗启程 → Kepler-452b 拒绝古表 33% 骗局并装配相位沉井（EP 7→8），主动决定回航地球拆掉天幕。"
+      "payoff_refs": [
+        {
+          "kind": "dialogue",
+          "id": "d_h14_312_echo"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_h14_gate_launch"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_h14_epilogue_417"
+        }
+      ],
+      "summary_zh": "从金星「从这里开始我来做决定」一路走到地球破穹与归巢锚门：417 以第七号核心稳门十二小时带走夜城所有人，最后一步回头望见太阳后平安跨入归巢。"
     },
     {
       "id": "fs_deleted_13th_planet",
-      "title_zh": "被抹零的第 13 号星表槽位（CH08 首次合法揭示 → CH12 残缺坐标原因 → CH13/CH14 真相）",
+      "title_zh": "被抹零的第 13 号星表槽位（CH08 首现 → CH12 原因 → CH13 夺回坐标 → CH14 正名归巢）",
       "planted_chapter": 8,
-      "payoff_chapter": 13,
-      "status": "in_progress",
+      "payoff_chapter": 14,
+      "status": "paid_off",
       "character_ids": [
         "v312",
         "417",
@@ -996,9 +1045,17 @@
         {
           "kind": "dialogue",
           "id": "d_e13_s4_depart"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_h14_start"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_h14_epilogue_linyan"
         }
       ],
-      "summary_zh": "7 在 TOI-700 d 发现被抹零的 13 号星表槽位，在 Kepler-186f 挖出被手工覆零的哈希，在 Kepler-442b 发现被擦除的尾标；CH12 418 读完井心账本点破「第 13 颗不在名单里不是因为它不好；是因为井吃不到它」，完整坐标锁至 CH13、真名锁至 CH14。"
+      "summary_zh": "从 TOI-700 d 发现被抹零的第 13 号星表槽位，到 CH12 点破井吃不到它、CH13 从接收层夺回完整坐标，最终在 CH14 合法正名「归巢」并由林砚测得 100% 宜居度。"
     },
     {
       "id": "fs_well_first_mention",

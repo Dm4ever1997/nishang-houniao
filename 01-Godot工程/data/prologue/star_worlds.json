@@ -368,7 +368,18 @@
       "desc": "从崩解的接收层冷库夺回的被抹除星表坐标：处于天然逆熵静区，井主网络无法接入与收割，拥有液态海洋、温和富氧大气与真实晴空。",
       "sprite": "res://assets/prologue/star/guichao.png",
       "sprite_fallback": "res://assets/prologue/star/earth.png",
-      "landing_sites": []
+      "landing_sites": [
+        {
+          "id": "home_coast",
+          "name": "归巢海岸 · 白色森林",
+          "desc": "没有天幕与相位井的蔚蓝海岸、银白古树林与无字几何石碑。"
+        },
+        {
+          "id": "home_tower",
+          "name": "守巢者塔 · 迁徙门广场",
+          "desc": "螺旋青铜星环古塔、三环迁徙信标与连向夜城的相位迁徙巨门。"
+        }
+      ]
     }
   ]
 }

@@ -280,6 +280,7 @@ const ALL_CH00_CH11_COMICS: Array[String] = [
 	"res://data/prologue/comics/kepler442_arrival.json",
 	"res://data/prologue/comics/k452_truth.json",
 	"res://data/prologue/comics/earth_tide.json",
+	"res://data/prologue/comics/homecoming_migrant.json",
 ]
 
 const COMIC_PRESET_TARGETS: Array[Dictionary] = [
@@ -295,6 +296,7 @@ const COMIC_PRESET_TARGETS: Array[Dictionary] = [
 	{ "preset": "kepler442_comic", "area": "k442_plateau" },
 	{ "preset": "kepler452_comic", "area": "k452_well" },
 	{ "preset": "earth_comic", "area": "earth_receiver" },
+	{ "preset": "homecoming_comic", "area": "home_tower" },
 ]
 
 

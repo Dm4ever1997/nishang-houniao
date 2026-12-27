@@ -400,6 +400,7 @@ func test_star_globe_front_label_pass_and_zero_overlap() -> bool:
 		"ch11_kepler442_complete": true,
 		"ch12_kepler452_complete": true,
 		"ch13_earth_complete": true,
+		"ch14_guichao_named": true,
 	})
 	sm.open_map()
 	await process_frame

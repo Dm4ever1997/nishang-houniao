@@ -264,19 +264,27 @@ func _refresh_panel() -> void:
 		status = "已解锁 · 可前往"
 	var sites_text: String = ""
 	var sites: Array = w.get("landing_sites", []) as Array
+	var rev_flag_sites: String = str(w.get("revealed_by", ""))
+	var rev_unlocked: bool = (rev_flag_sites == "" or bool(_unlock_flags.get(rev_flag_sites, false)))
 	if unlocked and not sites.is_empty():
-		var site_names: Array[String] = []
-		for sr: Variant in sites:
-			if typeof(sr) == TYPE_DICTIONARY:
-				site_names.append(str((sr as Dictionary).get("name", "")))
-		if not site_names.is_empty():
-			sites_text = "\n落点：%s" % " / ".join(site_names)
+		if rev_unlocked:
+			var site_names: Array[String] = []
+			for sr: Variant in sites:
+				if typeof(sr) == TYPE_DICTIONARY:
+					site_names.append(str((sr as Dictionary).get("name", "")))
+			if not site_names.is_empty():
+				sites_text = "\n落点：%s" % " / ".join(site_names)
+		else:
+			sites_text = "\n落点：逆熵静区海岸着陆带"
 	var note: String = "尚未抵达 —— 后续章节会到达这里。"
 	if unlocked:
 		if earth_return_ready:
 			note = "第十三章《逆潮》已就绪，点击下方按钮回航夜城，拆掉寂光穹顶与接收层。"
 		elif _selected_id == "guichao":
-			note = "已从接收层冷库夺回第 13 颗逆熵静区完整坐标（终章航线即将开启）。"
+			if rev_unlocked:
+				note = "终章《候鸟》已就绪，点击下方按钮降落归巢海岸，迎接全城迁徙。"
+			else:
+				note = "已从接收层冷库夺回第 13 颗逆熵静区完整坐标，点击下方按钮开启终章航程。"
 		elif _selected_id == "venus":
 			note = "第二章《熔压》已就绪，点击下方按钮启程。"
 		elif _selected_id == "proxima_b":
@@ -327,6 +335,8 @@ func _refresh_panel() -> void:
 		_action_btn.text = "前往 Kepler-442b · 《长庚》"
 	elif _selected_id == "kepler_452b" and unlocked:
 		_action_btn.text = "前往 Kepler-452b · 《古表》"
+	elif _selected_id == "guichao" and unlocked:
+		_action_btn.text = "前往归巢 · 《候鸟》" if rev_unlocked else "前往第 13 颗 · 《候鸟》"
 	else:
 		_action_btn.text = "返回"
 
@@ -337,7 +347,7 @@ func _on_action() -> void:
 		closed.emit()
 		world_enter_requested.emit("earth_return")
 		return
-	if (_selected_id == "venus" or _selected_id == "proxima_b" or _selected_id == "tau_ceti_e" or _selected_id == "teegarden_b" or _selected_id == "trappist_1e" or _selected_id == "lhs_1140_b" or _selected_id == "toi_700_d" or _selected_id == "k2_18b" or _selected_id == "kepler_186f" or _selected_id == "kepler_442b" or _selected_id == "kepler_452b") and _world_unlocked(_world_by_id(_selected_id)):
+	if (_selected_id == "venus" or _selected_id == "proxima_b" or _selected_id == "tau_ceti_e" or _selected_id == "teegarden_b" or _selected_id == "trappist_1e" or _selected_id == "lhs_1140_b" or _selected_id == "toi_700_d" or _selected_id == "k2_18b" or _selected_id == "kepler_186f" or _selected_id == "kepler_442b" or _selected_id == "kepler_452b" or _selected_id == "guichao") and _world_unlocked(_world_by_id(_selected_id)):
 		var wid: String = _selected_id
 		visible = false
 		closed.emit()
