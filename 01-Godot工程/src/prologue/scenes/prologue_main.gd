@@ -3598,7 +3598,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.record_battle_result("P3-O1", "victory")
 			p_state.claim_ch3_radiation_unlock()
 			p_state.record_battle_result("P3-BOSS", "victory")
-			_enter_gameplay_area("proxima_base", "from_term", Vector2(1340.0, 640.0))
+			_enter_gameplay_area("proxima_base", "from_term", Vector2(1345.0, 645.0))
 			if camera != null:
 				camera.reset_smoothing()
 			_play_dialogue_id("d_p3_s4_decide")
@@ -3959,7 +3959,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.record_battle_result("T5-01", "victory")
 			p_state.record_battle_result("T5-O1", "victory")
 			p_state.record_battle_result("T5-BOSS", "victory")
-			_enter_gameplay_area("teegarden_station", "from_hot", Vector2(1335.0, 645.0))
+			_enter_gameplay_area("teegarden_station", "from_hot", Vector2(1335.0, 650.0))
 			if camera != null:
 				camera.reset_smoothing()
 			_play_dialogue_id("d_t5_s4_decide")

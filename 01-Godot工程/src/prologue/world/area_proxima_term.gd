@@ -9,34 +9,33 @@ extends PrologueAreaBase
 func _configure_area_meta() -> void:
 	area_id = "proxima_term"
 	bg_path = "map/proxima_term/background.png"
-	bg_fallback_path = "map/m1_utopia/background.png"
-	bg_fallback_tint = Color(0.86, 0.72, 0.80, 1.0)
 	primary_light_pos = Vector2(1380.0, 420.0)
 	primary_light_color = Color(0.95, 0.42, 0.34, 0.28)
 	primary_light_radius = 680.0
 	particle_mode = "dust"
 
 	register_spawn("start", Vector2(360.0, 690.0))
-	register_spawn("from_base", Vector2(1540.0, 650.0))
+	register_spawn("from_base", Vector2(1490.0, 635.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧远景山脊、红矮星永昼裂崖与旧基地 B-1 外墙（保留右侧闸口 1580..1710, 540..690）
+	# 北侧 K-7 气闸筒、通信塔、掩体前墙、废弃勘测营地与永昼断崖（保留右侧闸口钢栅台 1480..1690, 460..660）
 	add_wall_polygon(PackedVector2Array([
 		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 390.0),
-		Vector2(1460.0, 405.0), Vector2(1140.0, 430.0), Vector2(820.0, 445.0),
-		Vector2(480.0, 475.0), Vector2(210.0, 560.0), Vector2(0.0, 640.0),
+		Vector2(1620.0, 390.0), Vector2(1480.0, 430.0), Vector2(1080.0, 420.0),
+		Vector2(650.0, 455.0), Vector2(420.0, 515.0), Vector2(310.0, 585.0),
+		Vector2(220.0, 720.0), Vector2(0.0, 720.0),
 	]))
 	# 左侧永夜冰渊边界
-	add_wall_rect(Rect2(0.0, 640.0, 110.0, 440.0))
-	# 右侧基地外墙与永昼辐射断崖
+	add_wall_rect(Rect2(0.0, 720.0, 120.0, 360.0))
+	# 右侧基地外墙与破损帐篷/断崖
 	add_wall_polygon(PackedVector2Array([
-		Vector2(1720.0, 390.0), Vector2(1920.0, 390.0),
-		Vector2(1920.0, 1080.0), Vector2(1680.0, 1080.0),
-		Vector2(1705.0, 720.0),
+		Vector2(1700.0, 390.0), Vector2(1920.0, 390.0),
+		Vector2(1920.0, 1080.0), Vector2(1590.0, 1080.0),
+		Vector2(1650.0, 720.0), Vector2(1695.0, 610.0),
 	]))
 	# 底部边界
-	add_wall_rect(Rect2(110.0, 1030.0, 1570.0, 50.0))
+	add_wall_rect(Rect2(120.0, 1030.0, 1470.0, 50.0))
 
 
 func _build_foreground_occluders() -> void:
@@ -47,8 +46,8 @@ func _build_area_entities() -> void:
 	# P3-01 K-7 晨昏线着陆点（检查辐射护盾读数）
 	var lander: PrologueMapActor = PrologueMapActor.new()
 	lander.setup_marker_only("P3-01", "main", "K-7 停泊点")
-	add_actor("P3-01", Vector2(340.0, 620.0), lander)
-	add_interactable("P3-01", Vector2(340.0, 620.0), 100.0, "interact", "检查 K-7 外壳剂量读数", { "hotspot_id": "P3-01", "type": "proxima_log", "dialogue_id": "d_p3_lander", "sets_flag": "ch3_p1_lander" }, lander)
+	add_actor("P3-01", Vector2(390.0, 645.0), lander)
+	add_interactable("P3-01", Vector2(390.0, 645.0), 100.0, "interact", "检查 K-7 外壳剂量读数", { "hotspot_id": "P3-01", "type": "proxima_log", "dialogue_id": "d_p3_lander", "sets_flag": "ch3_p1_lander" }, lander)
 
 	# P3-02 辐射监测桩（晨昏线中轴，教永昼/永夜辐射差异）
 	var monitor: PrologueMapActor = PrologueMapActor.new()
@@ -59,20 +58,20 @@ func _build_area_entities() -> void:
 	# P3-03 暗区通风井（永夜侧，截获 E-04 低功耗休眠回波与夜城回收队残频）
 	var vent: PrologueMapActor = PrologueMapActor.new()
 	vent.setup_marker_only("P3-03", "clue", "暗区通风井")
-	add_actor("P3-03", Vector2(540.0, 860.0), vent)
-	add_interactable("P3-03", Vector2(540.0, 860.0), 95.0, "interact", "监听暗区通风井信号", { "hotspot_id": "P3-03", "type": "proxima_log", "dialogue_id": "d_p3_vent", "sets_flag": "ch3_p1_vent" }, vent)
+	add_actor("P3-03", Vector2(415.0, 910.0), vent)
+	add_interactable("P3-03", Vector2(415.0, 910.0), 95.0, "interact", "监听暗区通风井信号", { "hotspot_id": "P3-03", "type": "proxima_log", "dialogue_id": "d_p3_vent", "sets_flag": "ch3_p1_vent" }, vent)
 
 	# P3-04 废弃勘测营地（永昼边缘，确认旧探索队遗留物资）
 	var camp: PrologueMapActor = PrologueMapActor.new()
 	camp.setup_marker_only("P3-04", "clue", "废弃勘测营地")
-	add_actor("P3-04", Vector2(1140.0, 515.0), camp)
-	add_interactable("P3-04", Vector2(1140.0, 515.0), 95.0, "interact", "检查废弃勘测营地", { "hotspot_id": "P3-04", "type": "proxima_log", "dialogue_id": "d_p3_camp", "sets_flag": "ch3_p1_camp" }, camp)
+	add_actor("P3-04", Vector2(1260.0, 475.0), camp)
+	add_interactable("P3-04", Vector2(1260.0, 475.0), 95.0, "interact", "检查废弃勘测营地", { "hotspot_id": "P3-04", "type": "proxima_log", "dialogue_id": "d_p3_camp", "sets_flag": "ch3_p1_camp" }, camp)
 
 	# P3-05 永昼采光镜基座（旧基地外闸拒识 K-7 旧码）
 	var mirror_ext: PrologueMapActor = PrologueMapActor.new()
 	mirror_ext.setup_marker_only("P3-05", "main", "旧基地外闸")
-	add_actor("P3-05", Vector2(1380.0, 540.0), mirror_ext)
-	add_interactable("P3-05", Vector2(1380.0, 540.0), 95.0, "interact", "检查旧基地 B-1 外闸", { "hotspot_id": "P3-05", "type": "proxima_log", "dialogue_id": "d_p3_gate", "sets_flag": "ch3_p1_gate" }, mirror_ext)
+	add_actor("P3-05", Vector2(1485.0, 520.0), mirror_ext)
+	add_interactable("P3-05", Vector2(1485.0, 520.0), 95.0, "interact", "检查旧基地 B-1 外闸", { "hotspot_id": "P3-05", "type": "proxima_log", "dialogue_id": "d_p3_gate", "sets_flag": "ch3_p1_gate" }, mirror_ext)
 
 	# P3-06 强制战斗 P3-01：永昼守卫 ×2
 	var guards: PrologueMapActor = PrologueMapActor.new()
@@ -96,13 +95,13 @@ func _build_area_entities() -> void:
 
 	var seven: PrologueMapActor = PrologueMapActor.new()
 	seven.setup_npc_sheet("P3-11", "npc_seven.png", 2, 1, 96, 128, 118, "npc", "7")
-	add_actor("P3-11", Vector2(465.0, 775.0), seven)
-	add_interactable("P3-11", Vector2(465.0, 775.0), 90.0, "interact", "与 7 交谈（截频）", { "hotspot_id": "P3-11", "type": "proxima_crew", "dialogue_id": "d_p3_seven", "sets_flag": "ch3_crew_seven" }, seven)
+	add_actor("P3-11", Vector2(485.0, 775.0), seven)
+	add_interactable("P3-11", Vector2(485.0, 775.0), 90.0, "interact", "与 7 交谈（截频）", { "hotspot_id": "P3-11", "type": "proxima_crew", "dialogue_id": "d_p3_seven", "sets_flag": "ch3_crew_seven" }, seven)
 
 	var ines: PrologueMapActor = PrologueMapActor.new()
 	ines.setup_npc_sheet("P3-12", "npc_ines.png", 2, 1, 96, 128, 118, "npc", "伊内斯")
-	add_actor("P3-12", Vector2(270.0, 760.0), ines)
-	add_interactable("P3-12", Vector2(270.0, 760.0), 90.0, "interact", "与伊内斯交谈", { "hotspot_id": "P3-12", "type": "proxima_crew", "dialogue_id": "d_p3_ines", "sets_flag": "ch3_crew_ines" }, ines)
+	add_actor("P3-12", Vector2(295.0, 765.0), ines)
+	add_interactable("P3-12", Vector2(295.0, 765.0), 90.0, "interact", "与伊内斯交谈", { "hotspot_id": "P3-12", "type": "proxima_crew", "dialogue_id": "d_p3_ines", "sets_flag": "ch3_crew_ines" }, ines)
 
 	# 可选补给采集点
 	var g_mark: PrologueMapActor = PrologueMapActor.new()
@@ -113,10 +112,10 @@ func _build_area_entities() -> void:
 	# P3-14 右侧旧基地 B-1 闸门 → proxima_base
 	var to_base: PrologueMapActor = PrologueMapActor.new()
 	to_base.setup_marker_only("P3-14", "exit", "进入：旧基地 B-1")
-	add_actor("P3-14", Vector2(1625.0, 625.0), to_base)
+	add_actor("P3-14", Vector2(1625.0, 585.0), to_base)
 	add_portal(
 		"P3-14",
-		Vector2(1625.0, 625.0),
+		Vector2(1625.0, 585.0),
 		"proxima_base",
 		"from_term",
 		"进入：旧基地 B-1",
@@ -198,13 +197,13 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(340.0, 620.0)
+		return Vector2(390.0, 645.0)
 	if not p_state.is_flag_true("ch3_p1_lander"):
-		return Vector2(340.0, 620.0)
+		return Vector2(390.0, 645.0)
 	if not p_state.is_flag_true("ch3_p1_monitor"):
 		return Vector2(780.0, 540.0)
 	if not p_state.is_flag_true("ch3_p1_gate"):
-		return Vector2(1380.0, 540.0)
+		return Vector2(1485.0, 520.0)
 	if not p_state.is_battle_won("P3-01"):
 		return Vector2(1350.0, 720.0)
-	return Vector2(1625.0, 625.0)
+	return Vector2(1625.0, 585.0)

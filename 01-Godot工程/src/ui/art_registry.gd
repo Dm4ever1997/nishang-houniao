@@ -37,39 +37,9 @@ const FRAME_SOCKETS: Dictionary = {
 const CARD_ART_ALIASES: Dictionary = {
 	"tactical_dash": "phase_blink",
 	"forward_lunge": "rocket_punch",
-	# CH03 辐射 8 张卡面临时回退（Art Worker 合入真实 assets/art/cards/<id>.jpg 后自动切换真图）
-	"contaminate": "arc_stun",
-	"ray": "arc_lance",
-	"irradiate": "asphyxia_field",
-	"half_life": "backup_battery",
-	"penetrating_beam": "arc_lance",
-	"decay_field": "compressed_chamber",
-	"rad_shield": "coolant_shield",
-	"isotope": "ember_spark",
-	# CH04 动能 3 张卡面临时回退（Art Worker 合入真实 assets/art/cards/<id>.jpg 后自动切换真图）
-	"debris_sling": "battering_ram",
-	"impact_plate": "hard_shell",
-	"mass_driver": "rocket_punch",
-	# CH05 热能 3 张卡面临时回退（Art Worker 合入真实 assets/art/cards/<id>.jpg 后自动切换真图）
-	"heat_sink": "coolant_shield",
-	"solar_mirror": "solar_beacon",
-	"hot_edge": "ember_storm",
 }
 
-const UNIT_ART_FALLBACKS: Dictionary = {
-	# CH03 敌方单位临时回退（Art Worker 合入真实 assets/art/units/<id>.png 后自动切换真图）
-	"proxima_day_guard": "steam_walker",
-	"proxima_stalker": "rail_enforcer",
-	"boss_b1": "boss_arbiter",
-	# CH04 敌方单位临时回退（Art Worker 合入真实 assets/art/units/<id>.png 后自动切换真图）
-	"tauceti_sweeper": "mars_maintenance",
-	"tauceti_reclaimer": "venus_recycler",
-	"boss_c1": "boss_sweeper",
-	# CH05 敌方单位临时回退（Art Worker 合入真实 assets/art/units/<id>.png 后自动切换真图）
-	"teegarden_patrol": "steam_walker",
-	"teegarden_recycler": "venus_recycler",
-	"boss_t1": "boss_arbiter",
-}
+const UNIT_ART_FALLBACKS: Dictionary = {}
 
 ## 元素徽章图标（res://assets/icons/elem_<id>.png）。7 系图标已全部就位。
 const ELEMENT_ICON_IDS: Dictionary = {

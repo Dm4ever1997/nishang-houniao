@@ -4,12 +4,10 @@
   "title": "蒂加登星 b · 灼缘",
   "subtitle": "序 · 热边干裂",
   "bgm": "res://assets/audio/bgm/main_bgm.ogg",
-  "source": "依据 CH03_CH05_BATCH1_BLUEPRINT.md §3.4（6 格动态漫）；Art Worker 合入真实分镜图后自动切换，当前平滑回退已有宇宙/前哨分镜。",
+  "source": "依据 CH03_CH05_BATCH1_BLUEPRINT.md §3.4（6 格真实动态漫分镜，0 回退）。",
   "scenes": [
     {
       "bg": "res://assets/prologue/comic/teegarden_arrival/panel_01.png",
-      "bg_fallback": "res://assets/prologue/comic/mars/m2_01_space.png",
-      "bg_fallback_tint": "#E8A478",
       "lines": [
         {
           "text": "新历四百年，夏。暗红矮星贴近白灼天幕，潮汐锁定的热边玄武岩裂开一道道橙红地热缝。",
@@ -21,8 +19,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/teegarden_arrival/panel_02.png",
-      "bg_fallback": "res://assets/prologue/comic/mars/06_outpost.png",
-      "bg_fallback_tint": "#D89A6C",
       "lines": [
         {
           "text": "扭曲的热浪里立着成排旧金属遮阳镜阵，更远处，旧热力站 T-1 的冷却塔残骸切开热雾。",
@@ -34,8 +30,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/teegarden_arrival/panel_03.png",
-      "bg_fallback": "res://assets/prologue/comic/mars/m2_11_turbulence.png",
-      "bg_fallback_tint": "#E28B5E",
       "lines": [
         {
           "text": "这里的太阳不落。温度每四点九天翻一次脸，但永远不够黑。冷却塔顶的红灯还亮着，贴着阴影降落。",
@@ -47,8 +41,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/teegarden_arrival/panel_04.png",
-      "bg_fallback": "res://assets/prologue/comic/mars/m2_09_nav.png",
-      "bg_fallback_tint": "#CC8E68",
       "lines": [
         {
           "text": "热力站内部管网已被常年热胀烤得发蓝，三联冷却阀门失衡卡死，地热裂隙正把整座舱室烤成烘炉。",
@@ -60,8 +52,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/teegarden_arrival/panel_05.png",
-      "bg_fallback": "res://assets/prologue/comic/departure/05_core.png",
-      "bg_fallback_tint": "#E87A48",
       "lines": [
         {
           "text": "主炉舱深处，灼缘热站 T-1 胸腔透出熔岩橙光，沉重的耐热机械足踏裂钢板缓缓苏醒。",
@@ -73,8 +63,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/teegarden_arrival/panel_06.png",
-      "bg_fallback": "res://assets/prologue/comic/departure/03_launch.png",
-      "bg_fallback_tint": "#98B8D8",
       "lines": [
         {
           "text": "阴影边缘只能短暂停歇。先把冷却回路稳住，拿到第五段星图，再看下一站 TRAPPIST-1e 的冷蓝脉冲。",

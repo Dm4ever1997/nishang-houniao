@@ -55,12 +55,16 @@ func _run_all() -> void:
 
 
 func _test_ch05_data_and_canon(gd: GameData, pd: PrologueData) -> void:
-	# 1. Core data: 3 thermal cards, hot_edge + hyper_hot_edge, thermal_fissure, 3 mechanical enemies, 3 encounters
+	# 1. Core data: 3 thermal cards, hot_edge + hyper_hot_edge, thermal_fissure, 3 mechanical enemies, 3 encounters (ZERO FALLBACKS — all 16 CH05 real art assets)
 	for cid: String in ["heat_sink", "solar_mirror", "hot_edge"]:
 		var cdef: Dictionary = gd.get_card(cid)
 		assert_true(not cdef.is_empty(), "CH05 thermal card exists: %s" % cid)
 		assert_eq(str(cdef.get("element", "")), "thermal", "card %s element is thermal" % cid)
-		assert_true(ArtRegistry.get_card_texture(cid) != null, "card %s art/fallback loads" % cid)
+		assert_true(not ArtRegistry.CARD_ART_ALIASES.has(cid), "zero CARD_ART_ALIASES fallback for %s" % cid)
+		var cpath: String = "res://assets/art/cards/%s.jpg" % cid
+		assert_true(FileAccess.file_exists(cpath) and FileAccess.file_exists(cpath + ".import") and ResourceLoader.exists(cpath), "real CH05 card art + .import exists: %s" % cid)
+		var ctex: Texture2D = ArtRegistry.get_card_texture(cid)
+		assert_true(ctex != null and ctex.resource_path == cpath, "card %s resolves real texture with zero fallback" % cid)
 
 	assert_true(gd.weathers.has("hot_edge"), "CH05 weather hot_edge exists")
 	assert_true(gd.overclocks.has("hyper_hot_edge"), "CH05 overclock hyper_hot_edge exists")
@@ -72,7 +76,31 @@ func _test_ch05_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 		var edef: Dictionary = gd.get_enemy(eid)
 		assert_true(not edef.is_empty(), "CH05 enemy exists: %s" % eid)
 		assert_eq(bool(edef.get("is_mechanical", false)), true, "enemy %s is_mechanical=true" % eid)
-		assert_true(ArtRegistry.get_unit_texture("enemy", eid) != null, "enemy %s sprite/fallback loads" % eid)
+		assert_true(not ArtRegistry.UNIT_ART_FALLBACKS.has(eid), "zero UNIT_ART_FALLBACKS for %s" % eid)
+		var upath: String = "res://assets/art/units/%s.png" % eid
+		assert_true(FileAccess.file_exists(upath) and FileAccess.file_exists(upath + ".import") and ResourceLoader.exists(upath), "real CH05 unit png + .import exists: %s" % eid)
+		var utex: Texture2D = ArtRegistry.get_unit_texture("enemy", eid)
+		assert_true(utex != null and utex.resource_path == upath, "enemy %s resolves real texture with zero fallback" % eid)
+		var umeta: Dictionary = ArtRegistry.get_unit_meta("enemy", eid)
+		assert_eq(str(umeta.get("file", "")), "%s.png" % eid, "unit_layout.json registers %s" % eid)
+		assert_true(int(umeta.get("width", 0)) > 100 and int(umeta.get("height", 0)) > 100, "unit_layout.json dims valid for %s" % eid)
+	assert_true(float(BattleStage.UNIT_HEIGHT_SCALE.get("boss_t1", 0.0)) >= 1.25, "boss_t1 has commercial Boss scale >= 1.25")
+
+	# Battle backdrop + 2 exploration maps + 6 comic panels + star sprite
+	var bg_t5: String = "res://assets/art/backgrounds/bg_teegarden_station_2d.png"
+	assert_true(FileAccess.file_exists(bg_t5) and FileAccess.file_exists(bg_t5 + ".import") and ResourceLoader.exists(bg_t5), "real bg_teegarden_station_2d.png + .import exists")
+	var bg_t5_tex: Texture2D = ArtRegistry.get_backdrop_for_encounter(gd, "t5_boss_t1", bg_t5)
+	assert_true(bg_t5_tex != null and bg_t5_tex.resource_path == bg_t5, "bg_teegarden_station_2d resolves directly")
+	assert_true(BattleStage.BG_GRID.has("bg_teegarden_station_2d"), "BattleStage.BG_GRID calibrates bg_teegarden_station_2d")
+	var bg_t5_cfg: Dictionary = BattleStage.BG_GRID["bg_teegarden_station_2d"] as Dictionary
+	assert_true((bg_t5_cfg["tl"] as Vector2).y >= 0.50, "bg_teegarden_station_2d back row sits on floor deck (y >= 0.50)")
+
+	for mid: String in ["teegarden_hot", "teegarden_station"]:
+		var mpath: String = "res://assets/prologue/map/%s/background.png" % mid
+		assert_true(FileAccess.file_exists(mpath) and FileAccess.file_exists(mpath + ".import") and ResourceLoader.exists(mpath), "real map %s background.png + .import exists" % mid)
+
+	var star_t5: String = "res://assets/prologue/star/teegarden_b.png"
+	assert_true(FileAccess.file_exists(star_t5) and FileAccess.file_exists(star_t5 + ".import") and ResourceLoader.exists(star_t5), "real star teegarden_b.png + .import exists")
 
 	assert_eq(gd.teegarden_encounters.size(), 3, "3 teegarden encounters")
 	var pair_enc: Dictionary = gd.get_encounter("t5_patrols")
@@ -82,7 +110,7 @@ func _test_ch05_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 	var t1: int = int((pair_enemies[1] as Dictionary).get("tile", -1))
 	assert_true((t0 % 6) != (t1 % 6) and int(t0 / 6) != int(t1 / 6), "t5_patrols staggered across distinct col & row")
 
-	# 2. Prologue areas, battles, 6-panel comic
+	# 2. Prologue areas, battles, 6-panel comic (zero bg_fallback)
 	assert_true(pd.areas.has("teegarden_hot"), "area teegarden_hot exists")
 	assert_true(pd.areas.has("teegarden_station"), "area teegarden_station exists")
 	for bid: String in ["T5-01", "T5-O1", "T5-BOSS"]:
@@ -95,6 +123,12 @@ func _test_ch05_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 	var comic_doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(comic_path)) as Dictionary
 	var scenes: Array = comic_doc.get("scenes", []) as Array
 	assert_eq(scenes.size(), 6, "teegarden_arrival comic has 6 panels")
+	for pi: int in range(6):
+		var sc: Dictionary = scenes[pi] as Dictionary
+		var ppath: String = "res://assets/prologue/comic/teegarden_arrival/panel_%02d.png" % (pi + 1)
+		assert_eq(str(sc.get("bg", "")), ppath, "teegarden_arrival scene %d points to real panel" % (pi + 1))
+		assert_eq(str(sc.get("bg_fallback", "")), "", "teegarden_arrival scene %d has zero bg_fallback" % (pi + 1))
+		assert_true(FileAccess.file_exists(ppath) and FileAccess.file_exists(ppath + ".import") and ResourceLoader.exists(ppath), "real teegarden_arrival panel_%02d.png + .import exists" % (pi + 1))
 
 	# 3. 312 Segment 4 verbatim + 14% habitability + Lin Yan participation + zero spoilers/banned terms
 	var seg4_dlg: Dictionary = pd.get_dialogue("d_t5_312_seg4")
@@ -368,8 +402,14 @@ func _test_ch05_stage_presets() -> void:
 		elif preset == "teegarden_hot":
 			assert_eq(pm.p_state.current_area, "teegarden_hot", "preset teegarden_hot enters teegarden_hot")
 			assert_true(pm.p_state.modules.has("phase_battery"), "teegarden_hot inherits phase_battery")
+			assert_eq(pm.current_area.bg_sprite.texture.resource_path, "res://assets/prologue/map/teegarden_hot/background.png", "teegarden_hot loads real background.png")
+			assert_eq(pm.current_area.bg_sprite.modulate, Color.WHITE, "teegarden_hot has neutral Color.WHITE modulate")
+			assert_eq(pm.current_area.bg_fallback_path, "", "teegarden_hot has zero bg_fallback_path")
 		elif preset == "teegarden_station":
 			assert_eq(pm.p_state.current_area, "teegarden_station", "preset teegarden_station enters teegarden_station")
+			assert_eq(pm.current_area.bg_sprite.texture.resource_path, "res://assets/prologue/map/teegarden_station/background.png", "teegarden_station loads real background.png")
+			assert_eq(pm.current_area.bg_sprite.modulate, Color.WHITE, "teegarden_station has neutral Color.WHITE modulate")
+			assert_eq(pm.current_area.bg_fallback_path, "", "teegarden_station has zero bg_fallback_path")
 		elif preset == "teegarden_puzzle":
 			assert_true(pm.teegarden_heat_puzzle.visible, "preset teegarden_puzzle opens heat exchange puzzle")
 		elif preset == "teegarden_battle_patrol" or preset == "teegarden_boss_t1":
@@ -379,5 +419,9 @@ func _test_ch05_stage_presets() -> void:
 				assert_eq(scr.engine.state.ep_max, 5, "preset %s battle has EP max = 5" % preset)
 		elif preset == "teegarden_s4":
 			assert_true(pm.dialogue_box.visible, "preset teegarden_s4 triggers S4 decide dialogue immediately")
+			var s4_act: PrologueMapActor = pm.current_area.get_actor("T5S-07")
+			assert_true(s4_act != null and pm.player.position.distance_to(s4_act.position) < 120.0, "teegarden_s4 spawns cleanly beside T5S-07 console")
+			for wp: PackedVector2Array in pm.current_area.get_wall_polygons():
+				assert_true(not Geometry2D.is_point_in_polygon(pm.player.position, wp), "teegarden_s4 spawn is on walkable arena outside walls")
 		pm.queue_free()
 		await process_frame

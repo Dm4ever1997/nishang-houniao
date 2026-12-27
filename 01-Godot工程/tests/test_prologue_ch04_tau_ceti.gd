@@ -54,12 +54,16 @@ func _run_all() -> void:
 
 
 func _test_ch04_data_and_canon(gd: GameData, pd: PrologueData) -> void:
-	# 1. Core data: 3 kinetic cards, debris_storm + hyper_debris, debris_field, 3 mechanical enemies, 3 encounters
+	# 1. Core data: 3 kinetic cards, debris_storm + hyper_debris, debris_field, 3 mechanical enemies, 3 encounters (ZERO FALLBACKS — all 16 CH04 real art assets)
 	for cid: String in ["debris_sling", "impact_plate", "mass_driver"]:
 		var cdef: Dictionary = gd.get_card(cid)
 		assert_true(not cdef.is_empty(), "CH04 kinetic card exists: %s" % cid)
 		assert_eq(str(cdef.get("element", "")), "kinetic", "card %s element is kinetic" % cid)
-		assert_true(ArtRegistry.get_card_texture(cid) != null, "card %s art/fallback loads" % cid)
+		assert_true(not ArtRegistry.CARD_ART_ALIASES.has(cid), "zero CARD_ART_ALIASES fallback for %s" % cid)
+		var cpath: String = "res://assets/art/cards/%s.jpg" % cid
+		assert_true(FileAccess.file_exists(cpath) and FileAccess.file_exists(cpath + ".import") and ResourceLoader.exists(cpath), "real CH04 card art + .import exists: %s" % cid)
+		var ctex: Texture2D = ArtRegistry.get_card_texture(cid)
+		assert_true(ctex != null and ctex.resource_path == cpath, "card %s resolves real texture with zero fallback" % cid)
 
 	assert_true(gd.weathers.has("debris_storm"), "CH04 weather debris_storm exists")
 	assert_true(gd.overclocks.has("hyper_debris"), "CH04 overclock hyper_debris exists")
@@ -71,7 +75,29 @@ func _test_ch04_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 		var edef: Dictionary = gd.get_enemy(eid)
 		assert_true(not edef.is_empty(), "CH04 enemy exists: %s" % eid)
 		assert_eq(bool(edef.get("is_mechanical", false)), true, "enemy %s is_mechanical=true" % eid)
-		assert_true(ArtRegistry.get_unit_texture("enemy", eid) != null, "enemy %s sprite/fallback loads" % eid)
+		assert_true(not ArtRegistry.UNIT_ART_FALLBACKS.has(eid), "zero UNIT_ART_FALLBACKS for %s" % eid)
+		var upath: String = "res://assets/art/units/%s.png" % eid
+		assert_true(FileAccess.file_exists(upath) and FileAccess.file_exists(upath + ".import") and ResourceLoader.exists(upath), "real CH04 unit png + .import exists: %s" % eid)
+		var utex: Texture2D = ArtRegistry.get_unit_texture("enemy", eid)
+		assert_true(utex != null and utex.resource_path == upath, "enemy %s resolves real texture with zero fallback" % eid)
+		var umeta: Dictionary = ArtRegistry.get_unit_meta("enemy", eid)
+		assert_eq(str(umeta.get("file", "")), "%s.png" % eid, "unit_layout.json registers %s" % eid)
+		assert_true(int(umeta.get("width", 0)) > 100 and int(umeta.get("height", 0)) > 100, "unit_layout.json dims valid for %s" % eid)
+	assert_true(float(BattleStage.UNIT_HEIGHT_SCALE.get("boss_c1", 0.0)) >= 1.25, "boss_c1 has commercial Boss scale >= 1.25")
+
+	# Battle backdrop + 2 exploration maps + 6 comic panels + star sprite
+	var bg_c4: String = "res://assets/art/backgrounds/bg_tauceti_ring_2d.png"
+	assert_true(FileAccess.file_exists(bg_c4) and FileAccess.file_exists(bg_c4 + ".import") and ResourceLoader.exists(bg_c4), "real bg_tauceti_ring_2d.png + .import exists")
+	var bg_c4_tex: Texture2D = ArtRegistry.get_backdrop_for_encounter(gd, "c4_boss_c1", bg_c4)
+	assert_true(bg_c4_tex != null and bg_c4_tex.resource_path == bg_c4, "bg_tauceti_ring_2d resolves directly")
+	assert_true(BattleStage.BG_GRID.has("bg_tauceti_ring_2d"), "BattleStage.BG_GRID calibrates bg_tauceti_ring_2d")
+
+	for mid: String in ["tauceti_ring", "tauceti_surface"]:
+		var mpath: String = "res://assets/prologue/map/%s/background.png" % mid
+		assert_true(FileAccess.file_exists(mpath) and FileAccess.file_exists(mpath + ".import") and ResourceLoader.exists(mpath), "real map %s background.png + .import exists" % mid)
+
+	var star_c4: String = "res://assets/prologue/star/tau_ceti_e.png"
+	assert_true(FileAccess.file_exists(star_c4) and FileAccess.file_exists(star_c4 + ".import") and ResourceLoader.exists(star_c4), "real star tau_ceti_e.png + .import exists")
 
 	assert_eq(gd.tauceti_encounters.size(), 3, "3 tauceti encounters")
 	var pair_enc: Dictionary = gd.get_encounter("c4_sweepers")
@@ -81,7 +107,7 @@ func _test_ch04_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 	var t1: int = int((pair_enemies[1] as Dictionary).get("tile", -1))
 	assert_true((t0 % 6) != (t1 % 6) and int(t0 / 6) != int(t1 / 6), "c4_sweepers staggered across distinct col & row")
 
-	# 2. Prologue areas, battles, 6-panel comic
+	# 2. Prologue areas, battles, 6-panel comic (zero bg_fallback)
 	assert_true(pd.areas.has("tauceti_ring"), "area tauceti_ring exists")
 	assert_true(pd.areas.has("tauceti_surface"), "area tauceti_surface exists")
 	for bid: String in ["C4-01", "C4-O1", "C4-BOSS"]:
@@ -92,6 +118,12 @@ func _test_ch04_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 	var comic_doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(comic_path)) as Dictionary
 	var scenes: Array = comic_doc.get("scenes", []) as Array
 	assert_eq(scenes.size(), 6, "tauceti_arrival comic has 6 panels")
+	for pi: int in range(6):
+		var sc: Dictionary = scenes[pi] as Dictionary
+		var ppath: String = "res://assets/prologue/comic/tauceti_arrival/panel_%02d.png" % (pi + 1)
+		assert_eq(str(sc.get("bg", "")), ppath, "tauceti_arrival scene %d points to real panel" % (pi + 1))
+		assert_eq(str(sc.get("bg_fallback", "")), "", "tauceti_arrival scene %d has zero bg_fallback" % (pi + 1))
+		assert_true(FileAccess.file_exists(ppath) and FileAccess.file_exists(ppath + ".import") and ResourceLoader.exists(ppath), "real tauceti_arrival panel_%02d.png + .import exists" % (pi + 1))
 
 	# 3. 312 Segment 3 verbatim + 8% habitability + Lin Yan participation + zero spoilers/banned terms
 	var seg3_dlg: Dictionary = pd.get_dialogue("d_c4_312_seg3")
@@ -368,8 +400,14 @@ func _test_ch04_stage_presets() -> void:
 		elif preset == "tauceti_ring":
 			assert_eq(pm.p_state.current_area, "tauceti_ring", "preset tauceti_ring enters tauceti_ring")
 			assert_true(pm.p_state.modules.has("phase_battery"), "tauceti_ring inherits phase_battery")
+			assert_eq(pm.current_area.bg_sprite.texture.resource_path, "res://assets/prologue/map/tauceti_ring/background.png", "tauceti_ring loads real background.png")
+			assert_eq(pm.current_area.bg_sprite.modulate, Color.WHITE, "tauceti_ring has neutral Color.WHITE modulate")
+			assert_eq(pm.current_area.bg_fallback_path, "", "tauceti_ring has zero bg_fallback_path")
 		elif preset == "tauceti_surface":
 			assert_eq(pm.p_state.current_area, "tauceti_surface", "preset tauceti_surface enters tauceti_surface")
+			assert_eq(pm.current_area.bg_sprite.texture.resource_path, "res://assets/prologue/map/tauceti_surface/background.png", "tauceti_surface loads real background.png")
+			assert_eq(pm.current_area.bg_sprite.modulate, Color.WHITE, "tauceti_surface has neutral Color.WHITE modulate")
+			assert_eq(pm.current_area.bg_fallback_path, "", "tauceti_surface has zero bg_fallback_path")
 		elif preset == "tauceti_puzzle":
 			assert_true(pm.tauceti_ballistic_puzzle.visible, "preset tauceti_puzzle opens ballistic puzzle")
 		elif preset == "tauceti_battle_sweeper" or preset == "tauceti_boss_c1":
@@ -379,5 +417,9 @@ func _test_ch04_stage_presets() -> void:
 				assert_eq(scr.engine.state.ep_max, 5, "preset %s battle has EP max = 5" % preset)
 		elif preset == "tauceti_s4":
 			assert_true(pm.dialogue_box.visible, "preset tauceti_s4 triggers S4 decide dialogue immediately")
+			var s4_act: PrologueMapActor = pm.current_area.get_actor("C4S-07")
+			assert_true(s4_act != null and pm.player.position.distance_to(s4_act.position) < 120.0, "tauceti_s4 spawns cleanly beside C4S-07 console")
+			for wp: PackedVector2Array in pm.current_area.get_wall_polygons():
+				assert_true(not Geometry2D.is_point_in_polygon(pm.player.position, wp), "tauceti_s4 spawn is on walkable plaza outside walls")
 		pm.queue_free()
 		await process_frame

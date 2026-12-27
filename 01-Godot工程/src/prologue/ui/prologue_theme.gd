@@ -87,12 +87,7 @@ static func load_tex(rel_path: String) -> Texture2D:
 static func load_portrait(portrait_id: String) -> Texture2D:
 	if portrait_id == "":
 		return null
-	var p: String = "portraits/%s.png" % portrait_id
-	var tex: Texture2D = load_tex_optional(p)
-	if tex == null and portrait_id == "linyan":
-		# Art Worker 合入 portraits/linyan.png 前的静默回退，合入后自动切换真立绘
-		return load_tex_optional("portraits/worker.png")
-	return tex
+	return load_tex_optional("portraits/%s.png" % portrait_id)
 
 
 static func load_avatar(avatar_id: String) -> Texture2D:

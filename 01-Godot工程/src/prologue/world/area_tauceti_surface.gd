@@ -10,8 +10,6 @@ extends PrologueAreaBase
 func _configure_area_meta() -> void:
 	area_id = "tauceti_surface"
 	bg_path = "map/tauceti_surface/background.png"
-	bg_fallback_path = "map/m2_valles/background.png"
-	bg_fallback_tint = Color(0.80, 0.84, 0.90, 1.0)
 	primary_light_pos = Vector2(1140.0, 520.0)
 	primary_light_color = Color(0.88, 0.78, 0.62, 0.24)
 	primary_light_radius = 650.0
@@ -22,18 +20,24 @@ func _configure_area_meta() -> void:
 
 
 func _build_area_collisions() -> void:
-	# 北侧撞击坑崖壁、被击穿的旧穹顶拱架与天仓五逆光地平线
+	# 北侧撞击坑崖壁、两层旧着陆架远景、被洞穿的穹顶上半拱架与通讯控制台基座
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 440.0),
-		Vector2(1460.0, 448.0), Vector2(1120.0, 462.0), Vector2(760.0, 468.0),
-		Vector2(420.0, 492.0), Vector2(0.0, 525.0),
+		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 445.0),
+		Vector2(1680.0, 455.0), Vector2(1340.0, 465.0), Vector2(1080.0, 505.0),
+		Vector2(760.0, 505.0), Vector2(655.0, 595.0), Vector2(540.0, 615.0),
+		Vector2(455.0, 650.0), Vector2(360.0, 730.0), Vector2(210.0, 760.0),
+		Vector2(110.0, 795.0), Vector2(0.0, 810.0),
 	]))
 	# 左侧降落区外缘
-	add_wall_rect(Rect2(0.0, 525.0, 58.0, 555.0))
-	# 右侧碎石撞击脊
-	add_wall_rect(Rect2(1795.0, 440.0, 125.0, 640.0))
+	add_wall_rect(Rect2(0.0, 810.0, 58.0, 270.0))
+	# 右侧集装箱堆与碎石撞击脊
+	add_wall_polygon(PackedVector2Array([
+		Vector2(1745.0, 445.0), Vector2(1920.0, 445.0),
+		Vector2(1920.0, 1080.0), Vector2(1540.0, 1080.0),
+		Vector2(1630.0, 815.0), Vector2(1730.0, 675.0),
+	]))
 	# 底部边界
-	add_wall_rect(Rect2(58.0, 1025.0, 1737.0, 55.0))
+	add_wall_rect(Rect2(58.0, 1025.0, 1482.0, 55.0))
 
 
 func _build_foreground_occluders() -> void:
@@ -47,11 +51,11 @@ func _build_area_entities() -> void:
 	add_actor("C4S-00", Vector2(120.0, 885.0), back_mark)
 	add_portal("C4S-00", Vector2(120.0, 885.0), "tauceti_ring", "from_surface", "返回：轨道弹射站", "left", "", 52.0, 96.0, back_mark)
 
-	# C4S-01 击穿穹顶残骸
+	# C4S-01 击穿穹顶残骸（穹顶开口正前方可行走地面）
 	var dome: PrologueMapActor = PrologueMapActor.new()
 	dome.setup_marker_only("C4S-01", "main", "击穿穹顶残骸")
-	add_actor("C4S-01", Vector2(465.0, 605.0), dome)
-	add_interactable("C4S-01", Vector2(465.0, 605.0), 100.0, "interact", "勘察被陨石洞穿的旧穹顶", { "hotspot_id": "C4S-01", "type": "tauceti_log", "dialogue_id": "d_c4_dome", "sets_flag": "ch4_s2_dome" }, dome)
+	add_actor("C4S-01", Vector2(455.0, 685.0), dome)
+	add_interactable("C4S-01", Vector2(455.0, 685.0), 100.0, "interact", "勘察被陨石洞穿的旧穹顶", { "hotspot_id": "C4S-01", "type": "tauceti_log", "dialogue_id": "d_c4_dome", "sets_flag": "ch4_s2_dome" }, dome)
 
 	# C4S-02 林砚碎屑撞击层勘测点（康复期顾问通过观测链路解算）
 	var survey: PrologueMapActor = PrologueMapActor.new()
@@ -69,8 +73,8 @@ func _build_area_entities() -> void:
 	var term_312: PrologueMapActor = PrologueMapActor.new()
 	term_312.setup_marker_only("C4S-04", "main", "旧营地导航终端")
 	term_312.visible = false
-	add_actor("C4S-04", Vector2(1110.0, 615.0), term_312)
-	add_interactable("C4S-04", Vector2(1110.0, 615.0), 105.0, "interact", "读取终端（312 第 3 段）", { "hotspot_id": "C4S-04", "type": "tauceti_log", "dialogue_id": "d_c4_312_seg3", "sets_flag": "ch4_312_seg3" }, term_312)
+	add_actor("C4S-04", Vector2(1160.0, 605.0), term_312)
+	add_interactable("C4S-04", Vector2(1160.0, 605.0), 105.0, "interact", "读取终端（312 第 3 段）", { "hotspot_id": "C4S-04", "type": "tauceti_log", "dialogue_id": "d_c4_312_seg3", "sets_flag": "ch4_312_seg3" }, term_312)
 
 	# C4S-05 旧营地补给残骸点（可选补给，若尚未获得则补发 debris_sling + 光铸点）
 	var supply: PrologueMapActor = PrologueMapActor.new()
@@ -183,13 +187,13 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(465.0, 605.0)
+		return Vector2(455.0, 685.0)
 	if not p_state.is_flag_true("ch4_s2_dome"):
-		return Vector2(465.0, 605.0)
+		return Vector2(455.0, 685.0)
 	if not p_state.is_flag_true("ch4_s2_layers"):
 		return Vector2(835.0, 565.0)
 	if not p_state.is_flag_true("ch4_312_seg3"):
-		return Vector2(1110.0, 615.0)
+		return Vector2(1160.0, 605.0)
 	if not p_state.is_battle_won("C4-BOSS"):
 		return Vector2(1585.0, 645.0)
 	return Vector2(1380.0, 615.0)

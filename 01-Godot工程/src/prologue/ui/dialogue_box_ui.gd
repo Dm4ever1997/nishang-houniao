@@ -374,6 +374,8 @@ func _infer_portrait_id(speaker: String) -> String:
 		return "miao"
 	if speaker == "7" or speaker == "7 号":
 		return "seven"
+	if speaker.begins_with("林砚"):
+		return "linyan"
 	if speaker == "老板" or speaker == "情报商":
 		return "merchant"
 	if speaker == "孩子":

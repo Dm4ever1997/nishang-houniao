@@ -9,30 +9,40 @@ extends PrologueAreaBase
 func _configure_area_meta() -> void:
 	area_id = "proxima_base"
 	bg_path = "map/proxima_base/background.png"
-	bg_fallback_path = "map/m2_valles/background.png"
-	bg_fallback_tint = Color(0.78, 0.86, 1.0, 1.0)
 	primary_light_pos = Vector2(1180.0, 580.0)
 	primary_light_color = Color(0.54, 0.88, 0.62, 0.24)
 	primary_light_radius = 640.0
 	particle_mode = "dust"
 
-	register_spawn("from_term", Vector2(240.0, 880.0))
-	register_spawn("start", Vector2(240.0, 880.0))
+	register_spawn("from_term", Vector2(245.0, 920.0))
+	register_spawn("start", Vector2(245.0, 920.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧隔墙、晨昏镜光路槽与地下医疗舱北壁
+	# 北侧隔墙、晨昏镜通道管井、医疗舱北壁与圆形花瓣核心舱北弧壁（严格贴合栈桥与护栏内缘）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 445.0),
-		Vector2(1420.0, 445.0), Vector2(1120.0, 465.0), Vector2(760.0, 465.0),
-		Vector2(440.0, 490.0), Vector2(0.0, 520.0),
+		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 545.0),
+		Vector2(1790.0, 545.0), Vector2(1680.0, 495.0), Vector2(1380.0, 495.0),
+		Vector2(1260.0, 540.0), Vector2(1260.0, 610.0), Vector2(685.0, 755.0),
+		Vector2(575.0, 630.0), Vector2(575.0, 540.0), Vector2(240.0, 540.0),
+		Vector2(240.0, 645.0), Vector2(355.0, 645.0), Vector2(465.0, 795.0),
+		Vector2(380.0, 820.0), Vector2(55.0, 895.0), Vector2(0.0, 895.0),
 	]))
 	# 左侧门洞外缘
-	add_wall_rect(Rect2(0.0, 520.0, 56.0, 560.0))
+	add_wall_rect(Rect2(0.0, 895.0, 55.0, 185.0))
+	# 主栈桥下方深井（右下格栅支桥以左）
+	add_wall_polygon(PackedVector2Array([
+		Vector2(55.0, 1055.0), Vector2(260.0, 1015.0), Vector2(960.0, 825.0),
+		Vector2(1170.0, 1050.0), Vector2(1170.0, 1080.0), Vector2(55.0, 1080.0),
+	]))
+	# 右下支桥以右至圆形花瓣核心台下方深井
+	add_wall_polygon(PackedVector2Array([
+		Vector2(1190.0, 760.0), Vector2(1480.0, 1050.0), Vector2(1920.0, 1050.0),
+		Vector2(1920.0, 710.0), Vector2(1765.0, 735.0), Vector2(1450.0, 725.0),
+		Vector2(1345.0, 695.0),
+	]))
 	# 右侧核心舱外弧壁
-	add_wall_rect(Rect2(1800.0, 445.0, 120.0, 635.0))
-	# 底部边界
-	add_wall_rect(Rect2(56.0, 1025.0, 1744.0, 55.0))
+	add_wall_rect(Rect2(1790.0, 545.0, 130.0, 175.0))
 
 
 func _build_foreground_occluders() -> void:
@@ -43,41 +53,41 @@ func _build_area_entities() -> void:
 	# P3B-00 返回晨昏线外沿
 	var back_mark: PrologueMapActor = PrologueMapActor.new()
 	back_mark.setup_marker_only("P3B-00", "exit", "返回：晨昏线外沿")
-	add_actor("P3B-00", Vector2(120.0, 895.0), back_mark)
-	add_portal("P3B-00", Vector2(120.0, 895.0), "proxima_term", "from_base", "返回：晨昏线外沿", "left", "", 52.0, 96.0, back_mark)
+	add_actor("P3B-00", Vector2(115.0, 950.0), back_mark)
+	add_portal("P3B-00", Vector2(115.0, 950.0), "proxima_term", "from_base", "返回：晨昏线外沿", "left", "", 52.0, 96.0, back_mark)
 
-	# P3B-01 旧医疗/测绘日志（晨昏镜线索提示）
+	# P3B-01 旧医疗/测绘日志（晨昏镜线索提示，主栈桥 CRT 终端旁）
 	var log_sign: PrologueMapActor = PrologueMapActor.new()
 	log_sign.setup_marker_only("P3B-01", "clue", "旧测绘日志")
-	add_actor("P3B-01", Vector2(520.0, 825.0), log_sign)
-	add_interactable("P3B-01", Vector2(520.0, 825.0), 95.0, "interact", "读取旧测绘日志", { "hotspot_id": "P3B-01", "type": "proxima_log", "dialogue_id": "d_p3_mirror_clue", "sets_flag": "ch3_mirror_clue_read" }, log_sign)
+	add_actor("P3B-01", Vector2(420.0, 880.0), log_sign)
+	add_interactable("P3B-01", Vector2(420.0, 880.0), 95.0, "interact", "读取旧测绘日志", { "hotspot_id": "P3B-01", "type": "proxima_log", "dialogue_id": "d_p3_mirror_clue", "sets_flag": "ch3_mirror_clue_read" }, log_sign)
 
-	# P3B-02 主谜题：晨昏镜控制台
+	# P3B-02 主谜题：晨昏镜控制台（主钢栈桥正对三面晨昏反射镜）
 	var mirror_st: PrologueMapActor = PrologueMapActor.new()
 	mirror_st.setup_marker_only("P3B-02", "main", "晨昏镜控制台")
-	add_actor("P3B-02", Vector2(820.0, 720.0), mirror_st)
-	add_interactable("P3B-02", Vector2(820.0, 720.0), 105.0, "interact", "操作晨昏镜控制台", { "hotspot_id": "P3B-02", "type": "proxima_mirrors", "dialogue_id": "d_p3_mirrors_intro" }, mirror_st)
+	add_actor("P3B-02", Vector2(920.0, 755.0), mirror_st)
+	add_interactable("P3B-02", Vector2(920.0, 755.0), 105.0, "interact", "操作晨昏镜控制台", { "hotspot_id": "P3B-02", "type": "proxima_mirrors", "dialogue_id": "d_p3_mirrors_intro" }, mirror_st)
 
-	# P3B-03 地下医疗隔离舱（救出林砚 / E-04 + 苗岚/老陈硬科幻宜居辩论）
+	# P3B-03 地下医疗隔离舱（冻结医疗室内低温舱前，救出林砚 / E-04）
 	var cryo_pod: PrologueMapActor = PrologueMapActor.new()
 	cryo_pod.setup_marker_only("P3B-03", "main", "地下医疗隔离舱")
 	cryo_pod.visible = false
-	add_actor("P3B-03", Vector2(470.0, 595.0), cryo_pod)
-	add_interactable("P3B-03", Vector2(470.0, 595.0), 105.0, "interact", "开启地下医疗隔离舱（E-04）", { "hotspot_id": "P3B-03", "type": "proxima_linyan_rescue", "dialogue_id": "d_p3_linyan_rescue" }, cryo_pod)
+	add_actor("P3B-03", Vector2(415.0, 585.0), cryo_pod)
+	add_interactable("P3B-03", Vector2(415.0, 585.0), 105.0, "interact", "开启地下医疗隔离舱（E-04）", { "hotspot_id": "P3B-03", "type": "proxima_linyan_rescue", "dialogue_id": "d_p3_linyan_rescue" }, cryo_pod)
 
-	# P3B-04 312 第 2 段录音终端（基地医疗/导航终端）
+	# P3B-04 312 第 2 段录音终端（医疗室右侧面板前）
 	var term_312: PrologueMapActor = PrologueMapActor.new()
 	term_312.setup_marker_only("P3B-04", "main", "医疗导航终端")
 	term_312.visible = false
-	add_actor("P3B-04", Vector2(685.0, 565.0), term_312)
-	add_interactable("P3B-04", Vector2(685.0, 565.0), 100.0, "interact", "读取终端（312 第 2 段）", { "hotspot_id": "P3B-04", "type": "proxima_log", "dialogue_id": "d_p3_312_seg2", "sets_flag": "ch3_312_seg2" }, term_312)
+	add_actor("P3B-04", Vector2(505.0, 595.0), term_312)
+	add_interactable("P3B-04", Vector2(505.0, 595.0), 100.0, "interact", "读取终端（312 第 2 段）", { "hotspot_id": "P3B-04", "type": "proxima_log", "dialogue_id": "d_p3_312_seg2", "sets_flag": "ch3_312_seg2" }, term_312)
 
-	# P3B-05 耐辐射屏蔽模块（解锁辐射元素 + 4 张核心辐射牌）
+	# P3B-05 耐辐射屏蔽模块（通往花瓣核心台的主栈桥东段）
 	var rad_mod: PrologueMapActor = PrologueMapActor.new()
 	rad_mod.setup_marker_only("P3B-05", "main", "耐辐射屏蔽模块")
 	rad_mod.visible = false
-	add_actor("P3B-05", Vector2(1110.0, 690.0), rad_mod)
-	add_interactable("P3B-05", Vector2(1110.0, 690.0), 100.0, "interact", "接入耐辐射屏蔽模块", { "hotspot_id": "P3B-05", "type": "proxima_unlock_radiation", "dialogue_id": "d_p3_rad_module" }, rad_mod)
+	add_actor("P3B-05", Vector2(1140.0, 695.0), rad_mod)
+	add_interactable("P3B-05", Vector2(1140.0, 695.0), 100.0, "interact", "接入耐辐射屏蔽模块", { "hotspot_id": "P3B-05", "type": "proxima_unlock_radiation", "dialogue_id": "d_p3_rad_module" }, rad_mod)
 
 	# P3B-06 旧基地 B-1 核心台（强制 Boss P3-BOSS）
 	var boss_dais: PrologueMapActor = PrologueMapActor.new()
@@ -90,27 +100,27 @@ func _build_area_entities() -> void:
 	var console_s4: PrologueMapActor = PrologueMapActor.new()
 	console_s4.setup_marker_only("P3B-07", "main", "B-1 导航主控台")
 	console_s4.visible = false
-	add_actor("P3B-07", Vector2(1385.0, 610.0), console_s4)
-	add_interactable("P3B-07", Vector2(1385.0, 610.0), 105.0, "interact", "导航主控台 · 离站结算", { "hotspot_id": "P3B-07", "type": "proxima_decide", "dialogue_id": "d_p3_s4_decide" }, console_s4)
+	add_actor("P3B-07", Vector2(1390.0, 610.0), console_s4)
+	add_interactable("P3B-07", Vector2(1390.0, 610.0), 105.0, "interact", "导航主控台 · 离站结算", { "hotspot_id": "P3B-07", "type": "proxima_decide", "dialogue_id": "d_p3_s4_decide" }, console_s4)
 
-	# 船员情感节点（老陈反应堆名单 / 苗岚核心读数 / 418 名字簿更新）
+	# 船员情感节点（老陈反应堆名单 / 苗岚隔离舱桥 / 418 观测支桥名字簿）
 	var chen: PrologueMapActor = PrologueMapActor.new()
 	chen.setup_npc_sheet("P3B-10", "npc_chen.png", 2, 1, 96, 128, 118, "npc", "老陈")
 	chen.visible = false
-	add_actor("P3B-10", Vector2(960.0, 845.0), chen)
-	add_interactable("P3B-10", Vector2(960.0, 845.0), 95.0, "interact", "与老陈交谈（反应堆）", { "hotspot_id": "P3B-10", "type": "proxima_crew", "dialogue_id": "d_p3_chen", "sets_flag": "ch3_crew_chen" }, chen)
+	add_actor("P3B-10", Vector2(780.0, 795.0), chen)
+	add_interactable("P3B-10", Vector2(780.0, 795.0), 95.0, "interact", "与老陈交谈（反应堆）", { "hotspot_id": "P3B-10", "type": "proxima_crew", "dialogue_id": "d_p3_chen", "sets_flag": "ch3_crew_chen" }, chen)
 
 	var miao: PrologueMapActor = PrologueMapActor.new()
 	miao.setup_npc_sheet("P3B-11", "npc_miao.png", 2, 1, 96, 128, 118, "npc", "苗岚")
 	miao.visible = false
-	add_actor("P3B-11", Vector2(595.0, 695.0), miao)
-	add_interactable("P3B-11", Vector2(595.0, 695.0), 95.0, "interact", "与苗岚交谈（隔离舱）", { "hotspot_id": "P3B-11", "type": "proxima_crew", "dialogue_id": "d_p3_miao", "sets_flag": "ch3_crew_miao" }, miao)
+	add_actor("P3B-11", Vector2(535.0, 705.0), miao)
+	add_interactable("P3B-11", Vector2(535.0, 705.0), 95.0, "interact", "与苗岚交谈（隔离舱）", { "hotspot_id": "P3B-11", "type": "proxima_crew", "dialogue_id": "d_p3_miao", "sets_flag": "ch3_crew_miao" }, miao)
 
 	var n418: PrologueMapActor = PrologueMapActor.new()
 	n418.setup_npc_sheet("P3B-12", "npc_418_sheet.png", 4, 4, 96, 128, 118, "npc", "418")
 	n418.visible = false
-	add_actor("P3B-12", Vector2(1240.0, 845.0), n418)
-	add_interactable("P3B-12", Vector2(1240.0, 845.0), 95.0, "interact", "与 418 交谈（名字簿）", { "hotspot_id": "P3B-12", "type": "proxima_crew", "dialogue_id": "d_p3_418_book", "sets_flag": "ch3_crew_418_book" }, n418)
+	add_actor("P3B-12", Vector2(1190.0, 885.0), n418)
+	add_interactable("P3B-12", Vector2(1190.0, 885.0), 95.0, "interact", "与 418 交谈（名字簿）", { "hotspot_id": "P3B-12", "type": "proxima_crew", "dialogue_id": "d_p3_418_book", "sets_flag": "ch3_crew_418_book" }, n418)
 
 
 func refresh_visual_state(p_state: PrologueStateManager) -> void:
@@ -187,15 +197,15 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(520.0, 825.0)
+		return Vector2(420.0, 880.0)
 	if not p_state.is_flag_true("ch3_mirrors_aligned"):
-		return Vector2(820.0, 720.0)
+		return Vector2(920.0, 755.0)
 	if not p_state.is_flag_true("ch3_linyan_rescued"):
-		return Vector2(470.0, 595.0)
+		return Vector2(415.0, 585.0)
 	if not p_state.is_flag_true("ch3_312_seg2"):
-		return Vector2(685.0, 565.0)
+		return Vector2(505.0, 595.0)
 	if not p_state.is_flag_true("ch3_radiation_unlocked"):
-		return Vector2(1110.0, 690.0)
+		return Vector2(1140.0, 695.0)
 	if not p_state.is_battle_won("P3-BOSS"):
 		return Vector2(1580.0, 635.0)
-	return Vector2(1385.0, 610.0)
+	return Vector2(1390.0, 610.0)

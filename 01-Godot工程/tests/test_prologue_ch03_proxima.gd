@@ -54,12 +54,16 @@ func _run_all() -> void:
 
 
 func _test_ch03_data_and_canon(gd: GameData, pd: PrologueData) -> void:
-	# 1. Core data: 8 radiation cards, 3 weathers, 3 enemies, 3 proxima encounters
+	# 1. Core data: 8 radiation cards, 3 weathers, 3 enemies, 3 proxima encounters (ZERO FALLBACKS — all 22 CH03 real art assets)
 	for cid: String in ["contaminate", "ray", "irradiate", "half_life", "penetrating_beam", "decay_field", "rad_shield", "isotope"]:
 		var cdef: Dictionary = gd.get_card(cid)
 		assert_true(not cdef.is_empty(), "CH03 radiation card exists: %s" % cid)
 		assert_eq(str(cdef.get("element", "")), "radiation", "card %s element is radiation" % cid)
-		assert_true(ArtRegistry.get_card_texture(cid) != null, "card %s art/fallback loads" % cid)
+		assert_true(not ArtRegistry.CARD_ART_ALIASES.has(cid), "zero CARD_ART_ALIASES fallback for %s" % cid)
+		var cpath: String = "res://assets/art/cards/%s.jpg" % cid
+		assert_true(FileAccess.file_exists(cpath) and FileAccess.file_exists(cpath + ".import") and ResourceLoader.exists(cpath), "real CH03 card art + .import exists: %s" % cid)
+		var ctex: Texture2D = ArtRegistry.get_card_texture(cid)
+		assert_true(ctex != null and ctex.resource_path == cpath, "card %s resolves real texture with zero fallback" % cid)
 
 	for wid: String in ["eternal_day", "eternal_night", "flare"]:
 		assert_true(gd.weathers.has(wid), "CH03 weather exists: %s" % wid)
@@ -71,7 +75,37 @@ func _test_ch03_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 		var edef: Dictionary = gd.get_enemy(eid)
 		assert_true(not edef.is_empty(), "CH03 enemy exists: %s" % eid)
 		assert_eq(bool(edef.get("is_mechanical", false)), true, "enemy %s is_mechanical=true" % eid)
-		assert_true(ArtRegistry.get_unit_texture("enemy", eid) != null, "enemy %s sprite/fallback loads" % eid)
+		assert_true(not ArtRegistry.UNIT_ART_FALLBACKS.has(eid), "zero UNIT_ART_FALLBACKS for %s" % eid)
+		var upath: String = "res://assets/art/units/%s.png" % eid
+		assert_true(FileAccess.file_exists(upath) and FileAccess.file_exists(upath + ".import") and ResourceLoader.exists(upath), "real CH03 unit png + .import exists: %s" % eid)
+		var utex: Texture2D = ArtRegistry.get_unit_texture("enemy", eid)
+		assert_true(utex != null and utex.resource_path == upath, "enemy %s resolves real texture with zero fallback" % eid)
+		var umeta: Dictionary = ArtRegistry.get_unit_meta("enemy", eid)
+		assert_eq(str(umeta.get("file", "")), "%s.png" % eid, "unit_layout.json registers %s" % eid)
+		assert_true(int(umeta.get("width", 0)) > 100 and int(umeta.get("height", 0)) > 100, "unit_layout.json dims valid for %s" % eid)
+	assert_true(float(BattleStage.UNIT_HEIGHT_SCALE.get("boss_b1", 0.0)) >= 1.25, "boss_b1 has commercial Boss scale >= 1.25")
+
+	# Battle backdrop + 2 exploration maps + 6 comic panels + star sprite + linyan portrait
+	var bg_p3: String = "res://assets/art/backgrounds/bg_proxima_base_2d.png"
+	assert_true(FileAccess.file_exists(bg_p3) and FileAccess.file_exists(bg_p3 + ".import") and ResourceLoader.exists(bg_p3), "real bg_proxima_base_2d.png + .import exists")
+	var bg_p3_tex: Texture2D = ArtRegistry.get_backdrop_for_encounter(gd, "p3_boss_b1", bg_p3)
+	assert_true(bg_p3_tex != null and bg_p3_tex.resource_path == bg_p3, "bg_proxima_base_2d resolves directly")
+	assert_true(BattleStage.BG_GRID.has("bg_proxima_base_2d"), "BattleStage.BG_GRID calibrates bg_proxima_base_2d")
+
+	for mid: String in ["proxima_term", "proxima_base"]:
+		var mpath: String = "res://assets/prologue/map/%s/background.png" % mid
+		assert_true(FileAccess.file_exists(mpath) and FileAccess.file_exists(mpath + ".import") and ResourceLoader.exists(mpath), "real map %s background.png + .import exists" % mid)
+
+	var star_p3: String = "res://assets/prologue/star/proxima_b.png"
+	assert_true(FileAccess.file_exists(star_p3) and FileAccess.file_exists(star_p3 + ".import") and ResourceLoader.exists(star_p3), "real star proxima_b.png + .import exists")
+
+	var port_ly: String = "res://assets/prologue/portraits/linyan.png"
+	assert_true(FileAccess.file_exists(port_ly) and FileAccess.file_exists(port_ly + ".import") and ResourceLoader.exists(port_ly), "real portrait linyan.png + .import exists")
+	var ly_tex: Texture2D = PrologueTheme.load_portrait("linyan")
+	assert_true(ly_tex != null and ly_tex.resource_path == port_ly, "PrologueTheme.load_portrait('linyan') resolves real linyan.png")
+	var dbox_chk: PrologueDialogueBox = PrologueDialogueBox.new()
+	assert_eq(dbox_chk._infer_portrait_id("林砚"), "linyan", "PrologueDialogueBox infers portrait_id 'linyan' for 林砚")
+	dbox_chk.free()
 
 	assert_eq(gd.proxima_encounters.size(), 3, "3 proxima encounters")
 	var pair_enc: Dictionary = gd.get_encounter("p3_day_guards")
@@ -81,7 +115,7 @@ func _test_ch03_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 	var t1: int = int((pair_enemies[1] as Dictionary).get("tile", -1))
 	assert_true((t0 % 6) != (t1 % 6) and int(t0 / 6) != int(t1 / 6), "p3_day_guards staggered across distinct col & row")
 
-	# 2. Prologue areas, battles, comic
+	# 2. Prologue areas, battles, comic (6 real panels, zero bg_fallback)
 	assert_true(pd.areas.has("proxima_term"), "area proxima_term exists")
 	assert_true(pd.areas.has("proxima_base"), "area proxima_base exists")
 	for bid: String in ["P3-01", "P3-O1", "P3-BOSS"]:
@@ -92,6 +126,12 @@ func _test_ch03_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 	var comic_doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(comic_path)) as Dictionary
 	var scenes: Array = comic_doc.get("scenes", []) as Array
 	assert_eq(scenes.size(), 6, "proxima_arrival comic has 6 panels")
+	for pi: int in range(6):
+		var sc: Dictionary = scenes[pi] as Dictionary
+		var ppath: String = "res://assets/prologue/comic/proxima_arrival/panel_%02d.png" % (pi + 1)
+		assert_eq(str(sc.get("bg", "")), ppath, "proxima_arrival scene %d points to real panel" % (pi + 1))
+		assert_eq(str(sc.get("bg_fallback", "")), "", "proxima_arrival scene %d has zero bg_fallback" % (pi + 1))
+		assert_true(FileAccess.file_exists(ppath) and FileAccess.file_exists(ppath + ".import") and ResourceLoader.exists(ppath), "real proxima_arrival panel_%02d.png + .import exists" % (pi + 1))
 
 	# 3. 林砚 / E-04 hard-sci-fi dialogue beat + 312 seg 2 verbatim + zero spoilers
 	var rescue_dlg: Dictionary = pd.get_dialogue("d_p3_linyan_rescue")
@@ -337,13 +377,23 @@ func _test_ch03_stage_presets() -> void:
 		await process_frame
 		if preset == "proxima_term":
 			assert_eq(pm.p_state.current_area, "proxima_term", "preset proxima_term enters proxima_term")
+			assert_eq(pm.current_area.bg_sprite.texture.resource_path, "res://assets/prologue/map/proxima_term/background.png", "proxima_term loads real background.png")
+			assert_eq(pm.current_area.bg_sprite.modulate, Color.WHITE, "proxima_term has neutral Color.WHITE modulate")
+			assert_eq(pm.current_area.bg_fallback_path, "", "proxima_term has zero bg_fallback_path")
 		elif preset == "proxima_base":
 			assert_eq(pm.p_state.current_area, "proxima_base", "preset proxima_base enters proxima_base")
+			assert_eq(pm.current_area.bg_sprite.texture.resource_path, "res://assets/prologue/map/proxima_base/background.png", "proxima_base loads real background.png")
+			assert_eq(pm.current_area.bg_sprite.modulate, Color.WHITE, "proxima_base has neutral Color.WHITE modulate")
+			assert_eq(pm.current_area.bg_fallback_path, "", "proxima_base has zero bg_fallback_path")
 		elif preset == "proxima_puzzle":
 			assert_true(pm.proxima_mirror_puzzle.visible, "preset proxima_puzzle opens mirror puzzle")
 		elif preset == "proxima_battle_guard" or preset == "proxima_boss_b1":
 			assert_true(pm.battle_bridge.get_active_screen() != null, "preset %s launches battle screen" % preset)
 		elif preset == "proxima_s4":
 			assert_true(pm.dialogue_box.visible, "preset proxima_s4 triggers S4 decide dialogue immediately")
+			var s4_act: PrologueMapActor = pm.current_area.get_actor("P3B-07")
+			assert_true(s4_act != null and pm.player.position.distance_to(s4_act.position) < 120.0, "proxima_s4 spawns cleanly beside P3B-07 console")
+			for wp: PackedVector2Array in pm.current_area.get_wall_polygons():
+				assert_true(not Geometry2D.is_point_in_polygon(pm.player.position, wp), "proxima_s4 spawn is on walkable deck outside walls")
 		pm.queue_free()
 		await process_frame

@@ -40,8 +40,12 @@ const BG_GRID: Dictionary = {
 	"bg_mars_utopia": { "tl": Vector2(0.10, 0.52), "tr": Vector2(0.90, 0.52), "bl": Vector2(0.03, 0.70), "br": Vector2(0.97, 0.70), "v": [0.0, 0.30, 0.63, 1.0] },
 	# 第二章《熔压》金星浮空锚站 A-1 战斗底图（铆接钢甲板平面校准，避开上方拱窗）
 	"bg_venus_anchor_2d": { "tl": Vector2(0.10, 0.43), "tr": Vector2(0.90, 0.43), "bl": Vector2(0.03, 0.675), "br": Vector2(0.97, 0.675), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第三章《永昼》比邻星 b 旧基地 B-1 战斗底图（下半 ~55% 暗铁钢板）
+	# 第三章《永昼》比邻星 b 旧基地 B-1 战斗底图（铆接钢甲板平面校准，避开上方拱窗）
 	"bg_proxima_base_2d": { "tl": Vector2(0.10, 0.43), "tr": Vector2(0.90, 0.43), "bl": Vector2(0.03, 0.675), "br": Vector2(0.97, 0.675), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第四章《碎环》Tau Ceti e 旧轨道弹射站战斗底图（平直铆接钢甲板平面校准，避开上方断裂桁架与碎屑盘）
+	"bg_tauceti_ring_2d": { "tl": Vector2(0.10, 0.43), "tr": Vector2(0.90, 0.43), "bl": Vector2(0.03, 0.675), "br": Vector2(0.97, 0.675), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第五章《灼缘》蒂加登星 b 旧热力站 T-1 战斗底图（地台边缘在 y=0.50，网格起点贴合 y=0.515..0.695）
+	"bg_teegarden_station_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.695), "br": Vector2(0.97, 0.695), "v": [0.0, 0.30, 0.63, 1.0] },
 }
 const BG_GRID_DEFAULT: Dictionary = { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] }
 
@@ -66,6 +70,12 @@ const UNIT_HEIGHT_SCALE: Dictionary = {
 	"proxima_day_guard": 0.92,
 	"proxima_stalker": 0.88,
 	"boss_b1": 1.28,
+	"tauceti_sweeper": 0.88,
+	"tauceti_reclaimer": 0.94,
+	"boss_c1": 1.28,
+	"teegarden_patrol": 0.90,
+	"teegarden_recycler": 0.95,
+	"boss_t1": 1.28,
 }
 
 var _state: BattleState = null

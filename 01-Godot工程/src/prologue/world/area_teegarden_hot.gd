@@ -12,34 +12,42 @@ extends PrologueAreaBase
 func _configure_area_meta() -> void:
 	area_id = "teegarden_hot"
 	bg_path = "map/teegarden_hot/background.png"
-	bg_fallback_path = "map/m1_utopia/background.png"
-	bg_fallback_tint = Color(0.95, 0.72, 0.60, 1.0)
 	primary_light_pos = Vector2(1060.0, 410.0)
 	primary_light_color = Color(1.0, 0.56, 0.28, 0.28)
 	primary_light_radius = 680.0
 	particle_mode = "sparks"
 
-	register_spawn("start", Vector2(290.0, 755.0))
-	register_spawn("from_station", Vector2(1545.0, 665.0))
+	register_spawn("start", Vector2(285.0, 725.0))
+	register_spawn("from_station", Vector2(1490.0, 625.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧玄武岩热边脊线、巨型金属遮阳镜阵基座与热力站外墙（保留右侧入口 1575..1710, 560..720）
+	# 北侧阴影雨棚、左右两道熔岩地热裂隙北段、遮阳镜塔基座与冷却塔外墙（保留左右钢格栅桥与气闸台通道）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 412.0),
-		Vector2(1470.0, 422.0), Vector2(1130.0, 444.0), Vector2(800.0, 458.0),
-		Vector2(460.0, 482.0), Vector2(185.0, 558.0), Vector2(0.0, 622.0),
+		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 500.0),
+		Vector2(1620.0, 515.0), Vector2(1450.0, 545.0), Vector2(1260.0, 590.0),
+		Vector2(1210.0, 510.0), Vector2(670.0, 505.0), Vector2(590.0, 655.0),
+		Vector2(485.0, 630.0), Vector2(485.0, 535.0), Vector2(320.0, 535.0),
+		Vector2(110.0, 610.0), Vector2(0.0, 610.0),
 	]))
 	# 左侧玄武岩裂谷断崖
-	add_wall_rect(Rect2(0.0, 622.0, 92.0, 458.0))
-	# 右侧热力站隔热护墙
+	add_wall_rect(Rect2(0.0, 610.0, 105.0, 470.0))
+	# 左下至中南侧熔岩地热裂隙（仅留左桥与南侧钢格栅桥通过）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(1720.0, 412.0), Vector2(1920.0, 412.0),
-		Vector2(1920.0, 1080.0), Vector2(1685.0, 1080.0),
-		Vector2(1708.0, 730.0),
+		Vector2(105.0, 865.0), Vector2(320.0, 865.0), Vector2(410.0, 745.0),
+		Vector2(710.0, 780.0), Vector2(750.0, 860.0), Vector2(980.0, 840.0),
+		Vector2(1120.0, 1035.0), Vector2(1120.0, 1080.0), Vector2(105.0, 1080.0),
 	]))
-	# 底部热边裂谷护栏
-	add_wall_rect(Rect2(92.0, 1028.0, 1593.0, 52.0))
+	# 右下熔岩地热裂隙（右桥以南、南桥以东）
+	add_wall_polygon(PackedVector2Array([
+		Vector2(1220.0, 685.0), Vector2(1250.0, 820.0), Vector2(1390.0, 1080.0),
+		Vector2(1920.0, 1080.0), Vector2(1920.0, 675.0), Vector2(1685.0, 685.0),
+		Vector2(1485.0, 680.0),
+	]))
+	# 右侧热力站隔热护墙
+	add_wall_rect(Rect2(1715.0, 500.0, 205.0, 580.0))
+	# 底部边界（南桥尽头）
+	add_wall_rect(Rect2(1120.0, 1035.0, 270.0, 45.0))
 
 
 func _build_foreground_occluders() -> void:
@@ -47,69 +55,69 @@ func _build_foreground_occluders() -> void:
 
 
 func _build_area_entities() -> void:
-	# T5-01 K-7 阴影停泊带
+	# T5-01 K-7 阴影停泊带（左侧混凝土停泊平台）
 	var landing: PrologueMapActor = PrologueMapActor.new()
 	landing.setup_marker_only("T5-01", "main", "K-7 阴影停泊带")
-	add_actor("T5-01", Vector2(315.0, 640.0), landing)
-	add_interactable("T5-01", Vector2(315.0, 640.0), 100.0, "interact", "核查 K-7 阴影带热载与冷却读数", { "hotspot_id": "T5-01", "type": "teegarden_log", "dialogue_id": "d_t5_landing", "sets_flag": "ch5_h1_landing" }, landing)
+	add_actor("T5-01", Vector2(345.0, 615.0), landing)
+	add_interactable("T5-01", Vector2(345.0, 615.0), 100.0, "interact", "核查 K-7 阴影带热载与冷却读数", { "hotspot_id": "T5-01", "type": "teegarden_log", "dialogue_id": "d_t5_landing", "sets_flag": "ch5_h1_landing" }, landing)
 
-	# T5-02 干裂玄武岩地热裂隙（林砚外勤地质温度梯度读数）
+	# T5-02 干裂玄武岩地热裂隙（中央玄武岩台西侧）
 	var fissure: PrologueMapActor = PrologueMapActor.new()
 	fissure.setup_marker_only("T5-02", "main", "地热裂隙勘测点")
-	add_actor("T5-02", Vector2(735.0, 555.0), fissure)
-	add_interactable("T5-02", Vector2(735.0, 555.0), 98.0, "interact", "与林砚测绘玄武岩地热裂隙", { "hotspot_id": "T5-02", "type": "teegarden_log", "dialogue_id": "d_t5_fissure", "sets_flag": "ch5_h1_fissure" }, fissure)
+	add_actor("T5-02", Vector2(760.0, 560.0), fissure)
+	add_interactable("T5-02", Vector2(760.0, 560.0), 98.0, "interact", "与林砚测绘玄武岩地热裂隙", { "hotspot_id": "T5-02", "type": "teegarden_log", "dialogue_id": "d_t5_fissure", "sets_flag": "ch5_h1_fissure" }, fissure)
 
-	# T5-03 遮阳镜阵
+	# T5-03 遮阳镜阵（中央塔控制箱正前方玄武岩台）
 	var mirrors: PrologueMapActor = PrologueMapActor.new()
 	mirrors.setup_marker_only("T5-03", "main", "旧遮阳镜阵")
-	add_actor("T5-03", Vector2(1070.0, 560.0), mirrors)
-	add_interactable("T5-03", Vector2(1070.0, 560.0), 100.0, "interact", "检查荒原金属遮阳镜阵", { "hotspot_id": "T5-03", "type": "teegarden_log", "dialogue_id": "d_t5_mirrors", "sets_flag": "ch5_h1_mirrors" }, mirrors)
+	add_actor("T5-03", Vector2(1085.0, 565.0), mirrors)
+	add_interactable("T5-03", Vector2(1085.0, 565.0), 100.0, "interact", "检查荒原金属遮阳镜阵", { "hotspot_id": "T5-03", "type": "teegarden_log", "dialogue_id": "d_t5_mirrors", "sets_flag": "ch5_h1_mirrors" }, mirrors)
 
-	# T5-04 强制战斗 T5-01：热边巡游机×2
+	# T5-04 强制战斗 T5-01：热边巡游机×2（守在通往右侧钢桥的玄武岩台桥头）
 	var patrols: PrologueMapActor = PrologueMapActor.new()
 	patrols.setup_marker_only("T5-04", "enemy", "热边巡游机×2")
 	patrols.visible = false
-	add_actor("T5-04", Vector2(1345.0, 725.0), patrols)
-	add_interactable("T5-04", Vector2(1345.0, 725.0), 115.0, "proximity", "热边巡游机×2", { "hotspot_id": "T5-04", "type": "teegarden_battle", "battle_id": "T5-01", "dialogue_id": "d_t5_patrols_pre" }, patrols)
+	add_actor("T5-04", Vector2(1180.0, 665.0), patrols)
+	add_interactable("T5-04", Vector2(1180.0, 665.0), 115.0, "proximity", "热边巡游机×2", { "hotspot_id": "T5-04", "type": "teegarden_battle", "battle_id": "T5-01", "dialogue_id": "d_t5_patrols_pre" }, patrols)
 
-	# T5-05 可选战斗 T5-O1：过热回收机（奖励日冕炉 solar_furnace）
+	# T5-05 可选战斗 T5-O1：过热回收机（中央玄武岩台南缘裂隙观景台，奖励日冕炉 solar_furnace）
 	var recycler: PrologueMapActor = PrologueMapActor.new()
 	recycler.setup_marker_only("T5-05", "enemy", "过热回收机（可选）")
 	recycler.visible = false
-	add_actor("T5-05", Vector2(695.0, 910.0), recycler)
-	add_interactable("T5-05", Vector2(695.0, 910.0), 100.0, "interact", "拦截：裂隙区过热回收机（可选）", { "hotspot_id": "T5-05", "type": "teegarden_battle", "battle_id": "T5-O1", "dialogue_id": "d_t5_recycler_pre" }, recycler)
+	add_actor("T5-05", Vector2(775.0, 795.0), recycler)
+	add_interactable("T5-05", Vector2(775.0, 795.0), 100.0, "interact", "拦截：裂隙区过热回收机（可选）", { "hotspot_id": "T5-05", "type": "teegarden_battle", "battle_id": "T5-O1", "dialogue_id": "d_t5_recycler_pre" }, recycler)
 
-	# T5-10 老陈（热站外管检修点）
+	# T5-10 老陈（左侧钢格栅桥中央）
 	var chen: PrologueMapActor = PrologueMapActor.new()
 	chen.setup_npc_sheet("T5-10", "npc_chen.png", 2, 1, 96, 128, 118, "npc", "老陈")
-	add_actor("T5-10", Vector2(475.0, 655.0), chen)
-	add_interactable("T5-10", Vector2(475.0, 655.0), 90.0, "interact", "与老陈交谈（热站外管）", { "hotspot_id": "T5-10", "type": "teegarden_crew", "dialogue_id": "d_t5_chen", "sets_flag": "ch5_crew_chen" }, chen)
+	add_actor("T5-10", Vector2(555.0, 705.0), chen)
+	add_interactable("T5-10", Vector2(555.0, 705.0), 90.0, "interact", "与老陈交谈（热站外管）", { "hotspot_id": "T5-10", "type": "teegarden_crew", "dialogue_id": "d_t5_chen", "sets_flag": "ch5_crew_chen" }, chen)
 
-	# T5-11 伊内斯（水壶与热浪凉茶盐片）
+	# T5-11 伊内斯（左侧阴影停泊台）
 	var ines: PrologueMapActor = PrologueMapActor.new()
 	ines.setup_npc_sheet("T5-11", "npc_ines.png", 2, 1, 96, 128, 118, "npc", "伊内斯")
-	add_actor("T5-11", Vector2(245.0, 835.0), ines)
-	add_interactable("T5-11", Vector2(245.0, 835.0), 90.0, "interact", "与伊内斯交谈（凉茶与盐片）", { "hotspot_id": "T5-11", "type": "teegarden_crew", "dialogue_id": "d_t5_ines", "sets_flag": "ch5_crew_ines" }, ines)
+	add_actor("T5-11", Vector2(215.0, 780.0), ines)
+	add_interactable("T5-11", Vector2(215.0, 780.0), 90.0, "interact", "与伊内斯交谈（凉茶与盐片）", { "hotspot_id": "T5-11", "type": "teegarden_crew", "dialogue_id": "d_t5_ines", "sets_flag": "ch5_crew_ines" }, ines)
 
-	# T5-12 托马（校准防热面罩 + 警戒过热回收机）
+	# T5-12 托马（中央玄武岩台）
 	var toma: PrologueMapActor = PrologueMapActor.new()
 	toma.setup_npc_sheet("T5-12", "npc_toma.png", 2, 1, 96, 128, 118, "npc", "托马")
-	add_actor("T5-12", Vector2(895.0, 815.0), toma)
-	add_interactable("T5-12", Vector2(895.0, 815.0), 90.0, "interact", "与托马交谈（防热面罩与警戒）", { "hotspot_id": "T5-12", "type": "teegarden_crew", "dialogue_id": "d_t5_toma", "sets_flag": "ch5_crew_toma" }, toma)
+	add_actor("T5-12", Vector2(925.0, 770.0), toma)
+	add_interactable("T5-12", Vector2(925.0, 770.0), 90.0, "interact", "与托马交谈（防热面罩与警戒）", { "hotspot_id": "T5-12", "type": "teegarden_crew", "dialogue_id": "d_t5_toma", "sets_flag": "ch5_crew_toma" }, toma)
 
-	# T5-13 采集点：旧冷却线圈
+	# T5-13 采集点：旧冷却线圈（南侧钢格栅桥中央）
 	var g_coil: PrologueMapActor = PrologueMapActor.new()
 	g_coil.setup_marker_only("T5-13", "clue", "旧散热线圈")
-	add_actor("T5-13", Vector2(1155.0, 895.0), g_coil)
-	add_interactable("T5-13", Vector2(1155.0, 895.0), 85.0, "interact", "拾取：电磁线圈", { "hotspot_id": "T5-13", "type": "teegarden_gather", "resource_id": "coil", "amount": 1 }, g_coil)
+	add_actor("T5-13", Vector2(1160.0, 910.0), g_coil)
+	add_interactable("T5-13", Vector2(1160.0, 910.0), 85.0, "interact", "拾取：电磁线圈", { "hotspot_id": "T5-13", "type": "teegarden_gather", "resource_id": "coil", "amount": 1 }, g_coil)
 
 	# T5-14 右侧旧热力站入口 → teegarden_station
 	var to_station: PrologueMapActor = PrologueMapActor.new()
 	to_station.setup_marker_only("T5-14", "exit", "进入：旧热力站 T-1")
-	add_actor("T5-14", Vector2(1625.0, 645.0), to_station)
+	add_actor("T5-14", Vector2(1635.0, 600.0), to_station)
 	add_portal(
 		"T5-14",
-		Vector2(1625.0, 645.0),
+		Vector2(1635.0, 600.0),
 		"teegarden_station",
 		"from_hot",
 		"进入：旧热力站 T-1",
@@ -188,11 +196,11 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(315.0, 640.0)
+		return Vector2(345.0, 615.0)
 	if not p_state.is_flag_true("ch5_h1_landing"):
-		return Vector2(315.0, 640.0)
+		return Vector2(345.0, 615.0)
 	if not p_state.is_flag_true("ch5_h1_fissure"):
-		return Vector2(735.0, 555.0)
+		return Vector2(760.0, 560.0)
 	if not p_state.is_battle_won("T5-01"):
-		return Vector2(1345.0, 725.0)
-	return Vector2(1625.0, 645.0)
+		return Vector2(1180.0, 665.0)
+	return Vector2(1635.0, 600.0)

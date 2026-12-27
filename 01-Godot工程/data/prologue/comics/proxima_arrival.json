@@ -4,12 +4,10 @@
   "title": "比邻星 b · 永昼",
   "subtitle": "序 · 晨昏旧影",
   "bgm": "res://assets/audio/bgm/main_bgm.ogg",
-  "source": "依据 CH03_CH05_BATCH1_BLUEPRINT.md §3.2（6 格动态漫）；Art Worker 合入真实分镜图后自动切换，当前平滑回退已有宇宙/前哨分镜。",
+  "source": "依据 CH03_CH05_BATCH1_BLUEPRINT.md §3.2（6 格真实动态漫分镜，0 回退）。",
   "scenes": [
     {
       "bg": "res://assets/prologue/comic/proxima_arrival/panel_01.png",
-      "bg_fallback": "res://assets/prologue/comic/mars/m2_01_space.png",
-      "bg_fallback_tint": "#F49E8E",
       "lines": [
         {
           "text": "新历三九九年，秋。穿过太阳系外缘节点的首次虫洞跃迁结束，船体仍在低鸣。",
@@ -27,8 +25,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/proxima_arrival/panel_02.png",
-      "bg_fallback": "res://assets/prologue/comic/mars/02_crash.png",
-      "bg_fallback_tint": "#D89EB2",
       "lines": [
         {
           "text": "潮汐锁定把整颗行星劈成两半：一面赤红炙烤、耀斑横扫，一面蓝黑冰封、永不见日。",
@@ -40,8 +36,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/proxima_arrival/panel_03.png",
-      "bg_fallback": "res://assets/prologue/comic/mars/06_outpost.png",
-      "bg_fallback_tint": "#C4D6F2",
       "lines": [
         {
           "text": "晨昏线上，一座早已断联的旧人类基地 B-1 横跨明暗，地下传来极微弱的医疗休眠脉冲。",
@@ -53,8 +47,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/proxima_arrival/panel_04.png",
-      "bg_fallback": "res://assets/prologue/comic/mars/m2_09_nav.png",
-      "bg_fallback_tint": "#B8D0EC",
       "lines": [
         {
           "text": "那段回波的编号，正对应着金星锚站墙上唯一没被划掉的副牌：E-04，林砚。",
@@ -66,8 +58,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/proxima_arrival/panel_05.png",
-      "bg_fallback": "res://assets/prologue/comic/departure/05_core.png",
-      "bg_fallback_tint": "#C4E6A8",
       "lines": [
         {
           "text": "三面巨型晨昏反射镜卡死在辐射尘里，冷却塔过热，地下掩体的备用电源正跌向归零。",
@@ -79,8 +69,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/proxima_arrival/panel_06.png",
-      "bg_fallback": "res://assets/prologue/comic/departure/03_launch.png",
-      "bg_fallback_tint": "#D8A6B4",
       "lines": [
         {
           "text": "B-1 核心舱里红蓝光瀑对撞苏醒，第三段星图和还活着的人，都在这道铅门后面。",
