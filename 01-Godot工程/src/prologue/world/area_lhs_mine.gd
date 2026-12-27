@@ -23,33 +23,37 @@ func _configure_area_meta() -> void:
 
 
 func _build_area_collisions() -> void:
-	# 北侧电梯配重架、三组铸铁配重基座与钻探大厅背墙（完整保留左侧上下两条格栅栈桥）
+	# 北侧电梯配重架、三组铸铁配重基座与钻探大厅背墙（沿配重底座与北侧护栏基线贴合，完整释放上左格栅栈桥入口与转角宽度）
 	add_wall_polygon(PackedVector2Array([
 		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 520.0),
 		Vector2(1660.0, 540.0), Vector2(1360.0, 540.0), Vector2(1120.0, 505.0),
-		Vector2(920.0, 505.0), Vector2(685.0, 515.0), Vector2(360.0, 640.0),
-		Vector2(110.0, 750.0), Vector2(0.0, 760.0),
+		Vector2(920.0, 505.0), Vector2(865.0, 515.0), Vector2(740.0, 460.0),
+		Vector2(695.0, 445.0), Vector2(540.0, 528.0), Vector2(355.0, 635.0),
+		Vector2(215.0, 710.0), Vector2(110.0, 750.0), Vector2(0.0, 760.0),
 	]))
-	# 中央配重链井深渊（沿护栏内缘完整封闭整片悬链深渊与右侧突出的电气机柜，保留四周宽阔格栅栈桥连通）
+	# 中央配重链井深渊（四边严格贴齐钢格栅地台边缘与护栏立柱底座，含东侧突出电气机柜平台，阻断 417 脚部越过护栏悬空）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(318.0, 768.0), Vector2(645.0, 588.0), Vector2(732.0, 616.0),
-		Vector2(828.0, 718.0), Vector2(502.0, 954.0),
+		Vector2(262.0, 832.0), Vector2(695.0, 575.0), Vector2(810.0, 642.0),
+		Vector2(822.0, 742.0), Vector2(812.0, 775.0), Vector2(502.0, 1006.0),
 	]))
-	# 中央下方深渊缺口
+	# 中央下方深渊缺口（底缘延伸至 1080 与南界护栏无缝闭合）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(720.0, 1025.0), Vector2(950.0, 855.0), Vector2(1125.0, 920.0),
-		Vector2(1170.0, 1025.0),
+		Vector2(710.0, 1080.0), Vector2(720.0, 1025.0), Vector2(950.0, 855.0),
+		Vector2(1125.0, 920.0), Vector2(1175.0, 1080.0),
 	]))
-	# 左侧配重层闸墙
-	add_wall_rect(Rect2(0.0, 760.0, 70.0, 320.0))
+	# 左侧配重层闸墙与左下岩崖外缘（紧贴左下格栅栈桥外沿）
+	add_wall_polygon(PackedVector2Array([
+		Vector2(0.0, 760.0), Vector2(70.0, 760.0), Vector2(70.0, 865.0),
+		Vector2(275.0, 1068.0), Vector2(275.0, 1080.0), Vector2(0.0, 1080.0),
+	]))
 	# 右侧与右下钻探大厅承重墙
 	add_wall_polygon(PackedVector2Array([
 		Vector2(1775.0, 520.0), Vector2(1920.0, 520.0),
 		Vector2(1920.0, 1080.0), Vector2(1540.0, 1080.0),
 		Vector2(1765.0, 915.0), Vector2(1795.0, 645.0),
 	]))
-	# 底部承重钢板护栏
-	add_wall_rect(Rect2(70.0, 1025.0, 1470.0, 55.0))
+	# 底部承重钢板护栏（下移至 y=1068，为南角 V 形格栅通道保留 60px+ 实体通行宽度，配合角色 y<=1052 边界）
+	add_wall_rect(Rect2(275.0, 1068.0, 1265.0, 12.0))
 
 
 func _build_foreground_occluders() -> void:

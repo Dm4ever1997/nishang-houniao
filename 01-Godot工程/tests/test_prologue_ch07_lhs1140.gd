@@ -51,7 +51,7 @@ func _run_all() -> void:
 	_test_ch07_cards(gd)
 	_test_boss_l1_two_phases(gd)
 	_test_s4_starmap_and_ep6(gd, pd)
-	_test_lhs_mine_abyss_collision()
+	await _test_lhs_mine_abyss_collision()
 	await _test_bgm_sfx_and_voice_manifest()
 	await _test_ch07_stage_presets()
 
@@ -450,6 +450,28 @@ func _test_s4_starmap_and_ep6(gd: GameData, pd: PrologueData) -> void:
 	st.free()
 
 
+func _dist_point_to_segment(pt: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab: Vector2 = b - a
+	var l2: float = ab.length_squared()
+	if l2 <= 0.0001:
+		return pt.distance_to(a)
+	var t: float = clampf((pt - a).dot(ab) / l2, 0.0, 1.0)
+	return pt.distance_to(a + ab * t)
+
+
+func _min_dist_to_walls(area: PrologueAreaBase, pt: Vector2) -> float:
+	var best: float = 1e9
+	for poly: PackedVector2Array in area.get_wall_polygons():
+		if Geometry2D.is_point_in_polygon(pt, poly):
+			return 0.0
+		var n: int = poly.size()
+		for i: int in range(n):
+			var d: float = _dist_point_to_segment(pt, poly[i], poly[(i + 1) % n])
+			if d < best:
+				best = d
+	return best
+
+
 func _is_point_blocked_by_walls(area: PrologueAreaBase, pt: Vector2) -> bool:
 	for poly: PackedVector2Array in area.get_wall_polygons():
 		if Geometry2D.is_point_in_polygon(pt, poly):
@@ -457,24 +479,144 @@ func _is_point_blocked_by_walls(area: PrologueAreaBase, pt: Vector2) -> bool:
 	return false
 
 
+func _is_player_circle_walkable(area: PrologueAreaBase, pt: Vector2, radius: float = 15.0) -> bool:
+	if pt.x < 28.0 or pt.x > 1892.0 or pt.y < 48.0 or pt.y > 1052.0:
+		return false
+	return _min_dist_to_walls(area, pt) >= radius
+
+
+func _is_segment_passable_with_radius(area: PrologueAreaBase, a: Vector2, b: Vector2, radius: float = 15.0, step_px: float = 6.0) -> bool:
+	var dist: float = a.distance_to(b)
+	var steps: int = maxi(1, int(ceil(dist / step_px)))
+	for i: int in range(steps + 1):
+		var p: Vector2 = a.lerp(b, float(i) / float(steps))
+		if not _is_player_circle_walkable(area, p, radius):
+			return false
+	return true
+
+
 func _test_lhs_mine_abyss_collision() -> void:
 	var area: AreaLhsMine = AreaLhsMine.new()
+	root.add_child(area)
 	area.build_area()
-	# P1-3: Central counterweight chain abyss inside guardrail MUST be solid non-walkable
-	for abyss_pt: Vector2 in [Vector2(560.0, 775.0), Vector2(620.0, 790.0), Vector2(460.0, 815.0), Vector2(735.0, 685.0)]:
-		assert_true(_is_point_blocked_by_walls(area, abyss_pt), "P1-3: lhs_mine central abyss %s is non-walkable" % str(abyss_pt))
-	# Surrounding catwalks, spawns, and main deck must remain walkable and connected
+	const PLAYER_RADIUS: float = 15.0
+
+	# P1-3 / Stage 5A: Central abyss interior + ALL 3 R2 clipping spots + left-lower / bottom / lower-right curb edges MUST be strictly blocked
+	var blocked_points: Array[Vector2] = [
+		# Interior abyss chain shaft
+		Vector2(560.0, 775.0),
+		Vector2(620.0, 790.0),
+		Vector2(460.0, 815.0),
+		Vector2(735.0, 685.0),
+		# Exact R2 viewport clipping world coordinates (clamped camera top-left = (0, 360), 1280x720)
+		Vector2(381.4, 853.2), # R2 (29.8%, 68.5%) left-lower railing clip
+		Vector2(417.3, 884.2), # R2 (32.6%, 72.8%) left-lower railing clip
+		Vector2(586.2, 928.8), # R2 (45.8%, 79.0%) lower-right railing clip
+		# Left-lower floor curb & railing inner strip
+		Vector2(300.0, 858.0),
+		Vector2(350.0, 892.0),
+		Vector2(400.0, 928.0),
+		Vector2(450.0, 964.0),
+		# South V-corner railing & abyss tip (old walkable (510, 990) sat above curb!)
+		Vector2(502.0, 995.0),
+		Vector2(510.0, 990.0),
+		# Lower-right floor curb & railing inner strip
+		Vector2(550.0, 960.0),
+		Vector2(630.0, 902.0),
+		Vector2(700.0, 850.0),
+		Vector2(770.0, 798.0),
+		# Electrical cabinets & upper-left abyss railing edge
+		Vector2(780.0, 700.0),
+		Vector2(450.0, 725.0),
+	]
+	for abyss_pt: Vector2 in blocked_points:
+		assert_true(_is_point_blocked_by_walls(area, abyss_pt), "Stage5A: lhs_mine abyss/curb %s is strictly inside wall polygon" % str(abyss_pt))
+		assert_eq(_is_player_circle_walkable(area, abyss_pt, PLAYER_RADIUS), false, "Stage5A: player r=15 blocked at %s" % str(abyss_pt))
+
+	# Surrounding catwalks, spawns, and main deck must remain walkable with full r=15 clearance
 	for walk_pt: Vector2 in [
 		area.get_spawn_position("from_canyon"),
 		area.get_s4_spawn_position(),
-		Vector2(435.0, 675.0), # upper-left catwalk (L7R-01)
-		Vector2(375.0, 935.0), # lower-left catwalk (L7R-05)
-		Vector2(510.0, 990.0), # south catwalk corner junction
-		Vector2(710.0, 880.0), # lower-right catwalk (L7R-11)
-		Vector2(795.0, 575.0), # upper-right passage (L7R-02)
-		Vector2(895.0, 695.0), # main steel deck (L7R-10)
+		Vector2(145.0, 815.0),  # portal L7R-00
+		Vector2(435.0, 675.0),  # upper-left catwalk (L7R-01)
+		Vector2(375.0, 935.0),  # lower-left catwalk (L7R-05 Miao)
+		Vector2(502.0, 1035.0), # south catwalk V-corner solid steel grating
+		Vector2(710.0, 880.0),  # lower-right catwalk (L7R-11 Linyan)
+		Vector2(795.0, 575.0),  # upper-right passage (L7R-02)
+		Vector2(895.0, 695.0),  # main steel deck (L7R-10 Seven)
 	]:
-		assert_eq(_is_point_blocked_by_walls(area, walk_pt), false, "P1-3: lhs_mine catwalk/deck %s remains walkable" % str(walk_pt))
+		assert_eq(_is_point_blocked_by_walls(area, walk_pt), false, "Stage5A: lhs_mine catwalk/deck %s not in wall" % str(walk_pt))
+		assert_true(_is_player_circle_walkable(area, walk_pt, PLAYER_RADIUS), "Stage5A: lhs_mine catwalk/deck %s has full r=15 clearance" % str(walk_pt))
+
+	# Stage 5A: Upper-left catwalk corridor width >= 2.5x collision diameter (75px total -> >= 45px center travel)
+	for x_s: float in [262.0, 300.0, 360.0, 435.0, 520.0, 600.0, 680.0]:
+		var y_min: float = 9999.0
+		var y_max: float = -1.0
+		var y_cur: float = 440.0
+		while y_cur <= 860.0:
+			if _is_player_circle_walkable(area, Vector2(x_s, y_cur), PLAYER_RADIUS):
+				y_min = minf(y_min, y_cur)
+				y_max = maxf(y_max, y_cur)
+			y_cur += 2.0
+		var perp_total_width: float = (y_max - y_min) * 0.866 + 2.0 * PLAYER_RADIUS
+		assert_true(perp_total_width >= 75.0, "Stage5A: upper-left catwalk at x=%.0f width %.1fpx >= 75px (2.5x diam)" % [x_s, perp_total_width])
+
+	# Stage 5A: Full continuous perimeter loop (START -> upper-left catwalk -> upper deck -> main deck -> lower-right -> south V-corner -> lower-left -> START)
+	var perimeter_waypoints: Array[Vector2] = [
+		area.get_spawn_position("from_canyon"),
+		Vector2(225.0, 815.0),
+		Vector2(262.0, 760.0),
+		Vector2(435.0, 675.0),
+		Vector2(695.0, 515.0),
+		Vector2(795.0, 575.0),
+		Vector2(895.0, 695.0),
+		Vector2(855.0, 775.0),
+		Vector2(710.0, 880.0),
+		Vector2(575.0, 985.0),
+		Vector2(502.0, 1035.0),
+		Vector2(375.0, 945.0),
+		area.get_spawn_position("from_canyon"),
+	]
+	for idx: int in range(perimeter_waypoints.size() - 1):
+		var wa: Vector2 = perimeter_waypoints[idx]
+		var wb: Vector2 = perimeter_waypoints[idx + 1]
+		assert_true(
+			_is_segment_passable_with_radius(area, wa, wb, PLAYER_RADIUS),
+			"Stage5A: perimeter segment %s -> %s passable with r=15" % [str(wa), str(wb)]
+		)
+
+	# Stage 5A: Real Godot CharacterBody2D physics push test into left-lower & lower-right abyss edges
+	var player: ProloguePlayerController = ProloguePlayerController.new()
+	player.position = area.get_spawn_position("from_canyon")
+	area.y_sort_layer.add_child(player)
+	await physics_frame
+	await physics_frame
+
+	# Push from lower-left catwalk directly toward R2-1 / R2-2 abyss center
+	player.teleport_to(Vector2(350.0, 945.0), "right")
+	player.set_mouse_walk_target_for_test(true, Vector2(560.0, 775.0))
+	for _f: int in range(45):
+		await physics_frame
+	assert_eq(_is_point_blocked_by_walls(area, player.position), false, "Stage5A physics: pushing into left-lower abyss stays outside wall")
+	assert_true(player.position.distance_to(Vector2(381.4, 853.2)) > 40.0, "Stage5A physics: cannot reach R2-1 clip point (dist=%.1f)" % player.position.distance_to(Vector2(381.4, 853.2)))
+	assert_true(player.position.distance_to(Vector2(417.3, 884.2)) > 35.0, "Stage5A physics: cannot reach R2-2 clip point (dist=%.1f)" % player.position.distance_to(Vector2(417.3, 884.2)))
+
+	# Push from lower-right catwalk directly toward R2-3 abyss edge
+	player.teleport_to(Vector2(660.0, 935.0), "left")
+	player.set_mouse_walk_target_for_test(true, Vector2(560.0, 775.0))
+	for _f: int in range(45):
+		await physics_frame
+	assert_eq(_is_point_blocked_by_walls(area, player.position), false, "Stage5A physics: pushing into lower-right abyss stays outside wall")
+	assert_true(player.position.distance_to(Vector2(586.2, 928.8)) > 20.0, "Stage5A physics: cannot reach R2-3 clip point (dist=%.1f)" % player.position.distance_to(Vector2(586.2, 928.8)))
+
+	# Walk up the upper-left catwalk from entry to L7R-01 without stalling
+	player.teleport_to(Vector2(250.0, 775.0), "right")
+	player.set_mouse_walk_target_for_test(true, Vector2(435.0, 675.0))
+	for _f: int in range(75):
+		await physics_frame
+	assert_true(player.position.distance_to(Vector2(435.0, 675.0)) < 25.0, "Stage5A physics: upper-left catwalk reaches L7R-01 smoothly (pos=%s)" % str(player.position))
+
+	player.set_mouse_walk_target_for_test(false)
 	area.free()
 
 
