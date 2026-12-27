@@ -1423,22 +1423,6 @@ func _draw_stage_overlay() -> void:
 	# Brass centre seam between the two 3x3 halves (glowing terminator split when day_night_zones active)
 	var seam_col: Color = Color(0.98, 0.78, 0.36, 0.78) if (_state != null and _state.day_night_zones) else Color(0.95, 0.76, 0.42, 0.42)
 	_stage_overlay.draw_line(grid_point(0.5, 0.0), grid_point(0.5, 1.0), seam_col, 2.8 if (_state != null and _state.day_night_zones) else 2.0, true)
-	if font != null and _state != null and _state.day_night_zones:
-		var left_day: bool = (_state.day_side == "left")
-		var left_lbl: String = "☀ 永昼区 · 辐/热+30%" if left_day else "☾ 永夜区 · 回合末+200血"
-		var right_lbl: String = "☾ 永夜区 · 回合末+200血" if left_day else "☀ 永昼区 · 辐/热+30%"
-		var lp_top: Vector2 = grid_point(0.25, 0.0) + Vector2(-78.0, -20.0)
-		var rp_top: Vector2 = grid_point(0.75, 0.0) + Vector2(-78.0, -20.0)
-		_stage_overlay.draw_rect(Rect2(lp_top, Vector2(156.0, 17.0)), Color(0.04, 0.05, 0.09, 0.82))
-		_stage_overlay.draw_rect(Rect2(rp_top, Vector2(156.0, 17.0)), Color(0.04, 0.05, 0.09, 0.82))
-		_stage_overlay.draw_string(font, lp_top + Vector2(0.0, 13.0), left_lbl, HORIZONTAL_ALIGNMENT_CENTER, 156.0, 10, Color("#FF9A76") if left_day else Color("#93C5FD"))
-		_stage_overlay.draw_string(font, rp_top + Vector2(0.0, 13.0), right_lbl, HORIZONTAL_ALIGNMENT_CENTER, 156.0, 10, Color("#93C5FD") if left_day else Color("#FF9A76"))
-	elif font != null and _state != null and _state.collision_bonus_pct > 100:
-		var cb_lbl: String = "✦ 碎环碰撞伤害 ×%d%%" % _state.collision_bonus_pct
-		var cb_top: Vector2 = grid_point(0.5, 0.0) + Vector2(-86.0, -20.0)
-		_stage_overlay.draw_rect(Rect2(cb_top, Vector2(172.0, 17.0)), Color(0.04, 0.06, 0.10, 0.84))
-		_stage_overlay.draw_rect(Rect2(cb_top, Vector2(172.0, 17.0)), Color(0.84, 0.65, 0.35, 0.72), false, 1.0)
-		_stage_overlay.draw_string(font, cb_top + Vector2(0.0, 13.0), cb_lbl, HORIZONTAL_ALIGNMENT_CENTER, 172.0, 10, Color("#F3D58D"))
 
 	# Row labels: 后排 / 中排 / 前排 at the left edge of each row
 	if font != null:
@@ -1465,6 +1449,42 @@ func _draw_front_terrain_fx() -> void:
 			if str(te.get("kind", "")) == "":
 				continue
 			_draw_ground_fx_on(_front_fx_overlay, i, te, font)
+
+	# Arena-wide mechanic banners (CH03 Day/Night split & CH04 Debris collision bonus):
+	# Drawn on front overlay in the clear upper air corridor below _headline_pill (y=60..84)
+	# and above back-row unit silhouettes so sprites never clip or occlude them.
+	if font != null and _state != null:
+		var cx: float = size.x * 0.5
+		var corr_w: float = size.x - 388.0 - 382.0
+		if _state.day_night_zones:
+			var left_day: bool = (_state.day_side == "left")
+			var left_lbl: String = "◀ ☀ 永昼区 · 辐/热+30%" if left_day else "◀ ★ 永夜区 · 回合末+200血"
+			var right_lbl: String = "★ 永夜区 · 回合末+200血 ▶" if left_day else "☀ 永昼区 · 辐/热+30% ▶"
+			var pill_w: float = 176.0
+			var pill_h: float = 22.0
+			var gap: float = 12.0
+			var banner_y: float = 90.0 if corr_w >= (pill_w * 2.0 + gap + 8.0) else 164.0
+			var lp_r: Rect2 = Rect2(cx - pill_w - gap * 0.5, banner_y, pill_w, pill_h)
+			var rp_r: Rect2 = Rect2(cx + gap * 0.5, banner_y, pill_w, pill_h)
+			var day_col: Color = Color("#FF9A76")
+			var night_col: Color = Color("#93C5FD")
+			var l_col: Color = day_col if left_day else night_col
+			var r_col: Color = night_col if left_day else day_col
+			var l_sb: StyleBoxFlat = UiTheme.make_box(Color(0.04, 0.05, 0.09, 0.88), Color(l_col.r, l_col.g, l_col.b, 0.82), 1, 5, 0, 0)
+			var r_sb: StyleBoxFlat = UiTheme.make_box(Color(0.04, 0.05, 0.09, 0.88), Color(r_col.r, r_col.g, r_col.b, 0.82), 1, 5, 0, 0)
+			_front_fx_overlay.draw_style_box(l_sb, lp_r)
+			_front_fx_overlay.draw_style_box(r_sb, rp_r)
+			_front_fx_overlay.draw_string(font, lp_r.position + Vector2(0.0, 15.0), left_lbl, HORIZONTAL_ALIGNMENT_CENTER, pill_w, 10, l_col)
+			_front_fx_overlay.draw_string(font, rp_r.position + Vector2(0.0, 15.0), right_lbl, HORIZONTAL_ALIGNMENT_CENTER, pill_w, 10, r_col)
+		elif _state.collision_bonus_pct > 100:
+			var cb_lbl: String = "◆ 碎环碰撞伤害 ×%d%%" % _state.collision_bonus_pct
+			var cb_w: float = 188.0
+			var cb_h: float = 22.0
+			var cb_y: float = 90.0 if corr_w >= (cb_w + 12.0) else 164.0
+			var cb_r: Rect2 = Rect2(cx - cb_w * 0.5, cb_y, cb_w, cb_h)
+			var cb_sb: StyleBoxFlat = UiTheme.make_box(Color(0.04, 0.06, 0.10, 0.88), Color(0.84, 0.65, 0.35, 0.84), 1, 5, 0, 0)
+			_front_fx_overlay.draw_style_box(cb_sb, cb_r)
+			_front_fx_overlay.draw_string(font, cb_r.position + Vector2(0.0, 15.0), cb_lbl, HORIZONTAL_ALIGNMENT_CENTER, cb_w, 10, Color("#F3D58D"))
 
 	# Active enemy spotlight telegraph & action bubble during sequential enemy turn playback
 	if _active_enemy_uid != -1:

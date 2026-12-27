@@ -21,6 +21,7 @@ func _initialize() -> void:
 		"test_06_chapter_boss_counter_synergy_cards",
 		"test_07_chapter_templates_and_real_art_resolution",
 		"test_08_area_base_reusable_helpers",
+		"test_09_bundled_font_glyph_coverage_and_cjk_wrap",
 	]
 	for t: String in tests:
 		if call(t) != true:
@@ -567,6 +568,16 @@ func test_07_chapter_templates_and_real_art_resolution() -> bool:
 			assert_true(FileAccess.file_exists(ap), "%s required art exists on disk: %s" % [chid, ap])
 
 	assert_true(total_art_checked >= 80, "verified >= 80 required art paths on disk (%d)" % total_art_checked)
+
+	# All Star Map worlds unlocked through trappist_1e must have real sphere PNGs + .import sidecars
+	for wid: String in ["earth", "mars", "venus", "proxima_b", "tau_ceti_e", "teegarden_b", "trappist_1e"]:
+		assert_true(worlds_by_id.has(wid), "star_worlds.json contains %s" % wid)
+		if worlds_by_id.has(wid):
+			var sp_path: String = str((worlds_by_id[wid] as Dictionary).get("sprite", ""))
+			assert_true(sp_path.ends_with(".png"), "star world %s has PNG sprite path: %s" % [wid, sp_path])
+			assert_true(FileAccess.file_exists(sp_path), "star world %s sphere PNG exists on disk: %s" % [wid, sp_path])
+			assert_true(FileAccess.file_exists(sp_path + ".import"), "star world %s sphere .import exists: %s.import" % [wid, sp_path])
+			assert_true(ResourceLoader.exists(sp_path), "star world %s sphere loadable via ResourceLoader: %s" % [wid, sp_path])
 	return true
 
 
@@ -609,4 +620,230 @@ func test_08_area_base_reusable_helpers() -> bool:
 
 	root.remove_child(area)
 	area.free()
+	return true
+
+
+func _read_u16_be(buf: PackedByteArray, off: int) -> int:
+	return (int(buf[off]) << 8) | int(buf[off + 1])
+
+
+func _read_i16_be(buf: PackedByteArray, off: int) -> int:
+	var v: int = _read_u16_be(buf, off)
+	return v - 65536 if v >= 32768 else v
+
+
+func _read_u32_be(buf: PackedByteArray, off: int) -> int:
+	return (int(buf[off]) << 24) | (int(buf[off + 1]) << 16) | (int(buf[off + 2]) << 8) | int(buf[off + 3])
+
+
+func _parse_otf_cmap(font_res_path: String) -> Dictionary:
+	var cps: Dictionary = {}
+	var buf: PackedByteArray = FileAccess.get_file_as_bytes(font_res_path)
+	if buf.size() < 12:
+		return cps
+	var num_tables: int = _read_u16_be(buf, 4)
+	var cmap_off: int = -1
+	for i: int in range(num_tables):
+		var rec_off: int = 12 + i * 16
+		if rec_off + 16 > buf.size():
+			break
+		if buf[rec_off] == 99 and buf[rec_off + 1] == 109 and buf[rec_off + 2] == 97 and buf[rec_off + 3] == 112: # 'cmap'
+			cmap_off = _read_u32_be(buf, rec_off + 8)
+			break
+	if cmap_off < 0 or cmap_off + 4 > buf.size():
+		return cps
+	var num_sub: int = _read_u16_be(buf, cmap_off + 2)
+	for i: int in range(num_sub):
+		var so: int = cmap_off + 4 + i * 8
+		if so + 8 > buf.size():
+			break
+		var sub_rel: int = _read_u32_be(buf, so + 4)
+		var sub_off: int = cmap_off + sub_rel
+		if sub_off + 2 > buf.size():
+			continue
+		var fmt: int = _read_u16_be(buf, sub_off)
+		if fmt == 4 and sub_off + 14 <= buf.size():
+			var seg_count: int = _read_u16_be(buf, sub_off + 6) >> 1
+			var end_off: int = sub_off + 14
+			var start_off: int = end_off + seg_count * 2 + 2
+			var delta_off: int = start_off + seg_count * 2
+			var ro_off: int = delta_off + seg_count * 2
+			for s: int in range(seg_count):
+				var ec: int = _read_u16_be(buf, end_off + s * 2)
+				var sc: int = _read_u16_be(buf, start_off + s * 2)
+				if sc == 0xFFFF and ec == 0xFFFF:
+					continue
+				var id_delta: int = _read_i16_be(buf, delta_off + s * 2)
+				var id_ro: int = _read_u16_be(buf, ro_off + s * 2)
+				for cp: int in range(sc, ec + 1):
+					var gid: int = 0
+					if id_ro == 0:
+						gid = (cp + id_delta) & 0xFFFF
+					else:
+						var g_off: int = ro_off + s * 2 + id_ro + (cp - sc) * 2
+						if g_off + 2 <= buf.size():
+							gid = _read_u16_be(buf, g_off)
+							if gid != 0:
+								gid = (gid + id_delta) & 0xFFFF
+					if gid != 0:
+						cps[cp] = true
+		elif fmt == 12 and sub_off + 16 <= buf.size():
+			var n_groups: int = _read_u32_be(buf, sub_off + 12)
+			for g: int in range(n_groups):
+				var go: int = sub_off + 16 + g * 12
+				if go + 12 > buf.size():
+					break
+				var sc: int = _read_u32_be(buf, go)
+				var ec: int = _read_u32_be(buf, go + 4)
+				for cp: int in range(sc, ec + 1):
+					cps[cp] = true
+	return cps
+
+
+func _collect_files_recursive(dir_path: String, exts: Array[String], out_paths: Array[String]) -> void:
+	var d: DirAccess = DirAccess.open(dir_path)
+	if d == null:
+		return
+	d.list_dir_begin()
+	var name: String = d.get_next()
+	while name != "":
+		if name.begins_with("."):
+			name = d.get_next()
+			continue
+		var full: String = dir_path.path_join(name)
+		if d.current_is_dir():
+			_collect_files_recursive(full, exts, out_paths)
+		else:
+			for ext: String in exts:
+				if name.ends_with(ext):
+					out_paths.append(full)
+					break
+		name = d.get_next()
+	d.list_dir_end()
+
+
+func _scan_string_missing_glyphs(text: String, src: String, cmap: Dictionary, missing: Dictionary) -> void:
+	var n: int = text.length()
+	for i: int in range(n):
+		var cp: int = text.unicode_at(i)
+		if cp < 0x20 or cp == 0x7F:
+			continue
+		if not cmap.has(cp):
+			if not missing.has(cp):
+				missing[cp] = []
+			var lst: Array = missing[cp] as Array
+			if lst.size() < 5:
+				lst.append("%s (%s)" % [src, text.substr(maxi(0, i - 10), 24).replace("\n", "\\n")])
+
+
+func _walk_json_glyphs(val: Variant, src: String, cmap: Dictionary, missing: Dictionary) -> void:
+	match typeof(val):
+		TYPE_STRING:
+			_scan_string_missing_glyphs(str(val), src, cmap, missing)
+		TYPE_ARRAY:
+			for item: Variant in (val as Array):
+				_walk_json_glyphs(item, src, cmap, missing)
+		TYPE_DICTIONARY:
+			var d: Dictionary = val as Dictionary
+			for k: Variant in d.keys():
+				_walk_json_glyphs(k, src, cmap, missing)
+				_walk_json_glyphs(d[k], src, cmap, missing)
+
+
+func _scan_gd_string_literals(src_path: String, cmap: Dictionary, missing: Dictionary) -> void:
+	var txt: String = FileAccess.get_file_as_string(src_path)
+	var i: int = 0
+	var n: int = txt.length()
+	var ln: int = 1
+	while i < n:
+		var c: String = txt[i]
+		if c == "\n":
+			ln += 1
+			i += 1
+		elif c == "#":
+			while i < n and txt[i] != "\n":
+				i += 1
+		elif c == "\"" or c == "'":
+			var q: String = c
+			var start_ln: int = ln
+			var is_triple: bool = (i + 2 < n and txt[i + 1] == q and txt[i + 2] == q)
+			if is_triple:
+				i += 3
+				var start_i: int = i
+				while i < n and not (i + 2 < n and txt[i] == q and txt[i + 1] == q and txt[i + 2] == q):
+					if txt[i] == "\n":
+						ln += 1
+					i += 1
+				_scan_string_missing_glyphs(txt.substr(start_i, i - start_i), "%s:%d" % [src_path, start_ln], cmap, missing)
+				i += 3
+			else:
+				i += 1
+				var seg: String = ""
+				while i < n and txt[i] != q and txt[i] != "\n":
+					if txt[i] == "\\" and i + 1 < n:
+						i += 2
+						continue
+					seg += txt[i]
+					i += 1
+				_scan_string_missing_glyphs(seg, "%s:%d" % [src_path, start_ln], cmap, missing)
+				i += 1
+		else:
+			i += 1
+
+
+func test_09_bundled_font_glyph_coverage_and_cjk_wrap() -> bool:
+	var reg_cmap: Dictionary = _parse_otf_cmap(UiTheme.FONT_REGULAR_PATH)
+	var bold_cmap: Dictionary = _parse_otf_cmap(UiTheme.FONT_BOLD_PATH)
+	assert_true(reg_cmap.size() >= 20000, "NotoSansSC-Regular cmap parsed (%d glyphs)" % reg_cmap.size())
+	assert_true(bold_cmap.size() >= 20000, "NotoSansSC-Bold cmap parsed (%d glyphs)" % bold_cmap.size())
+
+	# Intersection of both bundled fonts guarantees zero tofu regardless of weight
+	var shared_cmap: Dictionary = {}
+	for cp: Variant in reg_cmap.keys():
+		if bold_cmap.has(cp):
+			shared_cmap[cp] = true
+
+	var missing: Dictionary = {}
+	var data_files: Array[String] = []
+	_collect_files_recursive("res://data", [".json"], data_files)
+	assert_true(data_files.size() >= 15, "scanned >= 15 JSON files in res://data (%d)" % data_files.size())
+	for dp: String in data_files:
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(dp))
+		_walk_json_glyphs(parsed, dp, shared_cmap, missing)
+
+	var src_files: Array[String] = []
+	_collect_files_recursive("res://src", [".gd", ".tscn"], src_files)
+	assert_true(src_files.size() >= 50, "scanned >= 50 source files in res://src (%d)" % src_files.size())
+	for sp: String in src_files:
+		if sp.ends_with(".gd"):
+			_scan_gd_string_literals(sp, shared_cmap, missing)
+		else:
+			_scan_string_missing_glyphs(FileAccess.get_file_as_string(sp), sp, shared_cmap, missing)
+
+	var report: Array[String] = []
+	for cp_var: Variant in missing.keys():
+		var cp: int = int(cp_var)
+		report.append("U+%04X:%s" % [cp, str(missing[cp_var])])
+	assert_eq(missing.size(), 0, "0 missing bundled-font glyphs across all src/ and data/ strings (%s)" % str(report))
+
+	# Verify CJK kinsoku wrapper prevents leading closing punctuation on wrapped lines
+	var ui_font: Font = UiTheme.get_ui_font()
+	assert_true(ui_font != null, "UiTheme.get_ui_font() loads cleanly")
+	if ui_font != null:
+		var linyan_line: String = "不是住，老哥。七个日历年，我加起来清醒不到四十八小时。靠的是一口地球造的低温铁棺材、三升液氧和一块快烧干的电池。走出这道铅门，红矮星一次耀斑就能把人烤穿。这颗星给活人的余地——是零。"
+		for test_w: float in [600.0, 996.0, 1140.0, 1156.0]:
+			var wrapped: String = UiTheme.wrap_cjk_kinsoku(linyan_line, ui_font, 21, test_w)
+			var wlines: PackedStringArray = wrapped.split("\n")
+			var bad_start: String = ""
+			for li: int in range(1, wlines.size()):
+				if wlines[li] != "" and UiTheme.CJK_NO_LINE_START.contains(wlines[li][0]):
+					bad_start = wlines[li].left(8)
+					break
+			assert_eq(bad_start, "", "Lin Yan line wrapped at w=%.0f has zero orphan leading punctuation" % test_w)
+
+		var comic_p2: String = "潮汐锁定把整颗行星劈成两半：\n一面赤红炙烤、耀斑横扫，一面蓝黑冰封、永不见日。"
+		var wrapped_c: String = UiTheme.wrap_cjk_kinsoku(comic_p2, ui_font, 32, 1130.0)
+		var clines: PackedStringArray = wrapped_c.split("\n")
+		for li: int in range(clines.size()):
+			assert_true(clines[li] == "" or not UiTheme.CJK_NO_LINE_START.contains(clines[li][0]), "CH03 comic panel 2 line %d has no leading closing punctuation" % li)
 	return true

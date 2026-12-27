@@ -477,6 +477,22 @@ func _refresh_layout() -> void:
 	_hint_label.offset_right = -margin_x
 	_hint_label.offset_top = margin_y
 	_hint_label.offset_bottom = margin_y + roundf(float(hint_size) * 1.9 + 12.0)
+	if _current_text != "":
+		_apply_subtitle_text(_current_text)
+
+
+func _apply_subtitle_text(raw_text: String) -> void:
+	if _subtitle_label == null:
+		return
+	if _is_headless or size.x <= 100.0 or _font_regular == null:
+		_subtitle_label.text = raw_text
+		return
+	var w: float = maxf(size.x, 1.0)
+	var h: float = maxf(size.y, 1.0)
+	var margin_x: float = clampf(w * 0.055, 24.0, 140.0)
+	var line_size: int = int(clampf(roundf(h * 0.044), 20.0, 64.0))
+	var max_w: float = maxf(w - margin_x * 2.0 - 8.0, 200.0)
+	_subtitle_label.text = UiTheme.wrap_cjk_kinsoku(raw_text, _font_regular, line_size, max_w)
 
 
 func _read_data(data_path: String) -> Dictionary:
@@ -669,7 +685,7 @@ func _begin_line() -> void:
 	var voice_path: String = str(line.get("voice", ""))
 	var hold: float = maxf(float(line.get("hold", DEFAULT_HOLD)), 0.0)
 
-	_subtitle_label.text = text
+	_apply_subtitle_text(text)
 	# 字幕与语音同帧出现：不再做淡入，避免“声音已经起来、字还没出来”的错位。
 	_subtitle_label.modulate.a = 1.0
 

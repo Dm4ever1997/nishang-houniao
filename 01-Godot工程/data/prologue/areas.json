@@ -2330,12 +2330,12 @@
       "default_spawn": "from_term",
       "spawns": {
         "from_term": [
-          240,
-          880
+          208,
+          952
         ],
         "start": [
-          240,
-          880
+          208,
+          952
         ]
       },
       "hotspots": [

@@ -14,8 +14,8 @@ func _configure_area_meta() -> void:
 	primary_light_radius = 640.0
 	particle_mode = "dust"
 
-	register_spawn("from_term", Vector2(245.0, 920.0))
-	register_spawn("start", Vector2(245.0, 920.0))
+	register_spawn("from_term", Vector2(208.0, 952.0))
+	register_spawn("start", Vector2(208.0, 952.0))
 
 
 func _build_area_collisions() -> void:
@@ -28,12 +28,18 @@ func _build_area_collisions() -> void:
 		Vector2(240.0, 645.0), Vector2(355.0, 645.0), Vector2(465.0, 795.0),
 		Vector2(380.0, 820.0), Vector2(55.0, 895.0), Vector2(0.0, 895.0),
 	]))
+	# 主栈桥左侧 CRT 控制台实心底座碰撞（与出生点 208,952 保留充足净距，前方通道净宽 ~70px）
+	add_wall_polygon(PackedVector2Array([
+		Vector2(292.0, 840.0), Vector2(392.0, 820.0),
+		Vector2(402.0, 916.0), Vector2(314.0, 938.0),
+	]))
 	# 左侧门洞外缘
 	add_wall_rect(Rect2(0.0, 895.0, 55.0, 185.0))
-	# 主栈桥下方深井（右下格栅支桥以左）
+	# 主栈桥下方深井（右下格栅支桥以左，南侧护栏贴底缘以保证控制台前通道宽裕）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(55.0, 1055.0), Vector2(260.0, 1015.0), Vector2(960.0, 825.0),
-		Vector2(1170.0, 1050.0), Vector2(1170.0, 1080.0), Vector2(55.0, 1080.0),
+		Vector2(55.0, 1055.0), Vector2(260.0, 1022.0), Vector2(420.0, 982.0),
+		Vector2(960.0, 825.0), Vector2(1170.0, 1050.0), Vector2(1170.0, 1080.0),
+		Vector2(55.0, 1080.0),
 	]))
 	# 右下支桥以右至圆形花瓣核心台下方深井
 	add_wall_polygon(PackedVector2Array([

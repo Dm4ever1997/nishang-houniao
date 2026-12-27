@@ -3153,6 +3153,11 @@ func _hide_all_modals() -> void:
 # Zero-Footprint Deterministic Stage Preset Hook (CARD_ROGUE_PROLOGUE_STAGE)
 # ---------------------------------------------------------------------------
 
+func _mark_ch03_plus_tutorials_seen() -> void:
+	for hid: String in ["tut_p1_move", "tut_p1_clue", "tut_clue_synth", "tut_battle_first", "tut_pressure_5"]:
+		p_state.mark_hint_seen(hid)
+
+
 func apply_stage_preset(stage_key: String) -> void:
 	match stage_key:
 		"title":
@@ -3487,6 +3492,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch2_venus_started", true)
 			p_state.claim_ch2_pressure_unlock()
 			p_state.set_flag("ch2_venus_complete", true)
+			_mark_ch03_plus_tutorials_seen()
 			_enter_proxima_chapter_with_comic()
 		"proxima_term":
 			p_state.new_game(399301)
@@ -3500,6 +3506,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch2_venus_complete", true)
 			p_state.set_flag("ch3_proxima_started", true)
 			p_state.set_flag("ch3_p1_intro_shown", true)
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("proxima_term", "start")
 		"proxima_base":
 			p_state.new_game(399301)
@@ -3516,6 +3523,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch3_p1_gate_open", true)
 			p_state.set_flag("ch3_p2_intro_shown", true)
 			p_state.record_battle_result("P3-01", "victory")
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("proxima_base", "from_term")
 		"proxima_puzzle":
 			p_state.new_game(399301)
@@ -3532,6 +3540,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch3_p1_gate_open", true)
 			p_state.set_flag("ch3_p2_intro_shown", true)
 			p_state.record_battle_result("P3-01", "victory")
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("proxima_base", "from_term")
 			_open_proxima_mirrors_puzzle()
 		"proxima_battle_guard":
@@ -3549,7 +3558,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch3_p1_lander", true)
 			p_state.set_flag("ch3_p1_monitor", true)
 			p_state.set_flag("ch3_p1_gate", true)
-			p_state.mark_hint_seen("tut_battle_first")
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("proxima_term", "start")
 			_start_prologue_battle("P3-01")
 		"proxima_boss_b1":
@@ -3573,7 +3582,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.record_battle_result("P3-01", "victory")
 			p_state.record_battle_result("P3-O1", "victory")
 			p_state.claim_ch3_radiation_unlock()
-			p_state.mark_hint_seen("tut_battle_first")
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("proxima_base", "from_term")
 			_start_prologue_battle("P3-BOSS")
 		"proxima_s4":
@@ -3598,6 +3607,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.record_battle_result("P3-O1", "victory")
 			p_state.claim_ch3_radiation_unlock()
 			p_state.record_battle_result("P3-BOSS", "victory")
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("proxima_base", "from_term", Vector2(1345.0, 645.0))
 			if camera != null:
 				camera.reset_smoothing()
@@ -3618,6 +3628,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.claim_ch3_radiation_unlock()
 			p_state.claim_ch3_phase_battery()
 			p_state.set_flag("ch3_proxima_complete", true)
+			_mark_ch03_plus_tutorials_seen()
 			_enter_tauceti_chapter_with_comic()
 		"tauceti_ring":
 			p_state.new_game(400401)
@@ -3637,6 +3648,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch3_proxima_complete", true)
 			p_state.set_flag("ch4_tauceti_started", true)
 			p_state.set_flag("ch4_r1_intro_shown", true)
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("tauceti_ring", "start")
 		"tauceti_surface":
 			p_state.new_game(400401)
@@ -3662,6 +3674,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch4_drop_corridor_open", true)
 			p_state.set_flag("ch4_s2_intro_shown", true)
 			p_state.record_battle_result("C4-01", "victory")
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("tauceti_surface", "from_ring")
 		"tauceti_puzzle":
 			p_state.new_game(400401)
@@ -3683,6 +3696,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch4_r1_intro_shown", true)
 			p_state.set_flag("ch4_r1_dock", true)
 			p_state.set_flag("ch4_ballistic_clue_read", true)
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("tauceti_ring", "start")
 			_open_tauceti_ballistic_puzzle()
 		"tauceti_battle_sweeper":
@@ -3705,8 +3719,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch4_r1_intro_shown", true)
 			p_state.set_flag("ch4_r1_dock", true)
 			p_state.set_flag("ch4_ballistic_clue_read", true)
-			p_state.mark_hint_seen("tut_battle_first")
-			p_state.mark_hint_seen("tut_pressure_5")
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("tauceti_ring", "start")
 			_start_prologue_battle("C4-01")
 		"tauceti_boss_c1":
@@ -3737,8 +3750,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch4_312_seg3", true)
 			p_state.record_battle_result("C4-01", "victory")
 			p_state.record_battle_result("C4-O1", "victory")
-			p_state.mark_hint_seen("tut_battle_first")
-			p_state.mark_hint_seen("tut_pressure_5")
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("tauceti_surface", "from_ring")
 			_start_prologue_battle("C4-BOSS")
 		"tauceti_s4":
@@ -3770,6 +3782,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.record_battle_result("C4-01", "victory")
 			p_state.record_battle_result("C4-O1", "victory")
 			p_state.record_battle_result("C4-BOSS", "victory")
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("tauceti_surface", "from_ring", Vector2(1335.0, 645.0))
 			if camera != null:
 				camera.reset_smoothing()
@@ -3792,6 +3805,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch3_proxima_complete", true)
 			p_state.set_flag("ch4_tauceti_started", true)
 			p_state.set_flag("ch4_tauceti_complete", true)
+			_mark_ch03_plus_tutorials_seen()
 			_enter_teegarden_chapter_with_comic()
 		"teegarden_hot":
 			p_state.new_game(400501)
@@ -3813,6 +3827,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch4_tauceti_complete", true)
 			p_state.set_flag("ch5_teegarden_started", true)
 			p_state.set_flag("ch5_h1_intro_shown", true)
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("teegarden_hot", "start")
 		"teegarden_station":
 			p_state.new_game(400501)
@@ -3839,6 +3854,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch5_h1_gate_open", true)
 			p_state.set_flag("ch5_s2_intro_shown", true)
 			p_state.record_battle_result("T5-01", "victory")
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("teegarden_station", "from_hot")
 		"teegarden_puzzle":
 			p_state.new_game(400501)
@@ -3866,6 +3882,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch5_s2_intro_shown", true)
 			p_state.set_flag("ch5_s2_manual", true)
 			p_state.record_battle_result("T5-01", "victory")
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("teegarden_station", "from_hot")
 			_open_teegarden_heat_puzzle()
 		"teegarden_battle_patrol":
@@ -3890,8 +3907,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch5_h1_intro_shown", true)
 			p_state.set_flag("ch5_h1_landing", true)
 			p_state.set_flag("ch5_h1_fissure", true)
-			p_state.mark_hint_seen("tut_battle_first")
-			p_state.mark_hint_seen("tut_pressure_5")
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("teegarden_hot", "start")
 			_start_prologue_battle("T5-01")
 		"teegarden_boss_t1":
@@ -3924,8 +3940,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.set_flag("ch5_312_seg4", true)
 			p_state.record_battle_result("T5-01", "victory")
 			p_state.record_battle_result("T5-O1", "victory")
-			p_state.mark_hint_seen("tut_battle_first")
-			p_state.mark_hint_seen("tut_pressure_5")
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("teegarden_station", "from_hot")
 			_start_prologue_battle("T5-BOSS")
 		"teegarden_s4":
@@ -3959,6 +3974,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.record_battle_result("T5-01", "victory")
 			p_state.record_battle_result("T5-O1", "victory")
 			p_state.record_battle_result("T5-BOSS", "victory")
+			_mark_ch03_plus_tutorials_seen()
 			_enter_gameplay_area("teegarden_station", "from_hot", Vector2(1335.0, 650.0))
 			if camera != null:
 				camera.reset_smoothing()

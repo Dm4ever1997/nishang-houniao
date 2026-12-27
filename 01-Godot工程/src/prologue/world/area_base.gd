@@ -764,7 +764,7 @@ func _draw_portal_labels() -> void:
 		var pos: Vector2 = p["pos"] as Vector2
 		var unlocked: bool = bool(p.get("unlocked", false))
 		var raw_lbl: String = str(p.get("label", ""))
-		var txt: String = raw_lbl if unlocked else ("🔒 " + raw_lbl)
+		var txt: String = raw_lbl if unlocked else ("[锁] " + raw_lbl)
 		var col: Color = PrologueTheme.COL_GREEN if unlocked else Color("#94A3B8")
 		var dstr: String = str(p.get("direction", "right"))
 		var is_elev: bool = (dstr == "up" or dstr == "down" or raw_lbl.contains("梯") or raw_lbl.contains("升降"))

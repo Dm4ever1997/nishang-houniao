@@ -118,6 +118,94 @@ static func build_theme() -> Theme:
 	return th
 
 
+const CJK_NO_LINE_START: String = "。，！？；：、》」』】）”’…—.,!?;:)]}"
+const CJK_NO_LINE_END: String = "《「『【（“‘(["
+
+
+## Wraps Chinese/mixed text to `max_width` while obeying CJK kinsoku rules:
+## never lets closing punctuation (`。，！？；：...`) or broken `——`/`……` start a wrapped line,
+## and never splits ASCII identifiers like `TRAPPIST-1e` or `B-1` mid-word.
+static func wrap_cjk_kinsoku(text: String, font: Font, font_size: int, max_width: float) -> String:
+	if text == "" or font == null or max_width <= 40.0:
+		return text
+	var paragraphs: PackedStringArray = text.split("\n")
+	var out_lines: PackedStringArray = PackedStringArray()
+	for para: String in paragraphs:
+		if para == "":
+			out_lines.append("")
+			continue
+		if font.get_string_size(para, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= max_width:
+			out_lines.append(para)
+			continue
+		var tokens: Array[String] = _tokenize_cjk_kinsoku(para)
+		var cur: String = ""
+		for tok: String in tokens:
+			if cur == "":
+				cur = tok
+				continue
+			var cand: String = cur + tok
+			if font.get_string_size(cand, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= max_width:
+				cur = cand
+			else:
+				out_lines.append(cur.strip_edges(false, true))
+				cur = tok.strip_edges(true, false)
+		if cur != "":
+			out_lines.append(cur)
+	return "\n".join(out_lines)
+
+
+static func _is_ascii_word_char(ch: String) -> bool:
+	if ch.length() != 1:
+		return false
+	var cp: int = ch.unicode_at(0)
+	return (cp >= 48 and cp <= 57) or (cp >= 65 and cp <= 90) or (cp >= 97 and cp <= 122) or cp == 45 or cp == 46 or cp == 95 or cp == 37
+
+
+static func _tokenize_cjk_kinsoku(para: String) -> Array[String]:
+	var raw_units: Array[String] = []
+	var i: int = 0
+	var n: int = para.length()
+	while i < n:
+		var ch: String = para[i]
+		# Keep double-dash / ellipsis intact
+		if (ch == "—" or ch == "…") and i + 1 < n and para[i + 1] == ch:
+			raw_units.append(para.substr(i, 2))
+			i += 2
+		elif _is_ascii_word_char(ch):
+			var j: int = i + 1
+			while j < n and _is_ascii_word_char(para[j]):
+				j += 1
+			raw_units.append(para.substr(i, j - i))
+			i = j
+		else:
+			raw_units.append(ch)
+			i += 1
+
+	# Glue opening punctuation onto following unit, and closing punctuation onto preceding unit.
+	var glued: Array[String] = []
+	var pending_prefix: String = ""
+	for u: String in raw_units:
+		var first_ch: String = u[0]
+		if CJK_NO_LINE_END.contains(first_ch):
+			pending_prefix += u
+		elif CJK_NO_LINE_START.contains(first_ch):
+			if not glued.is_empty():
+				glued[glued.size() - 1] = glued[glued.size() - 1] + pending_prefix + u
+				pending_prefix = ""
+			else:
+				glued.append(pending_prefix + u)
+				pending_prefix = ""
+		else:
+			glued.append(pending_prefix + u)
+			pending_prefix = ""
+	if pending_prefix != "":
+		if not glued.is_empty():
+			glued[glued.size() - 1] = glued[glued.size() - 1] + pending_prefix
+		else:
+			glued.append(pending_prefix)
+	return glued
+
+
 static func make_box(
 	bg: Color,
 	border: Color,

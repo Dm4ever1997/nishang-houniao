@@ -367,6 +367,7 @@
       "voice_prefix": "d_t5_",
       "required_art_paths": [
         "res://assets/prologue/star/teegarden_b.png",
+        "res://assets/prologue/star/trappist_1e.png",
         "res://assets/prologue/map/teegarden_hot/background.png",
         "res://assets/prologue/map/teegarden_station/background.png",
         "res://assets/art/backgrounds/bg_teegarden_station_2d.png",
