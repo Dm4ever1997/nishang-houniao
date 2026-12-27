@@ -106,7 +106,9 @@ func _build_ui() -> void:
 	vb.add_child(clue_box)
 
 	var clue_lbl: Label = Label.new()
-	clue_lbl.text = "管网规律：进水、冷补与排压共同决定回路总压；进水双倍拉高热泉通量；冷补偏高会压垮核芯温差，而排压过高且回流不足会拉低露点导致凝冰。"
+	clue_lbl.name = "RuleClueLabel"
+	var clue_raw: String = "管网规律：进水、冷补与排压共同决定回路总压；进水双倍拉高热泉通量；冷补偏高会压垮核芯温差，而排压过高且回流不足会拉低露点导致凝冰。"
+	clue_lbl.text = UiTheme.wrap_cjk_kinsoku(clue_raw, UiTheme.get_ui_font(), 13, 832.0)
 	clue_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	clue_lbl.add_theme_font_size_override("font_size", 13)
 	clue_lbl.add_theme_color_override("font_color", Color("#F5DFCF"))
@@ -316,11 +318,17 @@ func confirm_loop() -> Dictionary:
 		"露点%s" % _dir_word(dv, PrologueStateManager.K186_D_TARGET),
 	]
 	if pv == PrologueStateManager.K186_P_TARGET and tv == PrologueStateManager.K186_T_TARGET and dv == PrologueStateManager.K186_D_TARGET:
-		_status_lbl.text = "蒸汽超流喷汽警报（第 %d 次）：压力、温差与露点均进绿区，但热泉通量超标（%s）——进水过猛且排压不足，须退一档进水、拉满回流并补开排压。" % [_error_count, "、".join(PackedStringArray(parts))]
+		_set_status_text("蒸汽超流喷汽警报（第%d次）：压力、温差与露点均进绿区，但热泉通量超标（%s）——进水过猛且排压不足，须退一档进水、拉满回流并补开排压。" % [_error_count, "、".join(PackedStringArray(parts))], COL_WARN)
 	else:
-		_status_lbl.text = "热泉回路失衡报警（第 %d 次）：%s。核对进水对通量的双倍拉升、冷补对温差的压制与排压对露点防冻的拖累。" % [_error_count, "、".join(PackedStringArray(parts))]
-	_status_lbl.add_theme_color_override("font_color", COL_WARN)
+		_set_status_text("热泉回路失衡报警（第%d次）：%s。核对进水对通量的双倍拉升、冷补对温差的压制与排压对露点防冻的拖累。" % [_error_count, "、".join(PackedStringArray(parts))], COL_WARN)
 	return res
+
+
+func _set_status_text(raw: String, col: Color) -> void:
+	if _status_lbl == null:
+		return
+	_status_lbl.text = UiTheme.wrap_cjk_kinsoku(raw, UiTheme.get_ui_font(), 13, 860.0)
+	_status_lbl.add_theme_color_override("font_color", col)
 
 
 func _dir_word(val: int, target: int) -> String:

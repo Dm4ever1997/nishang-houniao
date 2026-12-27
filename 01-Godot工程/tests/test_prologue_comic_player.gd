@@ -85,7 +85,9 @@ func _run_all() -> void:
 	await _test_play_all_data()
 	await _test_stop_and_replay()
 	_test_skip_current()
+	_test_all_ch00_ch11_comics_advance_and_finish()
 	_test_audio_bus_untouched(bus_count_before, bus_names_before, master_volume_before)
+	await _test_all_comic_presets_route_to_target_scenes()
 
 	_player.stop()
 	_player.queue_free()
@@ -260,6 +262,90 @@ func _test_skip_current() -> void:
 	_asset_eq(guard, total_lines, "one skip advances one line")
 	_asset_eq(_finished_count, before + 1, "skip path emits finished once")
 	_asset_eq(_player.get_node("ContinueHint").visible, false, "continue hint hidden after finish")
+
+
+const ALL_CH00_CH11_COMICS: Array[String] = [
+	"res://data/prologue/comics/opening.json",
+	"res://data/prologue/comics/departure.json",
+	"res://data/prologue/comics/mars_prelude.json",
+	"res://data/prologue/comics/venus_arrival.json",
+	"res://data/prologue/comics/proxima_arrival.json",
+	"res://data/prologue/comics/tauceti_arrival.json",
+	"res://data/prologue/comics/teegarden_arrival.json",
+	"res://data/prologue/comics/trappist_arrival.json",
+	"res://data/prologue/comics/lhs1140_six_failures.json",
+	"res://data/prologue/comics/toi700_arrival.json",
+	"res://data/prologue/comics/k218b_split.json",
+	"res://data/prologue/comics/kepler186_arrival.json",
+	"res://data/prologue/comics/kepler442_arrival.json",
+]
+
+const COMIC_PRESET_TARGETS: Array[Dictionary] = [
+	{ "preset": "venus_comic", "area": "venus_cloud" },
+	{ "preset": "proxima_comic", "area": "proxima_term" },
+	{ "preset": "tauceti_comic", "area": "tauceti_ring" },
+	{ "preset": "teegarden_comic", "area": "teegarden_hot" },
+	{ "preset": "trappist_comic", "area": "trappist_plain" },
+	{ "preset": "lhs1140_comic", "area": "lhs_mine" },
+	{ "preset": "toi700_comic", "area": "toi700_night" },
+	{ "preset": "k218b_comic", "area": "k218b_lab" },
+	{ "preset": "kepler186_comic", "area": "k186_coast" },
+	{ "preset": "kepler442_comic", "area": "k442_plateau" },
+]
+
+
+func _test_all_ch00_ch11_comics_advance_and_finish() -> void:
+	for path: String in ALL_CH00_CH11_COMICS:
+		var data: Dictionary = _read_json(path)
+		_asset_true(not data.is_empty(), "CH00-CH11 comic JSON readable: %s" % path)
+		if data.is_empty():
+			continue
+		var total_lines: int = 0
+		for sc_v: Variant in (data.get("scenes", []) as Array):
+			if sc_v is Dictionary:
+				total_lines += ((sc_v as Dictionary).get("lines", []) as Array).size()
+		_asset_true(total_lines >= 1, "CH00-CH11 comic has lines (%d): %s" % [total_lines, path])
+		var before: int = _finished_count
+		_player.play_data(path)
+		_asset_true(_player.is_playing(), "CH00-CH11 comic starts playing: %s" % path)
+		var steps: int = 0
+		while _player.is_playing() and steps < total_lines + 8:
+			_player.skip_current()
+			steps += 1
+		_asset_eq(steps, total_lines, "CH00-CH11 comic advances exactly %d lines to finish: %s" % [total_lines, path])
+		_asset_eq(_player.is_playing(), false, "CH00-CH11 comic stops playing on final panel click: %s" % path)
+		_asset_eq(_finished_count, before + 1, "CH00-CH11 comic emits finished exactly once: %s" % path)
+
+
+func _test_all_comic_presets_route_to_target_scenes() -> void:
+	var packed: PackedScene = ResourceLoader.load("res://src/prologue/scenes/prologue_main.tscn") as PackedScene
+	_asset_true(packed != null, "prologue_main.tscn loads for comic preset routing test")
+	if packed == null:
+		return
+	var main_node: PrologueMain = packed.instantiate() as PrologueMain
+	root.add_child(main_node)
+	await process_frame
+
+	for spec: Dictionary in COMIC_PRESET_TARGETS:
+		var preset: String = str(spec["preset"])
+		var expected_area: String = str(spec["area"])
+		main_node.apply_stage_preset(preset)
+		await process_frame
+		_asset_true(main_node.comic_player != null and main_node.comic_player.is_playing(), "preset %s starts comic_player" % preset)
+		var guard: int = 0
+		while main_node.comic_player != null and main_node.comic_player.is_playing() and guard < 64:
+			main_node.comic_player.skip_current()
+			guard += 1
+		# Allow coroutine continuation after `await comic_player.finished` to route into target scene
+		for _f: int in range(4):
+			await process_frame
+		_asset_eq(main_node.comic_player.is_playing(), false, "preset %s finishes comic playback cleanly" % preset)
+		_asset_eq(main_node.comic_player.visible, false, "preset %s hides comic_player after final panel" % preset)
+		_asset_true(main_node.current_area != null, "preset %s loads a valid target area scene" % preset)
+		_asset_eq(main_node.p_state.current_area, expected_area, "preset %s transitions to %s" % [preset, expected_area])
+
+	main_node.queue_free()
+	await process_frame
 
 
 func _test_audio_bus_untouched(bus_count_before: int, bus_names_before: Array[String], master_volume_before: float) -> void:

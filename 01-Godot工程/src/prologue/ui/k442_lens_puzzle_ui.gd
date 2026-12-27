@@ -105,7 +105,9 @@ func _build_ui() -> void:
 	vb.add_child(clue_box)
 
 	var clue_lbl: Label = Label.new()
-	clue_lbl.text = "光学规律：中环双倍影响焦距汇聚，同时抬高会拉垮潮汐切变；内环双倍支撑潮汐切变，但会轻微抵消谐波；外环双倍推高谐波锁相并同步增益焦距与切变。"
+	clue_lbl.name = "RuleClueLabel"
+	var clue_raw: String = "光学规律：中环双倍影响焦距汇聚，同时抬高会拉垮潮汐切变；内环双倍支撑潮汐切变，但会轻微抵消谐波；外环双倍推高谐波锁相并同步增益焦距与切变。"
+	clue_lbl.text = UiTheme.wrap_cjk_kinsoku(clue_raw, UiTheme.get_ui_font(), 13, 832.0)
 	clue_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	clue_lbl.add_theme_font_size_override("font_size", 13)
 	clue_lbl.add_theme_color_override("font_color", Color("#EDE2FA"))
@@ -311,11 +313,17 @@ func confirm_focus() -> Dictionary:
 		"谐波%s" % _dir_word(sv, PrologueStateManager.K442_S_TARGET),
 	]
 	if fv == PrologueStateManager.K442_F_TARGET and sv == PrologueStateManager.K442_S_TARGET:
-		_status_lbl.text = "潮汐偏焦光斑震荡警报（第 %d 次）：焦距与谐波双绿，但潮汐切变坍塌（%s）——中环过高拉垮切变，须将中环压至最低并拉高内外双环。" % [_error_count, "、".join(PackedStringArray(parts))]
+		_set_status_text("潮汐偏焦光斑震荡警报（第%d次）：焦距与谐波双绿，但潮汐切变坍塌（%s）——中环过高拉垮切变，须将中环压至最低并拉高内外双环。" % [_error_count, "、".join(PackedStringArray(parts))], COL_WARN)
 	else:
-		_status_lbl.text = "引力透镜失焦警报（第 %d 次）：%s。核对中环对焦距的翻倍权重与切变反压、以及内外双环对切变与谐波的拉升。" % [_error_count, "、".join(PackedStringArray(parts))]
-	_status_lbl.add_theme_color_override("font_color", COL_WARN)
+		_set_status_text("引力透镜失焦警报（第%d次）：%s。核对中环对焦距的翻倍权重与切变反压、以及内外双环对切变与谐波的拉升。" % [_error_count, "、".join(PackedStringArray(parts))], COL_WARN)
 	return res
+
+
+func _set_status_text(raw: String, col: Color) -> void:
+	if _status_lbl == null:
+		return
+	_status_lbl.text = UiTheme.wrap_cjk_kinsoku(raw, UiTheme.get_ui_font(), 13, 860.0)
+	_status_lbl.add_theme_color_override("font_color", col)
 
 
 func _dir_word(val: int, target: int) -> String:

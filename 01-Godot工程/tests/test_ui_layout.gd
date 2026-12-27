@@ -366,13 +366,48 @@ func _run_all() -> void:
 	assert_eq(bs._arena_panel.offset_transform_position, Vector2.ZERO, "reduce_shake resets offset")
 	assert_eq(Engine.time_scale, 1.0, "time_scale stays 1.0")
 
-	# Batch 2 P1-2: CardView body text fit regression test across ALL cards (including deep_well)
+	# Batch 2 P1-2 & Batch 3 P2-3: CardView body text fit + CJK kinsoku + % token integrity across ALL cards
 	await _check_all_cards_text_fit(vp2, bs.gd)
+
+	# Batch 3 P1-1: Battle opening tip banner width/overflow + CJK kinsoku audit across ALL CH00-CH11 battles
+	await _check_all_battle_opening_tips()
+
+	# Batch 3 P2-1 & P2-2: Puzzle rule bar & failure text CJK kinsoku and 第N次 integrity
+	await _check_batch3_puzzle_wrapping()
 
 	vp2.queue_free()
 	await process_frame
 	ArtRegistry.clear_cache()
 	UnitToken.clear_shared_mesh()
+
+
+func _has_leading_kinsoku_punct(text: String) -> bool:
+	for raw_line: String in text.split("\n"):
+		var ln: String = raw_line.strip_edges(true, false)
+		if ln.is_empty():
+			continue
+		if UiTheme.CJK_NO_LINE_START.contains(ln[0]):
+			return true
+	return false
+
+
+func _has_split_percent_token(raw_text: String, wrapped_text: String) -> bool:
+	var re: RegEx = RegEx.new()
+	re.compile("\\d+%")
+	var raw_matches: Array[RegExMatch] = re.search_all(raw_text)
+	if raw_matches.is_empty():
+		return false
+	var wrapped_lines: PackedStringArray = wrapped_text.split("\n")
+	for m: RegExMatch in raw_matches:
+		var tok: String = m.get_string()
+		var found: bool = false
+		for ln: String in wrapped_lines:
+			if ln.contains(tok):
+				found = true
+				break
+		if not found:
+			return true
+	return false
 
 
 func _check_all_cards_text_fit(vp: SubViewport, gd: GameData) -> void:
@@ -386,10 +421,16 @@ func _check_all_cards_text_fit(vp: SubViewport, gd: GameData) -> void:
 	await process_frame
 
 	var clipped_cards: Array[String] = []
+	var bad_kinsoku_cards: Array[String] = []
+	var split_pct_cards: Array[String] = []
+	var rewrapped_cards: Array[String] = []
 	var deep_well_checked: bool = false
+	var ember_storm_checked: bool = false
+	var bite_checked: bool = false
 	for cid_var: Variant in gd.cards.keys():
 		var cid: String = str(cid_var)
 		var cdef: Dictionary = gd.get_card(cid)
+		var raw_compact: String = UiTheme.format_card_compact_desc(cdef)
 		var ci: CardInstance = eng._create_card_instance(cid, [], eng.state.hand)
 		# Check both playable (EP=6, matching element) and disabled/status-footer worst case (EP=0, mismatched element)
 		for pass_idx: int in range(2):
@@ -405,19 +446,152 @@ func _check_all_cards_text_fit(vp: SubViewport, gd: GameData) -> void:
 			var lbl: Label = cv._desc_lbl
 			var total_lines: int = lbl.get_line_count()
 			var vis_lines: int = lbl.get_visible_line_count()
+			var explicit_lines: int = lbl.text.split("\n").size()
 			var line_h: int = lbl.get_line_height()
 			var ls: int = lbl.get_theme_constant("line_spacing")
 			var needed_h: float = float(total_lines) * float(line_h) + float(maxi(0, total_lines - 1)) * float(ls)
 			if vis_lines < total_lines or needed_h > lbl.size.y + 1.5:
 				clipped_cards.append("%s(pass=%d %d/%d need=%.1f>h=%.1f)" % [cid, pass_idx, vis_lines, total_lines, needed_h, lbl.size.y])
+			if total_lines != explicit_lines:
+				rewrapped_cards.append("%s(pass=%d total=%d explicit=%d)" % [cid, pass_idx, total_lines, explicit_lines])
+			if _has_leading_kinsoku_punct(lbl.text):
+				bad_kinsoku_cards.append("%s(pass=%d text=%s)" % [cid, pass_idx, lbl.text.replace("\n", "\\n")])
+			if _has_split_percent_token(raw_compact, lbl.text):
+				split_pct_cards.append("%s(pass=%d text=%s)" % [cid, pass_idx, lbl.text.replace("\n", "\\n")])
 			if cid == "deep_well" and pass_idx == 1:
 				deep_well_checked = true
 				assert_eq(vis_lines, total_lines, "P1-2: deep_well displays all lines without truncation (%d/%d)" % [vis_lines, total_lines])
 				assert_true(needed_h <= lbl.size.y + 1.5, "P1-2: deep_well fits body box with status footer (need=%.1f <= %.1f)" % [needed_h, lbl.size.y])
 				assert_true(lbl.text.contains("3T") and lbl.text.contains("4T") and lbl.text.contains("300"), "P1-2: deep_well compact desc preserves 3T/4T/300 mechanics")
+			if cid == "ember_storm" and pass_idx == 1:
+				ember_storm_checked = true
+				assert_eq(_has_leading_kinsoku_punct(lbl.text), false, "P2-3: 余烬风暴 has zero orphan leading punctuation (%s)" % lbl.text.replace("\n", "\\n"))
+				assert_eq(total_lines, explicit_lines, "P2-3: 余烬风暴 has zero secondary Label re-wraps")
+			if cid == "bite" and pass_idx == 1:
+				bite_checked = true
+				assert_eq(_has_split_percent_token(raw_compact, lbl.text), false, "P2-3: 噬咬 keeps 50%% intact on a single line (%s)" % lbl.text.replace("\n", "\\n"))
+				assert_eq(_has_leading_kinsoku_punct(lbl.text), false, "P2-3: 噬咬 has zero orphan leading punctuation (%s)" % lbl.text.replace("\n", "\\n"))
+				assert_eq(total_lines, explicit_lines, "P2-3: 噬咬 has zero secondary Label re-wraps")
 	assert_true(deep_well_checked, "P1-2: deep_well verified in card-fit sweep")
+	assert_true(ember_storm_checked, "P2-3: 余烬风暴 verified in card-wrap sweep")
+	assert_true(bite_checked, "P2-3: 噬咬 verified in card-wrap sweep")
 	assert_eq(clipped_cards.size(), 0, "P1-2: all %d cards fit CardView body with 0 truncation/overflow (clipped=%s)" % [gd.cards.size(), ", ".join(clipped_cards)])
+	assert_eq(rewrapped_cards.size(), 0, "P2-3: all %d cards match kinsoku line count with 0 Label re-wraps (rewrapped=%s)" % [gd.cards.size(), ", ".join(rewrapped_cards)])
+	assert_eq(bad_kinsoku_cards.size(), 0, "P2-3: all %d cards have 0 orphan leading punctuation (bad=%s)" % [gd.cards.size(), ", ".join(bad_kinsoku_cards)])
+	assert_eq(split_pct_cards.size(), 0, "P2-3: all %d cards keep all NN%% tokens intact across lines (split=%s)" % [gd.cards.size(), ", ".join(split_pct_cards)])
 	cv.queue_free()
+	await process_frame
+
+
+func _check_all_battle_opening_tips() -> void:
+	var packed: PackedScene = ResourceLoader.load("res://src/prologue/scenes/prologue_main.tscn") as PackedScene
+	assert_true(packed != null, "P1-1: prologue_main.tscn loads for battle tip banner audit")
+	if packed == null:
+		return
+	var vp: SubViewport = SubViewport.new()
+	vp.size = Vector2i(1280, 720)
+	root.add_child(vp)
+	var main_node: PrologueMain = packed.instantiate() as PrologueMain
+	vp.add_child(main_node)
+	await process_frame
+	await process_frame
+
+	var p_data: PrologueData = main_node.p_data
+	assert_true(p_data != null and not p_data.battles.is_empty(), "P1-1: PrologueData battles loaded")
+	var total_hints: int = 0
+	var overflow_hints: Array[String] = []
+	var bad_kinsoku_hints: Array[String] = []
+	var split_pct_hints: Array[String] = []
+	for bid_var: Variant in p_data.battles.keys():
+		var bid: String = str(bid_var)
+		var bdef: Dictionary = p_data.get_battle(bid)
+		for h_raw: Variant in (bdef.get("teaching_hints", []) as Array):
+			if typeof(h_raw) != TYPE_DICTIONARY:
+				continue
+			var h: Dictionary = h_raw as Dictionary
+			var hid: String = str(h.get("id", bid))
+			var htxt: String = str(h.get("text", ""))
+			if htxt == "":
+				continue
+			total_hints += 1
+			main_node.show_battle_hint(htxt, 4.2)
+			await process_frame
+			var panel: PanelContainer = main_node._battle_hint_panel
+			var lbl: Label = main_node._battle_hint_lbl
+			var r: Rect2 = panel.get_global_rect()
+			if r.position.x < 40.0 or r.end.x > 1280.0 - 40.0:
+				overflow_hints.append("%s(x=%.1f..%.1f)" % [hid, r.position.x, r.end.x])
+			if _has_leading_kinsoku_punct(lbl.text):
+				bad_kinsoku_hints.append("%s(%s)" % [hid, lbl.text.replace("\n", "\\n")])
+			if _has_split_percent_token(htxt, lbl.text):
+				split_pct_hints.append("%s(%s)" % [hid, lbl.text.replace("\n", "\\n")])
+
+	assert_true(total_hints >= 30, "P1-1: audited all %d CH00-CH11 battle opening tips" % total_hints)
+	assert_eq(overflow_hints.size(), 0, "P1-1: 0 right/left overflow across all %d battle opening tips (overflow=%s)" % [total_hints, ", ".join(overflow_hints)])
+	assert_eq(bad_kinsoku_hints.size(), 0, "P1-1: 0 leading punctuation across all battle opening tips (bad=%s)" % ", ".join(bad_kinsoku_hints))
+	assert_eq(split_pct_hints.size(), 0, "P1-1: 0 split NN%% tokens across all battle opening tips (split=%s)" % ", ".join(split_pct_hints))
+
+	vp.queue_free()
+	await process_frame
+
+
+func _check_batch3_puzzle_wrapping() -> void:
+	var vp: SubViewport = SubViewport.new()
+	vp.size = Vector2i(1280, 720)
+	root.add_child(vp)
+
+	# P2-1: CH10 kepler186_puzzle top rule bar & failure text
+	var k186: K186ThermalPuzzleUI = K186ThermalPuzzleUI.new()
+	vp.add_child(k186)
+	k186.open_puzzle(null)
+	k186.confirm_loop()
+	await process_frame
+	await process_frame
+	var k186_clue: Label = k186.find_child("RuleClueLabel", true, false) as Label
+	assert_true(k186_clue != null, "P2-1: K186ThermalPuzzleUI RuleClueLabel exists")
+	if k186_clue != null:
+		assert_eq(_has_leading_kinsoku_punct(k186_clue.text), false, "P2-1: K186 rule bar has 0 leading punctuation (%s)" % k186_clue.text.replace("\n", "\\n"))
+		assert_eq(k186_clue.get_line_count(), k186_clue.text.split("\n").size(), "P2-1: K186 rule bar has 0 secondary Label re-wraps")
+	assert_true(k186._status_lbl.text.contains("第1次"), "P2-1: K186 failure text keeps 第1次 intact")
+	assert_eq(_has_leading_kinsoku_punct(k186._status_lbl.text), false, "P2-1: K186 failure text has 0 leading punctuation")
+	assert_eq(k186._status_lbl.get_line_count(), k186._status_lbl.text.split("\n").size(), "P2-1: K186 failure text has 0 secondary Label re-wraps")
+	k186.queue_free()
+
+	# P2-2: CH09 k218b_puzzle failure text 第1次 intact + rule bar clean
+	var k218: K218bBiovatPuzzleUI = K218bBiovatPuzzleUI.new()
+	vp.add_child(k218)
+	k218.open_puzzle(null)
+	k218.confirm_mix()
+	await process_frame
+	await process_frame
+	var k218_clue: Label = k218.find_child("RuleClueLabel", true, false) as Label
+	assert_true(k218_clue != null, "P2-2: K218bBiovatPuzzleUI RuleClueLabel exists")
+	if k218_clue != null:
+		assert_eq(_has_leading_kinsoku_punct(k218_clue.text), false, "P2-2: K218b rule bar has 0 leading punctuation")
+		assert_eq(k218_clue.get_line_count(), k218_clue.text.split("\n").size(), "P2-2: K218b rule bar has 0 secondary Label re-wraps")
+	assert_true(k218._status_lbl.text.contains("第1次") and not k218._status_lbl.text.contains("第 1"), "P2-2: K218b failure text keeps 第1次 intact without spaces or split (%s)" % k218._status_lbl.text.replace("\n", "\\n"))
+	assert_eq(_has_leading_kinsoku_punct(k218._status_lbl.text), false, "P2-2: K218b failure text has 0 leading punctuation")
+	assert_eq(k218._status_lbl.get_line_count(), k218._status_lbl.text.split("\n").size(), "P2-2: K218b failure text has 0 secondary Label re-wraps")
+	k218.queue_free()
+
+	# CH11 k442_puzzle rule bar & failure text
+	var k442: K442LensPuzzleUI = K442LensPuzzleUI.new()
+	vp.add_child(k442)
+	k442.open_puzzle(null)
+	k442.confirm_focus()
+	await process_frame
+	await process_frame
+	var k442_clue: Label = k442.find_child("RuleClueLabel", true, false) as Label
+	assert_true(k442_clue != null, "CH11: K442LensPuzzleUI RuleClueLabel exists")
+	if k442_clue != null:
+		assert_eq(_has_leading_kinsoku_punct(k442_clue.text), false, "CH11: K442 rule bar has 0 leading punctuation")
+		assert_eq(k442_clue.get_line_count(), k442_clue.text.split("\n").size(), "CH11: K442 rule bar has 0 secondary Label re-wraps")
+	assert_true(k442._status_lbl.text.contains("第1次"), "CH11: K442 failure text keeps 第1次 intact")
+	assert_eq(_has_leading_kinsoku_punct(k442._status_lbl.text), false, "CH11: K442 failure text has 0 leading punctuation")
+	assert_eq(k442._status_lbl.get_line_count(), k442._status_lbl.text.split("\n").size(), "CH11: K442 failure text has 0 secondary Label re-wraps")
+	k442.queue_free()
+
+	vp.queue_free()
 	await process_frame
 
 

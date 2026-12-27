@@ -154,11 +154,26 @@ static func wrap_cjk_kinsoku(text: String, font: Font, font_size: int, max_width
 	return "\n".join(out_lines)
 
 
+static func _is_ascii_digit(ch: String) -> bool:
+	if ch.length() != 1:
+		return false
+	var cp: int = ch.unicode_at(0)
+	return cp >= 48 and cp <= 57
+
+
 static func _is_ascii_word_char(ch: String) -> bool:
 	if ch.length() != 1:
 		return false
 	var cp: int = ch.unicode_at(0)
 	return (cp >= 48 and cp <= 57) or (cp >= 65 and cp <= 90) or (cp >= 97 and cp <= 122) or cp == 45 or cp == 46 or cp == 95 or cp == 37
+
+
+static func _is_numeric_prefix_sign(ch: String) -> bool:
+	return ch == "+" or ch == "-" or ch == "≥" or ch == "≤"
+
+
+static func _is_numeric_joiner(ch: String) -> bool:
+	return ch == "×" or ch == "~" or ch == "+"
 
 
 static func _tokenize_cjk_kinsoku(para: String) -> Array[String]:
@@ -171,10 +186,26 @@ static func _tokenize_cjk_kinsoku(para: String) -> Array[String]:
 		if (ch == "—" or ch == "…") and i + 1 < n and para[i + 1] == ch:
 			raw_units.append(para.substr(i, 2))
 			i += 2
-		elif _is_ascii_word_char(ch):
+		# Keep Chinese ordinal counts like 第1次 / 第10次 intact so they never split across lines
+		elif ch == "第" and i + 1 < n and _is_ascii_digit(para[i + 1]):
+			var j_ord: int = i + 1
+			while j_ord < n and _is_ascii_digit(para[j_ord]):
+				j_ord += 1
+			if j_ord < n and para[j_ord] == "次":
+				j_ord += 1
+			raw_units.append(para.substr(i, j_ord - i))
+			i = j_ord
+		# Keep signed/compound numeric & alphanumeric+% tokens intact (e.g. 50%, +40%, ≥60%, 250×2T, 1~2, K-11)
+		elif _is_ascii_word_char(ch) or (_is_numeric_prefix_sign(ch) and i + 1 < n and _is_ascii_digit(para[i + 1])):
 			var j: int = i + 1
-			while j < n and _is_ascii_word_char(para[j]):
-				j += 1
+			while j < n:
+				var c2: String = para[j]
+				if _is_ascii_word_char(c2):
+					j += 1
+				elif _is_numeric_joiner(c2) and j + 1 < n and _is_ascii_digit(para[j + 1]):
+					j += 1
+				else:
+					break
 			raw_units.append(para.substr(i, j - i))
 			i = j
 		else:
@@ -190,7 +221,12 @@ static func _tokenize_cjk_kinsoku(para: String) -> Array[String]:
 			pending_prefix += u
 		elif CJK_NO_LINE_START.contains(first_ch):
 			if not glued.is_empty():
-				glued[glued.size() - 1] = glued[glued.size() - 1] + pending_prefix + u
+				# Avoid gluing closing punctuation onto a bare space token (which could strip to orphan punct on wrap)
+				if glued[glued.size() - 1].strip_edges() == "" and glued.size() >= 2:
+					var trailing_ws: String = glued.pop_back()
+					glued[glued.size() - 1] = glued[glued.size() - 1] + trailing_ws + pending_prefix + u
+				else:
+					glued[glued.size() - 1] = glued[glued.size() - 1] + pending_prefix + u
 				pending_prefix = ""
 			else:
 				glued.append(pending_prefix + u)

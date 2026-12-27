@@ -105,7 +105,9 @@ func _build_ui() -> void:
 	vb.add_child(clue_box)
 
 	var clue_lbl: Label = Label.new()
-	clue_lbl.text = "生化规律：甲烷主槽双倍拉高生物量，硫化物光养槽双倍主导氧化还原比；碳酸盐缓冲槽偏高会反向拉垮渗透压盐度导致浑浊。"
+	clue_lbl.name = "RuleClueLabel"
+	var clue_raw: String = "生化规律：甲烷主槽双倍拉高生物量，硫化物光养槽双倍主导氧化还原比；碳酸盐缓冲槽偏高会反向拉垮渗透压盐度导致浑浊。"
+	clue_lbl.text = UiTheme.wrap_cjk_kinsoku(clue_raw, UiTheme.get_ui_font(), 13, 788.0)
 	clue_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	clue_lbl.add_theme_font_size_override("font_size", 13)
 	clue_lbl.add_theme_color_override("font_color", Color("#F2DCE8"))
@@ -310,11 +312,17 @@ func confirm_mix() -> Dictionary:
 	parts.append("氧化还原%s" % _dir_word(b2, PrologueStateManager.K218_B2_TARGET))
 	parts.append("渗透压%s" % _dir_word(b3, PrologueStateManager.K218_B3_TARGET))
 	if b1 == PrologueStateManager.K218_B1_TARGET and b2 == PrologueStateManager.K218_B2_TARGET:
-		_status_lbl.text = "过渗浑浊警报（第 %d 次）：生物量与氧化还原已进绿区，但渗透压严重失衡（%s）——缓冲槽偏高拉垮渗透压，须压低缓冲槽并拉满甲烷主槽。" % [_error_count, "、".join(PackedStringArray(parts))]
+		_set_status_text("过渗浑浊警报（第%d次）：生物量与氧化还原已进绿区，但渗透压严重失衡（%s）——缓冲槽偏高拉垮渗透压，须压低缓冲槽并拉满甲烷主槽。" % [_error_count, "、".join(PackedStringArray(parts))], COL_WARN)
 	else:
-		_status_lbl.text = "培养液失衡报警（第 %d 次）：%s。平衡主槽生物量与光养槽氧化还原，同时严控缓冲槽对渗透压的压制。" % [_error_count, "、".join(PackedStringArray(parts))]
-	_status_lbl.add_theme_color_override("font_color", COL_WARN)
+		_set_status_text("培养液失衡报警（第%d次）：%s。平衡主槽生物量与光养槽氧化还原，同时严控缓冲槽对渗透压的压制。" % [_error_count, "、".join(PackedStringArray(parts))], COL_WARN)
 	return res
+
+
+func _set_status_text(raw: String, col: Color) -> void:
+	if _status_lbl == null:
+		return
+	_status_lbl.text = UiTheme.wrap_cjk_kinsoku(raw, UiTheme.get_ui_font(), 14, 816.0)
+	_status_lbl.add_theme_color_override("font_color", col)
 
 
 func _dir_word(val: int, target: int) -> String:

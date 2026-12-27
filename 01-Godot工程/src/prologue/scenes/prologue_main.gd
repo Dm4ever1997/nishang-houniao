@@ -459,20 +459,35 @@ func _build_ui_layers() -> void:
 	add_child(tutorial_overlay)
 	tutorial_overlay.tutorial_skipped.connect(_on_tutorial_sequence_skipped)
 
+	var hint_center: CenterContainer = CenterContainer.new()
+	hint_center.name = "BattleHintCenter"
+	hint_center.anchor_left = 0.0
+	hint_center.anchor_right = 1.0
+	hint_center.anchor_top = 0.0
+	hint_center.anchor_bottom = 0.0
+	hint_center.offset_left = 48.0
+	hint_center.offset_right = -48.0
+	hint_center.offset_top = 176.0
+	hint_center.offset_bottom = 252.0
+	hint_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_battle_hint_layer.add_child(hint_center)
+
 	_battle_hint_panel = PanelContainer.new()
-	_battle_hint_panel.anchor_left = 0.28
-	_battle_hint_panel.anchor_right = 0.72
-	_battle_hint_panel.offset_top = 180.0
-	_battle_hint_panel.offset_bottom = 216.0
+	_battle_hint_panel.name = "BattleHintPanel"
 	_battle_hint_panel.visible = false
 	_battle_hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_battle_hint_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_battle_hint_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_battle_hint_panel.add_theme_stylebox_override("panel", PrologueTheme.make_pill(Color(0.05, 0.085, 0.15, 0.92), PrologueTheme.COL_GOLD, 16, 6))
-	_battle_hint_layer.add_child(_battle_hint_panel)
+	hint_center.add_child(_battle_hint_panel)
 
 	_battle_hint_lbl = Label.new()
+	_battle_hint_lbl.name = "BattleHintLabel"
 	_battle_hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_battle_hint_lbl.add_theme_font_override("font", UiTheme.get_ui_font())
 	_battle_hint_lbl.add_theme_font_size_override("font_size", 14)
 	_battle_hint_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	_battle_hint_lbl.add_theme_constant_override("line_spacing", 2)
 	_battle_hint_panel.add_child(_battle_hint_lbl)
 
 	# Standalone Free Battle Demo Layer
@@ -579,6 +594,8 @@ func _play_comic_file(data_path: String, keep_external_music: bool = false) -> v
 	comic_player.play_data(data_path)
 	if comic_player.is_playing():
 		await comic_player.finished
+	if comic_player != null:
+		comic_player.visible = false
 	if not keep_external_music:
 		audio.set_external_music_active(false, 0.5)
 
@@ -3981,10 +3998,24 @@ func _start_prologue_battle(battle_id: String) -> void:
 			var hid: String = str(h.get("id", ""))
 			if not p_state.has_seen_hint(hid):
 				p_state.mark_hint_seen(hid)
-				_battle_hint_lbl.text = "提示：%s" % str(h.get("text", ""))
-				_battle_hint_panel.visible = true
-				_battle_hint_timer = 4.2
+				show_battle_hint(str(h.get("text", "")), 4.2)
 				break
+
+
+func show_battle_hint(raw_hint_text: String, duration: float = 4.2) -> void:
+	if _battle_hint_panel == null or _battle_hint_lbl == null:
+		return
+	var vp_w: float = 1280.0
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.get_visible_rect().size.x > 100.0:
+		vp_w = vp.get_visible_rect().size.x
+	var max_text_w: float = clampf(vp_w - 160.0, 320.0, 880.0)
+	var full_text: String = raw_hint_text if raw_hint_text.begins_with("提示：") else ("提示：%s" % raw_hint_text)
+	var font: Font = UiTheme.get_ui_font()
+	_battle_hint_lbl.text = UiTheme.wrap_cjk_kinsoku(full_text, font, 14, max_text_w)
+	_battle_hint_panel.reset_size()
+	_battle_hint_panel.visible = true
+	_battle_hint_timer = duration
 
 
 func _on_battle_finished(battle_id: String, outcome: String, _final_state: BattleState) -> void:
@@ -5828,7 +5859,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			_play_dialogue_id("d_k9_s4_decide")
 		"kepler186_comic":
 			_prep_ch10_base_state()
-			_play_comic_file("res://data/prologue/comics/kepler186_arrival.json", true)
+			_enter_kepler186_chapter_with_comic()
 		"kepler186_coast":
 			_prep_ch10_base_state()
 			p_state.set_flag("ch10_p1_intro_shown", true)
@@ -5863,7 +5894,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			_play_dialogue_id("d_k10_s4_decide")
 		"kepler442_comic":
 			_prep_ch11_base_state()
-			_play_comic_file("res://data/prologue/comics/kepler442_arrival.json", true)
+			_enter_kepler442_chapter_with_comic()
 		"kepler442_plateau":
 			_prep_ch11_base_state()
 			p_state.set_flag("ch11_p1_intro_shown", true)

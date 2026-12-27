@@ -551,6 +551,10 @@ func _start_bgm() -> void:
 		return
 	var bgm_path: String = str(_data.get("bm", ""))
 	if bgm_path == "":
+		bgm_path = str(_data.get("bgm", ""))
+	if bgm_path == "":
+		bgm_path = str(_data.get("music", ""))
+	if bgm_path == "":
 		return
 	var stream: AudioStream = _get_audio_stream(bgm_path)
 	if stream == null:
@@ -797,7 +801,7 @@ func _start_finish() -> void:
 	_voice_player.stream = null
 	_voice_active = false
 	_voice_finished = true
-	if _is_headless:
+	if _is_headless or _bgm_player == null or not _bgm_player.playing:
 		_finish_playback()
 		return
 	_finishing = true
