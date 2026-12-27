@@ -70,11 +70,11 @@
     "width" : 1230
   },
   "mars_maintenance" : {
-    "aspect" : 1.3397,
+    "aspect" : 1.2792,
     "file" : "mars_maintenance.png",
-    "foot_row_norm" : 0.9989,
-    "height" : 900,
-    "width" : 1200
+    "foot_row_norm" : 0.9882,
+    "height" : 849,
+    "width" : 1086
   },
   "mars_sweeper" : {
     "aspect" : 1.3288,

@@ -394,9 +394,9 @@ func _run_all() -> void:
 	assert_eq(ch2_voices.size(), 49, "voice_manifest has 49 CH02 entries")
 	var exclusive_ids: Array[String] = [
 		"voc_548ttgz4v6pd", "voc_rw3gy8k6ea72", "voc_dbcqe5r7ua5a",
-		"voc_xwmjujhpvdat", "voc_x7jzrjq348nv", "voc_r56mm3qf8mav",
-		"voc_u93rq7pk78pz", "voc_fsx7vwbfax8y", "voc_xyatp4cmsvxx",
-		"voc_u2s8fspdxs9a",
+		"voc_mvhtw9vnmsz8", "voc_fknycf4tmgsc", "voc_gfnujayzu94r",
+		"voc_vbgpgayg9rmb", "voc_dmygncacknrm", "voc_37rfhedn863n",
+		"voc_z62npu3sytxz",
 	]
 	var expected_speaker_voice: Dictionary = {
 		"417": "voc_548ttgz4v6pd",
@@ -404,12 +404,12 @@ func _run_all() -> void:
 		"旁白": "voc_dbcqe5r7ua5a",
 		"系统": "voc_dbcqe5r7ua5a",
 		"旧锚 A-1": "voc_dbcqe5r7ua5a",
-		"老陈": "voc_xwmjujhpvdat",
-		"托马": "voc_x7jzrjq348nv",
-		"伊内斯": "voc_r56mm3qf8mav",
-		"苗岚": "voc_u93rq7pk78pz",
-		"7": "voc_fsx7vwbfax8y",
-		"312（旧录音）": "voc_xyatp4cmsvxx",
+		"老陈": "voc_mvhtw9vnmsz8",
+		"托马": "voc_fknycf4tmgsc",
+		"伊内斯": "voc_gfnujayzu94r",
+		"苗岚": "voc_vbgpgayg9rmb",
+		"7": "voc_dmygncacknrm",
+		"312（旧录音）": "voc_37rfhedn863n",
 	}
 	var minor_npcs: Array[String] = ["回收机兵（通讯）"]
 	var breeze_genuine: int = 0

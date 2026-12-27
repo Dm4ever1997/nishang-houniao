@@ -356,7 +356,7 @@ func _test_bgm_sfx_and_voice_manifest() -> void:
 				breeze_count += 1
 			if str(item.get("speaker", "")) == "林砚":
 				linyan_count += 1
-				assert_eq(str(item.get("breeze_voice_id", "")), "voc_bhb3j9r3hjfx", "linyan uses dedicated BreezeBlue personal voice_id")
+				assert_eq(str(item.get("breeze_voice_id", "")), "voc_mbxnyzdjwqv9", "linyan uses dedicated BreezeBlue personal voice_id")
 			var mp3_path: String = str(item.get("path", ""))
 			assert_true(FileAccess.file_exists(mp3_path), "CH03 voice mp3 exists: %s" % mp3_path)
 	assert_eq(ch03_count, 48, "exactly 48 CH03 voice entries in voice_manifest.json")
