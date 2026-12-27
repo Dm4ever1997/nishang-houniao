@@ -107,7 +107,7 @@
       "enemies": [
         {
           "enemy_id": "raider_unit",
-          "tile": 9
+          "tile": 4
         },
         {
           "enemy_id": "hound_unit",
@@ -126,7 +126,7 @@
       "enemies": [
         {
           "enemy_id": "steam_walker",
-          "tile": 9
+          "tile": 4
         },
         {
           "enemy_id": "riot_unit",
@@ -342,7 +342,7 @@
       "enemies": [
         {
           "enemy_id": "mars_sweeper",
-          "tile": 9
+          "tile": 4
         },
         {
           "enemy_id": "mars_sweeper",

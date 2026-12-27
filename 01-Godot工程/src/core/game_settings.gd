@@ -323,6 +323,28 @@ static func clamp_windowed_size(requested: Vector2i, usable: Rect2i) -> Vector2i
 	return Vector2i(maxi(640, int(floor(float(requested.x) * scale))), maxi(360, int(floor(float(requested.y) * scale))))
 
 
+static func compute_window_pixel_size(
+	logical_size: Vector2i,
+	screen_scale: float,
+	usable_size: Vector2i,
+	is_macos: bool
+) -> Vector2i:
+	var req_w: int = maxi(1, logical_size.x)
+	var req_h: int = maxi(1, logical_size.y)
+	var factor: float = screen_scale if (is_macos and screen_scale > 1.0) else 1.0
+	var scaled_w: int = maxi(1, roundi(float(req_w) * factor))
+	var scaled_h: int = maxi(1, roundi(float(req_h) * factor))
+	if usable_size.x <= 0 or usable_size.y <= 0:
+		return Vector2i(scaled_w, scaled_h)
+	if scaled_w <= usable_size.x and scaled_h <= usable_size.y:
+		return Vector2i(scaled_w, scaled_h)
+	var k: float = minf(float(usable_size.x) / float(scaled_w), float(usable_size.y) / float(scaled_h))
+	return Vector2i(
+		clampi(int(floor(float(scaled_w) * k)), 1, usable_size.x),
+		clampi(int(floor(float(scaled_h) * k)), 1, usable_size.y)
+	)
+
+
 static func apply_display(win: Window = null) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
@@ -342,11 +364,13 @@ static func apply_display(win: Window = null) -> void:
 			DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
 			var screen: int = win.current_screen
 			var usable: Rect2i = DisplayServer.screen_get_usable_rect(screen)
+			var screen_scale: float = maxf(1.0, DisplayServer.screen_get_scale(screen))
+			var is_macos: bool = OS.has_feature("macos")
 			var req: Vector2i = get_resolution_vector()
-			var target: Vector2i = clamp_windowed_size(req, usable)
+			var target: Vector2i = compute_window_pixel_size(req, screen_scale, usable.size, is_macos)
 			win.size = target
 			if usable.size.x > 0 and usable.size.y > 0:
-				win.position = usable.position + Vector2i((Vector2(usable.size - target) * 0.5).floor())
+				win.position = usable.position + (usable.size - target) / 2
 
 
 static func apply_all(

@@ -94,6 +94,24 @@ func test_02_display_quality_fps_vsync_application() -> void:
 	var unclamped: Vector2i = GameSettings.clamp_windowed_size(Vector2i(1280, 720), Rect2i(0, 0, 1920, 1080))
 	assert_eq(unclamped, Vector2i(1280, 720), "1280x720 fits unchanged inside 1920x1080")
 
+	# macOS Retina HiDPI physical pixel sizing & clamping
+	var mac_retina: Vector2i = GameSettings.compute_window_pixel_size(Vector2i(1280, 720), 2.0, Vector2i(3024, 1890), true)
+	assert_eq(mac_retina, Vector2i(2560, 1440), "macOS 2x Retina scales 1280x720 logical to 2560x1440 physical")
+	var mac_retina_repeat: Vector2i = GameSettings.compute_window_pixel_size(Vector2i(1280, 720), 2.0, Vector2i(3024, 1890), true)
+	assert_eq(mac_retina_repeat, Vector2i(2560, 1440), "repeated macOS 2x Retina sizing stays stable (no shrink)")
+	var mac_clamped: Vector2i = GameSettings.compute_window_pixel_size(Vector2i(1920, 1080), 2.0, Vector2i(3024, 1890), true)
+	assert_true(mac_clamped.x > 0 and mac_clamped.y > 0 and mac_clamped.x <= 3024 and mac_clamped.y <= 1890, "macOS 2x 1920x1080 clamps cleanly inside 3024x1890 (%s)" % str(mac_clamped))
+	assert_eq(mac_clamped, Vector2i(3024, 1701), "macOS 2x 1920x1080 preserves 16:9 when clamped to 3024x1890")
+	var win_clamped: Vector2i = GameSettings.compute_window_pixel_size(Vector2i(1920, 1080), 1.0, Vector2i(1440, 900), false)
+	assert_true(win_clamped.x > 0 and win_clamped.y > 0 and win_clamped.x <= 1440 and win_clamped.y <= 900, "Windows 1920x1080 clamps cleanly inside 1440x900 (%s)" % str(win_clamped))
+	var win_1x: Vector2i = GameSettings.compute_window_pixel_size(Vector2i(1280, 720), 1.0, Vector2i(1920, 1080), false)
+	assert_eq(win_1x, Vector2i(1280, 720), "Windows 1x keeps 1280x720 physical")
+	var win_2x: Vector2i = GameSettings.compute_window_pixel_size(Vector2i(1280, 720), 2.0, Vector2i(1920, 1080), false)
+	assert_eq(win_2x, Vector2i(1280, 720), "non-macOS does not apply macOS Retina backing multiplier")
+	var mac_usable: Rect2i = Rect2i(0, 74, 3024, 1890)
+	var centered_pos: Vector2i = mac_usable.position + (mac_usable.size - mac_retina) / 2
+	assert_eq(centered_pos, Vector2i(232, 299), "macOS Retina window centers cleanly inside usable_rect")
+
 	# FPS cap application
 	for i: int in range(GameSettings.FPS_CAP_VALUES.size()):
 		GameSettings.fps_cap_index = i

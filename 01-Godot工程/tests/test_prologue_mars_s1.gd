@@ -189,6 +189,10 @@ func _run_all() -> void:
 	if eng != null:
 		assert_eq(eng.state.enemies.size(), 2, "M1-01 has 2 sweepers")
 		assert_eq(str(eng.state.enemies[0].get("enemy_id", "")), "mars_sweeper", "M1-01 enemy is mars_sweeper")
+		var xy0: Vector2i = GridSystem.xy_of(eng.state, int(eng.state.enemies[0].get("tile", -1)))
+		var xy1: Vector2i = GridSystem.xy_of(eng.state, int(eng.state.enemies[1].get("tile", -1)))
+		assert_true(xy0.x != xy1.x, "M1-01 mars_sweeper pair occupies distinct columns (%s vs %s)" % [str(xy0), str(xy1)])
+		assert_true(xy0.y != xy1.y, "M1-01 mars_sweeper pair occupies distinct rows (%s vs %s)" % [str(xy0), str(xy1)])
 
 	main_node._handle_hotspot("M1-06", { "type": "mars_battle", "battle_id": "M1-01", "dialogue_id": "d_m1_sweeper" })
 	await process_frame
