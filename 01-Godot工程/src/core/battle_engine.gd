@@ -73,6 +73,7 @@ static func create_battle(
 	var enemy_hp_mult: int = int(battle_opts.get("enemy_hp_mult_pct", 100))
 	var boss_hp_mult: int = int(battle_opts.get("boss_hp_mult_pct", enemy_hp_mult))
 	st.enemy_dmg_mult_pct = int(battle_opts.get("enemy_dmg_mult_pct", 100))
+	st.displacement_penalty_opt = maxi(0, int(battle_opts.get("displacement_penalty", 0)))
 	var elite_sh_bonus: int = int(battle_opts.get("elite_shield_bonus", 0))
 	var start_ov: int = int(battle_opts.get("start_overload", 0))
 	if start_ov > 0:
@@ -677,7 +678,7 @@ func can_play_card(instance_id: int, target_info: Dictionary = {}) -> Dictionary
 			if int(anchor_st.get("turns", 0)) > 0:
 				return { "ok": false, "reason": "player_anchored" }
 			var mtidx: int = int(target_info.get("tile", -1))
-			var max_st: int = _get_move_to_tile_max_steps(cdef)
+			var max_st: int = _apply_self_move_penalty(_get_move_to_tile_max_steps(cdef))
 			if mtidx < 0 or mtidx >= state.grid_size:
 				return { "ok": false, "reason": "invalid_tile" }
 			if not state.get_entity_at_tile(mtidx).is_empty():
@@ -864,6 +865,13 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 			state.next_damage_bonus_pct = 0
 			state.next_damage_scope_filter = ""
 		var ignore_sh: bool = bool(op_dict.get("ignore_shield", false))
+		# CH07 重压：自身过载达到阈值（临界过载）时无视护盾
+		if op_dict.has("ignore_shield_if_overload_pct"):
+			var ov_cap: int = maxi(1, int(roundf(float(state.gd.run_config.get("overload_max", 10000)))))
+			var ov_need: int = int(roundf(float(op_dict.get("ignore_shield_if_overload_pct", 60))))
+			if state.overload * 100 >= ov_cap * ov_need:
+				ignore_sh = true
+				state.logs.append("HEAVY_PRESS_PIERCE overload=%d" % state.overload)
 		if state.active_phase_bonus == "collapse_shift" and state.phase_bonus_charges > 0 and scope != "universal":
 			ignore_sh = true
 			state.phase_bonus_charges -= 1
@@ -1163,9 +1171,31 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		var d: int = int(roundf(float(op_dict.get("delta", 0))))
 		if d != 0:
 			var mv_dir: Vector2i = _resolve_move_self_dir(str(op_dict.get("direction", "")), d)
-			var moved: int = GridSystem.displace_unit_dir(state, "player", 0, mv_dir, absi(d), self, 0, source_card, false, true)
+			var mv_steps: int = _apply_self_move_penalty(absi(d))
+			var moved: int = GridSystem.displace_unit_dir(state, "player", 0, mv_dir, mv_steps, self, 0, source_card, false, true)
 			if moved > 0 and state.has_module("thruster_boots"):
 				gain_player_shield(300)
+			if moved > 0:
+				_apply_high_g_move_overload()
+		return
+
+	if op_name == "deep_well":
+		# CH07 深重力井：目标格铺重力井（已有重力井/奇点井则升阶为更持久的奇点井）
+		var dw_t: int = int(ctx.get("target_tile", -1))
+		if dw_t < 0 or dw_t >= state.grid_size:
+			return
+		var dw_kind: String = str(state.tile_effects[dw_t].get("kind", ""))
+		var dw_turns: int = maxi(1, int(roundf(float(op_dict.get("turns", 3)))))
+		if dw_kind == "gravity_well" or dw_kind == "singularity_well":
+			var up_turns: int = maxi(dw_turns, int(roundf(float(op_dict.get("upgrade_turns", 4)))))
+			GridSystem.place_tile(state, dw_t, "singularity_well", up_turns, self, true)
+			var sw_te: Dictionary = state.tile_effects[dw_t]
+			sw_te["turns"] = maxi(int(sw_te.get("turns", 1)), up_turns)
+			state.logs.append("DEEP_WELL_UPGRADE %d singularity_well (%dt)" % [dw_t, up_turns])
+			state.push_visual_event({ "type": "tile_place", "tile": dw_t, "tile_id": "singularity_well", "upgraded": true })
+		else:
+			GridSystem.place_tile(state, dw_t, str(op_dict.get("tile_id", "gravity_well")), dw_turns, self, true)
+			state.logs.append("DEEP_WELL %d (%dt)" % [dw_t, dw_turns])
 		return
 
 	if op_name == "move_to_tile":
@@ -1177,9 +1207,11 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		var max_st2: int = maxi(1, int(roundf(float(op_dict.get("max_steps", 2)))))
 		if dest_t < 0 or dest_t >= state.grid_size or not state.get_entity_at_tile(dest_t).is_empty():
 			return
+		max_st2 = _apply_self_move_penalty(max_st2)
 		var step_d: int = GridSystem.manhattan(state, state.player_tile, dest_t)
 		if step_d < 1 or step_d > max_st2:
 			return
+		_apply_high_g_move_overload()
 		var old_pt: int = state.player_tile
 		var alive_pre: Array[Dictionary] = state.get_alive_enemies()
 		var old_min_d: int = 999
@@ -1213,6 +1245,14 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 			state.phase_bonus_charges -= 1
 			state.active_phase_bonus = ""
 		dist += _pressure_displacement_bonus(elem)
+		# CH07 高重压境：敌方被推/拉格数 -N（最低 0）
+		var disp_pen: int = get_displacement_penalty()
+		if disp_pen > 0:
+			dist = maxi(0, dist - disp_pen)
+			state.logs.append("HIGH_G_DISPLACE_PENALTY -%d -> %d" % [disp_pen, dist])
+			if dist <= 0:
+				state.push_visual_event({ "type": "high_g_resist", "tile": state.player_tile })
+				return
 		var targets: Array[Dictionary] = _resolve_enemy_targets(str(op_dict.get("target", "enemy")), target_euid)
 		var forced_dir: Vector2i = GridSystem.direction_from_name(str(op_dict.get("direction", "")))
 		# Keep chain order: push resolves far-to-near from the player, pull near-to-far.
@@ -1667,6 +1707,12 @@ func _check_enemy_phase_transition(e: Dictionary) -> void:
 		_spawn_edge_debris_tiles(2, 2)
 	if bool(p2.get("purge_self_burn", false)):
 		_enemy_purge_burn_and_fire(e)
+	if bool(p2.get("clear_anchor", false)):
+		var p2_as: Dictionary = e.get("statuses", {}) as Dictionary
+		if p2_as.has("anchored"):
+			p2_as.erase("anchored")
+			e["statuses"] = p2_as
+		state.logs.append("ENEMY_ANCHOR_RELEASED %s" % str(e.get("enemy_id", "")))
 	if p2.has("self_charge"):
 		var p2_ch: int = maxi(1, int(roundf(float(p2.get("self_charge", 1)))))
 		var p2_sts: Dictionary = e.get("statuses", {}) as Dictionary
@@ -2286,6 +2332,15 @@ func _execute_enemy_turn() -> void:
 				e_dsts.erase("charge")
 				e["statuses"] = e_dsts
 			state.logs.append("ENEMY_EMP_DISCHARGE %s stacks=%d" % [eid, consumed_ch])
+		if act.has("self_anchor_turns") and bool(e.get("alive", false)):
+			# CH07 沉锚锁地：自身锚定 N 个玩家回合免疫推拉（回合末结算会先衰减 1 次，故 +1）
+			var anc_turns: int = maxi(1, int(roundf(float(act.get("self_anchor_turns", 2))))) + 1
+			var e_asts: Dictionary = e.get("statuses", {}) as Dictionary
+			_add_status(e_asts, "anchored", 1, anc_turns, false)
+			e["statuses"] = e_asts
+			state.logs.append("ENEMY_SELF_ANCHOR %s %dt" % [eid, anc_turns])
+		if act.has("random_wells") and bool(e.get("alive", false)):
+			_spawn_random_gravity_wells(maxi(1, int(roundf(float(act.get("random_wells", 2))))), maxi(1, int(roundf(float(act.get("random_wells_turns", 2))))))
 		if act.has("ep_drain"):
 			var drain_amt: int = maxi(1, int(roundf(float(act.get("ep_drain", 1)))))
 			state.pending_ep_drain += drain_amt
@@ -2403,6 +2458,11 @@ func _settle_end_of_turn() -> void:
 			cur_ec["value"] = mini(4, int(cur_ec.get("value", 1)))
 			e["statuses"] = e_ch_s
 			state.logs.append("CHARGED_FIELD_ENEMY %s -> %d" % [str(e.get("enemy_id", "")), int(cur_ec["value"])])
+		# CH07 超频沉锚重域：重力井/奇点井内敌人回合末额外受压伤
+		var wc_dmg: int = int(roundf(float(state.get_effective_weather_dict().get("well_crush_dmg", 0))))
+		if wc_dmg > 0 and bool(e.get("alive", false)) and GridSystem.is_enemy_in_well(state, e):
+			deal_direct_damage_to_enemy(int(e.get("uid", -1)), wc_dmg, false, "well_crush")
+			state.logs.append("WELL_CRUSH %s %d" % [str(e.get("enemy_id", "")), wc_dmg])
 		var sts: Dictionary = e.get("statuses", {}) as Dictionary
 		if sts.has("burn"):
 			var bd: Dictionary = sts["burn"] as Dictionary
@@ -2679,6 +2739,8 @@ func _infer_card_target_kind(cdef: Dictionary) -> String:
 			return "move_tile"
 		if op_n == "spawn_obstacle":
 			return "empty_tile"
+		if op_n == "deep_well":
+			return "tile"
 		if op_n == "place_tile" and (str(od.get("target", "")) == "tile" or str(od.get("target", "")) == "tile_and_lr"):
 			return "tile"
 		if op_n == "pull_to_center" and str(od.get("center", "target_tile")) == "target_tile":
@@ -2686,6 +2748,27 @@ func _infer_card_target_kind(cdef: Dictionary) -> String:
 		if str(od.get("target", "")) == "enemy":
 			return "enemy"
 	return "enemy"
+
+
+## CH07 高重压境：位移惩罚（星象 displacement_penalty 与 battle_opts 取大）。
+func get_displacement_penalty() -> int:
+	var w_pen: int = int(roundf(float(state.get_effective_weather_dict().get("displacement_penalty", 0))))
+	return maxi(0, maxi(w_pen, state.displacement_penalty_opt))
+
+
+## 玩家自身位移牌在高重下距离 -N，但保底可移 1 格（防止 1 格走位牌彻底失效）。
+func _apply_self_move_penalty(steps: int) -> int:
+	var pen: int = get_displacement_penalty()
+	if pen <= 0:
+		return steps
+	return maxi(1, steps - pen)
+
+
+## 高重下每次自身位移额外 +500 过载。
+func _apply_high_g_move_overload() -> void:
+	if get_displacement_penalty() > 0:
+		add_overload(500)
+		state.logs.append("HIGH_G_SELF_MOVE_OVERLOAD +500")
 
 
 func _get_move_to_tile_max_steps(cdef: Dictionary) -> int:
@@ -3079,6 +3162,23 @@ func _spawn_weather_charged_if_due() -> void:
 	var count: int = mini(candidates.size(), state.rng.randi_range(c_min, c_max))
 	for i: int in range(count):
 		GridSystem.place_tile(state, candidates[i], "charged_field", c_turns, self, false)
+
+
+## CH07 沉锚 L-1 二阶段「抬升震地」：在随机空格投放重力井（确定性 RNG，不覆盖已有地形格）。
+func _spawn_random_gravity_wells(count: int, turns: int) -> void:
+	var candidates: Array[int] = []
+	for t: int in range(state.grid_size):
+		if str(state.tile_effects[t].get("kind", "")) != "":
+			continue
+		if not state.get_entity_at_tile(t).is_empty():
+			continue
+		candidates.append(t)
+	if candidates.is_empty():
+		return
+	state.rng.shuffle_array(candidates)
+	for i: int in range(mini(count, candidates.size())):
+		GridSystem.place_tile(state, candidates[i], "gravity_well", turns, self, false)
+	state.logs.append("RANDOM_WELLS %d" % mini(count, candidates.size()))
 
 
 ## CH04 撞击板（push_retaliate）：玩家受击或被推拉时反推攻击者 1 格并造成反击伤害。

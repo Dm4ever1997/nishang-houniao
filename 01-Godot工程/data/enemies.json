@@ -1505,6 +1505,185 @@
         "charge",
         "overload_pressure"
       ]
+    },
+    {
+      "id": "lhs_ore_hauler",
+      "name": "高重矿机",
+      "tier": "normal",
+      "hp": 3500,
+      "shield": 1000,
+      "size_tiles": 1,
+      "pursuit_steps": 1,
+      "pursuit_shield": 200,
+      "weak": "gravity",
+      "resist": "kinetic",
+      "is_mechanical": true,
+      "desc": "LHS 1140 b 旧矿站的六轮高重钻矿车，液压压桩臂砸地时会就地压出重力井。",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "重锤压击",
+          "damage": 900,
+          "range_pattern": "front_2",
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "压桩落井",
+          "damage": 800,
+          "range_pattern": "global_player",
+          "place_tile": "gravity_well",
+          "place_tile_target": "player",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "稳压核加固",
+          "damage": 700,
+          "range_pattern": "global_player",
+          "self_shield": 600,
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "tile_hazard"
+      ]
+    },
+    {
+      "id": "lhs_mine_guard",
+      "name": "旧矿站守卫",
+      "tier": "elite",
+      "hp": 4000,
+      "shield": 1200,
+      "size_tiles": 1,
+      "pursuit_steps": 1,
+      "pursuit_shield": 250,
+      "weak": "electromagnetic",
+      "resist": "kinetic",
+      "is_mechanical": true,
+      "desc": "披挂铸铁配重盾甲的矿道重装守卫机，配重盾冲压身，震地重锤削弱对手攻势。",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "配重盾冲",
+          "damage": 1150,
+          "range_pattern": "front_2",
+          "move_toward_player": 1,
+          "add_player_overload": 500,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "震地重锤",
+          "damage": 950,
+          "range_pattern": "player_and_adj",
+          "apply_player_status": "weaken",
+          "apply_player_status_value": 30,
+          "apply_player_status_turns": 2,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "配重盾架",
+          "damage": 900,
+          "range_pattern": "global_player",
+          "self_shield": 900,
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "disruptor",
+        "overload_pressure"
+      ]
+    },
+    {
+      "id": "boss_l1",
+      "name": "沉锚 L-1",
+      "tier": "boss",
+      "hp": 27000,
+      "shield": 3000,
+      "size_tiles": 2,
+      "pursuit_steps": 0,
+      "pursuit_shield": 0,
+      "weak": "gravity",
+      "resist": "kinetic",
+      "is_mechanical": true,
+      "desc": "匍匐压地的巨型钻探锚定机，一阶段四足扎进岩层锁地免疫推拉，二阶段抬升砸落震地撒下重力井，再液压回升蓄势。",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "沉锚锁地",
+          "damage": 800,
+          "range_pattern": "global_player",
+          "self_anchor_turns": 2,
+          "self_shield": 1500,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "钻地重力波",
+          "damage": 1500,
+          "range_pattern": "front_3",
+          "place_tile": "gravity_well",
+          "place_tile_target": "target",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "配重夯击",
+          "damage": 1000,
+          "range_pattern": "player_and_adj",
+          "add_player_overload": 500,
+          "self_anchor_turns": 2,
+          "friendly_fire": false
+        }
+      ],
+      "phase2": {
+        "hp_pct": 50,
+        "phase_shield": 1500,
+        "clear_anchor": true,
+        "actions": [
+          {
+            "turn": 1,
+            "name": "抬升震地",
+            "damage": 1800,
+            "range_pattern": "all",
+            "random_wells": 2,
+            "random_wells_turns": 2,
+            "friendly_fire": false
+          },
+          {
+            "turn": 2,
+            "name": "坠锚砸落",
+            "damage": 1200,
+            "range_pattern": "front_3",
+            "self_shield": 500,
+            "add_player_overload": 500,
+            "friendly_fire": false
+          },
+          {
+            "turn": 3,
+            "name": "液压回升",
+            "damage": 600,
+            "range_pattern": "global_player",
+            "friendly_fire": false
+          }
+        ]
+      },
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "multi_tile",
+        "phase_boss",
+        "tile_gravity",
+        "disruptor"
+      ]
     }
   ]
 }

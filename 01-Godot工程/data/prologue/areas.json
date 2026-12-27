@@ -3448,6 +3448,315 @@
       ],
       "optional_battles": [],
       "event_anchors": []
+    },
+    {
+      "id": "lhs_canyon",
+      "code": "L7-1",
+      "floor": "L7-1",
+      "short_name": "高重峡谷",
+      "name": "LHS 1140 b · 高重峡谷",
+      "subtitle": "高重",
+      "scene": "res://src/prologue/scenes/areas/lhs_canyon.tscn",
+      "background": "res://assets/prologue/map/lhs_canyon/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          280,
+          745
+        ],
+        "from_mine": [
+          1505,
+          650
+        ]
+      },
+      "next": [
+        "lhs_mine"
+      ],
+      "can_return": true,
+      "can_return_from": [
+        "lhs_mine"
+      ],
+      "bgm": "lhs1140_ambient",
+      "ambient": "lhs1140_ambient",
+      "exits": [
+        {
+          "id": "L7-14H",
+          "target_area": "lhs_mine",
+          "target_spawn": "from_canyon",
+          "position": [
+            1635,
+            625
+          ],
+          "requires_flag": "ch7_p1_gate_open",
+          "unlock_hint": "先核查着陆坪与岩层测绘并击退高重矿机，解除配重井闸口封锁",
+          "label": "进入：矿站配重层",
+          "direction": "right",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "L7-01H",
+          "name": "K-7 沉重着陆坪",
+          "type": "lhs_log",
+          "dialogue_id": "d_l7_landing",
+          "sets_flag": "ch7_p1_landing",
+          "position": [
+            345,
+            640
+          ]
+        },
+        {
+          "id": "L7-02H",
+          "name": "压弯的旧钢桁架",
+          "type": "lhs_log",
+          "dialogue_id": "d_l7_truss",
+          "sets_flag": "ch7_p1_truss",
+          "position": [
+            760,
+            580
+          ]
+        },
+        {
+          "id": "L7-03H",
+          "name": "致密岩层测绘点",
+          "type": "lhs_log",
+          "dialogue_id": "d_l7_geology",
+          "sets_flag": "ch7_p1_geology",
+          "position": [
+            1060,
+            600
+          ]
+        },
+        {
+          "id": "L7-04H",
+          "name": "高重矿机×2",
+          "type": "lhs_battle",
+          "battle_id": "L7-01",
+          "dialogue_id": "d_l7_haulers_pre",
+          "position": [
+            1270,
+            705
+          ]
+        },
+        {
+          "id": "L7-05H",
+          "name": "旧矿站守卫（可选）",
+          "type": "lhs_battle",
+          "battle_id": "L7-O1",
+          "dialogue_id": "d_l7_guard_pre",
+          "position": [
+            830,
+            850
+          ]
+        },
+        {
+          "id": "L7-10H",
+          "name": "托马",
+          "type": "lhs_crew",
+          "dialogue_id": "d_l7_toma",
+          "sets_flag": "ch7_crew_toma",
+          "position": [
+            950,
+            790
+          ]
+        },
+        {
+          "id": "L7-11H",
+          "name": "伊内斯",
+          "type": "lhs_crew",
+          "dialogue_id": "d_l7_ines",
+          "sets_flag": "ch7_crew_ines",
+          "position": [
+            220,
+            820
+          ]
+        },
+        {
+          "id": "L7-13H",
+          "name": "玄武岩铁屑",
+          "type": "lhs_gather",
+          "resource_id": "iron_dust",
+          "amount": 1,
+          "position": [
+            1150,
+            915
+          ]
+        }
+      ],
+      "optional_battles": [
+        "L7-O1"
+      ],
+      "event_anchors": []
+    },
+    {
+      "id": "lhs_mine",
+      "code": "L7-2",
+      "floor": "L7-2",
+      "short_name": "矿站配重层",
+      "name": "LHS 1140 b · 旧矿站配重层",
+      "subtitle": "高重",
+      "scene": "res://src/prologue/scenes/areas/lhs_mine.tscn",
+      "background": "res://assets/prologue/map/lhs_mine/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "from_canyon",
+      "spawns": {
+        "from_canyon": [
+          255,
+          875
+        ],
+        "start": [
+          255,
+          875
+        ],
+        "s4_decision": [
+          1335,
+          645
+        ]
+      },
+      "next": [],
+      "can_return": true,
+      "can_return_from": [
+        "lhs_canyon"
+      ],
+      "bgm": "lhs1140_ambient",
+      "ambient": "lhs1140_ambient",
+      "exits": [
+        {
+          "id": "L7R-00",
+          "target_area": "lhs_canyon",
+          "target_spawn": "from_mine",
+          "position": [
+            120,
+            895
+          ],
+          "requires_flag": "",
+          "unlock_hint": "",
+          "label": "返回：高重峡谷",
+          "direction": "left",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "L7R-01",
+          "name": "矿工配重手册",
+          "type": "lhs_log",
+          "dialogue_id": "d_l7_manual",
+          "sets_flag": "ch7_s2_manual",
+          "position": [
+            420,
+            720
+          ]
+        },
+        {
+          "id": "L7R-02",
+          "name": "配重升降控制台",
+          "type": "lhs_counterweight_puzzle",
+          "dialogue_id": "d_l7_puzzle_intro",
+          "position": [
+            785,
+            595
+          ]
+        },
+        {
+          "id": "L7R-03",
+          "name": "旧排异原型档案柜",
+          "type": "lhs_log",
+          "dialogue_id": "d_l7_proto_log",
+          "sets_flag": "ch7_s2_proto",
+          "position": [
+            1010,
+            545
+          ]
+        },
+        {
+          "id": "L7R-04",
+          "name": "L-1 晶振握手总线",
+          "type": "lhs_core_bus",
+          "dialogue_id": "d_l7_bus",
+          "position": [
+            1220,
+            610
+          ]
+        },
+        {
+          "id": "L7R-06",
+          "name": "沉锚 L-1",
+          "type": "lhs_battle",
+          "battle_id": "L7-BOSS",
+          "dialogue_id": "d_l7_boss_pre",
+          "position": [
+            1595,
+            665
+          ]
+        },
+        {
+          "id": "L7R-07",
+          "name": "矿站航线结算台",
+          "type": "lhs_decide",
+          "dialogue_id": "d_l7_s4_decide",
+          "position": [
+            1385,
+            615
+          ]
+        },
+        {
+          "id": "L7R-05",
+          "name": "苗岚",
+          "type": "lhs_crew",
+          "dialogue_id": "d_l7_miao_truth",
+          "sets_flag": "ch7_crew_miao",
+          "position": [
+            365,
+            835
+          ]
+        },
+        {
+          "id": "L7R-10",
+          "name": "7",
+          "type": "lhs_crew",
+          "dialogue_id": "d_l7_seven",
+          "sets_flag": "ch7_crew_seven",
+          "position": [
+            620,
+            760
+          ]
+        },
+        {
+          "id": "L7R-11",
+          "name": "林砚 · 重力测绘台",
+          "type": "lhs_crew",
+          "dialogue_id": "d_l7_linyan",
+          "sets_flag": "ch7_crew_linyan",
+          "position": [
+            700,
+            920
+          ]
+        },
+        {
+          "id": "L7R-12",
+          "name": "418",
+          "type": "lhs_crew",
+          "dialogue_id": "d_l7_418",
+          "sets_flag": "ch7_crew_418",
+          "position": [
+            1320,
+            815
+          ]
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
     }
   ]
 }

@@ -16,7 +16,7 @@ var bg_fallback_tint: Color = Color.WHITE
 var primary_light_pos: Vector2 = Vector2(960.0, 420.0)
 var primary_light_color: Color = Color(1.0, 0.84, 0.56, 0.22)
 var primary_light_radius: float = 420.0
-var particle_mode: String = "dust" # dust | steam | wind | warm_dust | sparks | mist
+var particle_mode: String = "dust" # dust | steam | wind | warm_dust | sparks | mist | slow_dust
 var blackout_factor: float = 0.0
 
 var bg_sprite: Sprite2D = null
@@ -678,6 +678,10 @@ func _process(delta: float) -> void:
 		elif particle_mode == "steam":
 			vx = 12.0 + sin(_atmo_t * 1.1 + float(pt["ph"])) * 10.0
 			vy = -22.0
+		elif particle_mode == "slow_dust":
+			# LHS 1140 b：3–5 bar 稠密大气的斯托克斯阻力让细火山尘缓慢沉降
+			vx = sin(_atmo_t * 0.5 + float(pt["ph"])) * 4.0
+			vy = 7.0
 		pt["x"] = fposmod(float(pt["x"]) + vx * delta, MAP_WIDTH)
 		pt["y"] = fposmod(float(pt["y"]) + vy * delta, MAP_HEIGHT)
 	if lighting_layer != null:
@@ -838,6 +842,8 @@ func _draw_lighting_and_particles() -> void:
 		pcol = Color(0.82, 0.93, 1.0)
 	elif particle_mode == "steam":
 		pcol = Color(0.95, 0.78, 0.44)
+	elif particle_mode == "slow_dust":
+		pcol = Color(0.78, 0.72, 0.90)
 
 	for pt: Dictionary in _particles:
 		var pos: Vector2 = Vector2(float(pt["x"]), float(pt["y"]))

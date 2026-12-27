@@ -75,6 +75,8 @@ var em_surge_extra_chain: int = 0
 var em_surge_chain_dmg: int = 250
 # Boss 放电削减下回合 EP（保底 1 EP）
 var pending_ep_drain: int = 0
+# CH07 高重压境：battle_opts 指定的位移惩罚（与星象 displacement_penalty 取大）
+var displacement_penalty_opt: int = 0
 
 # Capacitor
 var capacitor_turns: int = 0

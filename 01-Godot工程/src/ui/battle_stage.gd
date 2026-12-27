@@ -50,6 +50,8 @@ const BG_GRID: Dictionary = {
 	"bg_teegarden_station_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.695), "br": Vector2(0.97, 0.695), "v": [0.0, 0.30, 0.63, 1.0] },
 	# 第六章《磁暴》TRAPPIST-1e 磁层中继塔战斗底图（平直黑岩与铁栅甲板校准）
 	"bg_trappist_relay_2d": { "tl": Vector2(0.10, 0.45), "tr": Vector2(0.90, 0.45), "bl": Vector2(0.03, 0.685), "br": Vector2(0.97, 0.685), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第七章《高重》LHS 1140 b 旧矿站核心层战斗底图（下半深黑玄武岩与承重钢板校准）
+	"bg_lhs_mine_2d": { "tl": Vector2(0.10, 0.45), "tr": Vector2(0.90, 0.45), "bl": Vector2(0.03, 0.685), "br": Vector2(0.97, 0.685), "v": [0.0, 0.30, 0.63, 1.0] },
 }
 const BG_GRID_DEFAULT: Dictionary = { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] }
 
@@ -86,6 +88,9 @@ const UNIT_HEIGHT_SCALE: Dictionary = {
 	"trappist_mag_guard": 0.92,
 	"trappist_reclaimer": 0.95,
 	"boss_e1": 1.28,
+	"lhs_ore_hauler": 0.90,
+	"lhs_mine_guard": 0.95,
+	"boss_l1": 1.28,
 }
 
 var _state: BattleState = null
@@ -438,7 +443,7 @@ func _weather_shader_idx(wid: String) -> int:
 			return 2
 		"gale", "tempest":
 			return 3
-		"heavy_gravity", "event_horizon", "eternal_night", "hyper_night":
+		"heavy_gravity", "event_horizon", "eternal_night", "hyper_night", "high_gravity", "hyper_high_gravity":
 			return 4
 		"cold_snap", "absolute_zero":
 			return 5
@@ -480,7 +485,7 @@ func _zone_lighting(zone: int, wid: String) -> Dictionary:
 			bounce = Color(0.28, 0.58, 0.82)
 			ray = Color(0.62, 0.90, 1.0)
 			wind = 2.65
-		"heavy_gravity", "event_horizon":
+		"heavy_gravity", "event_horizon", "high_gravity", "hyper_high_gravity":
 			rim = Color(0.76, 0.52, 1.0)
 			bounce = Color(0.42, 0.22, 0.76)
 			ray = Color(0.74, 0.48, 1.0)
@@ -1253,6 +1258,12 @@ func _step_particles(arr: Array[Dictionary], delta: float, wid: String) -> void:
 			ny += spd * 1.8 * delta
 			if ny > 1.04:
 				ny -= 1.08
+		elif wid == "high_gravity" or wid == "hyper_high_gravity":
+			# LHS 1140 b 稠密大气：斯托克斯阻力让细火山尘缓慢沉降
+			ny += spd * 0.22 * delta
+			nx += sin(_anim_t * 0.6 + float(p["ph"])) * 0.006 * delta
+			if ny > 1.04:
+				ny -= 1.08
 		elif wid == "cold_snap" or wid == "absolute_zero":
 			ny += spd * 0.72 * delta
 			nx += sin(_anim_t * 1.6 + float(p["ph"])) * 0.045 * delta
@@ -1351,6 +1362,12 @@ func _draw_weather_particles(canvas: Control, arr: Array[Dictionary], is_front: 
 					canvas.draw_circle(dc, sz * 0.8, Color(1.1, 0.58, 1.7, 0.18))
 				else:
 					canvas.draw_line(Vector2(px, py - 22.0), Vector2(px, py), Color(1.15, 0.62, 1.75, a_scale * 0.62), 1.8, true)
+			"high_gravity", "hyper_high_gravity":
+				# 稠密大气中缓慢下坠的灰紫玄武岩微尘
+				var dust_a: float = a_scale * (0.36 + 0.14 * sin(_anim_t * 0.8 + ph))
+				canvas.draw_circle(Vector2(px, py), sz * 0.62, Color(0.78, 0.70, 0.92, dust_a))
+				if k == 0 and is_front:
+					canvas.draw_line(Vector2(px, py - sz * 2.2), Vector2(px, py), Color(0.92, 0.66, 1.35, dust_a * 0.45), 1.0, true)
 			"rich_oxygen":
 				canvas.draw_circle(Vector2(px, py), sz * 1.2, Color(0.32, 0.92, 1.25, a_scale * 0.28))
 				canvas.draw_arc(Vector2(px, py), sz * 1.2, 0.0, TAU, 10, Color(0.62, 1.35, 1.65, a_scale * 0.68), 1.2, true)

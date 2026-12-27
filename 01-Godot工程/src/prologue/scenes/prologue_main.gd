@@ -43,6 +43,9 @@ const AREA_SCENES: Dictionary = {
 	# 第六章《磁暴》· TRAPPIST-1e
 	"trappist_plain": "res://src/prologue/scenes/areas/trappist_plain.tscn",
 	"trappist_relay": "res://src/prologue/scenes/areas/trappist_relay.tscn",
+	# 第七章《高重》· LHS 1140 b
+	"lhs_canyon": "res://src/prologue/scenes/areas/lhs_canyon.tscn",
+	"lhs_mine": "res://src/prologue/scenes/areas/lhs_mine.tscn",
 }
 
 var gd: GameData = null
@@ -71,6 +74,7 @@ var proxima_mirror_puzzle: ProximaMirrorPuzzleUI = null
 var tauceti_ballistic_puzzle: TaucetiBallisticPuzzleUI = null
 var teegarden_heat_puzzle: TeegardenHeatPuzzleUI = null
 var trappist_antenna_puzzle: TrappistAntennaPuzzleUI = null
+var lhs_counterweight_puzzle: LhsCounterweightPuzzleUI = null
 var shop_recovery: PrologueShopRecoveryModal = null
 var skill_tree: PrologueSkillTreeModal = null
 var crafting_modal: PrologueCraftingModal = null
@@ -294,6 +298,16 @@ func _build_ui_layers() -> void:
 	trappist_antenna_puzzle.puzzle_solved.connect(_on_trappist_antenna_solved)
 	trappist_antenna_puzzle.closed.connect(_on_modal_closed)
 	ui_layer.add_child(trappist_antenna_puzzle)
+
+	lhs_counterweight_puzzle = LhsCounterweightPuzzleUI.new()
+	lhs_counterweight_puzzle.name = "LhsCounterweightPuzzle"
+	lhs_counterweight_puzzle.z_index = Z_PUZZLE
+	lhs_counterweight_puzzle.weight_moved_sfx.connect(func() -> void: audio.play_sfx("chain_clank", -9.0))
+	lhs_counterweight_puzzle.cable_strain_sfx.connect(func() -> void: audio.play_sfx("heavy_thud", -6.0))
+	lhs_counterweight_puzzle.balance_locked_sfx.connect(func() -> void: audio.play_sfx("chain_clank", -5.0))
+	lhs_counterweight_puzzle.puzzle_solved.connect(_on_lhs_counterweight_solved)
+	lhs_counterweight_puzzle.closed.connect(_on_modal_closed)
+	ui_layer.add_child(lhs_counterweight_puzzle)
 
 	skill_tree = PrologueSkillTreeModal.new()
 	skill_tree.name = "SkillTreeModal"
@@ -541,7 +555,9 @@ func _on_title_continue() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if p_state.load_game():
 		if p_state.prologue_complete:
-			if p_state.is_flag_true("ch6_trappist_started") or p_state.current_area.begins_with("trappist_"):
+			if p_state.is_flag_true("ch7_lhs1140_started") or p_state.current_area.begins_with("lhs_"):
+				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
+			elif p_state.is_flag_true("ch6_trappist_started") or p_state.current_area.begins_with("trappist_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
 			elif p_state.is_flag_true("ch5_teegarden_started") or p_state.current_area.begins_with("teegarden_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
@@ -706,6 +722,12 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	if area_id == "trappist_relay" and not p_state.is_flag_true("ch6_s2_intro_shown"):
 		p_state.set_flag("ch6_s2_intro_shown", true)
 		_play_dialogue_id("d_tp6_relay_start")
+	if area_id == "lhs_canyon" and not p_state.is_flag_true("ch7_p1_intro_shown"):
+		p_state.set_flag("ch7_p1_intro_shown", true)
+		_play_dialogue_id("d_l7_start")
+	if area_id == "lhs_mine" and not p_state.is_flag_true("ch7_s2_intro_shown"):
+		p_state.set_flag("ch7_s2_intro_shown", true)
+		_play_dialogue_id("d_l7_mine_start")
 	return true
 
 
@@ -1008,6 +1030,20 @@ func _handle_hotspot(hotspot_id: String, meta: Dictionary) -> void:
 			_handle_trappist_capacitor_reward(meta)
 		"trappist_decide":
 			_handle_trappist_decide()
+		"lhs_log":
+			_handle_lhs_log(hotspot_id, meta)
+		"lhs_crew":
+			_handle_lhs_log(hotspot_id, meta)
+		"lhs_gather":
+			_handle_mars_gather(hotspot_id, meta)
+		"lhs_battle":
+			_handle_lhs_battle(hotspot_id, meta)
+		"lhs_counterweight_puzzle":
+			_handle_lhs_counterweight_puzzle(meta)
+		"lhs_core_bus":
+			_handle_lhs_core_bus(meta)
+		"lhs_decide":
+			_handle_lhs_decide()
 	_refresh_area_and_hud()
 
 
@@ -1181,7 +1217,9 @@ func _on_chapter_end_next_chapter() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null and p_state.is_flag_true("ch5_teegarden_complete") and not p_state.is_flag_true("ch6_trappist_complete"):
+	if p_state != null and p_state.is_flag_true("ch6_trappist_complete") and not p_state.is_flag_true("ch7_lhs1140_complete"):
+		_enter_lhs1140_chapter()
+	elif p_state != null and p_state.is_flag_true("ch5_teegarden_complete") and not p_state.is_flag_true("ch6_trappist_complete"):
 		await _enter_trappist_chapter_with_comic()
 	elif p_state != null and p_state.is_flag_true("ch4_tauceti_complete") and not p_state.is_flag_true("ch5_teegarden_complete"):
 		await _enter_teegarden_chapter_with_comic()
@@ -1211,6 +1249,22 @@ func _enter_trappist_chapter_with_comic() -> void:
 		p_state.claim_ch3_phase_battery()
 		p_state.save_game()
 	_enter_gameplay_area("trappist_plain", "start")
+	audio.set_external_music_active(false, 0.5)
+
+
+## 第七章《高重》入章：EP 6 继承第六章共振电容；《六次失败》动态漫在矿站核心层 L-1 总线握手时触发。
+func _enter_lhs1140_chapter() -> void:
+	_hide_all_modals()
+	title_overlay.visible = false
+	if chapter_end_overlay != null:
+		chapter_end_overlay.visible = false
+	if p_state != null:
+		p_state.set_busy(false)
+		p_state.set_flag("ch7_lhs1140_started", true)
+		p_state.claim_ch3_phase_battery()
+		p_state.claim_ch6_resonance_capacitor()
+		p_state.save_game()
+	_enter_gameplay_area("lhs_canyon", "start")
 	audio.set_external_music_active(false, 0.5)
 
 
@@ -1374,6 +1428,21 @@ func _open_trappist_chapter_end_overlay() -> void:
 			"新历 400 年，冬。\n离开 TRAPPIST-1e 磁暴原野。\n名单不是写给我们的，可共振电容已装上 K-7，熵上限升至六点。\n\n下一站：LHS 1140 b。",
 			"第六章《磁暴》 · 完",
 			"CHAPTER 6 // CIBAO",
+			"启程 · LHS 1140 b《高重》"
+		)
+
+
+func _open_lhs1140_chapter_end_overlay() -> void:
+	_hide_all_modals()
+	hud.visible = false
+	_in_gameplay = false
+	if audio != null:
+		audio.set_ending_music()
+	if chapter_end_overlay != null:
+		chapter_end_overlay.open_ending(
+			"新历 401 年，春。\n离开 LHS 1140 b 高重矿站。\n他替我选了活下来；往哪里走，从这里开始由我自己选。\n\n下一站：TOI-700 d。",
+			"第七章《高重》 · 完",
+			"CHAPTER 7 // GAOZHONG",
 			""
 		)
 
@@ -1804,6 +1873,121 @@ func _handle_trappist_decide() -> void:
 		hud.show_toast("先停下磁暴中继 E-1 核心塔。")
 		return
 	_play_dialogue_id("d_tp6_s4_decide")
+
+
+# ---------------------------------------------------------------------------
+# 第七章《高重》· LHS 1140 b
+# ---------------------------------------------------------------------------
+
+func _handle_lhs_log(hotspot_id: String, meta: Dictionary) -> void:
+	if p_state.current_area == "lhs_canyon" and hotspot_id != "L7-01H" and hotspot_id != "L7-11H" and not p_state.is_flag_true("ch7_p1_landing"):
+		hud.show_toast("先核查 K-7 在高重力下的着陆姿态与大气读数。")
+		return
+	if p_state.current_area == "lhs_mine" and hotspot_id == "L7R-03" and not p_state.is_flag_true("ch7_counterweight_solved"):
+		hud.show_toast("先在配重升降控制台配平三组配重，让电梯降到核心层。")
+		return
+	if p_state.current_area == "lhs_mine" and (hotspot_id == "L7R-05" or hotspot_id == "L7R-10" or hotspot_id == "L7R-12") and not p_state.is_flag_true("ch7_312_seg6"):
+		hud.show_toast("先把右臂接入 L-1 晶振握手总线。")
+		return
+	var sf: String = str(meta.get("sets_flag", ""))
+	if sf != "":
+		p_state.set_flag(sf, true)
+	var dlg_id: String = str(meta.get("dialogue_id", ""))
+	if dlg_id != "":
+		_play_dialogue_id(dlg_id)
+	p_state.save_game()
+	_refresh_area_and_hud()
+
+
+func _handle_lhs_battle(_hotspot_id: String, meta: Dictionary) -> void:
+	var bid: String = str(meta.get("battle_id", ""))
+	if bid == "" or p_state.is_battle_won(bid):
+		return
+	if bid == "L7-01":
+		if not (p_state.is_flag_true("ch7_p1_landing") and p_state.is_flag_true("ch7_p1_geology")):
+			hud.show_toast("先核查着陆坪并完成致密岩层测绘。")
+			return
+	elif bid == "L7-O1" and not p_state.is_flag_true("ch7_crew_toma"):
+		hud.show_toast("先找托马确认峡谷北侧旧矿站守卫的巡逻路线。")
+		return
+	elif bid == "L7-BOSS" and not p_state.is_flag_true("ch7_312_seg6"):
+		hud.show_toast("先把右臂接入 L-1 晶振握手总线。")
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "")))
+
+
+func _handle_lhs_counterweight_puzzle(meta: Dictionary) -> void:
+	if p_state.is_flag_true("ch7_counterweight_solved"):
+		_open_lhs_counterweight_puzzle()
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_l7_puzzle_intro")))
+
+
+func _open_lhs_counterweight_puzzle() -> void:
+	if lhs_counterweight_puzzle == null:
+		return
+	p_state.set_busy(true)
+	if current_area != null:
+		current_area.sync_modal_visibility(true)
+	lhs_counterweight_puzzle.open_puzzle(p_state)
+
+
+func _on_lhs_counterweight_solved(_res: Dictionary) -> void:
+	audio.play_sfx("chain_clank", -5.0)
+	audio.play_sfx("term_unlock", -6.0)
+	if current_area != null:
+		current_area.sync_modal_visibility(false)
+	hud.show_toast("三组配重静平衡！电梯降到矿站核心层，旧档案柜已通电。")
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id("d_l7_puzzle_done")
+
+
+func _handle_lhs_core_bus(meta: Dictionary) -> void:
+	if not p_state.is_flag_true("ch7_s2_proto"):
+		hud.show_toast("先破译旧排异原型档案柜，拿到 L-1 晶振握手密钥。")
+		return
+	if p_state.is_flag_true("ch7_312_seg6"):
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_l7_bus")))
+
+
+## 417 右臂只读扇区经 L-1 总线本地解封 → 发放深重力井 → 312 第 6 段录音
+func _on_lhs_core_bus_handshake() -> void:
+	p_state.claim_ch7_core_bus_reward()
+	p_state.set_flag("ch7_core_bus_handshake", true)
+	audio.play_sfx("core_unlock", -4.0)
+	hud.show_toast("L-1 晶振握手完成：右臂只读扇区本地解封！获得重力卡「深重力井」+ 40 光铸点。", 4.0)
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id("d_l7_312_seg6")
+
+
+## 312 第 6 段播完后触发 6 格动态漫《六次失败》，结束后回到矿站核心层继续船员反应对白
+func _play_lhs1140_six_failures() -> void:
+	p_state.set_flag("ch7_312_seg6", true)
+	p_state.save_game()
+	p_state.set_busy(true)
+	if current_area != null:
+		current_area.sync_modal_visibility(true)
+	var hud_was_visible: bool = hud.visible
+	hud.visible = false
+	await _play_comic_file("res://data/prologue/comics/lhs1140_six_failures.json", false)
+	if not is_inside_tree():
+		return
+	hud.visible = hud_was_visible
+	if current_area != null:
+		current_area.sync_modal_visibility(false)
+	p_state.set_busy(false)
+	_refresh_area_and_hud()
+	_play_dialogue_id("d_l7_after_comic")
+
+
+func _handle_lhs_decide() -> void:
+	if not p_state.is_battle_won("L7-BOSS"):
+		hud.show_toast("先拔起核心层的沉锚 L-1。")
+		return
+	_play_dialogue_id("d_l7_s4_decide")
 
 
 func _mars_element_label(elem_id: String) -> String:
@@ -2252,6 +2436,37 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		hud.show_toast("获得「共振电容」（EP 上限 5→6）！星图已解锁 LHS 1140 b。", 4.5)
 		_open_trappist_chapter_end_overlay()
 		return
+	elif dialogue_id == "d_l7_bus":
+		_on_lhs_core_bus_handshake()
+		return
+	elif dialogue_id == "d_l7_312_seg6":
+		_play_lhs1140_six_failures()
+		return
+	elif dialogue_id == "d_l7_s4_decide":
+		if choice_id == "stay":
+			p_state.set_flag("ch7_stay_seen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_l7_s4_stay")
+		elif choice_id == "leave":
+			p_state.set_flag("ch7_depart_chosen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_l7_s4_leave")
+		else:
+			_play_dialogue_id("d_l7_s4_decide")
+		return
+	elif dialogue_id == "d_l7_s4_stay":
+		p_state.set_busy(false)
+		if hud != null:
+			hud.set_dialogue_focus(false)
+			hud.show_toast("沉重的春天短结局已存档。主线仍需返回结算台选择「启程」。", 3.6)
+		_refresh_area_and_hud()
+		return
+	elif dialogue_id == "d_l7_s4_leave":
+		p_state.set_flag("ch7_lhs1140_complete", true)
+		p_state.save_game()
+		hud.show_toast("第六段星图已入库！星图已解锁 TOI-700 d。", 4.5)
+		_open_lhs1140_chapter_end_overlay()
+		return
 	elif post_act == "ch3_linyan_joined":
 		p_state.set_flag("ch3_linyan_rescued", true)
 		p_state.set_flag("crew_linyan_joined", true)
@@ -2336,6 +2551,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			return
 		elif pid == "trappist_antenna":
 			_open_trappist_antenna_puzzle()
+			return
+		elif pid == "lhs_counterweight":
+			_open_lhs_counterweight_puzzle()
 			return
 	if _pending_clue_tutorial:
 		_pending_clue_tutorial = false
@@ -2730,6 +2948,7 @@ func _on_star_map_requested() -> void:
 		"ch4_tauceti_complete": p_state.is_flag_true("ch4_tauceti_complete"),
 		"ch5_teegarden_complete": p_state.is_flag_true("ch5_teegarden_complete"),
 		"ch6_trappist_complete": p_state.is_flag_true("ch6_trappist_complete"),
+		"ch7_lhs1140_complete": p_state.is_flag_true("ch7_lhs1140_complete"),
 	})
 	star_map.open_map()
 	audio.set_star_map_active(true)
@@ -2746,6 +2965,8 @@ func _on_star_map_world_enter(world_id: String) -> void:
 		await _enter_teegarden_chapter_with_comic()
 	elif world_id == "trappist_1e":
 		await _enter_trappist_chapter_with_comic()
+	elif world_id == "lhs_1140_b":
+		_enter_lhs1140_chapter()
 
 
 func _on_star_map_closed() -> void:
@@ -2754,7 +2975,7 @@ func _on_star_map_closed() -> void:
 	if p_state == null or p_data == null:
 		return
 	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e 章节：星图关闭后不回夜城 6 区图
-	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_"):
+	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_"):
 		if not _is_any_modal_open() and not _in_battle:
 			p_state.set_busy(false)
 		return
@@ -2766,7 +2987,7 @@ func _on_hud_world_map_requested() -> void:
 	if _in_battle or _is_transitioning:
 		return
 	# 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e 章节：按 M 打开星域总图，可查看已解锁星域与落点
-	if p_state != null and (p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_")):
+	if p_state != null and (p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_")):
 		if star_map != null and star_map.visible:
 			star_map.close_map()
 		elif not _is_any_modal_open():
@@ -3043,6 +3264,18 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 		p_state.save_game()
 		hud.show_toast("停下磁暴中继 E-1！获得「超导线圈」与模块「共振电容」（EP 5→6）。")
 		post_dlg = "d_tp6_after_boss"
+	elif battle_id == "L7-01":
+		p_state.set_flag("ch7_p1_gate_open", true)
+		p_state.save_game()
+		hud.show_toast("击退高重矿机！获得重力卡：配重坠落。")
+		post_dlg = "d_l7_after_haulers"
+	elif battle_id == "L7-O1":
+		hud.show_toast("击毁旧矿站守卫！获得模块：高重反射。")
+		post_dlg = "d_l7_toma_guard"
+	elif battle_id == "L7-BOSS":
+		p_state.save_game()
+		hud.show_toast("拔起沉锚 L-1！获得重力卡：重压。")
+		post_dlg = "d_l7_after_boss"
 
 	var sp_gain: int = int(roundf(float(p_data.get_battle(battle_id).get("reward_skill_points", 0))))
 	if sp_gain > 0:
@@ -3342,6 +3575,28 @@ func _compute_objective_text() -> String:
 			if not p_state.is_flag_true("ch6_trappist_complete"):
 				return "目标：在磁层航线结算台结算（留下 / 启程）"
 			return "目标：第六章《磁暴》完成 · 下一站：LHS 1140 b"
+		"lhs_canyon":
+			if not p_state.is_flag_true("ch7_p1_landing"):
+				return "目标：核查 K-7 在 1.87g 下的着陆姿态与大气读数"
+			if not p_state.is_flag_true("ch7_p1_geology"):
+				return "目标：前往致密岩层测绘点与林砚核对配重缆力臂"
+			if not p_state.is_battle_won("L7-01"):
+				return "目标：击退堵在配重井闸口前的高重矿机×2"
+			return "目标：从右侧配重井闸口进入矿站配重层"
+		"lhs_mine":
+			if not p_state.is_flag_true("ch7_s2_manual"):
+				return "目标：读取矿工配重手册，掌握三组配重的约束"
+			if not p_state.is_flag_true("ch7_counterweight_solved"):
+				return "目标：在配重升降控制台配平三组铸铁配重"
+			if not p_state.is_flag_true("ch7_s2_proto"):
+				return "目标：破译核心层的旧排异原型档案柜"
+			if not p_state.is_flag_true("ch7_312_seg6"):
+				return "目标：把右臂接入 L-1 晶振握手总线"
+			if not p_state.is_battle_won("L7-BOSS"):
+				return "目标：拔起核心层的沉锚 L-1"
+			if not p_state.is_flag_true("ch7_lhs1140_complete"):
+				return "目标：在矿站航线结算台结算（留下 / 启程）"
+			return "目标：第七章《高重》完成 · 下一站：TOI-700 d"
 	return "目标：探索夜城"
 
 
@@ -3358,6 +3613,7 @@ func _is_any_modal_open() -> bool:
 		or (tauceti_ballistic_puzzle != null and tauceti_ballistic_puzzle.visible)
 		or (teegarden_heat_puzzle != null and teegarden_heat_puzzle.visible)
 		or (trappist_antenna_puzzle != null and trappist_antenna_puzzle.visible)
+		or (lhs_counterweight_puzzle != null and lhs_counterweight_puzzle.visible)
 		or shop_recovery.visible
 		or skill_tree.visible
 		or crafting_modal.visible
@@ -3396,6 +3652,8 @@ func _hide_all_modals() -> void:
 		teegarden_heat_puzzle.visible = false
 	if trappist_antenna_puzzle != null:
 		trappist_antenna_puzzle.visible = false
+	if lhs_counterweight_puzzle != null:
+		lhs_counterweight_puzzle.visible = false
 	shop_recovery.visible = false
 	skill_tree.visible = false
 	crafting_modal.visible = false
@@ -3442,6 +3700,35 @@ func _prep_ch06_base_state() -> void:
 	p_state.set_flag("ch5_teegarden_started", true)
 	p_state.set_flag("ch5_teegarden_complete", true)
 	_mark_ch03_plus_tutorials_seen()
+
+
+func _prep_ch07_base_state() -> void:
+	_prep_ch06_base_state()
+	p_state.set_flag("ch6_trappist_started", true)
+	p_state.claim_ch6_capacitor_room_reward()
+	p_state.claim_ch6_resonance_capacitor()
+	p_state.set_flag("ch6_trappist_complete", true)
+	p_state.set_flag("ch7_lhs1140_started", true)
+	_mark_ch03_plus_tutorials_seen()
+
+
+func _prep_ch07_mine_state(through_seg6: bool) -> void:
+	_prep_ch07_base_state()
+	p_state.set_flag("ch7_p1_intro_shown", true)
+	p_state.set_flag("ch7_p1_landing", true)
+	p_state.set_flag("ch7_p1_truss", true)
+	p_state.set_flag("ch7_p1_geology", true)
+	p_state.set_flag("ch7_p1_gate_open", true)
+	p_state.set_flag("ch7_s2_intro_shown", true)
+	p_state.record_battle_result("L7-01", "victory")
+	if through_seg6:
+		p_state.set_flag("ch7_s2_manual", true)
+		p_state.set_flag("ch7_counterweight_solved", true)
+		p_state.set_flag("ch7_s2_proto", true)
+		p_state.claim_ch7_core_bus_reward()
+		p_state.set_flag("ch7_core_bus_handshake", true)
+		p_state.set_flag("ch7_312_seg6", true)
+		p_state.record_battle_result("L7-O1", "victory")
 
 
 func apply_stage_preset(stage_key: String) -> void:
@@ -4344,6 +4631,45 @@ func apply_stage_preset(stage_key: String) -> void:
 			elif camera != null:
 				camera.reset_smoothing()
 			_play_dialogue_id("d_tp6_s4_decide")
+		"lhs1140_comic":
+			_prep_ch07_mine_state(false)
+			p_state.set_flag("ch7_s2_manual", true)
+			p_state.set_flag("ch7_counterweight_solved", true)
+			p_state.set_flag("ch7_s2_proto", true)
+			_enter_gameplay_area("lhs_mine", "from_canyon")
+			_play_lhs1140_six_failures()
+		"lhs1140_canyon":
+			_prep_ch07_base_state()
+			p_state.set_flag("ch7_p1_intro_shown", true)
+			_enter_gameplay_area("lhs_canyon", "start")
+		"lhs1140_mine":
+			_prep_ch07_mine_state(false)
+			_enter_gameplay_area("lhs_mine", "from_canyon")
+		"lhs1140_puzzle":
+			_prep_ch07_mine_state(false)
+			p_state.set_flag("ch7_s2_manual", true)
+			_enter_gameplay_area("lhs_mine", "from_canyon")
+			_open_lhs_counterweight_puzzle()
+		"lhs1140_battle_hauler":
+			_prep_ch07_base_state()
+			p_state.set_flag("ch7_p1_intro_shown", true)
+			p_state.set_flag("ch7_p1_landing", true)
+			p_state.set_flag("ch7_p1_geology", true)
+			_enter_gameplay_area("lhs_canyon", "start")
+			_start_prologue_battle("L7-01")
+		"lhs1140_boss_l1":
+			_prep_ch07_mine_state(true)
+			_enter_gameplay_area("lhs_mine", "from_canyon")
+			_start_prologue_battle("L7-BOSS")
+		"lhs1140_s4":
+			_prep_ch07_mine_state(true)
+			p_state.record_battle_result("L7-BOSS", "victory")
+			_enter_gameplay_area("lhs_mine", "s4_decision")
+			if current_area != null and player != null:
+				current_area.place_player_at_spawn(player, "s4_decision", "right", camera)
+			if camera != null:
+				camera.reset_smoothing()
+			_play_dialogue_id("d_l7_s4_decide")
 		"settings_title":
 			show_title()
 			_open_pause_settings(false)

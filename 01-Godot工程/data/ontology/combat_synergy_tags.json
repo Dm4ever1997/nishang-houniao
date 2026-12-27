@@ -161,6 +161,13 @@
       "counter_tags": ["electromagnetic", "shield", "displacement"],
       "anti_tags": ["pressure"],
       "hint_zh": "TRAPPIST-1e 磁暴：电磁 ×200%，每 2 回合随机落磁暴脉冲格（敌人站上自动叠电荷且吃 +20% 电磁伤，玩家站上扣 EP 并吃过载）。"
+    },
+    {
+      "weather_id": "high_gravity",
+      "boosted_tags": ["gravity", "tile_gravity", "shield_break", "sustain"],
+      "counter_tags": ["gravity", "tile_gravity", "shield"],
+      "anti_tags": ["displacement", "collision"],
+      "hint_zh": "LHS 1140 b 高重压境：重力 ×200% 并自动触发高重反射；敌人被推拉 -1 格，自身位移保底 1 格但每次 +5% 过载。"
     }
   ],
   "trait_counter_rules": [
@@ -281,6 +288,22 @@
         "static_needle"
       ],
       "hint_zh": "磁暴中继 E-1 弱电磁、抗热能；一阶段主动蓄电，可用离子风暴与超导线圈借其电荷反打；二阶段放电削 EP，提前打余熵电容存熵反手。"
+    },
+    {
+      "enemy_id": "boss_l1",
+      "chapter_id": "ch07",
+      "required_unlock_flags": [],
+      "primary_counter_tags": ["gravity", "tile_gravity", "shield_break", "weaken"],
+      "avoid_tags": ["kinetic"],
+      "recommended_cards": [
+        "ballast_drop",
+        "deep_well",
+        "heavy_press",
+        "singularity_crush",
+        "micro_well",
+        "gravity_lash"
+      ],
+      "hint_zh": "沉锚 L-1 弱重力、抗动能；一阶段锁地免疫推拉，用深重力井与配重坠落砸穿 3000 护盾；二阶段抬升震地后不再锚定，用重压虚弱减伤并拖进重力井。"
     }
   ],
   "chapter_deck_prep": [
@@ -323,6 +346,14 @@
       "avoid_tags": ["thermal"],
       "key_mechanic_zh": "稀薄大气削弱气压（×60%）与动能（×75%）但电磁 ×180% 且 0 熵切态；磁暴周期刷新磁暴脉冲格，Boss 二阶段全域放电削 EP。",
       "prep_tip_zh": "以起电 + 超导线圈 + 离子风暴构筑电磁连锁轴，善用余熵电容存熵扛过二阶段 EP 削减；面对抗电磁的磁暴回收机可切辐射穿盾。"
+    },
+    {
+      "chapter_id": "ch07",
+      "weather_pool": "lhs1140_pool",
+      "recommended_tags": ["gravity", "tile_gravity", "shield_break", "electromagnetic", "sustain"],
+      "avoid_tags": ["kinetic"],
+      "key_mechanic_zh": "1.87g 高重压境：重力 ×200%，敌人推拉 -1 格，自身位移保底 1 格且每次 +5% 过载；Boss 一阶段锁地免疫位移，二阶段震地撒重力井。",
+      "prep_tip_zh": "以深重力井 + 配重坠落 + 重压构筑重力井砸击轴，携带高重反射扛首击；面对抗动能的旧矿站守卫可切电磁破盾。"
     }
   ]
 }

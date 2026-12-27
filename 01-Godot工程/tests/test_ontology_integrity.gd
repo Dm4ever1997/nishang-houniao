@@ -29,11 +29,31 @@ const PENDING_STAGE3_ART: Array[String] = [
 	"res://assets/art/cards/charge_primer.jpg",
 	"res://assets/art/cards/ion_storm.jpg",
 	"res://assets/art/cards/surge_coil.jpg",
+	# Blueprint-reserved Batch 2 Stage 1B CH07 art paths (concurrent CH07 Art Worker; Stage 3 merge empties these too)
+	"res://assets/prologue/star/toi_700_d.png",
+	"res://assets/prologue/map/lhs_canyon/background.png",
+	"res://assets/prologue/map/lhs_mine/background.png",
+	"res://assets/art/backgrounds/bg_lhs_mine_2d.png",
+	"res://assets/art/units/lhs_ore_hauler.png",
+	"res://assets/art/units/lhs_mine_guard.png",
+	"res://assets/art/units/boss_l1.png",
+	"res://assets/prologue/comic/lhs1140_six_failures/panel_01.png",
+	"res://assets/prologue/comic/lhs1140_six_failures/panel_02.png",
+	"res://assets/prologue/comic/lhs1140_six_failures/panel_03.png",
+	"res://assets/prologue/comic/lhs1140_six_failures/panel_04.png",
+	"res://assets/prologue/comic/lhs1140_six_failures/panel_05.png",
+	"res://assets/prologue/comic/lhs1140_six_failures/panel_06.png",
+	"res://assets/art/cards/ballast_drop.jpg",
+	"res://assets/art/cards/deep_well.jpg",
+	"res://assets/art/cards/heavy_press.jpg",
 ]
 const PENDING_STAGE3_ENEMIES: Array[String] = [
 	"trappist_mag_guard",
 	"trappist_reclaimer",
 	"boss_e1",
+	"lhs_ore_hauler",
+	"lhs_mine_guard",
+	"boss_l1",
 ]
 
 
@@ -132,6 +152,8 @@ func _chapter_num_for_dialogue_id(did: String) -> int:
 		return 5
 	if did.begins_with("d_tp6_"):
 		return 6
+	if did.begins_with("d_l7_"):
+		return 7
 	return -1
 
 
@@ -256,7 +278,7 @@ func test_02_linyan_zero_lines_before_ch03() -> bool:
 				else:
 					post_join_linyan_lines += 1
 
-	assert_eq(unmapped_dlgs.size(), 0, "all dialogues mapped to chapter 0..6 (unmapped=%s)" % str(unmapped_dlgs))
+	assert_eq(unmapped_dlgs.size(), 0, "all dialogues mapped to chapter 0..7 (unmapped=%s)" % str(unmapped_dlgs))
 	assert_eq(early_linyan_lines, 0, "linyan has 0 spoken lines in CH00-CH02 (join_chapter=%d)" % join_ch)
 	assert_true(post_join_linyan_lines >= 10, "linyan has spoken lines in CH03-CH05 (%d)" % post_join_linyan_lines)
 	return true
@@ -305,6 +327,7 @@ func test_03_epistemic_spoiler_gates_and_banned_terms() -> bool:
 		"tauceti_arrival": 4,
 		"teegarden_arrival": 5,
 		"trappist_arrival": 6,
+		"lhs1140_six_failures": 7,
 	}
 	var comic_violations: Array[String] = []
 	for cname_var: Variant in comic_map.keys():
@@ -334,6 +357,12 @@ func test_03_epistemic_spoiler_gates_and_banned_terms() -> bool:
 	assert_true(reg.validate_text_spoiler_gate("井主与永生换体交易", 11, true).size() > 0, "gate catches ch12 spoiler in ch11")
 	assert_true(reg.validate_text_spoiler_gate("凡恩永生且每任王都是凡恩", 12, true).size() > 0, "gate catches ch13 spoiler in ch12")
 	assert_true(reg.validate_text_spoiler_gate("外方与牧者的保留地", 6, true).size() > 0, "gate catches pre-ch12 mainline restricted terms")
+	# CH07 LHS 1140 b: physical mining compounds allowlisted, lore 井 / 13th planet / 归巢 still locked
+	assert_true(reg.validate_text_spoiler_gate("档案里原来有第十三颗", 7, true).size() > 0, "gate catches ch08 '第十三颗' in ch07")
+	assert_eq(reg.validate_text_spoiler_gate("矿井、竖井、配重井、深井与深重力井", 7, true).size(), 0, "gate allowlists CH07 mining compounds (矿井/竖井/配重井/深井)")
+	assert_true(reg.validate_text_spoiler_gate("那口相位井", 7, true).size() > 0, "gate still catches '相位井/那口井' in ch07")
+	assert_true(reg.validate_text_spoiler_gate("井", 7, true).size() > 0, "gate still catches bare lore '井' in ch07")
+	assert_true(reg.validate_text_spoiler_gate("归巢", 7, true).size() > 0, "gate keeps '归巢' locked in ch07")
 	return true
 
 
@@ -436,7 +465,7 @@ func test_05_combat_tags_coverage_and_vocabulary() -> bool:
 	assert_true(not reg.get_weather_synergies("hyper_pressure", gd).is_empty(), "overclock weather resolves via base_id")
 
 	# 6. Chapter deck prep for ch02..ch06
-	for chid: String in ["ch02", "ch03", "ch04", "ch05", "ch06"]:
+	for chid: String in ["ch02", "ch03", "ch04", "ch05", "ch06", "ch07"]:
 		var prep: Dictionary = reg.get_chapter_deck_prep(chid)
 		assert_true(not prep.is_empty(), "chapter_deck_prep exists for %s" % chid)
 		var wp: String = str(prep.get("weather_pool", ""))
@@ -478,6 +507,7 @@ func test_06_chapter_boss_counter_synergy_cards() -> bool:
 		{ "id": "boss_c1", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked"] as Array[String] },
 		{ "id": "boss_t1", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked"] as Array[String] },
 		{ "id": "boss_e1", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked"] as Array[String] },
+		{ "id": "boss_l1", "flags": ["ch2_pressure_unlocked", "ch3_radiation_unlocked"] as Array[String] },
 	]
 	for sc: Dictionary in boss_unlock_scenarios:
 		var bid: String = str(sc["id"])
@@ -521,8 +551,8 @@ func test_07_chapter_templates_and_real_art_resolution() -> bool:
 
 	var pm_text: String = FileAccess.get_file_as_string("res://src/prologue/scenes/prologue_main.gd")
 
-	var expected_chapters: Array[String] = ["ch00", "ch01", "ch02", "ch03", "ch04", "ch05", "ch06"]
-	assert_eq(reg.get_chapter_ids().size(), expected_chapters.size(), "chapter_templates covers CH00-CH06 (7 chapters)")
+	var expected_chapters: Array[String] = ["ch00", "ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07"]
+	assert_eq(reg.get_chapter_ids().size(), expected_chapters.size(), "chapter_templates covers CH00-CH07 (8 chapters)")
 
 	var total_art_checked: int = 0
 	for chid: String in expected_chapters:
@@ -918,7 +948,7 @@ func test_10_all_enemies_render_and_ctex_gate() -> bool:
 	for eid_var: Variant in gd.enemies.keys():
 		enemy_ids.append(str(eid_var))
 	enemy_ids.sort()
-	assert_true(enemy_ids.size() >= 29, "enemies.json defines >= 29 enemies across CH00-CH06 (%d)" % enemy_ids.size())
+	assert_true(enemy_ids.size() >= 32, "enemies.json defines >= 32 enemies across CH00-CH07 (%d)" % enemy_ids.size())
 
 	for eid: String in enemy_ids:
 		var res_path: String = "res://assets/art/units/%s.png" % eid
@@ -942,7 +972,7 @@ func test_10_all_enemies_render_and_ctex_gate() -> bool:
 			assert_true(float(uentry.get("aspect", 0.0)) > 0.2 and float(uentry.get("foot_row_norm", 0.0)) > 0.5, "unit_layout valid aspect/foot for %s" % eid)
 
 	# 1b. Multi-enemy stagger gate: every >=2-enemy chapter encounter uses distinct columns AND distinct rows
-	for pool_dict: Dictionary in [gd.mars_encounters, gd.venus_encounters, gd.proxima_encounters, gd.tauceti_encounters, gd.teegarden_encounters, gd.trappist_encounters]:
+	for pool_dict: Dictionary in [gd.mars_encounters, gd.venus_encounters, gd.proxima_encounters, gd.tauceti_encounters, gd.teegarden_encounters, gd.trappist_encounters, gd.lhs1140_encounters]:
 		for enc_id_var: Variant in pool_dict.keys():
 			var enc_d: Dictionary = pool_dict[enc_id_var] as Dictionary
 			var elist: Array = enc_d.get("enemies", []) as Array
@@ -977,6 +1007,8 @@ func test_10_all_enemies_render_and_ctex_gate() -> bool:
 		"t5_boss_t1",
 		"e6_mag_guards",
 		"e6_boss_e1",
+		"l7_ore_haulers",
+		"l7_boss_l1",
 	]
 	for enc_id: String in sample_encounters:
 		var eng: BattleEngine = BattleEngine.create_battle(gd, enc_id, "furnace", 41701)
@@ -1034,6 +1066,11 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 		"X=3",
 		"Y=4",
 		"Z=2",
+		"4-2-3",
+		"4 - 2 - 3",
+		"A=4",
+		"B=2",
+		"C=3",
 	]
 	var puzzle_scripts: Array[String] = [
 		"res://src/prologue/ui/wiring_puzzle_ui.gd",
@@ -1043,6 +1080,7 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 		"res://src/prologue/ui/tauceti_ballistic_puzzle_ui.gd",
 		"res://src/prologue/ui/teegarden_heat_puzzle_ui.gd",
 		"res://src/prologue/ui/trappist_antenna_puzzle_ui.gd",
+		"res://src/prologue/ui/lhs_counterweight_puzzle_ui.gd",
 		"res://src/prologue/scenes/prologue_main.gd",
 	]
 	for sp: String in puzzle_scripts:
@@ -1058,6 +1096,7 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 		"d_c4_deflector_log", "d_c4_puzzle_intro",
 		"d_t5_manual", "d_t5_puzzle_intro",
 		"d_tp6_geology", "d_tp6_coil_log", "d_tp6_puzzle_intro",
+		"d_l7_geology", "d_l7_manual", "d_l7_puzzle_intro",
 	]
 	for did: String in puzzle_dlgs:
 		var dlg: Dictionary = pd.get_dialogue(did)
@@ -1174,6 +1213,21 @@ func test_11_puzzle_anti_triviality_gate() -> bool:
 	ap.set_coil("X", 3); ap.set_coil("Y", 4); ap.set_coil("Z", 2)
 	assert_true(bool(ap.confirm_alignment().get("ok", false)), "TRAPPIST-1e: deduced (3,4,2) succeeds")
 	ap.free()
+
+	# 8. CH07 LHS 1140 b Counterweight Lift
+	var cw: LhsCounterweightPuzzleUI = LhsCounterweightPuzzleUI.new()
+	cw._build_ui()
+	cw.open_puzzle(st)
+	assert_eq(bool(cw.confirm_balance().get("ok", true)), false, "LHS 1140 b: immediate confirm fails")
+	cw.set_weight("A", 1); cw.set_weight("B", 1); cw.set_weight("C", 1)
+	assert_eq(bool(cw.confirm_balance().get("ok", true)), false, "LHS 1140 b: spamming index 0 (1,1,1) fails")
+	cw.set_weight("A", 3); cw.set_weight("B", 3); cw.set_weight("C", 4)
+	assert_eq(bool(cw.confirm_balance().get("ok", true)), false, "LHS 1140 b: static-load decoy (3,3,4) fails")
+	cw.reset_weights()
+	assert_eq(int(cw._weights.get("B", 0)), 4, "LHS 1140 b: Reset restores initial counterweights")
+	cw.set_weight("A", 4); cw.set_weight("B", 2); cw.set_weight("C", 3)
+	assert_true(bool(cw.confirm_balance().get("ok", false)), "LHS 1140 b: deduced (4,2,3) succeeds")
+	cw.free()
 
 	st.free()
 	return true

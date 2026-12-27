@@ -1125,6 +1125,67 @@ func claim_ch6_resonance_capacitor() -> Dictionary:
 	return res
 
 
+## 第七章 LHS 1140 b《高重》三组配重静平衡解算（主缆配重 A / 副缆阻尼 B / 底锚拉索 C，各 1–4 块）
+## 主缆静载 T1 = 3A + 2B + C（目标 19）；偏矩 T2 = A − 2B + C（目标 3）；刹车阻尼 B3 = 2B + 2C − A（目标 6）。
+## 系数矩阵行列式 det = −24 ≠ 0，64 种组合中仅一组同时满足三项。
+const LHS_T1_TARGET: int = 19
+const LHS_T2_TARGET: int = 3
+const LHS_B3_TARGET: int = 6
+
+
+static func compute_lhs_counterweight_metrics(a: int, b: int, c: int) -> Dictionary:
+	var ca: int = clampi(a, 1, 4)
+	var cb: int = clampi(b, 1, 4)
+	var cc: int = clampi(c, 1, 4)
+	var t1: int = 3 * ca + 2 * cb + cc
+	var t2: int = ca - 2 * cb + cc
+	var b3: int = 2 * cb + 2 * cc - ca
+	return {
+		"static_load": t1,
+		"moment": t2,
+		"brake": b3,
+		"balanced": (t1 == LHS_T1_TARGET and t2 == LHS_T2_TARGET and b3 == LHS_B3_TARGET),
+	}
+
+
+func solve_lhs_counterweight(weights: Dictionary) -> Dictionary:
+	ensure_data_loaded()
+	var ca: int = clampi(int(roundf(float(weights.get("A", 1)))), 1, 4)
+	var cb: int = clampi(int(roundf(float(weights.get("B", 4)))), 1, 4)
+	var cc: int = clampi(int(roundf(float(weights.get("C", 1)))), 1, 4)
+	var m: Dictionary = compute_lhs_counterweight_metrics(ca, cb, cc)
+	if not bool(m.get("balanced", false)):
+		return {
+			"ok": false,
+			"solved": false,
+			"reason": "cable_overload",
+			"metrics": m,
+		}
+	var already: bool = bool(puzzles_solved.get("lhs_counterweight", false))
+	puzzles_solved["lhs_counterweight"] = true
+	set_flag("ch7_counterweight_solved", true)
+	return {
+		"ok": true,
+		"solved": true,
+		"already_solved": already,
+		"metrics": m,
+	}
+
+
+## L-1 晶振握手总线：417 右臂只读扇区本地解封（发放深重力井 + 光铸点，幂等）
+func claim_ch7_core_bus_reward() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch7_core_bus_reward_key", "CH7_CORE_BUS"))
+	var res: Dictionary = claim_reward_once(key, {
+		"cards": ["deep_well"],
+		"shards": 40,
+	})
+	set_flag("ch7_core_bus_claimed", true)
+	return res
+
+
 func is_battle_won(battle_id: String) -> bool:
 	return bool(battles_won.get(battle_id, false))
 

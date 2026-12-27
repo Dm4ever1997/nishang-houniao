@@ -43,6 +43,10 @@ func _initialize() -> void:
 		_run_ch06_sims(gd, bot)
 		quit(0)
 		return
+	if _has_flag("--ch07"):
+		_run_ch07_sims(gd, bot)
+		quit(0)
+		return
 
 	var cells: Array[Dictionary] = []
 	for core_id: String in CORES:
@@ -389,6 +393,76 @@ func _run_ch06_sims(gd: GameData, bot: StrategyBot) -> void:
 			str(cfg["label"]), trials, float(wins) * 100.0 / float(trials), hp_sum / float(trials), turns_sum / float(trials), errs
 		])
 	print("CH06 sim total_errs=%d" % total_errs)
+
+
+func _run_ch07_sims(gd: GameData, bot: StrategyBot) -> void:
+	var trials: int = maxi(1, _parse_int_arg("--trials=", 20))
+	var base_4elem: Array = [
+		{ "card_id": "pulse", "mutations": [] }, { "card_id": "pulse", "mutations": [] },
+		{ "card_id": "hard_shell", "mutations": [] }, { "card_id": "hard_shell", "mutations": [] },
+		{ "card_id": "static_needle", "mutations": [] }, { "card_id": "static_needle", "mutations": [] },
+		{ "card_id": "arc_lance", "mutations": [] }, { "card_id": "magnet_shield", "mutations": [] },
+		{ "card_id": "emp_cannon", "mutations": [] }, { "card_id": "coolant_shield", "mutations": [] },
+		{ "card_id": "micro_well", "mutations": [] }, { "card_id": "phase_blink", "mutations": [] },
+	]
+	var grav_ch07: Array = [
+		{ "card_id": "ballast_drop", "mutations": [] }, { "card_id": "ballast_drop", "mutations": [] },
+		{ "card_id": "deep_well", "mutations": [] }, { "card_id": "deep_well", "mutations": [] },
+		{ "card_id": "heavy_press", "mutations": [] }, { "card_id": "heavy_press", "mutations": [] },
+		{ "card_id": "singularity_crush", "mutations": [] }, { "card_id": "micro_well", "mutations": [] },
+		{ "card_id": "gravity_lash", "mutations": [] }, { "card_id": "hard_shell", "mutations": [] },
+		{ "card_id": "magnet_shield", "mutations": [] }, { "card_id": "coolant_shield", "mutations": [] },
+	]
+	var mods_ep6: Array[String] = ["phase_battery", "resonance_capacitor"]
+	var mods_ep6_hg: Array[String] = ["phase_battery", "resonance_capacitor", "high_g_reflex"]
+	var configs: Array[Dictionary] = [
+		{ "label": "L7-01 Haulers (base)", "enc": "l7_ore_haulers", "pool": "lhs1140_pool", "sw": "high_gravity", "deck": base_4elem, "mods": mods_ep6 },
+		{ "label": "L7-O1 MineGuard (base)", "enc": "l7_mine_guard", "pool": "lhs1140_pool", "sw": "high_gravity", "deck": base_4elem, "mods": mods_ep6 },
+		{ "label": "L7-BOSS L-1 (base4)", "enc": "l7_boss_l1", "pool": "lhs1140_boss_pool", "sw": "high_gravity", "deck": base_4elem, "mods": mods_ep6 },
+		{ "label": "L7-BOSS L-1 (ch07)", "enc": "l7_boss_l1", "pool": "lhs1140_boss_pool", "sw": "high_gravity", "deck": grav_ch07, "mods": mods_ep6_hg },
+	]
+	print("=== CH07 LHS 1140 b 双牌组无头平衡模拟 (EP=6, 高重压境, trials=%d per bucket) ===" % trials)
+	var total_errs: int = 0
+	for cfg: Dictionary in configs:
+		var wins: int = 0
+		var hp_sum: float = 0.0
+		var turns_sum: float = 0.0
+		var errs: int = 0
+		var mod_arr: Array[String] = []
+		for m_raw: Variant in (cfg["mods"] as Array):
+			mod_arr.append(str(m_raw))
+		for i: int in range(trials):
+			var opts: Dictionary = {
+				"weather_pool_override": str(cfg["pool"]),
+				"start_weather": str(cfg["sw"]),
+				"unlocked_elements": ["pressure", "radiation"],
+			}
+			var eng: BattleEngine = BattleEngine.create_battle(
+				gd,
+				str(cfg["enc"]),
+				"furnace",
+				40070 + i * 31,
+				cfg["deck"] as Array,
+				mod_arr,
+				opts
+			)
+			if eng == null:
+				errs += 1
+				continue
+			if eng.state.ep_max != 6:
+				errs += 1
+			bot.play_battle(eng)
+			if not eng.state.check_zone_invariant().is_empty():
+				errs += 1
+			if eng.state.result == "victory":
+				wins += 1
+			hp_sum += float(eng.state.player_hp) / maxf(1.0, float(eng.state.player_max_hp)) * 100.0
+			turns_sum += float(eng.state.turn)
+		total_errs += errs
+		print("%-24s | N=%2d | Win=%5.1f%% | AvgHP=%5.1f%% | AvgT=%4.1f | Errs=%d" % [
+			str(cfg["label"]), trials, float(wins) * 100.0 / float(trials), hp_sum / float(trials), turns_sum / float(trials), errs
+		])
+	print("CH07 sim total_errs=%d" % total_errs)
 
 
 func _run_prologue_battles(gd: GameData, bot: StrategyBot) -> void:

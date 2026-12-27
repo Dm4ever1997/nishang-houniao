@@ -32,7 +32,8 @@
     "summon",
     "dismantle_summon",
     "next_element_dmg_pct",
-    "em_surge"
+    "em_surge",
+    "deep_well"
   ],
   "cards": [
     {
@@ -3577,6 +3578,110 @@
         "electromagnetic",
         "charge",
         "shield"
+      ]
+    },
+    {
+      "id": "ballast_drop",
+      "name": "配重坠落",
+      "category": "attack",
+      "scope": "element",
+      "element": "gravity",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "add_overload",
+          "value": 1500
+        },
+        {
+          "op": "damage",
+          "value": 1100,
+          "bonus_if_in_well_pct": 40,
+          "target": "enemy"
+        }
+      ],
+      "desc": "重力：1100 伤，目标在重力井内 +40%；自身过载 +15%。",
+      "tags": [
+        "gravity",
+        "overload_build",
+        "shield_break"
+      ]
+    },
+    {
+      "id": "deep_well",
+      "name": "深重力井",
+      "category": "special",
+      "scope": "element",
+      "element": "gravity",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "deep_well",
+          "tile_id": "gravity_well",
+          "turns": 3,
+          "upgrade_turns": 4,
+          "target": "tile"
+        },
+        {
+          "op": "damage",
+          "value": 300,
+          "target": "tile_enemy"
+        }
+      ],
+      "desc": "重力：目标格铺 3 回合重力井（已有则升为 4 回合奇点井），并造成 300 伤。",
+      "tags": [
+        "gravity",
+        "tile_gravity",
+        "displacement"
+      ]
+    },
+    {
+      "id": "heavy_press",
+      "name": "重压",
+      "category": "attack",
+      "scope": "element",
+      "element": "gravity",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 650,
+          "ignore_shield_if_overload_pct": 60,
+          "target": "enemy"
+        },
+        {
+          "op": "pull",
+          "value": 1,
+          "target": "enemy"
+        },
+        {
+          "op": "apply_status",
+          "status": "weaken",
+          "value": 1,
+          "turns": 2,
+          "target": "enemy"
+        }
+      ],
+      "desc": "重力：650 伤，拉近 1 格并虚弱 2 回合；自身过载 ≥60% 时无视护盾。",
+      "tags": [
+        "gravity",
+        "displacement",
+        "weaken",
+        "shield_break"
       ]
     }
   ]

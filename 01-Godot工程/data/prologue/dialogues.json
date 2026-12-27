@@ -4858,6 +4858,427 @@
           "bank_fallback": false
         }
       ]
+    },
+    {
+      "id": "d_l7_start",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "新历四百零一年春，第七站 LHS 1140 b。一点八七倍重力，K-7 的起落架压进玄武岩里半尺深。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_start_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "这地方把人的骨头往下拽。扳手脱手砸在甲板上，跟锤子似的。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_start_1.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "远处那座电梯塔细得像根牙签。先查着陆坪，再顺着峡谷摸到矿站外壁。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_start_2.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_landing",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "地表重力一点八七倍，逃逸速度每秒二十点一公里。从这儿起飞要烧的燃料，是地球的好几倍。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_landing_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "大气有三到五巴，又稠又重。细火山尘受的阻力大，所以落得这么慢——重力在拽，空气在托。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_landing_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_truss",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "这根旧钢桁架是被自重硬生生压弯的。难怪矿站上下全靠配重缆，穿梭机在这儿根本飞不起来。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_truss_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_geology",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "岩芯密度每立方厘米五点九克，致密玄武岩。矿站配重缆的力臂我记下了：主缆三倍、副缆两倍、底锚一倍。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_geology_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "力臂比例记住了。到了控制台，再对读数。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_geology_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_ines",
+      "nodes": [
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "一点八七倍重力，人站着都在耗力气。这锅高蛋白肉汤熬了一宿，谁也不许剩。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_ines_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_toma",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "老陈和林砚的器材箱我来背。峡谷北侧那台旧矿站守卫还在巡逻，拆了它，能拿到高重下的反射稳定模组。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_toma_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "别逞强，托马。这么大的重力，摔一跤就是骨折。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_toma_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_haulers_pre",
+      "nodes": [
+        {
+          "speaker": "沉锚 L-1",
+          "portrait_id": "narr",
+          "text": "外壁检测到未登记载荷。调度高重矿机双机编队，执行配重清场。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_haulers_pre_0.mp3",
+          "trigger_battle": "L7-01",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_after_haulers",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "矿机的配重核还完好，拆下来装进牌组。配重井闸口的锁松了，进矿站。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_after_haulers_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_guard_pre",
+      "nodes": [
+        {
+          "speaker": "旧矿站守卫（通讯）",
+          "portrait_id": "narr",
+          "text": "矿道封锁协议生效。检测到未授权载荷，执行配重压制。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_guard_pre_0.mp3",
+          "trigger_battle": "L7-O1",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_toma_guard",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "守卫拆干净了，这块高重反射模组归你。重力越大，它越能替你扛下第一下。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_toma_guard_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_mine_start",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "矿站配重层到了。三组铸铁配重挂在同一根主缆上，锈得发黑。先读矿工手册，别乱放闸。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_mine_start_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_manual",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "手册写得很硬：主缆配重必须是三组里最重的，副缆阻尼要比底锚轻，底锚和主缆只差一块。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_manual_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "再对上外面测的力臂比例，静载、偏矩、刹车三项读数，能把唯一的配法逼出来。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_manual_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_puzzle_intro",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "放闸前盯紧主缆静载、偏矩和刹车阻尼三项读数，全进绿区，电梯才能降到核心层。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_puzzle_intro_0.mp3",
+          "trigger_puzzle": "lhs_counterweight",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_puzzle_done",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "三组配重静平衡了！电梯在往下走，核心层的旧档案柜亮了。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_puzzle_done_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_proto_log",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "加密区破开了。六份原型排异烧毁档，外加一枚 L-1 晶振站址握手密钥，签名全都早于你出生。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_proto_log_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "六条波形，全在第二个月烧穿载体。{hero}，先别走，我要看你右臂的读数。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_proto_log_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_bus",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "这把密钥不是给矿站用的。你右臂核心里有一块上锁的只读扇区，接上 L-1 总线试试。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_bus_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_312_seg6",
+      "nodes": [
+        {
+          "speaker": "逆熵核心",
+          "portrait_id": "narr",
+          "text": "L-1 总线晶振握手完成。右臂只读扇区校验通过，本地解封。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_312_seg6_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "312（旧录音）",
+          "portrait_id": "narr",
+          "text": "「我试过六次。每一次，核心都在第二个月烧穿载体。第七次，我没有再找孩子——我把核心放进我儿子身上。」",
+          "voice": "res://assets/prologue/voice/lines/d_l7_312_seg6_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_after_comic",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "……他没问过我。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_after_comic_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "……你爸真够狠。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_after_comic_1.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "多出来的这勺肉，都给你。别说话，先吃。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_after_comic_2.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_miao_truth",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "你不是幸运。只有从婴儿起和神经一起发育，核心才压得住百分之九十九点七的排异。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_miao_truth_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "金星、比邻星、蒂加登，你零波动的读数我都记下了，一直没说。这一次，我不瞒了。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_miao_truth_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_seven",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "那段录音不在矿站服务器里，是你右臂自己解的锁。他把这条航线上的站点，编成了你的钥匙。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_seven_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_linyan",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "固态岩壳加稠密大气，宜居度只有百分之六。一点八七倍重力会压垮心脏和骨头，老人孩子撑不过几年。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_linyan_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_418",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "他不是替你活，{hero}。以后为什么活，由你自己定。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_418_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_boss_pre",
+      "nodes": [
+        {
+          "speaker": "沉锚 L-1",
+          "portrait_id": "narr",
+          "text": "核心层检测到非法总线握手。沉锚 L-1 锁地完成，执行全层震地清除。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_boss_pre_0.mp3",
+          "trigger_battle": "L7-BOSS",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_after_boss",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "L-1 底盘里这块重压模组还能用。高重下拽住谁，就能把谁钉死。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_after_boss_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "第六段星图也导出来了，下一站指向约一百光年外的潮汐锁定行星——TOI-700 d。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_after_boss_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_s4_decide",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "LHS 1140 b 综合宜居度 6%：有岩壳与稠密大气，但一点八七倍重力无法长期定居。下一站 TOI-700 d 已解锁，{hero}，留下还是启程？",
+          "voice": "res://assets/prologue/voice/lines/d_l7_s4_decide_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "label": "留在矿站核心层（记录短结局，可继续主线）"
+        },
+        {
+          "id": "leave",
+          "label": "启程 · 前往 TOI-700 d（完成第七章）"
+        }
+      ]
+    },
+    {
+      "id": "d_l7_s4_stay",
+      "nodes": [
+        {
+          "speaker": "旁白",
+          "portrait_id": "narr",
+          "text": "【短结局记录 · 沉重的春天】K-7 在矿站核心层撑过了一个自转周。老陈的膝盖肿了，伊内斯端汤的手开始发抖——一点八七倍的重力，不会因为人想留下就轻一点。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_l7_s4_leave",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "他替我选了活下来。接下来往哪走，我自己选。启程，去 TOI-700 d。",
+          "voice": "res://assets/prologue/voice/lines/d_l7_s4_leave_0.mp3",
+          "bank_fallback": false
+        }
+      ]
     }
   ]
 }

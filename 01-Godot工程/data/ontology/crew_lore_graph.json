@@ -9,6 +9,7 @@
     "ch04_tau_ceti_e": "新历 400 年春",
     "ch05_teegarden_b": "新历 400 年夏",
     "ch06_trappist_1e": "新历 400 年冬",
+    "ch07_lhs_1140_b": "新历 401 年春",
     "ch14_homecoming": "新历 404 年春"
   },
   "world_survival_invariants": {
@@ -33,6 +34,17 @@
       "open_surface_habitability_pct": 0,
       "s4_score_pct": 18,
       "sibling_planets_not_moons": true
+    },
+    "lhs_1140_b": {
+      "gravity_g": 1.87,
+      "escape_vel_kms": 20.1,
+      "atm_pressure_bar_range": [
+        3,
+        5
+      ],
+      "rock_density_g_cm3": 5.9,
+      "s4_score_pct": 6,
+      "v312_seg6_storage": "417_core_encrypted_shard_unlocked_by_l1_bus"
     },
     "no_natural_satellites_rule": {
       "enforced": true,
@@ -431,17 +443,21 @@
         {
           "kind": "dialogue",
           "id": "d_tp6_312_seg5"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_l7_312_seg6"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "金星「换十二个名字」→ 比邻星「更安静的牧场」→ 天仓五「名单不是地图，是交货单」→ 蒂加登「同一张单子上的下一行」→ TRAPPIST-1e「名单是写给收走你的人看的」。"
+      "summary_zh": "金星「换十二个名字」→ 比邻星「更安静的牧场」→ 天仓五「名单不是地图，是交货单」→ 蒂加登「同一张单子上的下一行」→ TRAPPIST-1e「名单是写给收走你的人看的」→ LHS 1140 b「我把核心放进我儿子身上」（417 右臂只读扇区经 L-1 总线本地解封）。"
     },
     {
       "id": "fs_seventh_carrier_medical",
       "title_zh": "第七号载体核心零排异异常（苗岚私密记录 → CH07/CH13）",
       "planted_chapter": 0,
       "payoff_chapter": 7,
-      "status": "in_progress",
+      "status": "paid_off",
       "character_ids": [
         "417",
         "miaolan",
@@ -473,8 +489,17 @@
           "id": "d_tp6_miao"
         }
       ],
-      "payoff_refs": [],
-      "summary_zh": "417 在高压、极端热浪与磁暴强感应电流下核心读数异常稳定，苗岚按临床纪律静默记入本子暂不点破，铺垫 CH07 六次失败揭示。"
+      "payoff_refs": [
+        {
+          "kind": "dialogue",
+          "id": "d_l7_312_seg6"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_l7_miao_truth"
+        }
+      ],
+      "summary_zh": "417 在高压、极端热浪与磁暴强感应电流下核心读数异常稳定，苗岚按临床纪律静默记入本子；CH07 六份原型排异烧毁档与 312 第 6 段揭示第七号载体的真相，苗岚当众点破「你不是幸运」。"
     },
     {
       "id": "fs_reclaimer_frequency",
@@ -546,6 +571,10 @@
         {
           "kind": "dialogue",
           "id": "d_tp6_chen"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_l7_after_comic"
         }
       ],
       "payoff_refs": [],
@@ -590,6 +619,10 @@
         {
           "kind": "dialogue",
           "id": "d_tp6_seven"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_l7_seven"
         }
       ],
       "payoff_refs": [],
@@ -628,6 +661,10 @@
         {
           "kind": "dialogue",
           "id": "d_tp6_ines"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_l7_ines"
         }
       ],
       "payoff_refs": [],
@@ -698,10 +735,14 @@
         {
           "kind": "dialogue",
           "id": "d_tp6_s4_leave"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_l7_s4_leave"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "金星「从这里开始我来做决定」→ 比邻星带走林砚与记录 → 天仓五记下每一站账 → 蒂加登决心查清开单的人 → TRAPPIST-1e 看清名单写给收人者并握紧共振电容。"
+      "summary_zh": "金星「从这里开始我来做决定」→ 比邻星带走林砚与记录 → 天仓五记下每一站账 → 蒂加登决心查清开单的人 → TRAPPIST-1e 看清名单写给收人者并握紧共振电容 → LHS 1140 b 听完六次失败只说「他没问过我」，从此自己定义为何而活。"
     }
   ]
 }

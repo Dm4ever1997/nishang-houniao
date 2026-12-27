@@ -199,6 +199,33 @@
       "color": "#7c6ea8",
       "desc": "距地球 49 光年的致密岩石超级地球，1.87g 高重力与厚重空气压弯了旧矿站钢梁。",
       "sprite": "res://assets/prologue/star/lhs_1140_b.png",
+      "landing_sites": [
+        {
+          "id": "lhs_canyon",
+          "name": "高重峡谷 · 矿站外壁",
+          "desc": "被 1.87g 压弯的旧钢桁架与缓慢下坠的火山尘，矿站电梯塔细如牙签。"
+        },
+        {
+          "id": "lhs_mine",
+          "name": "旧矿站配重层",
+          "desc": "三组铸铁配重、L-1 晶振握手总线与沉锚 L-1 钻探锚定机。"
+        }
+      ]
+    },
+    {
+      "id": "toi_700_d",
+      "name": "TOI-700 d",
+      "sub": "长夜 · 第八站",
+      "unlocked_by": "ch7_lhs1140_complete",
+      "current": false,
+      "pos3": [
+        -0.18,
+        0.86,
+        0.48
+      ],
+      "color": "#5b8fb8",
+      "desc": "约 101 光年外潮汐锁定的地球尺寸行星，永夜面冰封海洋与极光风带横贯冰脊。",
+      "sprite": "res://assets/prologue/star/toi_700_d.png",
       "landing_sites": []
     }
   ]

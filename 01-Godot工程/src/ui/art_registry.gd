@@ -41,6 +41,10 @@ const CARD_ART_ALIASES: Dictionary = {
 	"charge_primer": "static_needle",
 	"ion_storm": "emp_cannon",
 	"surge_coil": "magnet_shield",
+	# Stage 3 merge removes these temporary CH07 aliases once real card art lands (ResourceLoader checks real card jpg first!)
+	"ballast_drop": "crushing_drop",
+	"deep_well": "micro_well",
+	"heavy_press": "gravity_lash",
 }
 
 const UNIT_ART_FALLBACKS: Dictionary = {
@@ -48,6 +52,10 @@ const UNIT_ART_FALLBACKS: Dictionary = {
 	"trappist_mag_guard": "mars_maintenance",
 	"trappist_reclaimer": "tauceti_reclaimer",
 	"boss_e1": "boss_b1",
+	# Stage 3 merge removes these temporary CH07 fallbacks once real unit pngs land (ResourceLoader checks real unit png first!)
+	"lhs_ore_hauler": "steam_walker",
+	"lhs_mine_guard": "riot_unit",
+	"boss_l1": "boss_c1",
 }
 
 ## 元素徽章图标（res://assets/icons/elem_<id>.png）。7 系图标已全部就位。
@@ -270,7 +278,7 @@ static func get_status_icon(status_key: String) -> Texture2D:
 			return get_icon_texture("stat_emp")
 		"charge":
 			return get_icon_texture("stat_emp")
-		"resist", "anchor_self":
+		"resist", "anchor_self", "anchored":
 			return get_icon_texture("stat_resist")
 		"gravity_well", "singularity_well", "collapse":
 			return get_icon_texture("tile_gravity_well")

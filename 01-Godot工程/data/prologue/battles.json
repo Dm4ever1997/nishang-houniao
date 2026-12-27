@@ -1004,6 +1004,124 @@
         }
       ],
       "reward_skill_points": 12
+    },
+    {
+      "id": "L7-01",
+      "name": "高重矿机",
+      "area": "lhs_canyon",
+      "hotspot_id": "L7-04H",
+      "optional": false,
+      "encounter_id": "l7_ore_haulers",
+      "core_id": "furnace",
+      "seed": 40071,
+      "objective_label": "目标：击退峡谷外壁的两台高重矿机",
+      "battle_opts": {
+        "weather_pool_override": "lhs1140_pool",
+        "start_weather": "high_gravity",
+        "backdrop_override": "res://assets/art/backgrounds/bg_lhs_mine_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch7_p1_haulers_won",
+      "reward_key": "L7_01",
+      "reward_cards": [
+        "ballast_drop"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 0,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "l7_high_gravity",
+          "text": "高重压境下重力 ×200%；敌人被推拉 -1 格，你自己位移保底 1 格但每次 +5% 过载"
+        },
+        {
+          "id": "l7_ore_hauler",
+          "text": "高重矿机弱重力、抗动能；切重力把它们按进重力井再砸，击败可获「配重坠落」"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "L7-O1",
+      "name": "旧矿站守卫（可选）",
+      "area": "lhs_canyon",
+      "hotspot_id": "L7-05H",
+      "optional": true,
+      "encounter_id": "l7_mine_guard",
+      "core_id": "furnace",
+      "seed": 40072,
+      "objective_label": "目标：击毁峡谷北侧的旧矿站守卫",
+      "battle_opts": {
+        "weather_pool_override": "lhs1140_pool",
+        "start_weather": "high_gravity",
+        "backdrop_override": "res://assets/art/backgrounds/bg_lhs_mine_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch7_p1_guard_won",
+      "reward_key": "L7_O1",
+      "reward_cards": [],
+      "reward_modules": [
+        "high_g_reflex"
+      ],
+      "reward_clues": [],
+      "reward_shards": 50,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "l7_mine_guard",
+          "text": "旧矿站守卫披挂配重盾甲，抗动能、弱电磁；切电磁破盾，击毁可获模块「高重反射」"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "L7-BOSS",
+      "name": "沉锚 L-1",
+      "area": "lhs_mine",
+      "hotspot_id": "L7R-06",
+      "optional": false,
+      "encounter_id": "l7_boss_l1",
+      "core_id": "furnace",
+      "seed": 40079,
+      "objective_label": "目标：拔起核心层的沉锚 L-1",
+      "battle_opts": {
+        "weather_pool_override": "lhs1140_boss_pool",
+        "start_weather": "high_gravity",
+        "backdrop_override": "res://assets/art/backgrounds/bg_lhs_mine_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch7_s2_boss_won",
+      "reward_key": "L7_BOSS",
+      "reward_cards": [
+        "heavy_press"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 80,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "l7_boss_l1",
+          "text": "沉锚 L-1 弱重力、抗动能；一阶段锁地免疫推拉，用深重力井与配重坠落砸穿护盾；二阶段抬升后不再锚定，趁机拖进重力井"
+        }
+      ],
+      "reward_skill_points": 12
     }
   ]
 }

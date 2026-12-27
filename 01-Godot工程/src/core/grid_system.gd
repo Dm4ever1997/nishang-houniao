@@ -212,6 +212,9 @@ static func is_in_range(state: BattleState, range_band: String, target_tile: int
 
 
 static func is_enemy_rooted(state: BattleState, enemy: Dictionary) -> bool:
+	# CH07 沉锚 L-1「沉锚锁地」：自身锚定状态期间免疫推拉
+	if (enemy.get("statuses", {}) as Dictionary).has("anchored"):
+		return true
 	for idx: int in enemy_footprint(state, enemy):
 		var te: Dictionary = state.tile_effects[idx]
 		if bool(te.get("anchor", false)):

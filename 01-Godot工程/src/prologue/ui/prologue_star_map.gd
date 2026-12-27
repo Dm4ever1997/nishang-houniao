@@ -256,9 +256,11 @@ func _refresh_panel() -> void:
 		elif _selected_id == "trappist_1e":
 			note = "第六章《磁暴》已就绪，点击下方按钮前往 TRAPPIST-1e 磁暴原野。"
 		elif _selected_id == "lhs_1140_b":
-			note = "已解锁 · 第七章《高重》（即将开启）。"
+			note = "第七章《高重》已就绪，点击下方按钮前往 LHS 1140 b 高重峡谷。"
+		elif _selected_id == "toi_700_d":
+			note = "已解锁 · 第八章《长夜》（即将开启）。"
 		else:
-			note = "地球：夜城。火星：第一章《赤沙》。金星：第二章《熔压》。比邻星 b：第三章《永昼》。Tau Ceti e：第四章《碎环》。蒂加登星 b：第五章《灼缘》。TRAPPIST-1e：第六章《磁暴》。"
+			note = "地球：夜城。火星：第一章《赤沙》。金星：第二章《熔压》。比邻星 b：第三章《永昼》。Tau Ceti e：第四章《碎环》。蒂加登星 b：第五章《灼缘》。TRAPPIST-1e：第六章《磁暴》。LHS 1140 b：第七章《高重》。"
 	_status_lbl.text = "%s · %s%s\n%s" % [str(w.get("sub", "")), status, sites_text, note]
 	if _selected_id == "venus" and unlocked:
 		_action_btn.text = "前往金星 · 《熔压》"
@@ -270,12 +272,14 @@ func _refresh_panel() -> void:
 		_action_btn.text = "前往蒂加登星 b · 《灼缘》"
 	elif _selected_id == "trappist_1e" and unlocked:
 		_action_btn.text = "前往 TRAPPIST-1e · 《磁暴》"
+	elif _selected_id == "lhs_1140_b" and unlocked:
+		_action_btn.text = "前往 LHS 1140 b · 《高重》"
 	else:
 		_action_btn.text = "返回"
 
 
 func _on_action() -> void:
-	if (_selected_id == "venus" or _selected_id == "proxima_b" or _selected_id == "tau_ceti_e" or _selected_id == "teegarden_b" or _selected_id == "trappist_1e") and _world_unlocked(_world_by_id(_selected_id)):
+	if (_selected_id == "venus" or _selected_id == "proxima_b" or _selected_id == "tau_ceti_e" or _selected_id == "teegarden_b" or _selected_id == "trappist_1e" or _selected_id == "lhs_1140_b") and _world_unlocked(_world_by_id(_selected_id)):
 		var wid: String = _selected_id
 		visible = false
 		closed.emit()

@@ -82,8 +82,8 @@ func test_load_all_seven_files_and_cross_refs() -> bool:
 	assert_eq((pd.config.get("start_deck", []) as Array).size(), 11, "start deck has 11 cards")
 	assert_eq(pd.shop_order.size(), 4, "4 fixed shop items")
 
-	assert_eq(pd.area_order.size(), 19, "19 areas: 6 prologue P1-P6 + Mars (3) + Venus (2) + Proxima b (2) + Tau Ceti e (2) + Teegarden b (2) + TRAPPIST-1e (2)")
-	for aid: String in ["p1_pipe", "p2_homes", "p3_bridge", "p4_market", "p5_dock", "p6_launch", "m1_utopia", "m2_valles", "m3_polar", "venus_cloud", "venus_anchor", "proxima_term", "proxima_base", "tauceti_ring", "tauceti_surface", "teegarden_hot", "teegarden_station", "trappist_plain", "trappist_relay"]:
+	assert_eq(pd.area_order.size(), 21, "21 areas: 6 prologue P1-P6 + Mars (3) + Venus (2) + Proxima b (2) + Tau Ceti e (2) + Teegarden b (2) + TRAPPIST-1e (2) + LHS 1140 b (2)")
+	for aid: String in ["p1_pipe", "p2_homes", "p3_bridge", "p4_market", "p5_dock", "p6_launch", "m1_utopia", "m2_valles", "m3_polar", "venus_cloud", "venus_anchor", "proxima_term", "proxima_base", "tauceti_ring", "tauceti_surface", "teegarden_hot", "teegarden_station", "trappist_plain", "trappist_relay", "lhs_canyon", "lhs_mine"]:
 		assert_true(pd.areas.has(aid), "area exists: %s" % aid)
 
 	assert_eq(pd.event_anchor_order.size(), 4, "4 event anchors B1/C1/D1/E1")
@@ -104,8 +104,8 @@ func test_load_all_seven_files_and_cross_refs() -> bool:
 	assert_eq(bool(s01.get("tutorial", false)), true, "S01 is tutorial synth")
 	assert_eq(s01.get("requires", []), ["C01", "C03", "C04"], "S01 requires C01+C03+C04")
 
-	assert_eq(pd.battle_order.size(), 25, "25 battles: B01-B04 + O01-O02 + Mars (3) + Venus (4) + Proxima b (3) + Tau Ceti e (3) + Teegarden b (3) + TRAPPIST-1e (3)")
-	for bid: String in ["B01", "B02", "B03", "B04", "O01", "O02", "M1-01", "M2-01", "M3-01", "V1-01", "V1-O1", "V1-O2", "V2-BOSS", "P3-01", "P3-O1", "P3-BOSS", "C4-01", "C4-O1", "C4-BOSS", "T5-01", "T5-O1", "T5-BOSS", "E6-01", "E6-O1", "E6-BOSS"]:
+	assert_eq(pd.battle_order.size(), 28, "28 battles: B01-B04 + O01-O02 + Mars (3) + Venus (4) + Proxima b (3) + Tau Ceti e (3) + Teegarden b (3) + TRAPPIST-1e (3) + LHS 1140 b (3)")
+	for bid: String in ["B01", "B02", "B03", "B04", "O01", "O02", "M1-01", "M2-01", "M3-01", "V1-01", "V1-O1", "V1-O2", "V2-BOSS", "P3-01", "P3-O1", "P3-BOSS", "C4-01", "C4-O1", "C4-BOSS", "T5-01", "T5-O1", "T5-BOSS", "E6-01", "E6-O1", "E6-BOSS", "L7-01", "L7-O1", "L7-BOSS"]:
 		var bdef: Dictionary = pd.get_battle(bid)
 		assert_true(not bdef.is_empty(), "battle exists: %s" % bid)
 		assert_true(gd.has_encounter(str(bdef.get("encounter_id", ""))), "battle %s encounter exists in GameData" % bid)

@@ -476,6 +476,38 @@
         "charge",
         "tile_hazard"
       ]
+    },
+    {
+      "id": "high_gravity",
+      "name": "高重压境",
+      "overclock_id": "hyper_high_gravity",
+      "element_mult_pct": {
+        "kinetic": 100,
+        "thermal": 100,
+        "gravity": 200,
+        "electromagnetic": 100,
+        "pressure": 100,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "bonus_draw": 0,
+      "ep_delta": 0,
+      "overload_per_play": 0,
+      "end_turn_hazard_dmg": 0,
+      "end_turn_overload": 0,
+      "shield_gain_pct": 100,
+      "displacement_mult": 1,
+      "shift_ep_cost_override": -1,
+      "phase_bonus_mult": 1,
+      "fire_bonus_turns": 0,
+      "collision_splash_pct": 0,
+      "displacement_penalty": 1,
+      "desc": "LHS 1140 b 高重压境：重力 ×200%；敌人被推拉 -1 格，自身位移保底 1 格且每次 +5% 过载。",
+      "tags": [
+        "gravity",
+        "displacement",
+        "tile_gravity"
+      ]
     }
   ],
   "overclocks": [
@@ -831,6 +863,30 @@
         "tile_hazard",
         "aoe"
       ]
+    },
+    {
+      "id": "hyper_high_gravity",
+      "base_id": "high_gravity",
+      "name": "超频·沉锚重域",
+      "duration_turns": 2,
+      "element_mult_pct": {
+        "kinetic": 100,
+        "thermal": 100,
+        "gravity": 300,
+        "electromagnetic": 100,
+        "pressure": 100,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "displacement_penalty": 1,
+      "well_crush_dmg": 250,
+      "overload_per_play": 1000,
+      "desc": "重力 ×300%，推拉 -1 格；重力井内敌人回合末再受 250 压伤；每次出牌过载 +10%。",
+      "tags": [
+        "gravity",
+        "tile_gravity",
+        "overload_build"
+      ]
     }
   ],
   "zone_pools": {
@@ -926,6 +982,17 @@
     "trappist_boss_pool": {
       "magnet_storm": 6,
       "thin_air": 4,
+      "aurora": 2
+    },
+    "lhs1140_pool": {
+      "high_gravity": 6,
+      "calm": 2,
+      "aurora": 2,
+      "cold_snap": 2
+    },
+    "lhs1140_boss_pool": {
+      "high_gravity": 7,
+      "cold_snap": 3,
       "aurora": 2
     }
   }

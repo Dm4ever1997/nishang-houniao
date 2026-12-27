@@ -16,6 +16,7 @@ const BGM_PATHS: Dictionary = {
 	"tauceti_ambient": "res://assets/audio/bgm/tauceti_ambient.ogg",
 	"teegarden_ambient": "res://assets/audio/bgm/teegarden_ambient.ogg",
 	"trappist_ambient": "res://assets/audio/bgm/trappist_ambient.ogg",
+	"lhs1140_ambient": "res://assets/audio/bgm/lhs1140_ambient.ogg",
 	"intro_bgm": "res://assets/audio/bgm/intro_bgm.wav",
 }
 
@@ -274,6 +275,8 @@ func _explore_bgm_for_area(area_id: String) -> String:
 		return "teegarden_ambient"
 	if (area_id == "trappist_plain" or area_id == "trappist_relay") and _bgm_streams.has("trappist_ambient"):
 		return "trappist_ambient"
+	if (area_id == "lhs_canyon" or area_id == "lhs_mine") and _bgm_streams.has("lhs1140_ambient"):
+		return "lhs1140_ambient"
 	return "planet_ambient"
 
 
@@ -519,6 +522,8 @@ func _generate_all_streams() -> void:
 	_amb_beds["teegarden_station"] = _make_bed_teegarden(2.8, 0.19)
 	_amb_beds["trappist_plain"] = _make_bed_trappist(2.8, 0.16)
 	_amb_beds["trappist_relay"] = _make_bed_trappist(2.8, 0.18)
+	_amb_beds["lhs_canyon"] = _make_bed_lhs1140(2.8, 0.17)
+	_amb_beds["lhs_mine"] = _make_bed_lhs1140(2.8, 0.19)
 
 	# 3 varied metal-grate footsteps
 	_footstep_takes = []
@@ -555,6 +560,9 @@ func _generate_all_streams() -> void:
 	_sfx_streams["magnet_pulse"] = _make_magnet_pulse(0.38, 0.40)
 	_sfx_streams["coil_switch"] = _make_coil_switch(0.22, 0.34)
 	_sfx_streams["fuse_pop"] = _make_fuse_pop(0.32, 0.42)
+	_sfx_streams["heavy_thud"] = _make_heavy_thud(0.42, 0.46)
+	_sfx_streams["chain_clank"] = _make_chain_clank(0.30, 0.36)
+	_sfx_streams["core_unlock"] = _make_core_unlock(0.62, 0.40)
 
 
 func _make_bed_title(dur: float, amp: float) -> AudioStreamWAV:
@@ -1175,6 +1183,80 @@ func _make_fuse_pop(dur: float, amp: float) -> AudioStreamWAV:
 		var pop: float = (_next_noise() * exp(-16.0 * t) * 0.65 + sin(TAU * 150.0 * sec) * exp(-6.5 * t) * 0.42) * amp
 		bl[i] = pop
 		br[i] = pop * 0.94
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_bed_lhs1140(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var lp_l: float = 0.0
+	var lp_r: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		lp_l = lp_l * 0.985 + _next_noise() * 0.015
+		lp_r = lp_r * 0.985 + _next_noise() * 0.015
+		var drone: float = sin(TAU * 41.25 * sec) * 0.42 + sin(TAU * 82.5 * sec) * 0.16 + sin(TAU * 123.75 * sec) * 0.05
+		var press: float = 0.82 + 0.18 * sin(t * TAU)
+		bl[i] = (drone * press + lp_l * 2.4) * amp
+		br[i] = (drone * 0.97 * press + lp_r * 2.4) * amp
+	return _pack_wav_stereo(bl, br, true)
+
+
+func _make_heavy_thud(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var ph: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		ph += TAU * lerpf(92.0, 38.0, pow(t, 0.6)) / float(MIX_RATE)
+		var env: float = minf(1.0, float(i) / 40.0) * exp(-5.2 * t)
+		var body: float = (sin(ph) * 0.78 + _next_noise() * exp(-24.0 * t) * 0.36) * env * amp
+		bl[i] = body
+		br[i] = body * 0.96
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_chain_clank(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var hit2: float = 0.0
+		if t > 0.34:
+			var t2: float = (t - 0.34) / 0.66
+			hit2 = (sin(TAU * 1310.0 * sec) * 0.30 + sin(TAU * 2140.0 * sec) * 0.16) * exp(-14.0 * t2) * 0.8
+		var hit1: float = (sin(TAU * 1180.0 * sec) * 0.34 + sin(TAU * 1960.0 * sec) * 0.18 + _next_noise() * exp(-60.0 * t) * 0.30) * exp(-16.0 * t)
+		var v: float = (hit1 + hit2) * amp
+		bl[i] = v * 1.04
+		br[i] = v * 0.94
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_core_unlock(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 14.0) * exp(-2.6 * t)
+		var f1: float = lerpf(440.0, 660.0, minf(1.0, t * 2.2))
+		var tone: float = sin(TAU * f1 * sec) * 0.36 + sin(TAU * f1 * 1.5 * sec) * 0.18 + sin(TAU * 32.0 * sec) * 0.10
+		bl[i] = tone * env * amp
+		br[i] = tone * env * amp * (0.92 + 0.08 * sin(t * TAU * 3.0))
 	return _pack_wav_stereo(bl, br)
 
 
