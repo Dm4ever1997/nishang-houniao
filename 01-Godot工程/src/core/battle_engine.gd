@@ -975,6 +975,22 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 					cond_pct += int(roundf(float(op_dict.get("bonus_if_polluted_pct", 0))))
 				if op_dict.has("bonus_if_vulnerable_pct") and sts.has("vulnerable"):
 					cond_pct += int(roundf(float(op_dict.get("bonus_if_vulnerable_pct", 0))))
+				if op_dict.has("bonus_if_cold_weather_or_weaken_pct"):
+					var is_cold_w: bool = (
+						state.current_weather_id == "cold_shore"
+						or state.current_weather_id == "cold_snap"
+						or state.current_weather_id == "eternal_frost"
+						or state.weather_overclock_id == "hyper_cold_shore"
+						or state.weather_overclock_id == "absolute_zero"
+						or state.weather_overclock_id == "hyper_eternal_frost"
+					)
+					if is_cold_w or sts.has("weaken") or sts.has("chill"):
+						cond_pct += int(roundf(float(op_dict.get("bonus_if_cold_weather_or_weaken_pct", 0))))
+				var near_fire_tile: int = -1
+				if op_dict.has("bonus_if_near_fire_pct"):
+					near_fire_tile = _find_enemy_near_fire_tile(e)
+					if near_fire_tile >= 0:
+						cond_pct += int(roundf(float(op_dict.get("bonus_if_near_fire_pct", 0))))
 				# 比邻星 b 昼夜半场：处于永昼区的目标受辐射/热能伤害 +30%
 				if state.day_night_zones and (elem == "radiation" or elem == "thermal") and state.is_tile_in_day_zone(int(e.get("tile", 0))):
 					cond_pct += 30
@@ -1034,6 +1050,21 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 					total_vuln_hp_dmg += hp_dealt
 				if not hit_targets.has(e):
 					hit_targets.append(e)
+				# CH10 蒸汽爆：消耗目标脚下/相邻火格并向目标周围 1 格溅射蒸汽伤
+				var steam_splash: int = int(roundf(float(op_dict.get("steam_splash_dmg", 0))))
+				if near_fire_tile >= 0 and steam_splash > 0:
+					state.tile_effects[near_fire_tile] = {}
+					state.logs.append("STEAM_BURST_CONSUME_FIRE %d" % near_fire_tile)
+					state.push_visual_event({
+						"type": "steam_burst",
+						"tile": near_fire_tile,
+						"amount": steam_splash,
+					})
+					for other_s: Dictionary in state.get_alive_enemies():
+						if int(other_s.get("uid", -1)) == eid_uid:
+							continue
+						if GridSystem.enemy_pair_distance(state, e, other_s) <= 1:
+							deal_direct_damage_to_enemy(int(other_s.get("uid", -1)), steam_splash, false, "steam_splash")
 				# 电磁「强起电」：命中后叠电荷（上限 charge_max）
 				if elem == "electromagnetic" and bool(e.get("alive", false)) and int(em_trait.get("charge_on_hit", 0)) > 0:
 					var ch_sts: Dictionary = e.get("statuses", {}) as Dictionary
@@ -1557,6 +1588,11 @@ func compute_damage(enemy: Dictionary, base_dmg: int, scope: String, elem: Strin
 	var w: Dictionary = state.get_effective_weather_dict()
 	var w_mults: Dictionary = w.get("element_mult_pct", {}) as Dictionary
 	var weather_pct: int = int(roundf(float(w_mults.get(elem, 100))))
+	# CH10 暖核：寒潮/极寒热能减半被暖核状态抵消（超频寒岸可回正至 125%）
+	if elem == "thermal" and weather_pct < 100 and state.player_statuses.has("warm_core"):
+		var wc_st: Dictionary = state.player_statuses["warm_core"] as Dictionary
+		if int(wc_st.get("turns", 0)) > 0:
+			weather_pct = maxi(100, int(roundf(float(w.get("warm_core_thermal_mult_pct", 100)))))
 
 	var crit_pct: int = 100
 	if state.is_critical():
@@ -2431,6 +2467,8 @@ func _execute_enemy_single_action(e: Dictionary, od_in_pct: int) -> bool:
 			state.logs.append("PLAYER_EP_DRAIN_NEXT -%d" % drain_amt)
 		if act.has("rewrite_weather"):
 			rewrite_weather(str(act.get("rewrite_weather", "")), 0, 2, false)
+		if act.has("lock_weather_turns"):
+			state.weather_lock_turns = maxi(state.weather_lock_turns, int(roundf(float(act.get("lock_weather_turns", 0)))))
 		if act.has("place_tile"):
 			var pt_target_mode: String = str(act.get("place_tile_target", ""))
 			var pt_tile: int = int(e.get("tile", 0))
@@ -2464,6 +2502,41 @@ func _execute_enemy_single_action(e: Dictionary, od_in_pct: int) -> bool:
 			}
 			tp_ev.merge(_make_enemy_step_snapshot(e), true)
 			state.push_visual_event(tp_ev)
+			if bool(act.get("place_tile_also_adj", false)):
+				var adj_t: int = -1
+				if state.tile_x(pt_tile) > 0:
+					adj_t = pt_tile - 1
+				else:
+					var n4: Array[int] = GridSystem.neighbors4(state, pt_tile)
+					if not n4.is_empty():
+						adj_t = n4[0]
+				if adj_t >= 0 and adj_t < state.grid_size:
+					GridSystem.place_tile(state, adj_t, pt_id, pt_turns, self, false)
+					var tp_ev2: Dictionary = {
+						"type": "tile_placed",
+						"uid": euid,
+						"tile": adj_t,
+						"tile_id": pt_id,
+						"turns": pt_turns,
+					}
+					tp_ev2.merge(_make_enemy_step_snapshot(e), true)
+					state.push_visual_event(tp_ev2)
+		if act.has("random_fire_tiles") and bool(e.get("alive", false)):
+			_spawn_random_fire_tiles(maxi(1, int(roundf(float(act.get("random_fire_tiles", 2))))), maxi(1, int(roundf(float(act.get("random_fire_turns", 2))))))
+		if act.has("detonate_fire_tiles_dmg") and bool(e.get("alive", false)):
+			var per_fire: int = maxi(50, int(roundf(float(act.get("detonate_fire_tiles_dmg", 350)))))
+			var det_cap: int = maxi(per_fire, int(roundf(float(act.get("detonate_fire_tiles_cap", 1050)))))
+			var fire_tiles: Array[int] = []
+			for ft_i: int in range(state.grid_size):
+				var fkind: String = str(state.tile_effects[ft_i].get("kind", ""))
+				if fkind == "fire" or fkind == "lava":
+					fire_tiles.append(ft_i)
+			if not fire_tiles.is_empty():
+				var det_total: int = mini(det_cap, fire_tiles.size() * per_fire)
+				for ft_c: int in fire_tiles:
+					state.tile_effects[ft_c] = {}
+				_apply_enemy_attack_to_player(det_total, false)
+				state.logs.append("BOSS_DETONATE_FIRE_TILES %s count=%d dmg=%d" % [eid, fire_tiles.size(), det_total])
 		if act.has("mark_player_tiles"):
 			var marked: Array[int] = [state.player_tile]
 			marked.append_array(GridSystem.neighbors4(state, state.player_tile))
@@ -2625,6 +2698,14 @@ func _settle_end_of_turn() -> void:
 		state.overload = 0
 		_create_card_instance("overheat_residue", [], state.discard_pile)
 		state.logs.append("OVERDRIVE_ENDED +residue")
+
+	# CH10 暖核：玩家回合末自愈 250 HP（不触发 heal 卡牌强消耗校验）
+	if state.player_statuses.has("warm_core"):
+		var wc_eot: Dictionary = state.player_statuses["warm_core"] as Dictionary
+		if int(wc_eot.get("turns", 0)) > 0:
+			var wc_heal: int = maxi(50, int(wc_eot.get("value", 250)))
+			_heal_player(wc_heal, "warm_core")
+			state.logs.append("WARM_CORE_HEAL +%d" % wc_heal)
 
 	# Decay player statuses, element lock, tiles, obstacles, summons
 	_decay_status_dict(state.player_statuses)
@@ -3331,6 +3412,38 @@ func _spawn_random_gravity_wells(count: int, turns: int) -> void:
 	for i: int in range(mini(count, candidates.size())):
 		GridSystem.place_tile(state, candidates[i], "gravity_well", turns, self, false)
 	state.logs.append("RANDOM_WELLS %d" % mini(count, candidates.size()))
+
+
+func _find_enemy_near_fire_tile(enemy: Dictionary) -> int:
+	var fp: Array[int] = GridSystem.enemy_footprint(state, enemy)
+	for ft: int in fp:
+		if ft >= 0 and ft < state.tile_effects.size():
+			var fk: String = str(state.tile_effects[ft].get("kind", ""))
+			if fk == "fire" or fk == "lava":
+				return ft
+	for ft2: int in fp:
+		for nb: int in GridSystem.neighbors4(state, ft2):
+			if nb >= 0 and nb < state.tile_effects.size():
+				var nk: String = str(state.tile_effects[nb].get("kind", ""))
+				if nk == "fire" or nk == "lava":
+					return nb
+	return -1
+
+
+func _spawn_random_fire_tiles(count: int, turns: int) -> void:
+	var candidates: Array[int] = []
+	for t: int in range(state.grid_size):
+		var cur_k: String = str(state.tile_effects[t].get("kind", ""))
+		if cur_k == "fire" or cur_k == "lava":
+			continue
+		candidates.append(t)
+	if candidates.is_empty():
+		return
+	state.rng.shuffle_array(candidates)
+	var placed_n: int = mini(count, candidates.size())
+	for i: int in range(placed_n):
+		GridSystem.place_tile(state, candidates[i], "fire", turns, self, false)
+	state.logs.append("RANDOM_FIRE_TILES %d" % placed_n)
 
 
 ## CH04 撞击板（push_retaliate）：玩家受击或被推拉时反推攻击者 1 格并造成反击伤害。

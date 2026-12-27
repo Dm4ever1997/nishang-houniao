@@ -6115,6 +6115,384 @@
           "bank_fallback": false
         }
       ]
+    },
+    {
+      "id": "d_k10_start",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "冷蓝冰崖尽头那盏橙灯还亮着。这里有火——有人把火留下来了。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_start_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "Kepler-186f，约五百八十光年外 M1V 红矮星宜居带外缘。地表只收到地球约三成红光日照，全靠高浓度二氧化碳温室和地热裂谷才勉强保住这片黑海。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_start_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k10_landing",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "起落架冻得发响。右臂核心在低温下散热太快，热能输出被压了一半。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_landing_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "我已给全员配发抗失温与高二氧化碳缓冲滤芯。寒潮里热能会掉一半，别硬扛低温，找到地热暖源再压回去。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_landing_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k10_survey",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "我测了地热钻井和栈桥温差。进水、冷补、排压三阀共同定死回路总压，但进水和回流推高热泉通量，冷补过猛会把核芯温差直接拉崩。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_survey_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "还有露点防冻——排压开太大、回流又跟不上，管道会瞬间凝冰堵死。进水与回流必须压住冷补，排压只留泄峰余量。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_survey_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k10_cliff",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "我刚在黑海边试了照度，红光暗得连豆芽都发不绿。二氧化碳又浓得不能直吸，热泉再暖，也暖不热一座几十万人的城。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_cliff_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "可旧工人还是把炉火留下来了。哪怕只够暖几间铁皮屋，他们也没把门锁死。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_cliff_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k10_toma",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "北侧冰崖后蹲着一台带雪地履带的夜城回收机，背着加压蒸汽阀组件。咱们先架好防风掩体，放倒它就能把蒸汽组件拆给 417。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_toma_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "明白。先清掉栈桥口的寒岸守卫，再去拔掉那台回收机。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_toma_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k10_chen_pipe",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "这截保温管缠的是夜城老车间才用的石棉麻绳，缠法一模一样——当年下过矿的老伙计来过这儿。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_chen_pipe_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k10_guards_pre",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "寒岸守卫（通讯）",
+          "portrait_id": "narr",
+          "text": "检测到热源侵入保温栈桥。执行寒岸封冻拦截协议。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_guards_pre_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "两台守卫堵住了保温巨闸。它们弱热能和重力，顶着寒潮先破防，拿到暖核组件就能把热能伤害拉回满格。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_guards_pre_1.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "triggers_battle": "K10-01"
+    },
+    {
+      "id": "d_k10_after_guards",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "好家伙，它们背甲里拆出的暖核能扛住寒潮减半，还能每回合给咱回一口热气。走，推开保温闸进热力站。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_after_guards_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k10_reclaimer_pre",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "冰原回收机（通讯）",
+          "portrait_id": "narr",
+          "text": "目标携带未登记生物反应堆，优先回收。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_reclaimer_pre_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "triggers_battle": "K10-O1"
+    },
+    {
+      "id": "d_k10_after_reclaimer",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "雪地履带卡死了。我把它的高压蒸汽阀改接进了你的手牌模块——遇到火格直接引爆蒸汽，连旁边的冷铁疙瘩一块掀翻。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_after_reclaimer_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "正好拿去对付热力站里面那个大家伙。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_after_reclaimer_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k10_station_start",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "里面居然还有余温！等四阀回路重燃，我先烧一壶滚水给大家暖手，至少今晚不用啃冰碴子。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_station_start_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k10_worker_log",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "旧工人防冻志写着：进水阀对热泉通量有双倍放大，回流阀负责托住核芯温差与露点防冻；要是冷补压不住或排压开错，不是闷压就是超流喷汽。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_worker_log_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k10_puzzle_intro",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "四组铸铁手轮都冻紧了。把回路压力、核芯温差、热泉通量和露点防冻四只表全调进绿区，主炉就能重新点着。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_puzzle_intro_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "triggers_puzzle": "k186_thermal_loop"
+    },
+    {
+      "id": "d_k10_puzzle_done",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "炉火着了！听见管子里的热水声了吗——这一壶开水总算烧起来了。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_puzzle_done_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "炉壁上还有行焊枪刻的字：炉火不断，就还有人……火种留下来了，人没留下来。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_puzzle_done_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k10_hash_log",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "冷备份铁柜解冻了！我在底层索引里挖到了第十三颗的文件头哈希——文件实体被整块覆成了零，可索引时间戳还在！",
+          "voice": "res://assets/prologue/voice/lines/d_k10_hash_log_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "不是数据损毁，也不是观测丢失。是有人拥有最高写权限，在出航前亲手把第十三颗从表里抹掉了。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_hash_log_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k10_312_seg9",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "312（旧录音）",
+          "portrait_id": "v312",
+          "text": "第十三颗不是被毁掉的。它是被‘删掉’的。文件还在，只是没人再被允许想起它。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_312_seg9_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "文件还在，就一定藏在前面某颗星上。继续往前翻，总能翻出来。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_312_seg9_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k10_boss_pre",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "寒岸守炉者",
+          "portrait_id": "narr",
+          "text": "主炉重燃。守炉指令唤醒——外来者须通过熔火检定，方可接管炉心与第九段星图。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_boss_pre_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "一阶段它会给自己铺火保温，正好用蒸汽爆借它的火格反爆；二阶段开炉放热浪时，用霜燃挂虚弱压住伤害！",
+          "voice": "res://assets/prologue/voice/lines/d_k10_boss_pre_1.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "triggers_battle": "K10-BOSS"
+    },
+    {
+      "id": "d_k10_after_boss",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "寒岸守炉者",
+          "portrait_id": "narr",
+          "text": "炉温稳态确认。守炉权限移交后来者……炉火不断，就还有人。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_after_boss_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "这铁疙瘩守了一辈子空炉子，就为了等有人推门进来。走吧，去结算台看下一站坐标。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_after_boss_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k10_s4_decide",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "Kepler-186f 宜居度评估 22%——前十站最高，有液态黑海和稳定地热，可红光太暗、二氧化碳太重，依然养不活一整座夜城。下一站 Kepler-442b 已锁定，要留在这里守炉，还是启程？",
+          "voice": "res://assets/prologue/voice/lines/d_k10_s4_decide_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "label": "留在旧热力站守炉（查看短结局）"
+        },
+        {
+          "id": "leave",
+          "label": "带着火种启程 · 前往 Kepler-442b"
+        }
+      ]
+    },
+    {
+      "id": "d_k10_s4_stay",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "守着这间暖屋能熬过冬天，可门外那几十万人还等在冰冷的夜城里。缓口气，咱们还是得往前走。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_s4_stay_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_k10_s4_leave",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "他们把门留着，就是给后面的人。我在名字簿上记好了寒岸这一页。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_s4_leave_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "七点熵稳住了，炉火也没熄。启程——去 Kepler-442b。",
+          "voice": "res://assets/prologue/voice/lines/d_k10_s4_leave_1.mp3",
+          "bank_fallback": false
+        }
+      ]
     }
   ]
 }

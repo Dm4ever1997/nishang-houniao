@@ -150,6 +150,24 @@
       "title": "深海主机 D-1",
       "line": "品红菌脉已与耐压主机彻底融生。一阶段持续呼吸自愈，二阶段抽吸护盾释放孢子震荡——以腐蚀与增殖压制它。",
       "boss": true
+    },
+    "K10-01": {
+      "eyebrow": "CHAPTER 10 // KEPLER-186F // FROST CAUSEWAY",
+      "title": "寒岸守卫",
+      "line": "两台覆冰巡防机兵堵在保温巨闸前。寒岸极寒令热能输出减半——先切重力破防，夺取暖核把炉火拉回满格。",
+      "boss": false
+    },
+    "K10-O1": {
+      "eyebrow": "OPTIONAL // GLACIER RECLAIMER",
+      "title": "冰原回收机",
+      "line": "潜伏在冰崖背风面的寒带回收机，背负高压蒸汽阀组件。切重力撕裂厚甲，把蒸汽组件拆下来武装热能轴。",
+      "boss": false
+    },
+    "K10-BOSS": {
+      "eyebrow": "CHAPTER 10 // KEPLER-186F // FURNACE KEEPER",
+      "title": "寒岸守炉者",
+      "line": "铸铁锅炉躯壳里跳动着百年未熄的橙红炉心。借暖核顶住寒潮，抢在二阶段开炉爆汽前用蒸汽爆反吃它的火格。",
+      "boss": true
     }
   }
 }

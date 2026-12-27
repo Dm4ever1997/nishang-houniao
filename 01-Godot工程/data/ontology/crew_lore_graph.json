@@ -12,6 +12,7 @@
     "ch07_lhs_1140_b": "新历 401 年春",
     "ch08_toi_700_d": "新历 401 年冬",
     "ch09_k2_18b": "新历 402 年春",
+    "ch10_kepler_186f": "新历 402 年冬",
     "ch14_homecoming": "新历 404 年春"
   },
   "world_survival_invariants": {
@@ -60,6 +61,12 @@
       "hycean_h2_ch4_co2_atm": true,
       "dms_hint_only": true,
       "s4_score_pct": 12
+    },
+    "kepler_186f": {
+      "insolation_earth_ratio": 0.32,
+      "eq_temp_k": 188,
+      "high_co2_greenhouse": true,
+      "s4_score_pct": 22
     },
     "no_natural_satellites_rule": {
       "enforced": true,
@@ -470,10 +477,14 @@
         {
           "kind": "dialogue",
           "id": "d_k9_312_seg8"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k10_312_seg9"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "金星「换十二个名字」→ 比邻星「更安静的牧场」→ 天仓五「名单不是地图，是交货单」→ 蒂加登「同一张单子上的下一行」→ TRAPPIST-1e「名单是写给收走你的人看的」→ LHS 1140 b「我把核心放进我儿子身上」→ TOI-700 d「第十三颗被删掉了，是因为它太好」→ K2-18b「凡恩按名单做事。可名单是他写的。」"
+      "summary_zh": "金星「换十二个名字」→ 比邻星「更安静的牧场」→ 天仓五「名单不是地图，是交货单」→ 蒂加登「同一张单子上的下一行」→ TRAPPIST-1e「名单是写给收走你的人看的」→ LHS 1140 b「我把核心放进我儿子身上」→ TOI-700 d「第十三颗被删掉了，是因为它太好」→ K2-18b「凡恩按名单做事。可名单是他写的。」→ Kepler-186f「第十三颗不是被毁掉的。它是被‘删掉’的。文件还在，只是没人再被允许想起它。」"
     },
     {
       "id": "fs_seventh_carrier_medical",
@@ -602,6 +613,14 @@
         {
           "kind": "dialogue",
           "id": "d_k9_chen"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k10_chen_pipe"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k10_puzzle_done"
         }
       ],
       "payoff_refs": [],
@@ -794,10 +813,14 @@
         {
           "kind": "dialogue",
           "id": "d_k9_s4_leave"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k10_s4_leave"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "金星「从这里开始我来做决定」→ 比邻星带走林砚与记录 → 天仓五记下每一站账 → 蒂加登决心查清开单的人 → TRAPPIST-1e 握紧共振电容 → LHS 1140 b 自己定义为何而活 → TOI-700 d 确立寻找被删第十三颗 → K2-18b 集齐七元素并网生物反应堆（EP 6→7）启程赴寒岸。"
+      "summary_zh": "金星「从这里开始我来做决定」→ 比邻星带走林砚与记录 → 天仓五记下每一站账 → 蒂加登决心查清开单的人 → TRAPPIST-1e 握紧共振电容 → LHS 1140 b 自己定义为何而活 → TOI-700 d 确立寻找被删第十三颗 → K2-18b 集齐七元素并网生物反应堆（EP 6→7）→ Kepler-186f 守住旧工人炉火并确认文件仍在，启程赴 Kepler-442b。"
     },
     {
       "id": "fs_deleted_13th_planet",
@@ -824,10 +847,18 @@
         {
           "kind": "dialogue",
           "id": "d_n8_linyan"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k10_hash_log"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_k10_312_seg9"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "7 在 TOI-700 d 风塔信标与冷存导航台发现 13 槽位原始星表（第 13 格被人为填零抹除，校验签名 312），312 第 7 段首次合法揭示「第十三颗被删掉了，是因为它太好」，林砚以地质统计学坐实 12 星名单是筛掉答案后的残表；坐标与真名仍严格封锁至终章。"
+      "summary_zh": "7 在 TOI-700 d 发现被抹零的 13 号星表槽位，又在 Kepler-186f 冷备份铁柜挖出被手工覆零的文件头哈希与索引时间戳；312 第 9 段坐实第十三颗是被删掉而非毁灭且文件仍在，坐标与真名仍严格封锁至终章。"
     }
   ]
 }

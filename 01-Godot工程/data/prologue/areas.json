@@ -4299,6 +4299,249 @@
       ],
       "optional_battles": [],
       "event_anchors": []
+    },
+    {
+      "id": "k186_coast",
+      "code": "K10-1",
+      "floor": "K10-1",
+      "short_name": "寒岸冰原",
+      "name": "Kepler-186f · 寒岸冰原与黑海",
+      "chapter": 10,
+      "subtitle": "寒岸",
+      "scene": "res://src/prologue/scenes/areas/k186_coast.tscn",
+      "background": "res://assets/prologue/map/k186_coast/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          300,
+          650
+        ],
+        "from_station": [
+          1485,
+          500
+        ]
+      },
+      "exits": [
+        {
+          "id": "K10-14H",
+          "label": "进入：旧热力站回路室",
+          "target_area": "k186_station",
+          "target_spawn": "from_coast"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "K10-01H",
+          "name": "K-7 冻岩停泊坪",
+          "type": "k186_log",
+          "dialogue_id": "d_k10_landing",
+          "sets_flag": "ch10_p1_landing",
+          "position": [
+            415,
+            575
+          ]
+        },
+        {
+          "id": "K10-02H",
+          "name": "红光温室测绘桩",
+          "type": "k186_log",
+          "dialogue_id": "d_k10_survey",
+          "sets_flag": "ch10_p1_survey",
+          "position": [
+            970,
+            625
+          ]
+        },
+        {
+          "id": "K10-03H",
+          "name": "寒岸守卫×2",
+          "type": "k186_battle",
+          "battle_id": "K10-01",
+          "dialogue_id": "d_k10_guards_pre",
+          "position": [
+            1365,
+            520
+          ]
+        },
+        {
+          "id": "K10-04H",
+          "name": "冰原回收机（可选）",
+          "type": "k186_battle",
+          "battle_id": "K10-O1",
+          "dialogue_id": "d_k10_reclaimer_pre",
+          "position": [
+            475,
+            485
+          ]
+        },
+        {
+          "id": "K10-10H",
+          "name": "伊内斯 · 黑海冰崖",
+          "type": "k186_crew",
+          "dialogue_id": "d_k10_cliff",
+          "sets_flag": "ch10_crew_cliff",
+          "position": [
+            240,
+            565
+          ]
+        },
+        {
+          "id": "K10-11H",
+          "name": "托马",
+          "type": "k186_crew",
+          "dialogue_id": "d_k10_toma",
+          "sets_flag": "ch10_crew_toma",
+          "position": [
+            855,
+            710
+          ]
+        },
+        {
+          "id": "K10-12H",
+          "name": "老陈",
+          "type": "k186_crew",
+          "dialogue_id": "d_k10_chen_pipe",
+          "sets_flag": "ch10_crew_chen_pipe",
+          "position": [
+            1170,
+            680
+          ]
+        }
+      ],
+      "optional_battles": [
+        "K10-O1"
+      ],
+      "event_anchors": []
+    },
+    {
+      "id": "k186_station",
+      "code": "K10-2",
+      "floor": "K10-2",
+      "short_name": "旧热力站",
+      "name": "Kepler-186f · 旧热力站回路室",
+      "chapter": 10,
+      "subtitle": "寒岸",
+      "scene": "res://src/prologue/scenes/areas/k186_station.tscn",
+      "background": "res://assets/prologue/map/k186_station/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "from_coast",
+      "spawns": {
+        "from_coast": [
+          390,
+          685
+        ],
+        "start": [
+          390,
+          685
+        ],
+        "s4_decision": [
+          1335,
+          645
+        ]
+      },
+      "exits": [
+        {
+          "id": "K10S-00",
+          "label": "返回：寒岸冰原与黑海",
+          "target_area": "k186_coast",
+          "target_spawn": "from_station"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "K10S-01",
+          "name": "旧工人防冻记录",
+          "type": "k186_log",
+          "dialogue_id": "d_k10_worker_log",
+          "sets_flag": "ch10_s2_worker_log",
+          "position": [
+            500,
+            745
+          ]
+        },
+        {
+          "id": "K10S-02",
+          "name": "热泉四阀回路控制台",
+          "type": "k186_thermal_puzzle",
+          "dialogue_id": "d_k10_puzzle_intro",
+          "position": [
+            825,
+            725
+          ]
+        },
+        {
+          "id": "K10S-03",
+          "name": "冷备份铁柜终端",
+          "type": "k186_hash_cabinet",
+          "dialogue_id": "d_k10_hash_log",
+          "position": [
+            1055,
+            695
+          ]
+        },
+        {
+          "id": "K10S-04",
+          "name": "312 第 9 段录音终端",
+          "type": "k186_seg9",
+          "dialogue_id": "d_k10_312_seg9",
+          "position": [
+            1235,
+            620
+          ]
+        },
+        {
+          "id": "K10S-06",
+          "name": "寒岸守炉者",
+          "type": "k186_battle",
+          "battle_id": "K10-BOSS",
+          "dialogue_id": "d_k10_boss_pre",
+          "position": [
+            1595,
+            665
+          ]
+        },
+        {
+          "id": "K10S-07",
+          "name": "寒岸航线结算台",
+          "type": "k186_decide",
+          "dialogue_id": "d_k10_s4_decide",
+          "position": [
+            1385,
+            615
+          ]
+        },
+        {
+          "id": "K10S-05",
+          "name": "老陈 · 旧地热炉前",
+          "type": "k186_crew",
+          "dialogue_id": "d_k10_puzzle_done",
+          "sets_flag": "ch10_crew_chen_furnace",
+          "position": [
+            615,
+            845
+          ]
+        },
+        {
+          "id": "K10S-11",
+          "name": "苗岚 · 恒温监护台",
+          "type": "k186_crew",
+          "dialogue_id": "d_k10_landing",
+          "sets_flag": "ch10_crew_miao",
+          "position": [
+            920,
+            855
+          ]
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
     }
   ]
 }

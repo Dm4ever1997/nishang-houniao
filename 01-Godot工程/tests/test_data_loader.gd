@@ -66,16 +66,16 @@ func test_load_all_and_counts() -> bool:
 	if gd == null:
 		return true
 	assert_eq(gd.elements.size(), 7, "7 elements (kinetic/thermal/gravity/electromagnetic + pressure/radiation/biochemical)")
-	assert_eq(gd.weathers.size(), 20, "20 base weathers (incl. CH09 deep_sea)")
-	assert_eq(gd.overclocks.size(), 20, "20 overclock weathers (incl. CH09 hyper_deep_sea)")
+	assert_eq(gd.weathers.size(), 21, "21 base weathers (incl. CH10 cold_shore)")
+	assert_eq(gd.overclocks.size(), 21, "21 overclock weathers (incl. CH10 hyper_cold_shore)")
 	assert_eq(gd.tiles.size(), 12, "12 tiles (incl. emp_field + radiation_field + debris_field + thermal_fissure + charged_field + blight_mat)")
 	assert_eq(gd.obstacles.size(), 2, "2 obstacles")
 	assert_eq(gd.reactions.size(), 4, "4 reactions")
-	assert_eq(gd.cards.size(), 97, "97 cards (89 + CH09 8 biochemical cards)")
+	assert_eq(gd.cards.size(), 100, "100 cards (97 + CH10 3 thermal cards)")
 	assert_eq(gd.mutations.size(), 10, "10 mutations")
 	assert_eq(gd.modules.size(), 25, "25 modules (incl. magnet_goggles + 8 seven-element modules)")
 	assert_eq(gd.starter_cores.size(), 4, "4 starter cores")
-	assert_eq(gd.enemies.size(), 38, "38 enemies (35 + CH09 3 K2-18b: k218b_diver/k218b_biomass/boss_d1)")
+	assert_eq(gd.enemies.size(), 41, "41 enemies (38 + CH10 3 Kepler-186f: k186_coast_guard/k186_reclaimer/boss_furnace)")
 	assert_eq(gd.encounters.size(), 10, "10 encounters")
 	return true
 

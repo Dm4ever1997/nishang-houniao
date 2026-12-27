@@ -607,6 +607,38 @@
         "draw",
         "displacement"
       ]
+    },
+    {
+      "id": "cold_shore",
+      "name": "寒岸极寒",
+      "overclock_id": "hyper_cold_shore",
+      "element_mult_pct": {
+        "kinetic": 100,
+        "thermal": 50,
+        "gravity": 100,
+        "electromagnetic": 100,
+        "pressure": 100,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "warm_core_thermal_mult_pct": 100,
+      "bonus_draw": 0,
+      "ep_delta": -1,
+      "overload_per_play": -1000,
+      "end_turn_hazard_dmg": 0,
+      "end_turn_overload": 0,
+      "shield_gain_pct": 100,
+      "displacement_mult": 1,
+      "shift_ep_cost_override": -1,
+      "phase_bonus_mult": 1,
+      "fire_bonus_turns": 0,
+      "collision_splash_pct": 0,
+      "desc": "Kepler-186f 寒岸极寒：热能 ×50%（暖核状态回正至 100%）、熵上限 -1、每次出牌过载 -10%。",
+      "tags": [
+        "thermal",
+        "overload_vent",
+        "sustain"
+      ]
     }
   ],
   "overclocks": [
@@ -1063,6 +1095,32 @@
         "sustain",
         "draw"
       ]
+    },
+    {
+      "id": "hyper_cold_shore",
+      "base_id": "cold_shore",
+      "name": "超频·寒岸绝冻",
+      "duration_turns": 2,
+      "element_mult_pct": {
+        "kinetic": 100,
+        "thermal": 50,
+        "gravity": 100,
+        "electromagnetic": 100,
+        "pressure": 100,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "warm_core_thermal_mult_pct": 125,
+      "bonus_draw": 0,
+      "ep_delta": -1,
+      "overload_per_play": -2000,
+      "shield_gain_pct": 130,
+      "desc": "热能 ×50%（暖核回正至 125%）、熵上限 -1、每次出牌过载 -20%、获盾 ×130%。",
+      "tags": [
+        "thermal",
+        "overload_vent",
+        "shield"
+      ]
     }
   ],
   "zone_pools": {
@@ -1193,6 +1251,17 @@
       "deep_sea": 6,
       "high_pressure": 4,
       "aurora": 2
+    },
+    "kepler186_pool": {
+      "cold_shore": 5,
+      "calm": 3,
+      "aurora": 2,
+      "heatwave": 2
+    },
+    "kepler186_boss_pool": {
+      "cold_shore": 6,
+      "heatwave": 3,
+      "aurora": 3
     }
   }
 }

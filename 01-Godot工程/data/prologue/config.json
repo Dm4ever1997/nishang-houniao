@@ -94,7 +94,10 @@
     "N8-BOSS": 40089,
     "D9-01": 40091,
     "D9-O1": 40092,
-    "D9-BOSS": 40099
+    "D9-BOSS": 40099,
+    "K10-01": 40101,
+    "K10-O1": 40102,
+    "K10-BOSS": 40109
   },
   "required_supplies": {
     "oxygen": 2,
@@ -174,5 +177,6 @@
   ],
   "ch9_biochemical_unlock_reward_key": "CH9_BIOCHEMICAL_UNLOCK",
   "ch9_split_comms_reward_key": "CH9_SPLIT_COMMS",
-  "ch9_bio_reactor_reward_key": "CH9_BIO_REACTOR"
+  "ch9_bio_reactor_reward_key": "CH9_BIO_REACTOR",
+  "ch10_hash_cabinet_reward_key": "CH10_HASH_CABINET"
 }

@@ -1360,6 +1360,120 @@
         }
       ],
       "reward_skill_points": 12
+    },
+    {
+      "id": "K10-01",
+      "name": "寒岸守卫×2",
+      "area": "k186_coast",
+      "hotspot_id": "K10-03H",
+      "optional": false,
+      "encounter_id": "k10_coast_guards",
+      "core_id": "furnace",
+      "seed": 40101,
+      "objective_label": "目标：击退保温栈桥前的两台寒岸守卫",
+      "battle_opts": {
+        "weather_pool_override": "kepler186_pool",
+        "start_weather": "cold_shore",
+        "backdrop_override": "res://assets/art/backgrounds/bg_k186_station_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch10_p1_guards_won",
+      "reward_key": "K10_01",
+      "reward_cards": [
+        "warm_core"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 45,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "k10_coast_guards",
+          "text": "寒岸极寒令热能伤害减半、熵上限 -1；寒岸守卫弱热能与重力、抗动能，击败可获「暖核」（2 回合抵消寒潮热减半并回合末自愈）"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "K10-O1",
+      "name": "冰原回收机",
+      "area": "k186_coast",
+      "hotspot_id": "K10-04H",
+      "optional": true,
+      "encounter_id": "k10_reclaimer",
+      "core_id": "furnace",
+      "seed": 40102,
+      "objective_label": "目标：击毁北侧冰崖后的冰原回收机",
+      "battle_opts": {
+        "weather_pool_override": "kepler186_pool",
+        "start_weather": "cold_shore",
+        "backdrop_override": "res://assets/art/backgrounds/bg_k186_station_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch10_p1_reclaimer_won",
+      "reward_key": "K10_O1",
+      "reward_cards": [
+        "steam_burst"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 55,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "k10_reclaimer",
+          "text": "冰原回收机重甲厚盾，弱重力、抗动能；击毁可获「蒸汽爆」（借目标脚下/相邻火格 +50% 并溅射周围 350 蒸汽伤）"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "K10-BOSS",
+      "name": "寒岸守炉者",
+      "area": "k186_station",
+      "hotspot_id": "K10S-06",
+      "optional": false,
+      "encounter_id": "k10_boss_furnace",
+      "core_id": "furnace",
+      "seed": 40109,
+      "objective_label": "目标：通过旧热力站寒岸守炉者的熔火检定",
+      "battle_opts": {
+        "weather_pool_override": "kepler186_boss_pool",
+        "start_weather": "cold_shore",
+        "backdrop_override": "res://assets/art/backgrounds/bg_k186_station_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch10_s2_boss_won",
+      "reward_key": "K10_BOSS",
+      "reward_cards": [
+        "frostburn"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 90,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "k10_boss_furnace",
+          "text": "寒岸守炉者弱热能/重力、抗动能；一阶段在脚下铺火保温，用「暖核」抵消寒潮并用「蒸汽爆」反吃其火格！二阶段切热浪并引爆残火"
+        }
+      ],
+      "reward_skill_points": 12
     }
   ]
 }

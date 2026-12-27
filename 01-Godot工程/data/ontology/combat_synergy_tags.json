@@ -190,6 +190,13 @@
       "counter_tags": ["biochemical", "vulnerable", "shield"],
       "anti_tags": ["displacement"],
       "hint_zh": "K2-18b 深蓝洋面：生化 ×200%、气压 ×120%、每回合多抽 1 张；全海洋浮台令非生化位移 -1 格，生化牌完全豁免。"
+    },
+    {
+      "weather_id": "cold_shore",
+      "boosted_tags": ["overload_vent", "sustain", "shield"],
+      "counter_tags": ["thermal", "tile_fire", "weaken", "gravity"],
+      "anti_tags": ["kinetic"],
+      "hint_zh": "Kepler-186f 寒岸极寒：热能 ×50%、熵上限 -1、每次出牌过载 -10%；开启「暖核」状态即可将热能倍率回正至 100%（超频寒岸 125%）并每回合末回 250 血。"
     }
   ],
   "trait_counter_rules": [
@@ -359,6 +366,23 @@
         "bio_armor"
       ],
       "hint_zh": "深海主机 D-1 为有机融合体，弱生化/电磁、抗热能；一阶段自愈铺菌毯，二阶段抽吸玩家 50% 护盾并释放孢子震荡——用腐蚀叠加增殖与爆裂孢子压制自愈并稳血收割。"
+    },
+    {
+      "enemy_id": "boss_furnace",
+      "chapter_id": "ch10",
+      "required_unlock_flags": [],
+      "primary_counter_tags": ["thermal", "tile_fire", "weaken", "gravity"],
+      "avoid_tags": ["kinetic"],
+      "recommended_cards": [
+        "warm_core",
+        "steam_burst",
+        "frostburn",
+        "heat_sink",
+        "hot_edge",
+        "ember_storm",
+        "solar_mirror"
+      ],
+      "hint_zh": "寒岸守炉者弱热能/重力、抗动能；一阶段脚下铺火保温，开「暖核」抵消寒潮并用「蒸汽爆」借其火格反爆；二阶段开炉热浪与引爆残火时用「霜燃」挂虚弱稳住血线。"
     }
   ],
   "chapter_deck_prep": [
@@ -425,6 +449,14 @@
       "avoid_tags": ["thermal"],
       "key_mechanic_zh": "K2-18b 全海洋浮台（非生化位移 -1 格）与深蓝洋面（生化 ×200%、多抽 1 张）；解封第七元素「生化」（对机械 -25%，对有机融合体极具克制），章末获生物反应堆 EP 6→7。",
       "prep_tip_zh": "外环机械潜航机用电磁击破；解封生化后以腐蚀 + 噬咬/寄生 + 菌毯 + 爆裂孢子构建续航爆发轴，并清理有机物群夺取生物循环模块。"
+    },
+    {
+      "chapter_id": "ch10",
+      "weather_pool": "kepler186_pool",
+      "recommended_tags": ["thermal", "tile_fire", "weaken", "sustain", "gravity"],
+      "avoid_tags": ["kinetic"],
+      "key_mechanic_zh": "Kepler-186f 稳定继承 EP = 7；寒岸极寒令热能 ×50%、熵上限 -1 且出牌降过载，开启「暖核」即可回正热能并回血；Boss 守炉者一阶段自铺火格、二阶段切热浪并引爆残火。",
+      "prep_tip_zh": "先以重力破防寒岸守卫与冰原回收机，拿到暖核与蒸汽爆后即可在寒潮中逆转热能输出，抢在守炉者引爆前吃掉其火格并用霜燃虚弱控伤。"
     }
   ]
 }

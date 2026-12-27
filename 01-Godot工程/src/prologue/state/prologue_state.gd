@@ -1330,6 +1330,70 @@ func claim_ch9_bio_reactor() -> Dictionary:
 	return res
 
 
+## 第十章 Kepler-186f《寒岸》热泉四阀回路耦合解算（H 地热进水阀 / C 冰海冷补阀 / R 主回流阀 / E 蒸汽排压阀，各 1-4 档）
+## 回路压力 P = H + C + E（目标 6）；核芯温差 T = H - C + R（目标 6）；
+## 热泉通量 F = 2H + R - E（目标 8）；露点防冻 D = 4 + C + 2R - 2E（目标 9）。
+## 系数矩阵满秩，256 种组合中仅唯一一组同时满足四项。
+const K186_P_TARGET: int = 6
+const K186_T_TARGET: int = 6
+const K186_F_TARGET: int = 8
+const K186_D_TARGET: int = 9
+
+
+static func compute_k186_thermal_metrics(h: int, c: int, r: int, e: int) -> Dictionary:
+	var ch: int = clampi(h, 1, 4)
+	var cc: int = clampi(c, 1, 4)
+	var cr: int = clampi(r, 1, 4)
+	var ce: int = clampi(e, 1, 4)
+	var pv: int = ch + cc + ce
+	var tv: int = ch - cc + cr
+	var fv: int = 2 * ch + cr - ce
+	var dv: int = 4 + cc + 2 * cr - 2 * ce
+	return {
+		"pressure": pv,
+		"temp_diff": tv,
+		"flux": fv,
+		"dew_point": dv,
+		"aligned": (pv == K186_P_TARGET and tv == K186_T_TARGET and fv == K186_F_TARGET and dv == K186_D_TARGET),
+	}
+
+
+func solve_k186_thermal_loop(valves: Dictionary) -> Dictionary:
+	ensure_data_loaded()
+	var ch: int = clampi(int(roundf(float(valves.get("H", 1)))), 1, 4)
+	var cc: int = clampi(int(roundf(float(valves.get("C", 4)))), 1, 4)
+	var cr: int = clampi(int(roundf(float(valves.get("R", 1)))), 1, 4)
+	var ce: int = clampi(int(roundf(float(valves.get("E", 4)))), 1, 4)
+	var m: Dictionary = compute_k186_thermal_metrics(ch, cc, cr, ce)
+	if not bool(m.get("aligned", false)):
+		return {
+			"ok": false,
+			"solved": false,
+			"reason": "steam_blowout",
+			"metrics": m,
+		}
+	var already: bool = bool(puzzles_solved.get("k186_thermal_loop", false))
+	puzzles_solved["k186_thermal_loop"] = true
+	set_flag("ch10_thermal_loop_solved", true)
+	return {
+		"ok": true,
+		"solved": true,
+		"already_solved": already,
+		"metrics": m,
+	}
+
+
+## 第十章冷备份铁柜终端：7 与林砚核验第十三颗文件头哈希（发放 45 光铸点，幂等）
+func claim_ch10_hash_cabinet_reward() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch10_hash_cabinet_reward_key", "CH10_HASH_CABINET"))
+	var res: Dictionary = claim_reward_once(key, { "shards": 45 })
+	set_flag("ch10_s2_hash_log", true)
+	return res
+
+
 func is_battle_won(battle_id: String) -> bool:
 	return bool(battles_won.get(battle_id, false))
 

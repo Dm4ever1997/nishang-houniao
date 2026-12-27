@@ -576,6 +576,8 @@ static func status_cn(status_key: String, info: Dictionary = {}) -> String:
 			return "压缩增压+%d%%%s" % [pbp, t_suf]
 		"next_turn_draw":
 			return "下回抽+%d" % maxi(1, val)
+		"warm_core":
+			return "暖核%s" % t_suf
 		"collapse":
 			return ("坍缩×%d" % maxi(1, val)) + t_suf
 		"dodge":

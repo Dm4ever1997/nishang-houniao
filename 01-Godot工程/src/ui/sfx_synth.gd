@@ -353,6 +353,9 @@ func _generate_all_streams() -> void:
 	_store_stream("bio_bubble", _make_bio_bubble(0.42, 0.48))
 	_store_stream("vat_mix", _make_vat_mix(0.24, 0.44))
 	_store_stream("ocean_surge", _make_ocean_surge(0.56, 0.50))
+	_store_stream("furnace_ignite", _make_furnace_ignite(0.54, 0.48))
+	_store_stream("valve_turn", _make_valve_turn(0.24, 0.44))
+	_store_stream("steam_hiss", _make_steam_hiss(0.44, 0.48))
 
 	_store_stream("heavy_hit", _make_heavy_punch(0.24, 0.72, 170.0, 36.0))
 	_store_stream("hit_weak_crit", _make_weak_crit(0.36, 0.74))
@@ -1222,6 +1225,56 @@ func _make_ocean_surge(dur: float, amp: float) -> AudioStreamWAV:
 		var v: float = (deep_t + lp * 2.1) * env * amp
 		bl[i] = v * (1.06 - 0.2 * t)
 		br[i] = v * (0.86 + 0.2 * t)
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_furnace_ignite(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	var lp: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		lp = lp * 0.88 + _next_noise() * 0.12
+		var env: float = minf(1.0, t * 14.0) * exp(-2.2 * t)
+		var bloom: float = sin(TAU * lerpf(62.0, 148.0, minf(1.0, t * 1.6)) * sec) * 0.38 + sin(TAU * 220.0 * sec) * 0.16
+		var v: float = (bloom + lp * 1.8) * env * amp
+		bl[i] = v * 1.04
+		br[i] = v * 0.94
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_valve_turn(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 24.0) * exp(-10.0 * t)
+		var iron: float = sin(TAU * lerpf(240.0, 410.0, t) * sec) * 0.34 + sin(TAU * 620.0 * sec) * 0.16 + _next_noise() * exp(-32.0 * t) * 0.25
+		var v: float = iron * env * amp
+		bl[i] = v * 1.05
+		br[i] = v * 0.93
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_steam_hiss(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	var lp: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var wn: float = _next_noise()
+		lp = lp * 0.72 + wn * 0.28
+		var hp: float = wn - lp
+		var env: float = minf(1.0, t * 20.0) * exp(-4.2 * t)
+		var v: float = (hp * 0.72 + sin(TAU * lerpf(980.0, 420.0, t) * sec) * 0.14) * env * amp
+		bl[i] = v * (0.94 + 0.06 * sin(t * TAU * 4.0))
+		br[i] = v * (0.94 - 0.06 * sin(t * TAU * 4.0))
 	return _pack_wav_stereo(bl, br)
 
 

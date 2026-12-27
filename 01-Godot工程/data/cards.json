@@ -4029,6 +4029,100 @@
         "shield",
         "draw"
       ]
+    },
+    {
+      "id": "warm_core",
+      "name": "暖核",
+      "category": "buff",
+      "scope": "element",
+      "element": "thermal",
+      "cost": 1,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "apply_status",
+          "status": "warm_core",
+          "value": 250,
+          "turns": 2,
+          "target": "player"
+        },
+        {
+          "op": "shield",
+          "value": 300
+        }
+      ],
+      "desc": "热能：2 回合暖核（抵消寒潮热减半、回合末回 250 血），获 300 护盾。",
+      "tags": [
+        "thermal",
+        "sustain",
+        "shield"
+      ]
+    },
+    {
+      "id": "steam_burst",
+      "name": "蒸汽爆",
+      "category": "attack",
+      "scope": "element",
+      "element": "thermal",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 700,
+          "bonus_if_near_fire_pct": 50,
+          "steam_splash_dmg": 350,
+          "target": "enemy"
+        }
+      ],
+      "desc": "热能：700 伤；脚下或邻格有火格时 +50% 并耗火溅射邻敌 350 伤。",
+      "tags": [
+        "thermal",
+        "tile_fire",
+        "aoe"
+      ]
+    },
+    {
+      "id": "frostburn",
+      "name": "霜燃",
+      "category": "attack",
+      "scope": "element",
+      "element": "thermal",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 650,
+          "bonus_if_cold_weather_or_weaken_pct": 50,
+          "target": "enemy"
+        },
+        {
+          "op": "apply_status",
+          "status": "weaken",
+          "value": 30,
+          "turns": 2,
+          "target": "enemy"
+        }
+      ],
+      "desc": "热能：650 伤并施加虚弱 2 回合；寒潮或目标虚弱时伤害 +50%。",
+      "tags": [
+        "thermal",
+        "weaken",
+        "burn"
+      ]
     }
   ]
 }

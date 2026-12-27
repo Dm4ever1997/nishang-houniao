@@ -278,8 +278,35 @@
         -0.6
       ],
       "color": "#4f6d96",
-      "desc": "约 580 光年外 M1V 红矮星宜居带外缘的地球尺寸冷行星，低辐照猩红日光下是冰崖、黑海与尚存余温的旧地热站。",
+      "desc": "约 580 光年外 M1V 红矮星宜居带外缘的地球尺寸冷行星，仅受地球约三分之一红光辐照，靠高浓度二氧化碳温室与地热裂谷维持冰崖、黑海与尚存余温的旧热力站。",
       "sprite": "res://assets/prologue/star/kepler_186f.png",
+      "landing_sites": [
+        {
+          "id": "k186_coast",
+          "name": "寒岸冰原栈道",
+          "desc": "低辐照猩红日光下的黑海冰岸与旧地热外管栈道。"
+        },
+        {
+          "id": "k186_station",
+          "name": "旧热力站回路室",
+          "desc": "四阀地热主炉、冷备份铁柜与寒岸守炉者所在。"
+        }
+      ]
+    },
+    {
+      "id": "kepler_442b",
+      "name": "Kepler-442b",
+      "sub": "长庚 · 第十一站",
+      "unlocked_by": "ch10_kepler186_complete",
+      "current": false,
+      "pos3": [
+        0.85,
+        -0.1,
+        -0.52
+      ],
+      "color": "#c9854a",
+      "desc": "约 1196 光年外 K1V 长寿橙矮星下的高宜居岩石超级地球，温厚橙紫暮光与周期固体潮笼罩着古老的环形引力观测台。",
+      "sprite": "res://assets/prologue/star/kepler_442b.png",
       "landing_sites": []
     }
   ]

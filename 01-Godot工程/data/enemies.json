@@ -2045,6 +2045,189 @@
         "disruptor",
         "tile_bio"
       ]
+    },
+    {
+      "id": "k186_coast_guard",
+      "name": "寒岸守卫",
+      "tier": "normal",
+      "hp": 3700,
+      "shield": 1000,
+      "weak": "thermal",
+      "weak_extra": [
+        "gravity"
+      ],
+      "resist": "kinetic",
+      "size_tiles": 1,
+      "is_mechanical": true,
+      "pursuit_steps": 1,
+      "pursuit_shield": 250,
+      "actions": [
+        {
+          "turn": 1,
+          "name": "冰霜撞击",
+          "damage": 700,
+          "range_pattern": "front_2",
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "寒雾虚弱",
+          "damage": 550,
+          "range_pattern": "player_and_adj",
+          "apply_player_status": "weaken",
+          "apply_player_status_value": 25,
+          "apply_player_status_turns": 1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "防冻铁壁",
+          "damage": 0,
+          "self_shield": 900,
+          "range_pattern": "self",
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "mechanical",
+        "disruptor",
+        "weaken"
+      ]
+    },
+    {
+      "id": "k186_reclaimer",
+      "name": "冰原回收机",
+      "tier": "elite",
+      "hp": 4200,
+      "shield": 1200,
+      "weak": "gravity",
+      "resist": "kinetic",
+      "size_tiles": 1,
+      "is_mechanical": true,
+      "pursuit_steps": 1,
+      "pursuit_shield": 300,
+      "actions": [
+        {
+          "turn": 1,
+          "name": "防冻厚甲",
+          "damage": 0,
+          "self_shield": 1200,
+          "range_pattern": "self",
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "低温牵引",
+          "damage": 850,
+          "range_pattern": "row",
+          "push_player": 1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "冰原切割钳",
+          "damage": 1000,
+          "range_pattern": "front_2",
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "displacement"
+      ]
+    },
+    {
+      "id": "boss_furnace",
+      "name": "寒岸守炉者",
+      "tier": "boss",
+      "hp": 28000,
+      "shield": 3000,
+      "weak": "thermal",
+      "weak_extra": [
+        "gravity"
+      ],
+      "resist": "kinetic",
+      "size_tiles": 2,
+      "is_mechanical": true,
+      "actions": [
+        {
+          "turn": 1,
+          "name": "守炉保温",
+          "damage": 1500,
+          "self_shield": 1500,
+          "range_pattern": "front_2",
+          "place_tile": "fire",
+          "place_tile_target": "self",
+          "place_tile_turns": 3,
+          "place_tile_also_adj": true,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "重钳锤击",
+          "damage": 1500,
+          "range_pattern": "player_and_adj",
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "回火护壳",
+          "damage": 1100,
+          "self_shield": 1200,
+          "range_pattern": "row",
+          "place_tile": "fire",
+          "place_tile_target": "self",
+          "place_tile_turns": 3,
+          "place_tile_also_adj": true,
+          "friendly_fire": false
+        }
+      ],
+      "phase2": {
+        "hp_pct": 50,
+        "name": "开炉爆汽",
+        "actions": [
+          {
+            "turn": 1,
+            "name": "炉膛全开",
+            "damage": 1400,
+            "range_pattern": "all",
+            "rewrite_weather": "heatwave",
+            "lock_weather_turns": 2,
+            "random_fire_tiles": 2,
+            "random_fire_turns": 2,
+            "friendly_fire": false
+          },
+          {
+            "turn": 2,
+            "name": "开炉爆汽",
+            "damage": 1500,
+            "range_pattern": "all",
+            "detonate_fire_tiles_dmg": 350,
+            "detonate_fire_tiles_cap": 1050,
+            "friendly_fire": false
+          },
+          {
+            "turn": 3,
+            "name": "熔火喷涌",
+            "damage": 1650,
+            "self_shield": 1000,
+            "range_pattern": "player_and_adj",
+            "place_tile": "fire",
+            "place_tile_target": "self",
+            "place_tile_turns": 2,
+            "place_tile_also_adj": true,
+            "friendly_fire": false
+          }
+        ]
+      },
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "multi_tile",
+        "phase_boss",
+        "tile_fire"
+      ]
     }
   ]
 }

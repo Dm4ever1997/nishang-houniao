@@ -46,13 +46,20 @@ const CARD_ART_ALIASES: Dictionary = {
 	"regrow": "field_patch",
 	"parasite": "ray",
 	"bio_armor": "rad_shield",
+	# Stage 3 merge removes these temporary CH10 aliases once real thermal card art lands (ResourceLoader checks real card jpg first!)
+	"warm_core": "coolant_shield",
+	"steam_burst": "ember_storm",
+	"frostburn": "stellar_burn",
 }
 
 const UNIT_ART_FALLBACKS: Dictionary = {
-	# Stage 3 merge removes these temporary CH09 fallbacks once real unit pngs land (ResourceLoader checks real unit png first!)
+	# Stage 3 merge removes these temporary CH09/CH10 fallbacks once real unit pngs land (ResourceLoader checks real unit png first!)
 	"k218b_diver": "riot_unit",
 	"k218b_biomass": "hound_unit",
 	"boss_d1": "boss_a1",
+	"k186_coast_guard": "riot_unit",
+	"k186_reclaimer": "toi700_reclaimer",
+	"boss_furnace": "boss_t1",
 }
 
 ## 元素徽章图标（res://assets/icons/elem_<id>.png）。7 系图标已全部就位。
@@ -253,7 +260,7 @@ static func get_status_icon(status_key: String) -> Texture2D:
 			return get_icon_texture("stat_ep")
 		"overload", "overdrive":
 			return get_icon_texture("stat_overload")
-		"burn", "burn_mult_turn", "next_thermal_extra_turn", "fire", "lava", "thermal_fissure", "heat_stack":
+		"burn", "burn_mult_turn", "next_thermal_extra_turn", "fire", "lava", "thermal_fissure", "heat_stack", "warm_core":
 			return get_icon_texture("stat_burn")
 		"emp", "emp_vuln", "emp_field", "charged_field":
 			return get_icon_texture("stat_emp")

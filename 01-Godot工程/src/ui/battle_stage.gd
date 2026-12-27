@@ -56,6 +56,8 @@ const BG_GRID: Dictionary = {
 	"bg_toi700_tower_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
 	# 第九章《深蓝》K2-18b 水下耐压培养舱战斗底图（Stage 3A 合图后 PIL 复核微调；网格初值落于 y=0.50..0.695）
 	"bg_k218b_lab_2d": { "tl": Vector2(0.10, 0.50), "tr": Vector2(0.90, 0.50), "bl": Vector2(0.03, 0.695), "br": Vector2(0.97, 0.695), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第十章《寒岸》Kepler-186f 旧热力站锅炉甲板战斗底图（Stage 3A 合图后 PIL 复核微调；网格初值落于 y=0.50..0.695）
+	"bg_k186_station_2d": { "tl": Vector2(0.10, 0.50), "tr": Vector2(0.90, 0.50), "bl": Vector2(0.03, 0.695), "br": Vector2(0.97, 0.695), "v": [0.0, 0.30, 0.63, 1.0] },
 }
 const BG_GRID_DEFAULT: Dictionary = { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] }
 
@@ -1388,6 +1390,12 @@ func _draw_weather_particles(canvas: Control, arr: Array[Dictionary], is_front: 
 				if is_front and k == 0:
 					canvas.draw_line(Vector2(px - sz, py), Vector2(px + sz, py), c_ice, 1.1)
 					canvas.draw_line(Vector2(px, py - sz), Vector2(px, py + sz), c_ice, 1.1)
+			"cold_shore", "hyper_cold_shore":
+				var cs_col: Color = Color(0.76, 1.08, 1.38, a_scale * 0.84) if k == 0 else Color(1.18, 0.44, 0.36, a_scale * 0.56)
+				canvas.draw_circle(Vector2(px, py), sz * 0.80, cs_col)
+				if is_front and k == 0:
+					canvas.draw_line(Vector2(px - sz, py), Vector2(px + sz, py), cs_col, 1.1)
+					canvas.draw_line(Vector2(px, py - sz), Vector2(px, py + sz), cs_col, 1.1)
 			"aurora", "prism_aurora":
 				var ca: Color = Color(0.45, 1.55, 1.15, a_scale * 0.8) if k == 0 else (Color(1.55, 0.52, 1.35, a_scale * 0.75) if k == 1 else Color(1.65, 1.32, 0.55, a_scale * 0.70))
 				canvas.draw_circle(Vector2(px, py), sz * 0.72, ca)

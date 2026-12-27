@@ -650,6 +650,68 @@
         "res://assets/art/cards/bio_armor.jpg",
         "res://assets/art/cards/spore_burst.jpg"
       ]
+    },
+    {
+      "chapter_id": "ch10",
+      "chapter_num": 10,
+      "title_zh": "寒岸",
+      "planet_id": "kepler_186f",
+      "calendar_label": "新历 402 年冬",
+      "unlocks_element": "",
+      "areas": [
+        "k186_coast",
+        "k186_station"
+      ],
+      "puzzle_id": "k186_thermal_loop",
+      "extra_puzzles": [],
+      "boss_battle_id": "K10-BOSS",
+      "boss_encounter_id": "k10_boss_furnace",
+      "boss_enemy_id": "boss_furnace",
+      "comic_id": "kepler186_arrival",
+      "ending_comic_id": "",
+      "bgm_id": "kepler186_ambient",
+      "s4_decision_dialogue": "d_k10_s4_decide",
+      "s4_spawn": {
+        "area_id": "k186_station",
+        "spawn_id": "s4_decision",
+        "pos": [
+          1335.0,
+          645.0
+        ]
+      },
+      "next_planet_unlock": {
+        "planet_id": "kepler_442b",
+        "flag": "ch10_kepler186_complete"
+      },
+      "qa_presets": [
+        "kepler186_comic",
+        "kepler186_coast",
+        "kepler186_station",
+        "kepler186_puzzle",
+        "kepler186_battle_guard",
+        "kepler186_boss_furnace",
+        "kepler186_s4"
+      ],
+      "voice_prefix": "d_k10_",
+      "required_art_paths": [
+        "res://assets/prologue/star/kepler_186f.png",
+        "res://assets/prologue/star/kepler_442b.png",
+        "res://assets/prologue/map/k186_coast/background.png",
+        "res://assets/prologue/map/k186_station/background.png",
+        "res://assets/art/backgrounds/bg_k186_station_2d.png",
+        "res://assets/art/units/k186_coast_guard.png",
+        "res://assets/art/units/k186_reclaimer.png",
+        "res://assets/art/units/boss_furnace.png",
+        "res://assets/prologue/comic/kepler186_arrival/panel_01.png",
+        "res://assets/prologue/comic/kepler186_arrival/panel_02.png",
+        "res://assets/prologue/comic/kepler186_arrival/panel_03.png",
+        "res://assets/prologue/comic/kepler186_arrival/panel_04.png",
+        "res://assets/prologue/comic/kepler186_arrival/panel_05.png",
+        "res://assets/prologue/comic/kepler186_arrival/panel_06.png",
+        "res://assets/art/cards/warm_core.jpg",
+        "res://assets/art/cards/steam_burst.jpg",
+        "res://assets/art/cards/frostburn.jpg"
+      ]
     }
   ]
 }
