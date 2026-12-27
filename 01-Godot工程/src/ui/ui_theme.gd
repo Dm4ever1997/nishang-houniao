@@ -449,6 +449,8 @@ static func tile_badge_text(te: Dictionary) -> String:
 			return "碎屑 %dT" % turns
 		"thermal_fissure":
 			return "裂隙 %dT" % turns
+		"charged_field":
+			return "磁暴格 %dT" % turns
 		_:
 			return "%s %dT" % [kind, turns]
 

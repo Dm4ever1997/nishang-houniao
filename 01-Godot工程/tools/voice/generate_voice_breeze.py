@@ -234,6 +234,7 @@ SPEAKER_ROUTE = {
     "旧终端": ("breeze", "narr"), "废弃终端": ("breeze", "narr"), "空船日志": ("breeze", "narr"),
     "喇叭": ("breeze", "narr"), "旧锚 A-1": ("breeze", "narr"), "旧基地 B-1": ("breeze", "narr"),
     "清道夫 C-1": ("breeze", "narr"), "灼缘热站 T-1": ("breeze", "narr"),
+    "磁暴中继 E-1": ("breeze", "narr"),
     "老陈": ("breeze", "chen"), "陈守义": ("breeze", "chen"), "老陈（通讯）": ("breeze", "chen"),
     "托马": ("breeze", "toma"),
     "伊内斯": ("breeze", "ines"),
@@ -248,6 +249,7 @@ SPEAKER_ROUTE = {
     "回收机兵（通讯）": ("breeze", "recycler"),
     "轨道回收机（通讯）": ("breeze", "recycler"),
     "过热回收机（通讯）": ("breeze", "recycler"),
+    "磁暴回收机（通讯）": ("breeze", "recycler"),
     "情报商": ("edge", "broker"), "维修工": ("edge", "worker"),
     "船工": ("edge", "dockhand"), "地头蛇": ("edge", "thug"),
     "孩子": ("edge", "child"), "园丁": ("edge", "gardener"),
@@ -502,8 +504,9 @@ def clean_text(s: str) -> str:
     s = s.replace("92 bar", "九十二个大气压").replace("92bar", "九十二个大气压")
     s = s.replace("0%", "百分之零").replace("50%", "百分之五十")
     s = s.replace("TRAPPIST-1e", "特拉比斯特一e")
-    s = s.replace("A-1", "A一").replace("B-1", "B一").replace("C-1", "C一").replace("T-1", "T一").replace("E-04", "E零四")
-    s = s.replace("11%", "百分之十一").replace("8%", "百分之八").replace("14%", "百分之十四")
+    s = s.replace("A-1", "A一").replace("B-1", "B一").replace("C-1", "C一").replace("T-1", "T一").replace("E-1", "E一").replace("E-04", "E零四")
+    s = s.replace("18%", "百分之十八").replace("11%", "百分之十一").replace("14%", "百分之十四").replace("20%", "百分之二十").replace("6%", "百分之六").replace("8%", "百分之八")
+    s = s.replace("LHS 1140 b", "LHS 一一四零 b").replace("TOI-700 d", "TOI 七零零 d").replace("K2-18b", "K二 一八b")
     s = s.replace("2-1-3", "二一三").replace("4-2-1", "四二一").replace("4.9 天", "四点九天").replace("4.9天", "四点九天")
     s = s.replace("Tau Ceti e", "天仓五e").replace("比邻星 b", "比邻星b").replace("蒂加登星 b", "蒂加登星b")
     s = s.replace("第 5 格", "第五格").replace("按 5", "按五")

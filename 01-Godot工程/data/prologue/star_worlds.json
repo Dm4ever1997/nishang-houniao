@@ -161,7 +161,7 @@
     {
       "id": "trappist_1e",
       "name": "TRAPPIST-1e",
-      "sub": "七星 · 第六站",
+      "sub": "磁暴 · 第六站",
       "unlocked_by": "ch5_teegarden_complete",
       "current": false,
       "pos3": [
@@ -170,8 +170,35 @@
         0.73
       ],
       "color": "#6495c8",
-      "desc": "超冷红矮星七星共振链中的第四颗岩质行星，微弱大气下回荡着高频静电与磁暴脉冲。",
+      "desc": "超冷红矮星七星共振链中的第四颗岩质行星，0.82g 温和重力下是极稀薄残余大气与高频磁暴脉冲。",
       "sprite": "res://assets/prologue/star/trappist_1e.png",
+      "landing_sites": [
+        {
+          "id": "trappist_plain",
+          "name": "黑岩原野 · 天线塔群",
+          "desc": "稀薄大气与蓝紫电弧交织的黑岩原野，斜插着旧 K 系列探索船残骸。"
+        },
+        {
+          "id": "trappist_relay",
+          "name": "磁层中继控制室",
+          "desc": "三组巨型超导线圈、312 第五段记录仪与磁暴中继 E-1 核心塔。"
+        }
+      ]
+    },
+    {
+      "id": "lhs_1140_b",
+      "name": "LHS 1140 b",
+      "sub": "高重 · 第七站",
+      "unlocked_by": "ch6_trappist_complete",
+      "current": false,
+      "pos3": [
+        -0.52,
+        0.72,
+        0.46
+      ],
+      "color": "#7c6ea8",
+      "desc": "距地球 49 光年的致密岩石超级地球，1.87g 高重力与厚重空气压弯了旧矿站钢梁。",
+      "sprite": "res://assets/prologue/star/lhs_1140_b.png",
       "landing_sites": []
     }
   ]

@@ -4456,6 +4456,408 @@
           "bank_fallback": false
         }
       ]
+    },
+    {
+      "id": "d_tp6_start",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "新历四百年冬，第六站 TRAPPIST-1e。这里的空气薄得像纸，声音传不远，电却传得极快。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_start_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "天上那两三道暗弧是同系共振行星，不是卫星。近轨红矮星耀斑把大气剥得只剩薄壳，地磁感应流很猛。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_start_1.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "先落绝缘坪查船体接地，再顺着天线塔的脉冲往里摸。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_start_2.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_landing",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "重力零点八二倍地球，走起来倒轻快；可气压不到零点一五巴，稀薄介质里气压炮都会打折。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_landing_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "空气稀薄只削弱依赖介质的气压和气动助推，重力场照常运转，反倒是电磁在低阻电离层里极其凶猛。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_landing_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_geology",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "这根地磁桩记着旧天线阵列校准依据：星风侧压恒定，地下屏蔽线圈 Z 必须置正交偏置档才能压住地磁飘移。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_geology_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "记住了，正交偏置档。前面黑岩尽头有道求救红灯在闪，去看看残骸。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_geology_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_wreck",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "是一艘旧 K 系列探索船的船首残骸。失压舱门还卡着半块舷号牌，我把编号补进名字簿里了。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_wreck_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "不是摔坏的，是磁暴把主航电一次击穿后硬砸进黑岩的。舱尾油箱空着，打从出港就没给他们配返程燃料。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_wreck_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_chen",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "这破地方空气薄得连焊枪助燃氧都吸不动，电弧倒是窜得欢。我把 K-7 支腿全垫了双层绝缘套管。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_chen_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "护住船壳和反应堆就行，老陈。我们不在这儿过冬。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_chen_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_ines",
+      "nodes": [
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "气压低得连半锅水都没烧烫就直冒汽，汤锅底还得垫防静电胶垫。连顿热饭都要看老天脸色，算什么家。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_ines_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "伊内斯阿姨，你一句话比大气谱仪测十遍还明白。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_ines_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_toma",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "南侧岩脊下面溜达着一台夜城磁暴回收机，外头裹着法拉第铜网专抗电磁。你要想拆它的离子风暴模组，我替你架枪。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_toma_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "盯紧南侧岩脊，别让它绕到 K-7 船尾。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_toma_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_guards_pre",
+      "nodes": [
+        {
+          "speaker": "磁暴中继 E-1",
+          "portrait_id": "narr",
+          "text": "黑岩原野检测到未登记导电目标。启动磁暴守卫双机编队，执行地表脉冲清场。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_guards_pre_0.mp3",
+          "trigger_battle": "E6-01",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_after_guards",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "守卫的起电模组完好，拆下来装进牌组。右侧地下防磁闸门解锁了，进中继控制室。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_after_guards_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_reclaimer_pre",
+      "nodes": [
+        {
+          "speaker": "磁暴回收机（通讯）",
+          "portrait_id": "narr",
+          "text": "第六站校验频段锁定。法拉第屏蔽在线，执行未授权活体资产回收。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_reclaimer_pre_0.mp3",
+          "trigger_battle": "E6-O1",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_toma_reclaimer",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "铜网剥干净了，里面的离子风暴发射器归你。夜城派出的清场机越往外走越精，摆明了不打算留活口。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_toma_reclaimer_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_relay_start",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "控制室里三组巨型超导线圈全在跳弧，地板焦黑一片。先读维护日志，别硬合闸烧了保险丝。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_relay_start_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_coil_log",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "日志写得很死：极向 X 与环向 Y 须形成互补相位才能合出满相干主瓣，而且环向 Y 必须高于极向 X 才能把接地感应流拉回稳态。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_coil_log_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "再加上外头地磁桩测出的屏蔽线圈 Z 正交偏置档，三个约束凑齐只有唯一稳态解。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_coil_log_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_puzzle_intro",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "合闸前盯紧主瓣相干、接地感应流和磁暴抑制三项实时读数，全进绿区就能接通控制室。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_puzzle_intro_0.mp3",
+          "trigger_puzzle": "trappist_antenna",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_puzzle_done",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "三组线圈同相锁稳了！余熵电容缓存柜和中继主控记录仪同时通电。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_puzzle_done_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_capacitor_room",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "这组余熵电容能把这回合没花完的熵存进下回合放大释放。前面要是碰上放电削熵，刚好靠它打反手。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_capacitor_room_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_312_seg5",
+      "nodes": [
+        {
+          "speaker": "312（旧录音）",
+          "portrait_id": "narr",
+          "text": "「不要相信名单。名单不是写给你的，是写给收走你的人看的。」",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_312_seg5_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "写给收走我们的人看的……难怪每一站的天线都还在按时发信，那根本不是求救，是报数。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_312_seg5_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_miao",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "刚才磁暴峰值扫过控制台，仪器全跳了噪点，唯独你右臂核心没掉帧，反倒像在主动吞吐感应电荷。我先记本子上。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_miao_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_seven",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "我从磁暴噪底里扒出一截夜城回收队的加密校验包。字段里只有「接收确认」和人头计数，压根没留返程代码。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_seven_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_linyan",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "零点八二倍重力确实诱人，但零点一五巴残余大气加常态超级耀斑，开放地表宜居度依旧是零。建几间屏蔽舱活不了几十万人。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_linyan_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_418",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "没有空气，电就留得住。可我们要找的不是一座留得住电的铁塔，{hero}。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_418_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_boss_pre",
+      "nodes": [
+        {
+          "speaker": "磁暴中继 E-1",
+          "portrait_id": "narr",
+          "text": "磁暴中继 E-1 核心线圈蓄电完成。检测到非法解码记录仪，执行全域高压放电清除。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_boss_pre_0.mp3",
+          "trigger_battle": "E6-BOSS",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_after_boss",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "好家伙，E-1 核心底座这块「共振电容」完好无损。接上 K-7 反应堆，你的熵上限直接从五点提到六点！",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_after_boss_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "第五段星图也导出来了，下一个跃迁坐标指向四十九光年外的致密超级地球——LHS 1140 b。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_after_boss_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_s4_decide",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "TRAPPIST-1e 综合宜居度 18%：温和重力可架设临时法拉第屏蔽舱，但稀薄大气与常态磁暴无法长期定居。下一站 LHS 1140 b 已解锁，{hero}，留下还是启程？",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_s4_decide_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "stay",
+          "label": "留在磁层屏蔽舱（记录短结局，可继续主线）"
+        },
+        {
+          "id": "leave",
+          "label": "启程 · 前往 LHS 1140 b（完成第六章）"
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_s4_stay",
+      "nodes": [
+        {
+          "speaker": "旁白",
+          "portrait_id": "narr",
+          "text": "【短结局记录 · 静默电弧】K-7 曾试着在磁层天线掩体下搭起气密屏蔽舱，但一次近轨超级耀斑便击穿了外围稳压器。老陈合上绝缘闸，伊内斯收起压敏汤锅——能留住电的地方，留不住一家老小。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_tp6_s4_leave",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "名单是写给收人的人看的，可路在我们自己脚下。装稳共振电容，启程去 LHS 1140 b。",
+          "voice": "res://assets/prologue/voice/lines/d_tp6_s4_leave_0.mp3",
+          "bank_fallback": false
+        }
+      ]
     }
   ]
 }

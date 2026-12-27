@@ -1061,6 +1061,70 @@ func claim_ch5_cooling_room_reward() -> Dictionary:
 	return res
 
 
+## 第六章 TRAPPIST-1e《磁暴》三线圈同相耦合解算（唯一稳态解 X=3, Y=4, Z=2 -> C=100%, G=4 kA, S=95%）
+static func compute_trappist_antenna_metrics(x: int, y: int, z: int) -> Dictionary:
+	var cx: int = clampi(x, 1, 4)
+	var cy: int = clampi(y, 1, 4)
+	var cz: int = clampi(z, 1, 4)
+	var coherence: int = clampi(100 - 15 * absi(cx + cy - 7) - 10 * absi(cz - 2), 0, 100)
+	var gic_ka: int = 2 * cx - cy + cz
+	var suppression: int = clampi(40 + 15 * (cy - cx) + 20 * cz, 0, 100)
+	var aligned: bool = (coherence == 100 and gic_ka == 4 and suppression >= 90)
+	return {
+		"coherence": coherence,
+		"gic_ka": gic_ka,
+		"suppression": suppression,
+		"aligned": aligned,
+	}
+
+
+func solve_trappist_antenna(coils: Dictionary) -> Dictionary:
+	ensure_data_loaded()
+	var cx: int = clampi(int(roundf(float(coils.get("X", 1)))), 1, 4)
+	var cy: int = clampi(int(roundf(float(coils.get("Y", 1)))), 1, 4)
+	var cz: int = clampi(int(roundf(float(coils.get("Z", 4)))), 1, 4)
+	var m: Dictionary = compute_trappist_antenna_metrics(cx, cy, cz)
+	if not bool(m.get("aligned", false)):
+		return {
+			"ok": false,
+			"solved": false,
+			"reason": "fuse_blown",
+			"metrics": m,
+		}
+	var already: bool = bool(puzzles_solved.get("trappist_antenna", false))
+	puzzles_solved["trappist_antenna"] = true
+	set_flag("ch6_antenna_solved", true)
+	return {
+		"ok": true,
+		"solved": true,
+		"already_solved": already,
+		"metrics": m,
+	}
+
+
+func claim_ch6_capacitor_room_reward() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch6_capacitor_room_reward_key", "CH6_CAPACITOR_ROOM"))
+	var res: Dictionary = claim_reward_once(key, {
+		"cards": ["entropy_capacitor"],
+		"shards": 40,
+	})
+	set_flag("ch6_s2_capacitor_claimed", true)
+	return res
+
+
+func claim_ch6_resonance_capacitor() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch6_resonance_capacitor_reward_key", "CH6_RESONANCE_CAPACITOR"))
+	var res: Dictionary = claim_reward_once(key, { "modules": ["resonance_capacitor"] })
+	set_flag("ch6_resonance_capacitor_claimed", true)
+	return res
+
+
 func is_battle_won(battle_id: String) -> bool:
 	return bool(battles_won.get(battle_id, false))
 

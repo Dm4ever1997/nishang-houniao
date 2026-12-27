@@ -69,6 +69,12 @@ var next_element_dmg_charges: int = 0
 var next_element_dmg_elem: String = ""
 # 气压相变「增压」：本回合气压牌击退/拉近 +N 格、对已位移目标 +X% 伤害
 var pressurize_active: bool = false
+# CH06 电磁超导蓄力（超导线圈）：本回合下张电磁牌增伤与额外连锁；回合开始清空
+var em_surge_dmg_pct: int = 0
+var em_surge_extra_chain: int = 0
+var em_surge_chain_dmg: int = 250
+# Boss 放电削减下回合 EP（保底 1 EP）
+var pending_ep_drain: int = 0
 
 # Capacitor
 var capacitor_turns: int = 0

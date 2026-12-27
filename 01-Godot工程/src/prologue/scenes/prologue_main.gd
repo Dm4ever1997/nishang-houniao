@@ -40,6 +40,9 @@ const AREA_SCENES: Dictionary = {
 	# 第五章《灼缘》· 蒂加登星 b
 	"teegarden_hot": "res://src/prologue/scenes/areas/teegarden_hot.tscn",
 	"teegarden_station": "res://src/prologue/scenes/areas/teegarden_station.tscn",
+	# 第六章《磁暴》· TRAPPIST-1e
+	"trappist_plain": "res://src/prologue/scenes/areas/trappist_plain.tscn",
+	"trappist_relay": "res://src/prologue/scenes/areas/trappist_relay.tscn",
 }
 
 var gd: GameData = null
@@ -67,6 +70,7 @@ var venus_valve_puzzle: VenusValvePuzzleUI = null
 var proxima_mirror_puzzle: ProximaMirrorPuzzleUI = null
 var tauceti_ballistic_puzzle: TaucetiBallisticPuzzleUI = null
 var teegarden_heat_puzzle: TeegardenHeatPuzzleUI = null
+var trappist_antenna_puzzle: TrappistAntennaPuzzleUI = null
 var shop_recovery: PrologueShopRecoveryModal = null
 var skill_tree: PrologueSkillTreeModal = null
 var crafting_modal: PrologueCraftingModal = null
@@ -280,6 +284,16 @@ func _build_ui_layers() -> void:
 	teegarden_heat_puzzle.puzzle_solved.connect(_on_teegarden_heat_solved)
 	teegarden_heat_puzzle.closed.connect(_on_modal_closed)
 	ui_layer.add_child(teegarden_heat_puzzle)
+
+	trappist_antenna_puzzle = TrappistAntennaPuzzleUI.new()
+	trappist_antenna_puzzle.name = "TrappistAntennaPuzzle"
+	trappist_antenna_puzzle.z_index = Z_PUZZLE
+	trappist_antenna_puzzle.coil_switched_sfx.connect(func() -> void: audio.play_sfx("coil_switch", -8.0))
+	trappist_antenna_puzzle.fuse_pop_sfx.connect(func() -> void: audio.play_sfx("fuse_pop", -6.0))
+	trappist_antenna_puzzle.phase_locked_sfx.connect(func() -> void: audio.play_sfx("magnet_pulse", -6.0))
+	trappist_antenna_puzzle.puzzle_solved.connect(_on_trappist_antenna_solved)
+	trappist_antenna_puzzle.closed.connect(_on_modal_closed)
+	ui_layer.add_child(trappist_antenna_puzzle)
 
 	skill_tree = PrologueSkillTreeModal.new()
 	skill_tree.name = "SkillTreeModal"
@@ -527,7 +541,9 @@ func _on_title_continue() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if p_state.load_game():
 		if p_state.prologue_complete:
-			if p_state.is_flag_true("ch5_teegarden_started") or p_state.current_area.begins_with("teegarden_"):
+			if p_state.is_flag_true("ch6_trappist_started") or p_state.current_area.begins_with("trappist_"):
+				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
+			elif p_state.is_flag_true("ch5_teegarden_started") or p_state.current_area.begins_with("teegarden_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
 			elif p_state.is_flag_true("ch4_tauceti_started") or p_state.current_area.begins_with("tauceti_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
@@ -684,6 +700,12 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	if area_id == "teegarden_station" and not p_state.is_flag_true("ch5_s2_intro_shown"):
 		p_state.set_flag("ch5_s2_intro_shown", true)
 		_play_dialogue_id("d_t5_station_start")
+	if area_id == "trappist_plain" and not p_state.is_flag_true("ch6_p1_intro_shown"):
+		p_state.set_flag("ch6_p1_intro_shown", true)
+		_play_dialogue_id("d_tp6_start")
+	if area_id == "trappist_relay" and not p_state.is_flag_true("ch6_s2_intro_shown"):
+		p_state.set_flag("ch6_s2_intro_shown", true)
+		_play_dialogue_id("d_tp6_relay_start")
 	return true
 
 
@@ -972,6 +994,20 @@ func _handle_hotspot(hotspot_id: String, meta: Dictionary) -> void:
 			_handle_teegarden_cooling_reward(meta)
 		"teegarden_decide":
 			_handle_teegarden_decide()
+		"trappist_log":
+			_handle_trappist_log(hotspot_id, meta)
+		"trappist_crew":
+			_handle_trappist_log(hotspot_id, meta)
+		"trappist_gather":
+			_handle_mars_gather(hotspot_id, meta)
+		"trappist_battle":
+			_handle_trappist_battle(hotspot_id, meta)
+		"trappist_antenna_puzzle":
+			_handle_trappist_antenna_puzzle(meta)
+		"trappist_capacitor_reward":
+			_handle_trappist_capacitor_reward(meta)
+		"trappist_decide":
+			_handle_trappist_decide()
 	_refresh_area_and_hud()
 
 
@@ -1145,7 +1181,9 @@ func _on_chapter_end_next_chapter() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null and p_state.is_flag_true("ch4_tauceti_complete") and not p_state.is_flag_true("ch5_teegarden_complete"):
+	if p_state != null and p_state.is_flag_true("ch5_teegarden_complete") and not p_state.is_flag_true("ch6_trappist_complete"):
+		await _enter_trappist_chapter_with_comic()
+	elif p_state != null and p_state.is_flag_true("ch4_tauceti_complete") and not p_state.is_flag_true("ch5_teegarden_complete"):
 		await _enter_teegarden_chapter_with_comic()
 	elif p_state != null and p_state.is_flag_true("ch3_proxima_complete") and not p_state.is_flag_true("ch4_tauceti_complete"):
 		await _enter_tauceti_chapter_with_comic()
@@ -1155,6 +1193,25 @@ func _on_chapter_end_next_chapter() -> void:
 		await _enter_venus_chapter_with_comic()
 	else:
 		show_title()
+
+
+func _enter_trappist_chapter_with_comic() -> void:
+	_hide_all_modals()
+	title_overlay.visible = false
+	if chapter_end_overlay != null:
+		chapter_end_overlay.visible = false
+	if p_state != null:
+		p_state.set_busy(true)
+	await _play_comic_file("res://data/prologue/comics/trappist_arrival.json", true)
+	if not is_inside_tree():
+		return
+	if p_state != null:
+		p_state.set_busy(false)
+		p_state.set_flag("ch6_trappist_started", true)
+		p_state.claim_ch3_phase_battery()
+		p_state.save_game()
+	_enter_gameplay_area("trappist_plain", "start")
+	audio.set_external_music_active(false, 0.5)
 
 
 func _enter_teegarden_chapter_with_comic() -> void:
@@ -1302,6 +1359,21 @@ func _open_teegarden_chapter_end_overlay() -> void:
 			"新历 400 年，夏。\n离开蒂加登星 b 热边阴影带。\n我们在别人已经放弃的地方，捡他们的灯。\n\n下一站：TRAPPIST-1e。",
 			"第五章《灼缘》 · 完",
 			"CHAPTER 5 // ZHUOYUAN",
+			"启程 · TRAPPIST-1e《磁暴》"
+		)
+
+
+func _open_trappist_chapter_end_overlay() -> void:
+	_hide_all_modals()
+	hud.visible = false
+	_in_gameplay = false
+	if audio != null:
+		audio.set_ending_music()
+	if chapter_end_overlay != null:
+		chapter_end_overlay.open_ending(
+			"新历 400 年，冬。\n离开 TRAPPIST-1e 磁暴原野。\n名单不是写给我们的，可共振电容已装上 K-7，熵上限升至六点。\n\n下一站：LHS 1140 b。",
+			"第六章《磁暴》 · 完",
+			"CHAPTER 6 // CIBAO",
 			""
 		)
 
@@ -1646,6 +1718,92 @@ func _handle_teegarden_decide() -> void:
 		hud.show_toast("先停下旧热力站 T-1 主炉核心。")
 		return
 	_play_dialogue_id("d_t5_s4_decide")
+
+
+# ---------------------------------------------------------------------------
+# 第六章《磁暴》· TRAPPIST-1e
+# ---------------------------------------------------------------------------
+
+func _handle_trappist_log(hotspot_id: String, meta: Dictionary) -> void:
+	if p_state.current_area == "trappist_plain" and hotspot_id != "E6-01H" and hotspot_id != "E6-10H" and hotspot_id != "E6-11H" and not p_state.is_flag_true("ch6_p1_landing"):
+		hud.show_toast("先核查 K-7 绝缘停泊坪的稀薄大气与接地读数。")
+		return
+	if p_state.current_area == "trappist_relay" and hotspot_id == "E6R-04" and not p_state.is_flag_true("ch6_antenna_solved"):
+		hud.show_toast("先在磁层天线控制台校准三组超导线圈，接通中继记录仪。")
+		return
+	var sf: String = str(meta.get("sets_flag", ""))
+	if sf != "":
+		p_state.set_flag(sf, true)
+	var dlg_id: String = str(meta.get("dialogue_id", ""))
+	if dlg_id != "":
+		_play_dialogue_id(dlg_id)
+	p_state.save_game()
+	_refresh_area_and_hud()
+
+
+func _handle_trappist_battle(_hotspot_id: String, meta: Dictionary) -> void:
+	var bid: String = str(meta.get("battle_id", ""))
+	if bid == "" or p_state.is_battle_won(bid):
+		return
+	if bid == "E6-01":
+		if not (p_state.is_flag_true("ch6_p1_landing") and p_state.is_flag_true("ch6_p1_geology")):
+			hud.show_toast("先核查绝缘停泊坪并完成地磁测绘桩勘测。")
+			return
+	elif bid == "E6-O1" and not p_state.is_flag_true("ch6_crew_toma"):
+		hud.show_toast("先找托马确认南侧岩脊的磁暴回收机踪迹。")
+		return
+	elif bid == "E6-BOSS" and not p_state.is_flag_true("ch6_312_seg5"):
+		hud.show_toast("先在中继主控记录仪读取 312 的第 5 段记录。")
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "")))
+
+
+func _handle_trappist_antenna_puzzle(meta: Dictionary) -> void:
+	if p_state.is_flag_true("ch6_antenna_solved"):
+		_open_trappist_antenna_puzzle()
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_tp6_puzzle_intro")))
+
+
+func _open_trappist_antenna_puzzle() -> void:
+	if trappist_antenna_puzzle == null:
+		return
+	p_state.set_busy(true)
+	if current_area != null:
+		current_area.sync_modal_visibility(true)
+	trappist_antenna_puzzle.open_puzzle(p_state)
+
+
+func _on_trappist_antenna_solved(_res: Dictionary) -> void:
+	audio.play_sfx("magnet_pulse", -5.0)
+	audio.play_sfx("term_unlock", -6.0)
+	if current_area != null:
+		current_area.sync_modal_visibility(false)
+	hud.show_toast("三线圈同相合闸！余熵电容缓存柜与中继主控记录仪已开启。")
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id("d_tp6_puzzle_done")
+
+
+func _handle_trappist_capacitor_reward(meta: Dictionary) -> void:
+	if not p_state.is_flag_true("ch6_antenna_solved"):
+		hud.show_toast("先校准三组超导线圈打开控制室。")
+		return
+	if p_state.is_flag_true("ch6_s2_capacitor_claimed"):
+		return
+	p_state.claim_ch6_capacitor_room_reward()
+	audio.play_sfx("clue_get", -6.0)
+	hud.show_toast("接入电容缓存柜：获得通用存熵卡「余熵电容」+ 40 光铸点！", 3.8)
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_tp6_capacitor_room")))
+
+
+func _handle_trappist_decide() -> void:
+	if not p_state.is_battle_won("E6-BOSS"):
+		hud.show_toast("先停下磁暴中继 E-1 核心塔。")
+		return
+	_play_dialogue_id("d_tp6_s4_decide")
 
 
 func _mars_element_label(elem_id: String) -> String:
@@ -2068,6 +2226,32 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		hud.show_toast("第五段星图已入库！星图已解锁 TRAPPIST-1e。", 4.5)
 		_open_teegarden_chapter_end_overlay()
 		return
+	elif dialogue_id == "d_tp6_s4_decide":
+		if choice_id == "stay":
+			p_state.set_flag("ch6_stay_seen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_tp6_s4_stay")
+		elif choice_id == "leave":
+			p_state.set_flag("ch6_depart_chosen", true)
+			p_state.save_game()
+			_play_dialogue_id("d_tp6_s4_leave")
+		else:
+			_play_dialogue_id("d_tp6_s4_decide")
+		return
+	elif dialogue_id == "d_tp6_s4_stay":
+		p_state.set_busy(false)
+		if hud != null:
+			hud.set_dialogue_focus(false)
+			hud.show_toast("静默电弧短结局已存档。主线仍需返回结算台选择「启程」。", 3.6)
+		_refresh_area_and_hud()
+		return
+	elif dialogue_id == "d_tp6_s4_leave":
+		p_state.claim_ch6_resonance_capacitor()
+		p_state.set_flag("ch6_trappist_complete", true)
+		p_state.save_game()
+		hud.show_toast("获得「共振电容」（EP 上限 5→6）！星图已解锁 LHS 1140 b。", 4.5)
+		_open_trappist_chapter_end_overlay()
+		return
 	elif post_act == "ch3_linyan_joined":
 		p_state.set_flag("ch3_linyan_rescued", true)
 		p_state.set_flag("crew_linyan_joined", true)
@@ -2149,6 +2333,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			return
 		elif pid == "teegarden_heat":
 			_open_teegarden_heat_puzzle()
+			return
+		elif pid == "trappist_antenna":
+			_open_trappist_antenna_puzzle()
 			return
 	if _pending_clue_tutorial:
 		_pending_clue_tutorial = false
@@ -2542,6 +2729,7 @@ func _on_star_map_requested() -> void:
 		"ch3_proxima_complete": p_state.is_flag_true("ch3_proxima_complete"),
 		"ch4_tauceti_complete": p_state.is_flag_true("ch4_tauceti_complete"),
 		"ch5_teegarden_complete": p_state.is_flag_true("ch5_teegarden_complete"),
+		"ch6_trappist_complete": p_state.is_flag_true("ch6_trappist_complete"),
 	})
 	star_map.open_map()
 	audio.set_star_map_active(true)
@@ -2556,6 +2744,8 @@ func _on_star_map_world_enter(world_id: String) -> void:
 		await _enter_tauceti_chapter_with_comic()
 	elif world_id == "teegarden_b":
 		await _enter_teegarden_chapter_with_comic()
+	elif world_id == "trappist_1e":
+		await _enter_trappist_chapter_with_comic()
 
 
 func _on_star_map_closed() -> void:
@@ -2563,8 +2753,8 @@ func _on_star_map_closed() -> void:
 	audio.set_star_map_active(false)
 	if p_state == null or p_data == null:
 		return
-	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星章节：星图关闭后不回夜城 6 区图
-	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_"):
+	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e 章节：星图关闭后不回夜城 6 区图
+	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_"):
 		if not _is_any_modal_open() and not _in_battle:
 			p_state.set_busy(false)
 		return
@@ -2575,8 +2765,8 @@ func _on_star_map_closed() -> void:
 func _on_hud_world_map_requested() -> void:
 	if _in_battle or _is_transitioning:
 		return
-	# 金星 / 比邻星 / 天仓五 / 蒂加登星章节：按 M 打开星域总图，可查看已解锁星域与落点
-	if p_state != null and (p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_")):
+	# 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e 章节：按 M 打开星域总图，可查看已解锁星域与落点
+	if p_state != null and (p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_")):
 		if star_map != null and star_map.visible:
 			star_map.close_map()
 		elif not _is_any_modal_open():
@@ -2840,6 +3030,19 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 	elif battle_id == "T5-BOSS":
 		hud.show_toast("停下灼缘热站 T-1！获得热能卡：灼缘。")
 		post_dlg = "d_t5_after_boss"
+	elif battle_id == "E6-01":
+		p_state.set_flag("ch6_p1_gate_open", true)
+		p_state.save_game()
+		hud.show_toast("击退磁暴守卫！获得电磁卡：起电。")
+		post_dlg = "d_tp6_after_guards"
+	elif battle_id == "E6-O1":
+		hud.show_toast("击毁磁暴回收机！获得电磁卡：离子风暴。")
+		post_dlg = "d_tp6_toma_reclaimer"
+	elif battle_id == "E6-BOSS":
+		p_state.claim_ch6_resonance_capacitor()
+		p_state.save_game()
+		hud.show_toast("停下磁暴中继 E-1！获得「超导线圈」与模块「共振电容」（EP 5→6）。")
+		post_dlg = "d_tp6_after_boss"
 
 	var sp_gain: int = int(roundf(float(p_data.get_battle(battle_id).get("reward_skill_points", 0))))
 	if sp_gain > 0:
@@ -3117,6 +3320,28 @@ func _compute_objective_text() -> String:
 			if not p_state.is_flag_true("ch5_teegarden_complete"):
 				return "目标：在热站航线结算台结算（留下 / 启程）"
 			return "目标：第五章《灼缘》完成 · 下一站：TRAPPIST-1e"
+		"trappist_plain":
+			if not p_state.is_flag_true("ch6_p1_landing"):
+				return "目标：核查 K-7 绝缘停泊坪的稀薄大气与接地读数"
+			if not p_state.is_flag_true("ch6_p1_geology"):
+				return "目标：前往地磁测绘桩与林砚核对屏蔽线圈相位依据"
+			if not p_state.is_battle_won("E6-01"):
+				return "目标：击退堵在防磁闸门前的磁暴守卫×2"
+			return "目标：从右侧防磁闸门进入磁层中继控制室"
+		"trappist_relay":
+			if not p_state.is_flag_true("ch6_s2_coil_log"):
+				return "目标：读取线圈维护日志，掌握三组线圈耦合约束"
+			if not p_state.is_flag_true("ch6_antenna_solved"):
+				return "目标：在磁层天线控制台将三组线圈校准至同相稳态"
+			if not p_state.is_flag_true("ch6_s2_capacitor_claimed"):
+				return "目标：接入余熵电容缓存柜，领取余熵电容"
+			if not p_state.is_flag_true("ch6_312_seg5"):
+				return "目标：在中继主控记录仪读取 312 的第 5 段记录"
+			if not p_state.is_battle_won("E6-BOSS"):
+				return "目标：停下磁暴中继 E-1 核心塔"
+			if not p_state.is_flag_true("ch6_trappist_complete"):
+				return "目标：在磁层航线结算台结算（留下 / 启程）"
+			return "目标：第六章《磁暴》完成 · 下一站：LHS 1140 b"
 	return "目标：探索夜城"
 
 
@@ -3132,6 +3357,7 @@ func _is_any_modal_open() -> bool:
 		or (proxima_mirror_puzzle != null and proxima_mirror_puzzle.visible)
 		or (tauceti_ballistic_puzzle != null and tauceti_ballistic_puzzle.visible)
 		or (teegarden_heat_puzzle != null and teegarden_heat_puzzle.visible)
+		or (trappist_antenna_puzzle != null and trappist_antenna_puzzle.visible)
 		or shop_recovery.visible
 		or skill_tree.visible
 		or crafting_modal.visible
@@ -3168,6 +3394,8 @@ func _hide_all_modals() -> void:
 		tauceti_ballistic_puzzle.visible = false
 	if teegarden_heat_puzzle != null:
 		teegarden_heat_puzzle.visible = false
+	if trappist_antenna_puzzle != null:
+		trappist_antenna_puzzle.visible = false
 	shop_recovery.visible = false
 	skill_tree.visible = false
 	crafting_modal.visible = false
@@ -3191,6 +3419,29 @@ func _hide_all_modals() -> void:
 func _mark_ch03_plus_tutorials_seen() -> void:
 	for hid: String in ["tut_p1_move", "tut_p1_clue", "tut_clue_synth", "tut_battle_first", "tut_pressure_5"]:
 		p_state.mark_hint_seen(hid)
+
+
+func _prep_ch06_base_state() -> void:
+	p_state.new_game(400601)
+	p_state.set_flag("prologue_complete", true)
+	p_state.set_flag("mars_chapter_started", true)
+	p_state.set_flag("m2_em_unlocked", true)
+	p_state.set_flag("m5_complete", true)
+	p_state.set_flag("chapter1_done", true)
+	p_state.set_flag("ch2_venus_started", true)
+	p_state.claim_ch2_pressure_unlock()
+	p_state.set_flag("ch2_venus_complete", true)
+	p_state.set_flag("ch3_proxima_started", true)
+	p_state.set_flag("ch3_linyan_rescued", true)
+	p_state.set_flag("crew_linyan_joined", true)
+	p_state.claim_ch3_radiation_unlock()
+	p_state.claim_ch3_phase_battery()
+	p_state.set_flag("ch3_proxima_complete", true)
+	p_state.set_flag("ch4_tauceti_started", true)
+	p_state.set_flag("ch4_tauceti_complete", true)
+	p_state.set_flag("ch5_teegarden_started", true)
+	p_state.set_flag("ch5_teegarden_complete", true)
+	_mark_ch03_plus_tutorials_seen()
 
 
 func apply_stage_preset(stage_key: String) -> void:
@@ -4017,6 +4268,82 @@ func apply_stage_preset(stage_key: String) -> void:
 			if camera != null:
 				camera.reset_smoothing()
 			_play_dialogue_id("d_t5_s4_decide")
+		"trappist_comic":
+			_prep_ch06_base_state()
+			_enter_trappist_chapter_with_comic()
+		"trappist_plain":
+			_prep_ch06_base_state()
+			p_state.set_flag("ch6_trappist_started", true)
+			p_state.set_flag("ch6_p1_intro_shown", true)
+			_enter_gameplay_area("trappist_plain", "start")
+		"trappist_relay":
+			_prep_ch06_base_state()
+			p_state.set_flag("ch6_trappist_started", true)
+			p_state.set_flag("ch6_p1_intro_shown", true)
+			p_state.set_flag("ch6_p1_landing", true)
+			p_state.set_flag("ch6_p1_geology", true)
+			p_state.set_flag("ch6_p1_gate_open", true)
+			p_state.set_flag("ch6_s2_intro_shown", true)
+			p_state.record_battle_result("E6-01", "victory")
+			_enter_gameplay_area("trappist_relay", "from_plain")
+		"trappist_puzzle":
+			_prep_ch06_base_state()
+			p_state.set_flag("ch6_trappist_started", true)
+			p_state.set_flag("ch6_p1_intro_shown", true)
+			p_state.set_flag("ch6_p1_landing", true)
+			p_state.set_flag("ch6_p1_geology", true)
+			p_state.set_flag("ch6_p1_gate_open", true)
+			p_state.set_flag("ch6_s2_intro_shown", true)
+			p_state.set_flag("ch6_s2_coil_log", true)
+			p_state.record_battle_result("E6-01", "victory")
+			_enter_gameplay_area("trappist_relay", "from_plain")
+			_open_trappist_antenna_puzzle()
+		"trappist_battle_guard":
+			_prep_ch06_base_state()
+			p_state.set_flag("ch6_trappist_started", true)
+			p_state.set_flag("ch6_p1_intro_shown", true)
+			p_state.set_flag("ch6_p1_landing", true)
+			p_state.set_flag("ch6_p1_geology", true)
+			_enter_gameplay_area("trappist_plain", "start")
+			_start_prologue_battle("E6-01")
+		"trappist_boss_e1":
+			_prep_ch06_base_state()
+			p_state.set_flag("ch6_trappist_started", true)
+			p_state.set_flag("ch6_p1_intro_shown", true)
+			p_state.set_flag("ch6_p1_landing", true)
+			p_state.set_flag("ch6_p1_geology", true)
+			p_state.set_flag("ch6_p1_gate_open", true)
+			p_state.set_flag("ch6_s2_intro_shown", true)
+			p_state.set_flag("ch6_s2_coil_log", true)
+			p_state.set_flag("ch6_antenna_solved", true)
+			p_state.claim_ch6_capacitor_room_reward()
+			p_state.set_flag("ch6_312_seg5", true)
+			p_state.record_battle_result("E6-01", "victory")
+			p_state.record_battle_result("E6-O1", "victory")
+			_enter_gameplay_area("trappist_relay", "from_plain")
+			_start_prologue_battle("E6-BOSS")
+		"trappist_s4":
+			_prep_ch06_base_state()
+			p_state.set_flag("ch6_trappist_started", true)
+			p_state.set_flag("ch6_p1_intro_shown", true)
+			p_state.set_flag("ch6_p1_landing", true)
+			p_state.set_flag("ch6_p1_geology", true)
+			p_state.set_flag("ch6_p1_gate_open", true)
+			p_state.set_flag("ch6_s2_intro_shown", true)
+			p_state.set_flag("ch6_s2_coil_log", true)
+			p_state.set_flag("ch6_antenna_solved", true)
+			p_state.claim_ch6_capacitor_room_reward()
+			p_state.set_flag("ch6_312_seg5", true)
+			p_state.record_battle_result("E6-01", "victory")
+			p_state.record_battle_result("E6-O1", "victory")
+			p_state.record_battle_result("E6-BOSS", "victory")
+			p_state.claim_ch6_resonance_capacitor()
+			_enter_gameplay_area("trappist_relay", "s4_decision")
+			if current_area != null and player != null:
+				current_area.place_player_at_spawn(player, "s4_decision", "right", camera)
+			elif camera != null:
+				camera.reset_smoothing()
+			_play_dialogue_id("d_tp6_s4_decide")
 		"settings_title":
 			show_title()
 			_open_pause_settings(false)

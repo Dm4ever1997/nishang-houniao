@@ -3128,6 +3128,326 @@
       ],
       "optional_battles": [],
       "event_anchors": []
+    },
+    {
+      "id": "trappist_plain",
+      "code": "E6-1",
+      "floor": "E6-1",
+      "short_name": "黑岩原野",
+      "name": "TRAPPIST-1e · 黑岩原野",
+      "subtitle": "磁暴",
+      "scene": "res://src/prologue/scenes/areas/trappist_plain.tscn",
+      "background": "res://assets/prologue/map/trappist_plain/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          280,
+          740
+        ],
+        "from_relay": [
+          1505,
+          645
+        ]
+      },
+      "next": [
+        "trappist_relay"
+      ],
+      "can_return": true,
+      "can_return_from": [
+        "trappist_relay"
+      ],
+      "bgm": "trappist_ambient",
+      "ambient": "trappist_ambient",
+      "exits": [
+        {
+          "id": "E6-14H",
+          "target_area": "trappist_relay",
+          "target_spawn": "from_plain",
+          "position": [
+            1635,
+            625
+          ],
+          "requires_flag": "ch6_p1_gate_open",
+          "unlock_hint": "先完成停泊坪与地磁测绘并击退磁暴守卫，解除地下防磁闸门封锁",
+          "label": "进入：磁层中继控制室",
+          "direction": "right",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "E6-01H",
+          "name": "K-7 绝缘停泊坪",
+          "type": "trappist_log",
+          "dialogue_id": "d_tp6_landing",
+          "sets_flag": "ch6_p1_landing",
+          "position": [
+            345,
+            635
+          ]
+        },
+        {
+          "id": "E6-02H",
+          "name": "地磁测绘桩",
+          "type": "trappist_log",
+          "dialogue_id": "d_tp6_geology",
+          "sets_flag": "ch6_p1_geology",
+          "position": [
+            740,
+            575
+          ]
+        },
+        {
+          "id": "E6-03H",
+          "name": "旧 K 系列船残骸",
+          "type": "trappist_log",
+          "dialogue_id": "d_tp6_wreck",
+          "sets_flag": "ch6_p1_wreck",
+          "position": [
+            1065,
+            585
+          ]
+        },
+        {
+          "id": "E6-04H",
+          "name": "磁暴守卫×2",
+          "type": "trappist_battle",
+          "battle_id": "E6-01",
+          "dialogue_id": "d_tp6_guards_pre",
+          "position": [
+            1265,
+            700
+          ]
+        },
+        {
+          "id": "E6-05H",
+          "name": "磁暴回收机（可选）",
+          "type": "trappist_battle",
+          "battle_id": "E6-O1",
+          "dialogue_id": "d_tp6_reclaimer_pre",
+          "position": [
+            825,
+            845
+          ]
+        },
+        {
+          "id": "E6-10H",
+          "name": "老陈",
+          "type": "trappist_crew",
+          "dialogue_id": "d_tp6_chen",
+          "sets_flag": "ch6_crew_chen",
+          "position": [
+            540,
+            725
+          ]
+        },
+        {
+          "id": "E6-11H",
+          "name": "伊内斯",
+          "type": "trappist_crew",
+          "dialogue_id": "d_tp6_ines",
+          "sets_flag": "ch6_crew_ines",
+          "position": [
+            220,
+            815
+          ]
+        },
+        {
+          "id": "E6-12H",
+          "name": "托马",
+          "type": "trappist_crew",
+          "dialogue_id": "d_tp6_toma",
+          "sets_flag": "ch6_crew_toma",
+          "position": [
+            945,
+            785
+          ]
+        },
+        {
+          "id": "E6-13H",
+          "name": "超导铜缆残段",
+          "type": "trappist_gather",
+          "resource_id": "coil",
+          "amount": 1,
+          "position": [
+            1150,
+            915
+          ]
+        }
+      ],
+      "optional_battles": [
+        "E6-O1"
+      ],
+      "event_anchors": []
+    },
+    {
+      "id": "trappist_relay",
+      "code": "E6-2",
+      "floor": "E6-2",
+      "short_name": "中继控制室",
+      "name": "TRAPPIST-1e · 磁层中继控制室",
+      "subtitle": "磁暴",
+      "scene": "res://src/prologue/scenes/areas/trappist_relay.tscn",
+      "background": "res://assets/prologue/map/trappist_relay/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "from_plain",
+      "spawns": {
+        "from_plain": [
+          255,
+          875
+        ],
+        "start": [
+          255,
+          875
+        ],
+        "s4_decision": [
+          1335,
+          650
+        ]
+      },
+      "next": [],
+      "can_return": true,
+      "can_return_from": [
+        "trappist_plain"
+      ],
+      "bgm": "trappist_ambient",
+      "ambient": "trappist_ambient",
+      "exits": [
+        {
+          "id": "E6R-00",
+          "target_area": "trappist_plain",
+          "target_spawn": "from_relay",
+          "position": [
+            120,
+            895
+          ],
+          "requires_flag": "",
+          "unlock_hint": "",
+          "label": "返回：黑岩原野",
+          "direction": "left",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "E6R-01",
+          "name": "线圈维护日志",
+          "type": "trappist_log",
+          "dialogue_id": "d_tp6_coil_log",
+          "sets_flag": "ch6_s2_coil_log",
+          "position": [
+            420,
+            720
+          ]
+        },
+        {
+          "id": "E6R-02",
+          "name": "磁层天线控制台",
+          "type": "trappist_antenna_puzzle",
+          "dialogue_id": "d_tp6_puzzle_intro",
+          "position": [
+            785,
+            595
+          ]
+        },
+        {
+          "id": "E6R-03",
+          "name": "余熵电容缓存柜",
+          "type": "trappist_capacitor_reward",
+          "dialogue_id": "d_tp6_capacitor_room",
+          "position": [
+            1010,
+            540
+          ]
+        },
+        {
+          "id": "E6R-04",
+          "name": "中继主控记录仪",
+          "type": "trappist_log",
+          "dialogue_id": "d_tp6_312_seg5",
+          "sets_flag": "ch6_312_seg5",
+          "position": [
+            1220,
+            610
+          ]
+        },
+        {
+          "id": "E6R-06",
+          "name": "磁暴中继 E-1",
+          "type": "trappist_battle",
+          "battle_id": "E6-BOSS",
+          "dialogue_id": "d_tp6_boss_pre",
+          "position": [
+            1595,
+            665
+          ]
+        },
+        {
+          "id": "E6R-07",
+          "name": "磁层航线结算台",
+          "type": "trappist_decide",
+          "dialogue_id": "d_tp6_s4_decide",
+          "position": [
+            1385,
+            615
+          ]
+        },
+        {
+          "id": "E6R-05",
+          "name": "苗岚",
+          "type": "trappist_crew",
+          "dialogue_id": "d_tp6_miao",
+          "sets_flag": "ch6_crew_miao",
+          "position": [
+            365,
+            835
+          ]
+        },
+        {
+          "id": "E6R-10",
+          "name": "7",
+          "type": "trappist_crew",
+          "dialogue_id": "d_tp6_seven",
+          "sets_flag": "ch6_crew_seven",
+          "position": [
+            620,
+            760
+          ]
+        },
+        {
+          "id": "E6R-11",
+          "name": "林砚 · 大气谱仪台",
+          "type": "trappist_crew",
+          "dialogue_id": "d_tp6_linyan",
+          "sets_flag": "ch6_crew_linyan",
+          "position": [
+            700,
+            920
+          ]
+        },
+        {
+          "id": "E6R-12",
+          "name": "418",
+          "type": "trappist_crew",
+          "dialogue_id": "d_tp6_418",
+          "sets_flag": "ch6_crew_418",
+          "position": [
+            1320,
+            815
+          ]
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
     }
   ]
 }

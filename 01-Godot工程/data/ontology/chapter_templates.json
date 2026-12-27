@@ -384,6 +384,71 @@
         "res://assets/art/cards/solar_mirror.jpg",
         "res://assets/art/cards/hot_edge.jpg"
       ]
+    },
+    {
+      "chapter_id": "ch06",
+      "chapter_num": 6,
+      "planet_id": "trappist_1e",
+      "title_zh": "第六章 · TRAPPIST-1e《磁暴》",
+      "calendar_date": "新历 400 年冬",
+      "element_unlock_flag": "",
+      "element_unlocked": "",
+      "ep_max": 5,
+      "ep_reward_module": "resonance_capacitor",
+      "areas": [
+        "trappist_plain",
+        "trappist_relay"
+      ],
+      "puzzle_id": "trappist_antenna",
+      "extra_puzzles": [],
+      "boss_battle_id": "E6-BOSS",
+      "boss_encounter_id": "e6_boss_e1",
+      "boss_enemy_id": "boss_e1",
+      "comic_id": "trappist_arrival",
+      "ending_comic_id": "",
+      "bgm_id": "trappist_ambient",
+      "s4_decision_dialogue": "d_tp6_s4_decide",
+      "s4_spawn": {
+        "area_id": "trappist_relay",
+        "spawn_id": "s4_decision",
+        "pos": [
+          1335.0,
+          650.0
+        ]
+      },
+      "next_planet_unlock": {
+        "planet_id": "lhs_1140_b",
+        "flag": "ch6_trappist_complete"
+      },
+      "qa_presets": [
+        "trappist_comic",
+        "trappist_plain",
+        "trappist_relay",
+        "trappist_puzzle",
+        "trappist_battle_guard",
+        "trappist_boss_e1",
+        "trappist_s4"
+      ],
+      "voice_prefix": "d_tp6_",
+      "required_art_paths": [
+        "res://assets/prologue/star/trappist_1e.png",
+        "res://assets/prologue/star/lhs_1140_b.png",
+        "res://assets/prologue/map/trappist_plain/background.png",
+        "res://assets/prologue/map/trappist_relay/background.png",
+        "res://assets/art/backgrounds/bg_trappist_relay_2d.png",
+        "res://assets/art/units/trappist_mag_guard.png",
+        "res://assets/art/units/trappist_reclaimer.png",
+        "res://assets/art/units/boss_e1.png",
+        "res://assets/prologue/comic/trappist_arrival/panel_01.png",
+        "res://assets/prologue/comic/trappist_arrival/panel_02.png",
+        "res://assets/prologue/comic/trappist_arrival/panel_03.png",
+        "res://assets/prologue/comic/trappist_arrival/panel_04.png",
+        "res://assets/prologue/comic/trappist_arrival/panel_05.png",
+        "res://assets/prologue/comic/trappist_arrival/panel_06.png",
+        "res://assets/art/cards/charge_primer.jpg",
+        "res://assets/art/cards/ion_storm.jpg",
+        "res://assets/art/cards/surge_coil.jpg"
+      ]
     }
   ]
 }

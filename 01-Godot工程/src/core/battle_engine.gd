@@ -254,6 +254,7 @@ func start_turn() -> void:
 	# 2. Settle ground tile effects
 	_settle_ground_tiles_turn_start()
 	_spawn_weather_debris_if_due()
+	_spawn_weather_charged_if_due()
 	_check_battle_end()
 	if state.result != "ongoing":
 		return
@@ -280,6 +281,9 @@ func start_turn() -> void:
 	state.next_element_dmg_charges = 0
 	state.next_element_dmg_elem = ""
 	state.pressurize_active = false
+	state.em_surge_dmg_pct = 0
+	state.em_surge_extra_chain = 0
+	state.em_surge_chain_dmg = 250
 	state.high_g_reflex_used = false
 	state.catapult_triggered_this_turn = false
 	state.prism_free_shift_used = false
@@ -306,7 +310,16 @@ func start_turn() -> void:
 		_add_status(state.player_statuses, "emp_vuln", emp_vuln, 1, false)
 		state.logs.append("TILE_EMP_PLAYER ep-%d vuln+%d%%" % [emp_ep_penalty, emp_vuln])
 		state.push_visual_event({ "type": "emp_debuff", "tile": state.player_tile, "ep_penalty": emp_ep_penalty, "vuln_pct": emp_vuln })
-	state.ep = maxi(1, state.ep_max + ep_delta - emp_ep_penalty)
+	elif str(p_tile_te.get("kind", "")) == "charged_field":
+		var ch_def: Dictionary = state.gd.get_tile("charged_field")
+		emp_ep_penalty = int(roundf(float(ch_def.get("ep_penalty", 1))))
+		state.logs.append("TILE_CHARGED_PLAYER ep-%d" % emp_ep_penalty)
+		state.push_visual_event({ "type": "emp_debuff", "tile": state.player_tile, "ep_penalty": emp_ep_penalty, "vuln_pct": 0 })
+	var ep_drain: int = state.pending_ep_drain
+	state.pending_ep_drain = 0
+	if ep_drain > 0:
+		state.logs.append("EP_DRAIN -%d" % ep_drain)
+	state.ep = maxi(1, state.ep_max + ep_delta - emp_ep_penalty - ep_drain)
 	if state.capacitor_turns > 0:
 		if state.capacitor_turns == 1:
 			var released: int = int(floor(float(state.capacitor_stored_ep * state.capacitor_bonus_pct) / 100.0))
@@ -935,6 +948,17 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 						if close_extra > 0:
 							cond_pct += close_extra
 				# 电磁「强起电」：目标每层电荷，受到的电磁伤害 +charge_dmg_pct%
+				var had_charge_pre: bool = false
+				var csts_pre: Dictionary = e.get("statuses", {}) as Dictionary
+				if csts_pre.has("charge") and int((csts_pre["charge"] as Dictionary).get("value", 0)) > 0:
+					had_charge_pre = true
+					if op_dict.has("bonus_if_charged_pct"):
+						cond_pct += int(roundf(float(op_dict.get("bonus_if_charged_pct", 0))))
+				if elem == "electromagnetic" and GridSystem.is_enemy_in_tile_kind(state, e, "charged_field"):
+					var cf_vuln: int = int(roundf(float(state.gd.get_tile("charged_field").get("em_vuln_pct", 20))))
+					cond_pct += cf_vuln
+				if elem == "electromagnetic" and state.em_surge_dmg_pct > 0:
+					cond_pct += state.em_surge_dmg_pct
 				if elem == "electromagnetic" and int(em_trait.get("charge_dmg_pct", 0)) > 0:
 					var csts_now: Dictionary = e.get("statuses", {}) as Dictionary
 					if csts_now.has("charge"):
@@ -943,6 +967,8 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 						if state.has_skill("static_sensitivity"):
 							ch_pct += 100
 						cond_pct += int((csts_now["charge"] as Dictionary).get("value", 0)) * ch_pct
+				if had_charge_pre:
+					ctx["_em_hit_charged"] = true
 				# 元素树「脉冲炮」：所有电磁牌伤害 +20%
 				if elem == "electromagnetic" and state.has_skill("pulse_cannon"):
 					cond_pct += 20
@@ -984,6 +1010,25 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 								o_cur["value"] = mini(ch_max, int(o_cur.get("value", 0)))
 			if flare_fire and bool(e.get("alive", false)):
 				GridSystem.place_tile(state, int(e.get("tile", 0)), "fire", 2, self, true)
+		# CH06 离子风暴 / 超导线圈：电磁连锁弹射
+		var chain_total: int = 0
+		var chain_dmg_val: int = int(roundf(float(op_dict.get("chain_dmg", 250))))
+		var base_chain: int = int(roundf(float(op_dict.get("chain_count", 0))))
+		if base_chain > 0 and bool(ctx.get("_em_hit_charged", false)):
+			chain_total += base_chain
+		if elem == "electromagnetic" and (state.em_surge_dmg_pct > 0 or state.em_surge_extra_chain > 0):
+			chain_total += state.em_surge_extra_chain
+			chain_dmg_val = maxi(chain_dmg_val, state.em_surge_chain_dmg)
+			state.em_surge_dmg_pct = 0
+			state.em_surge_extra_chain = 0
+			state.em_surge_chain_dmg = 250
+		if chain_total > 0 and chain_dmg_val > 0:
+			for _ci_idx: int in range(chain_total):
+				var alive_pool: Array[Dictionary] = state.get_alive_enemies()
+				if alive_pool.is_empty():
+					break
+				var picked: Dictionary = alive_pool[state.rng.randi_range(0, alive_pool.size() - 1)]
+				deal_direct_damage_to_enemy(int(picked.get("uid", -1)), chain_dmg_val, false, "em_chain")
 		if em_discharge:
 			# 放电：所有带电荷的敌人受 150×层数 伤害，然后电荷清空
 			var dis_per_stack: int = int(roundf(float((state.gd.get_element("electromagnetic").get("phase_shift", {}) as Dictionary).get("discharge_dmg_per_stack", 150))))
@@ -1058,6 +1103,13 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 	if op_name == "capacitor_arm":
 		state.capacitor_turns = int(roundf(float(op_dict.get("turns", 2))))
 		state.capacitor_bonus_pct = int(roundf(float(op_dict.get("bonus_pct", 100))))
+		return
+
+	if op_name == "em_surge":
+		state.em_surge_dmg_pct = maxi(state.em_surge_dmg_pct, int(roundf(float(op_dict.get("dmg_bonus_pct", 50)))))
+		state.em_surge_extra_chain += int(roundf(float(op_dict.get("extra_chain", 2))))
+		state.em_surge_chain_dmg = maxi(50, int(roundf(float(op_dict.get("chain_dmg", 250)))))
+		state.logs.append("EM_SURGE +%d%% chain+%d" % [state.em_surge_dmg_pct, state.em_surge_extra_chain])
 		return
 
 	if op_name == "add_overload":
@@ -1615,6 +1667,13 @@ func _check_enemy_phase_transition(e: Dictionary) -> void:
 		_spawn_edge_debris_tiles(2, 2)
 	if bool(p2.get("purge_self_burn", false)):
 		_enemy_purge_burn_and_fire(e)
+	if p2.has("self_charge"):
+		var p2_ch: int = maxi(1, int(roundf(float(p2.get("self_charge", 1)))))
+		var p2_sts: Dictionary = e.get("statuses", {}) as Dictionary
+		_add_status(p2_sts, "charge", p2_ch, 4, true)
+		var p2_cur: Dictionary = p2_sts["charge"] as Dictionary
+		p2_cur["value"] = mini(4, int(p2_cur.get("value", 1)))
+		e["statuses"] = p2_sts
 	var lock_el: String = str(p2.get("lock_element", ""))
 	if lock_el != "":
 		if not state.element_locked_ids.has(lock_el):
@@ -2212,6 +2271,25 @@ func _execute_enemy_turn() -> void:
 			state.logs.append("ENEMY_HEAT_STACK %s -> %d" % [eid, int(cur_hs["value"])])
 		if bool(act.get("purge_self_burn", false)) and bool(e.get("alive", false)):
 			_enemy_purge_burn_and_fire(e)
+		if act.has("self_charge") and bool(e.get("alive", false)):
+			var sc_add: int = maxi(1, int(roundf(float(act.get("self_charge", 1)))))
+			var e_csts: Dictionary = e.get("statuses", {}) as Dictionary
+			_add_status(e_csts, "charge", sc_add, 4, true)
+			var cur_sc: Dictionary = e_csts["charge"] as Dictionary
+			cur_sc["value"] = mini(4, int(cur_sc.get("value", 1)))
+			e["statuses"] = e_csts
+			state.logs.append("ENEMY_SELF_CHARGE %s -> %d" % [eid, int(cur_sc["value"])])
+		if bool(act.get("emp_discharge", false)) and bool(e.get("alive", false)):
+			var e_dsts: Dictionary = e.get("statuses", {}) as Dictionary
+			var consumed_ch: int = int((e_dsts.get("charge", {}) as Dictionary).get("value", 0))
+			if e_dsts.has("charge"):
+				e_dsts.erase("charge")
+				e["statuses"] = e_dsts
+			state.logs.append("ENEMY_EMP_DISCHARGE %s stacks=%d" % [eid, consumed_ch])
+		if act.has("ep_drain"):
+			var drain_amt: int = maxi(1, int(roundf(float(act.get("ep_drain", 1)))))
+			state.pending_ep_drain += drain_amt
+			state.logs.append("PLAYER_EP_DRAIN_NEXT -%d" % drain_amt)
 		if act.has("rewrite_weather"):
 			rewrite_weather(str(act.get("rewrite_weather", "")), 0, 2, false)
 		if act.has("place_tile"):
@@ -2313,6 +2391,18 @@ func _settle_end_of_turn() -> void:
 				break
 		if on_fissure and bool(e.get("alive", false)):
 			deal_direct_damage_to_enemy(int(e.get("uid", -1)), 150, true, "thermal_fissure")
+		var on_charged: bool = false
+		for et_c: int in GridSystem.enemy_footprint(state, e):
+			if et_c >= 0 and et_c < state.tile_effects.size() and str(state.tile_effects[et_c].get("kind", "")) == "charged_field":
+				on_charged = true
+				break
+		if on_charged and bool(e.get("alive", false)):
+			var e_ch_s: Dictionary = e.get("statuses", {}) as Dictionary
+			_add_status(e_ch_s, "charge", 1, 4, true)
+			var cur_ec: Dictionary = e_ch_s["charge"] as Dictionary
+			cur_ec["value"] = mini(4, int(cur_ec.get("value", 1)))
+			e["statuses"] = e_ch_s
+			state.logs.append("CHARGED_FIELD_ENEMY %s -> %d" % [str(e.get("enemy_id", "")), int(cur_ec["value"])])
 		var sts: Dictionary = e.get("statuses", {}) as Dictionary
 		if sts.has("burn"):
 			var bd: Dictionary = sts["burn"] as Dictionary
@@ -2361,6 +2451,10 @@ func _settle_end_of_turn() -> void:
 			_apply_hazard_to_player(150)
 			add_overload(500)
 			state.logs.append("THERMAL_FISSURE_PLAYER %d" % state.player_tile)
+		elif str(state.tile_effects[state.player_tile].get("kind", "")) == "charged_field":
+			_apply_hazard_to_player(150)
+			add_overload(500)
+			state.logs.append("CHARGED_FIELD_PLAYER %d" % state.player_tile)
 
 	# Overheat residue in hand triggers self-damage
 	for ci: CardInstance in state.hand:
@@ -2959,6 +3053,32 @@ func _spawn_weather_debris_if_due() -> void:
 	var count: int = mini(candidates.size(), state.rng.randi_range(d_min, d_max))
 	for i: int in range(count):
 		GridSystem.place_tile(state, candidates[i], "debris_field", d_turns, self, false)
+
+
+## CH06 磁暴星象：按 charged_spawn_period 在空格投放磁暴脉冲格（确定性 RNG）。
+func _spawn_weather_charged_if_due() -> void:
+	var w: Dictionary = state.get_effective_weather_dict()
+	var period: int = int(roundf(float(w.get("charged_spawn_period", 0))))
+	if period <= 0:
+		return
+	if period > 1 and (state.turn % period) != 1:
+		return
+	var c_min: int = maxi(1, int(roundf(float(w.get("charged_spawn_min", 1)))))
+	var c_max: int = maxi(c_min, int(roundf(float(w.get("charged_spawn_max", 2)))))
+	var c_turns: int = maxi(1, int(roundf(float(w.get("charged_tile_turns", 2)))))
+	var candidates: Array[int] = []
+	for t: int in range(state.grid_size):
+		if str(state.tile_effects[t].get("kind", "")) != "":
+			continue
+		if not state.get_entity_at_tile(t).is_empty():
+			continue
+		candidates.append(t)
+	if candidates.is_empty():
+		return
+	state.rng.shuffle_array(candidates)
+	var count: int = mini(candidates.size(), state.rng.randi_range(c_min, c_max))
+	for i: int in range(count):
+		GridSystem.place_tile(state, candidates[i], "charged_field", c_turns, self, false)
 
 
 ## CH04 撞击板（push_retaliate）：玩家受击或被推拉时反推攻击者 1 格并造成反击伤害。

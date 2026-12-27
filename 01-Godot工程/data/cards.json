@@ -31,7 +31,8 @@
     "advance_weather",
     "summon",
     "dismantle_summon",
-    "next_element_dmg_pct"
+    "next_element_dmg_pct",
+    "em_surge"
   ],
   "cards": [
     {
@@ -3483,6 +3484,99 @@
         "thermal",
         "overload_build",
         "burn"
+      ]
+    },
+    {
+      "id": "charge_primer",
+      "name": "起电",
+      "category": "special",
+      "scope": "element",
+      "element": "electromagnetic",
+      "cost": 0,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "apply_status",
+          "status": "charge",
+          "value": 1,
+          "turns": 4,
+          "target": "all_enemies"
+        },
+        {
+          "op": "draw",
+          "value": 1
+        }
+      ],
+      "desc": "电磁：全体敌人叠 1 层电荷，抽 1 张牌。",
+      "tags": [
+        "electromagnetic",
+        "charge",
+        "draw",
+        "aoe"
+      ]
+    },
+    {
+      "id": "ion_storm",
+      "name": "离子风暴",
+      "category": "attack",
+      "scope": "element",
+      "element": "electromagnetic",
+      "cost": 2,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 450,
+          "target": "all_enemies",
+          "bonus_if_charged_pct": 50,
+          "chain_count": 1,
+          "chain_dmg": 250
+        }
+      ],
+      "desc": "电磁：全体 450 伤；带电目标 +50% 并连锁 1 次 250 伤。",
+      "tags": [
+        "electromagnetic",
+        "charge",
+        "aoe"
+      ]
+    },
+    {
+      "id": "surge_coil",
+      "name": "超导线圈",
+      "category": "special",
+      "scope": "element",
+      "element": "electromagnetic",
+      "cost": 2,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "shield",
+          "value": 400
+        },
+        {
+          "op": "em_surge",
+          "dmg_bonus_pct": 50,
+          "extra_chain": 2,
+          "chain_dmg": 250
+        }
+      ],
+      "desc": "电磁：400 护盾；本回合下张电磁牌伤 +50% 且连锁 +2（每次 250）。",
+      "tags": [
+        "electromagnetic",
+        "charge",
+        "shield"
       ]
     }
   ]

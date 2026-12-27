@@ -82,7 +82,10 @@
     "C4-BOSS": 40049,
     "T5-01": 40051,
     "T5-O1": 40052,
-    "T5-BOSS": 40059
+    "T5-BOSS": 40059,
+    "E6-01": 40061,
+    "E6-O1": 40062,
+    "E6-BOSS": 40069
   },
   "required_supplies": {
     "oxygen": 2,
@@ -149,5 +152,7 @@
   "ch3_radiation_unlock_reward_key": "CH3_RADIATION_UNLOCK",
   "ch3_phase_battery_reward_key": "CH3_PHASE_BATTERY",
   "ch4_supply_cache_reward_key": "CH4_SUPPLY_CACHE",
-  "ch5_cooling_room_reward_key": "CH5_COOLING_ROOM"
+  "ch5_cooling_room_reward_key": "CH5_COOLING_ROOM",
+  "ch6_capacitor_room_reward_key": "CH6_CAPACITOR_ROOM",
+  "ch6_resonance_capacitor_reward_key": "CH6_RESONANCE_CAPACITOR"
 }

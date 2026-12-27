@@ -8,6 +8,7 @@
     "ch03_proxima_b": "新历 399 年秋",
     "ch04_tau_ceti_e": "新历 400 年春",
     "ch05_teegarden_b": "新历 400 年夏",
+    "ch06_trappist_1e": "新历 400 年冬",
     "ch14_homecoming": "新历 404 年春"
   },
   "world_survival_invariants": {
@@ -25,6 +26,13 @@
       "cryo_is_not_habitable": true,
       "linyan_shelter_rock_m": 18,
       "linyan_shielding_cm": 12
+    },
+    "trappist_1e": {
+      "gravity_g": 0.82,
+      "atm_pressure_bar_max": 0.15,
+      "open_surface_habitability_pct": 0,
+      "s4_score_pct": 18,
+      "sibling_planets_not_moons": true
     },
     "no_natural_satellites_rule": {
       "enforced": true,
@@ -300,7 +308,6 @@
           "第13颗",
           "第十三颗",
           "十三颗",
-          "归巢",
           "被删的星球",
           "被抹掉的星球"
         ],
@@ -325,7 +332,11 @@
           "重力井",
           "奇点井",
           "管井",
-          "沉井"
+          "沉井",
+          "矿井",
+          "竖井",
+          "配重井",
+          "深井"
         ]
       },
       {
@@ -346,13 +357,14 @@
       {
         "id": "ch13",
         "unlock_chapter": 13,
-        "label_zh": "第 13 章凡恩当面承认永生王身份与交易",
+        "label_zh": "第 13 章凡恩当面承认永生王身份与交易，并揭示第 13 颗「归巢」",
         "forbidden_before_terms": [
           "隐藏之王",
           "凡恩永生",
           "每任王都是凡恩",
           "凡恩与井主交易",
-          "凡恩亲口承认"
+          "凡恩亲口承认",
+          "归巢"
         ],
         "allowlist_compounds": []
       }
@@ -415,10 +427,14 @@
         {
           "kind": "dialogue",
           "id": "d_t5_312_seg4"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_tp6_312_seg5"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "金星「换十二个名字」→ 比邻星「更安静的牧场」→ 天仓五「名单不是地图，是交货单」→ 蒂加登「同一张单子上的下一行」。"
+      "summary_zh": "金星「换十二个名字」→ 比邻星「更安静的牧场」→ 天仓五「名单不是地图，是交货单」→ 蒂加登「同一张单子上的下一行」→ TRAPPIST-1e「名单是写给收走你的人看的」。"
     },
     {
       "id": "fs_seventh_carrier_medical",
@@ -451,10 +467,14 @@
         {
           "kind": "dialogue",
           "id": "d_t5_miao"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_tp6_miao"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "417 在高压与极端热浪下核心读数异常稳定，苗岚按临床纪律静默记入本子暂不点破，铺垫 CH07 六次失败揭示。"
+      "summary_zh": "417 在高压、极端热浪与磁暴强感应电流下核心读数异常稳定，苗岚按临床纪律静默记入本子暂不点破，铺垫 CH07 六次失败揭示。"
     },
     {
       "id": "fs_reclaimer_frequency",
@@ -522,6 +542,10 @@
         {
           "kind": "dialogue",
           "id": "d_t5_chen"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_tp6_chen"
         }
       ],
       "payoff_refs": [],
@@ -558,10 +582,18 @@
         {
           "kind": "dialogue",
           "id": "d_t5_418"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_tp6_wreck"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_tp6_seven"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "418 将林砚写入「活着」一栏并在蒂加登捡起前人的灯；7 把每个被划掉的编号录入记忆卡对抗抹除。"
+      "summary_zh": "418 将林砚写入「活着」一栏并在蒂加登捡起前人的灯、在 TRAPPIST-1e 补录失事旧船编号；7 把每个被划掉的编号录入记忆卡对抗抹除。"
     },
     {
       "id": "fs_ines_habitability_anchor",
@@ -592,10 +624,14 @@
         {
           "kind": "dialogue",
           "id": "d_t5_ines"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_tp6_ines"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "用热汤、盐片与能否种出青菜拆穿数字宜居度幻觉，贯穿全航程。"
+      "summary_zh": "用热汤、盐片、低气压沸点与能否种出青菜拆穿数字宜居度幻觉，贯穿全航程。"
     },
     {
       "id": "fs_dome_and_twelve_nodes",
@@ -658,10 +694,14 @@
         {
           "kind": "dialogue",
           "id": "d_t5_s4_leave"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_tp6_s4_leave"
         }
       ],
       "payoff_refs": [],
-      "summary_zh": "金星「从这里开始我来做决定」→ 比邻星带走林砚与记录 → 天仓五记下每一站账 → 蒂加登决心查清开单的人。"
+      "summary_zh": "金星「从这里开始我来做决定」→ 比邻星带走林砚与记录 → 天仓五记下每一站账 → 蒂加登决心查清开单的人 → TRAPPIST-1e 看清名单写给收人者并握紧共振电容。"
     }
   ]
 }

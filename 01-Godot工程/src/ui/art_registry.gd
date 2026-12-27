@@ -37,9 +37,18 @@ const FRAME_SOCKETS: Dictionary = {
 const CARD_ART_ALIASES: Dictionary = {
 	"tactical_dash": "phase_blink",
 	"forward_lunge": "rocket_punch",
+	# Stage 3 merge removes these temporary CH06 aliases once real card art lands (ResourceLoader checks real card jpg first!)
+	"charge_primer": "static_needle",
+	"ion_storm": "emp_cannon",
+	"surge_coil": "magnet_shield",
 }
 
-const UNIT_ART_FALLBACKS: Dictionary = {}
+const UNIT_ART_FALLBACKS: Dictionary = {
+	# Stage 3 merge removes these temporary CH06 fallbacks once real unit pngs land (ResourceLoader checks real unit png first!)
+	"trappist_mag_guard": "mars_maintenance",
+	"trappist_reclaimer": "tauceti_reclaimer",
+	"boss_e1": "boss_b1",
+}
 
 ## 元素徽章图标（res://assets/icons/elem_<id>.png）。7 系图标已全部就位。
 const ELEMENT_ICON_IDS: Dictionary = {
@@ -241,7 +250,7 @@ static func get_status_icon(status_key: String) -> Texture2D:
 			return get_icon_texture("stat_overload")
 		"burn", "burn_mult_turn", "next_thermal_extra_turn", "fire", "lava", "thermal_fissure", "heat_stack":
 			return get_icon_texture("stat_burn")
-		"emp", "emp_vuln", "emp_field":
+		"emp", "emp_vuln", "emp_field", "charged_field":
 			return get_icon_texture("stat_emp")
 		"dodge":
 			return get_icon_texture("stat_dodge")

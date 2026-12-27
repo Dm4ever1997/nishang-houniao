@@ -48,6 +48,8 @@ const BG_GRID: Dictionary = {
 	"bg_tauceti_ring_2d": { "tl": Vector2(0.10, 0.43), "tr": Vector2(0.90, 0.43), "bl": Vector2(0.03, 0.675), "br": Vector2(0.97, 0.675), "v": [0.0, 0.30, 0.63, 1.0] },
 	# 第五章《灼缘》蒂加登星 b 旧热力站 T-1 战斗底图（地台边缘在 y=0.50，网格起点贴合 y=0.515..0.695）
 	"bg_teegarden_station_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.695), "br": Vector2(0.97, 0.695), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第六章《磁暴》TRAPPIST-1e 磁层中继塔战斗底图（平直黑岩与铁栅甲板校准）
+	"bg_trappist_relay_2d": { "tl": Vector2(0.10, 0.45), "tr": Vector2(0.90, 0.45), "bl": Vector2(0.03, 0.685), "br": Vector2(0.97, 0.685), "v": [0.0, 0.30, 0.63, 1.0] },
 }
 const BG_GRID_DEFAULT: Dictionary = { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] }
 
@@ -81,6 +83,9 @@ const UNIT_HEIGHT_SCALE: Dictionary = {
 	"teegarden_patrol": 0.90,
 	"teegarden_recycler": 0.95,
 	"boss_t1": 1.28,
+	"trappist_mag_guard": 0.92,
+	"trappist_reclaimer": 0.95,
+	"boss_e1": 1.28,
 }
 
 var _state: BattleState = null
@@ -1811,6 +1816,20 @@ func _draw_ground_fx_on(canvas: Control, tile_idx: int, te: Dictionary, font: Fo
 			c + Vector2(tw * 0.26, th * 0.14),
 		])
 		canvas.draw_polyline(crack, Color(1.0, 0.76, 0.34, 0.96 * tf_pulse), 2.6, true)
+	if kind == "charged_field":
+		var cf_pulse: float = 0.70 + 0.30 * sin(_anim_t * 7.8 + float(tile_idx))
+		var cf_out: PackedVector2Array = PackedVector2Array([q[0], q[1], q[2], q[3], q[0]])
+		if _fx_glow_tex != null:
+			canvas.draw_texture_rect(_fx_glow_tex, glow_rect, false, Color(0.36, 0.74, 1.0, 0.34 * cf_pulse))
+		canvas.draw_colored_polygon(q, Color(0.10, 0.24, 0.44, 0.28 * cf_pulse))
+		canvas.draw_polyline(cf_out, Color(0.52, 0.86, 1.0, 0.95 * cf_pulse), 2.4, true)
+		var bolt: PackedVector2Array = PackedVector2Array([
+			c + Vector2(-tw * 0.26, -th * 0.14),
+			c + Vector2(-tw * 0.04, th * 0.04),
+			c + Vector2(tw * 0.04, -th * 0.10),
+			c + Vector2(tw * 0.26, th * 0.12),
+		])
+		canvas.draw_polyline(bolt, Color(0.84, 0.96, 1.0, 0.96 * cf_pulse), 2.4, true)
 
 	# Compact rounded terrain badge fixed to BOTTOM-LEFT corner (never overlaps top-right 危 XXX or center unit feet!)
 	if font != null:

@@ -604,5 +604,56 @@
       ],
       "obstacles": []
     }
+  ],
+  "trappist_encounters": [
+    {
+      "id": "e6_mag_guards",
+      "name": "磁暴守卫×2",
+      "zone": 1,
+      "tier": "normal",
+      "weather_pool": "trappist_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "trappist_mag_guard",
+          "tile": 4
+        },
+        {
+          "enemy_id": "trappist_mag_guard",
+          "tile": 15
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "e6_reclaimer",
+      "name": "磁暴回收机",
+      "zone": 1,
+      "tier": "elite",
+      "weather_pool": "trappist_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "trappist_reclaimer",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "e6_boss_e1",
+      "name": "磁暴中继 E-1",
+      "zone": 1,
+      "tier": "boss",
+      "weather_pool": "trappist_boss_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "boss_e1",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    }
   ]
 }

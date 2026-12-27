@@ -147,6 +147,20 @@
       "counter_tags": ["overload_vent", "shield", "sustain"],
       "anti_tags": [],
       "hint_zh": "蒂加登灼缘热浪：热能 ×150%，回合末全场 150 无视盾热伤并加过载，善用散热片与氧火收割。"
+    },
+    {
+      "weather_id": "thin_air",
+      "boosted_tags": ["electromagnetic", "charge", "phase_shift", "ep_economy"],
+      "counter_tags": ["electromagnetic", "gravity", "radiation"],
+      "anti_tags": ["pressure"],
+      "hint_zh": "TRAPPIST-1e 稀薄大气：电磁 ×180% 且 0 熵切态，气压因缺介质降至 ×60%、动能降至 ×75%，重力维持 ×100%。"
+    },
+    {
+      "weather_id": "magnet_storm",
+      "boosted_tags": ["electromagnetic", "charge", "aoe", "ep_economy"],
+      "counter_tags": ["electromagnetic", "shield", "displacement"],
+      "anti_tags": ["pressure"],
+      "hint_zh": "TRAPPIST-1e 磁暴：电磁 ×200%，每 2 回合随机落磁暴脉冲格（敌人站上自动叠电荷且吃 +20% 电磁伤，玩家站上扣 EP 并吃过载）。"
     }
   ],
   "trait_counter_rules": [
@@ -251,6 +265,22 @@
         "deflagration"
       ],
       "hint_zh": "灼缘热站 T-1 弱热能、抗电磁；二阶段每 2 回合强制排热清火，卡排热空窗打氧火爆燃并用散热片控载。"
+    },
+    {
+      "enemy_id": "boss_e1",
+      "chapter_id": "ch06",
+      "required_unlock_flags": [],
+      "primary_counter_tags": ["electromagnetic", "charge", "ep_economy", "shield"],
+      "avoid_tags": ["thermal"],
+      "recommended_cards": [
+        "charge_primer",
+        "ion_storm",
+        "surge_coil",
+        "entropy_capacitor",
+        "arc_lance",
+        "static_needle"
+      ],
+      "hint_zh": "磁暴中继 E-1 弱电磁、抗热能；一阶段主动蓄电，可用离子风暴与超导线圈借其电荷反打；二阶段放电削 EP，提前打余熵电容存熵反手。"
     }
   ],
   "chapter_deck_prep": [
@@ -285,6 +315,14 @@
       "avoid_tags": ["electromagnetic"],
       "key_mechanic_zh": "灼缘热浪与地热裂隙带来持续无视盾热伤和过载压力，Boss 二阶段会周期排热清火。",
       "prep_tip_zh": "优先携带散热片、聚光镜与压缩氧打空窗爆燃；对付过热回收机可切气压破防。"
+    },
+    {
+      "chapter_id": "ch06",
+      "weather_pool": "trappist_pool",
+      "recommended_tags": ["electromagnetic", "charge", "ep_economy", "radiation", "shield"],
+      "avoid_tags": ["thermal"],
+      "key_mechanic_zh": "稀薄大气削弱气压（×60%）与动能（×75%）但电磁 ×180% 且 0 熵切态；磁暴周期刷新磁暴脉冲格，Boss 二阶段全域放电削 EP。",
+      "prep_tip_zh": "以起电 + 超导线圈 + 离子风暴构筑电磁连锁轴，善用余熵电容存熵扛过二阶段 EP 削减；面对抗电磁的磁暴回收机可切辐射穿盾。"
     }
   ]
 }

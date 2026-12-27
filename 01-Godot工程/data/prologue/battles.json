@@ -884,6 +884,126 @@
         }
       ],
       "reward_skill_points": 12
+    },
+    {
+      "id": "E6-01",
+      "name": "磁暴守卫",
+      "area": "trappist_plain",
+      "hotspot_id": "E6-04H",
+      "optional": false,
+      "encounter_id": "e6_mag_guards",
+      "core_id": "furnace",
+      "seed": 40061,
+      "objective_label": "目标：击退黑岩原野的两台磁暴守卫",
+      "battle_opts": {
+        "weather_pool_override": "trappist_pool",
+        "start_weather": "magnet_storm",
+        "backdrop_override": "res://assets/art/backgrounds/bg_trappist_relay_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch6_p1_guards_won",
+      "reward_key": "E6_01",
+      "reward_cards": [
+        "charge_primer"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 0,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "e6_charged_field",
+          "text": "磁暴下电磁 ×200%；踩在磁暴脉冲格会扣 1 EP 并受 150 伤与 +5% 过载，但敌人站在上面会自动叠电荷且吃 +20% 电磁伤"
+        },
+        {
+          "id": "e6_mag_guard",
+          "text": "磁暴守卫弱电磁、抗动能；切电磁引爆电荷清场，击败可获 0 费牌「起电」"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "E6-O1",
+      "name": "磁暴回收机（可选）",
+      "area": "trappist_plain",
+      "hotspot_id": "E6-05H",
+      "optional": true,
+      "encounter_id": "e6_reclaimer",
+      "core_id": "furnace",
+      "seed": 40062,
+      "objective_label": "目标：击毁黑岩原野的磁暴回收机",
+      "battle_opts": {
+        "weather_pool_override": "trappist_pool",
+        "start_weather": "thin_air",
+        "backdrop_override": "res://assets/art/backgrounds/bg_trappist_relay_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch6_p1_reclaimer_won",
+      "reward_key": "E6_O1",
+      "reward_cards": [
+        "ion_storm"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 50,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "e6_reclaimer",
+          "text": "磁暴回收机外覆法拉第铜网，抗电磁、弱辐射；按 6 切辐射穿盾污染，击毁可获「离子风暴」"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "E6-BOSS",
+      "name": "磁暴中继 E-1",
+      "area": "trappist_relay",
+      "hotspot_id": "E6R-06",
+      "optional": false,
+      "encounter_id": "e6_boss_e1",
+      "core_id": "furnace",
+      "seed": 40069,
+      "objective_label": "目标：停下磁暴中继 E-1 核心塔",
+      "battle_opts": {
+        "weather_pool_override": "trappist_boss_pool",
+        "start_weather": "magnet_storm",
+        "backdrop_override": "res://assets/art/backgrounds/bg_trappist_relay_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch6_s2_boss_won",
+      "reward_key": "E6_BOSS",
+      "reward_cards": [
+        "surge_coil"
+      ],
+      "reward_modules": [
+        "resonance_capacitor"
+      ],
+      "reward_clues": [],
+      "reward_shards": 80,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "e6_boss_e1",
+          "text": "磁暴中继 E-1 弱电磁、抗热能；一阶段主动给自己蓄电，可用离子风暴与超导线圈以彼之道反打；二阶段放电削 EP，提前打余熵电容存熵反手"
+        }
+      ],
+      "reward_skill_points": 12
     }
   ]
 }

@@ -410,6 +410,72 @@
         "overload_build",
         "tile_hazard"
       ]
+    },
+    {
+      "id": "thin_air",
+      "name": "稀薄大气",
+      "overclock_id": "hyper_thin_air",
+      "element_mult_pct": {
+        "kinetic": 75,
+        "thermal": 100,
+        "gravity": 100,
+        "electromagnetic": 180,
+        "pressure": 60,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "bonus_draw": 0,
+      "ep_delta": 0,
+      "overload_per_play": 0,
+      "end_turn_hazard_dmg": 0,
+      "end_turn_overload": 0,
+      "shield_gain_pct": 100,
+      "displacement_mult": 1,
+      "shift_ep_cost_override": 0,
+      "phase_bonus_mult": 1,
+      "fire_bonus_turns": 0,
+      "collision_splash_pct": 0,
+      "desc": "TRAPPIST-1e 稀薄大气：电磁 ×180%、切态 0 熵；气压 ×60%、动能 ×75%，重力不受影响。",
+      "tags": [
+        "electromagnetic",
+        "phase_shift",
+        "ep_economy"
+      ]
+    },
+    {
+      "id": "magnet_storm",
+      "name": "磁暴",
+      "overclock_id": "hyper_magnet_storm",
+      "element_mult_pct": {
+        "kinetic": 100,
+        "thermal": 100,
+        "gravity": 100,
+        "electromagnetic": 200,
+        "pressure": 80,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "bonus_draw": 0,
+      "ep_delta": 0,
+      "overload_per_play": 0,
+      "end_turn_hazard_dmg": 0,
+      "end_turn_overload": 0,
+      "shield_gain_pct": 100,
+      "displacement_mult": 1,
+      "shift_ep_cost_override": -1,
+      "phase_bonus_mult": 1,
+      "fire_bonus_turns": 0,
+      "collision_splash_pct": 0,
+      "charged_spawn_period": 2,
+      "charged_spawn_min": 1,
+      "charged_spawn_max": 2,
+      "charged_tile_turns": 2,
+      "desc": "TRAPPIST-1e 磁暴：电磁 ×200%、气压 ×80%，每 2 回合随机落 1–2 格磁暴脉冲格。",
+      "tags": [
+        "electromagnetic",
+        "charge",
+        "tile_hazard"
+      ]
     }
   ],
   "overclocks": [
@@ -716,6 +782,55 @@
         "overload_build",
         "tile_hazard"
       ]
+    },
+    {
+      "id": "hyper_thin_air",
+      "base_id": "thin_air",
+      "name": "超频·电离稀界",
+      "duration_turns": 2,
+      "element_mult_pct": {
+        "kinetic": 80,
+        "thermal": 100,
+        "gravity": 100,
+        "electromagnetic": 260,
+        "pressure": 60,
+        "radiation": 120,
+        "biochemical": 100
+      },
+      "shift_ep_cost_override": 0,
+      "phase_bonus_mult": 2,
+      "desc": "电磁 ×260%、辐射 ×120%；0 熵切态且相变红利翻倍；气压 ×60%、动能 ×80%。",
+      "tags": [
+        "electromagnetic",
+        "phase_shift",
+        "ep_economy"
+      ]
+    },
+    {
+      "id": "hyper_magnet_storm",
+      "base_id": "magnet_storm",
+      "name": "超频·超导雷域",
+      "duration_turns": 2,
+      "element_mult_pct": {
+        "kinetic": 100,
+        "thermal": 100,
+        "gravity": 100,
+        "electromagnetic": 300,
+        "pressure": 80,
+        "radiation": 100,
+        "biochemical": 100
+      },
+      "charged_spawn_period": 1,
+      "charged_spawn_min": 2,
+      "charged_spawn_max": 2,
+      "charged_tile_turns": 2,
+      "desc": "电磁 ×300%，每回合落 2 格磁暴脉冲格，高压雷暴全场跳弧。",
+      "tags": [
+        "electromagnetic",
+        "charge",
+        "tile_hazard",
+        "aoe"
+      ]
     }
   ],
   "zone_pools": {
@@ -801,6 +916,17 @@
       "rich_oxygen": 4,
       "heatwave": 3,
       "cold_snap": 2
+    },
+    "trappist_pool": {
+      "magnet_storm": 5,
+      "thin_air": 4,
+      "aurora": 2,
+      "cold_snap": 1
+    },
+    "trappist_boss_pool": {
+      "magnet_storm": 6,
+      "thin_air": 4,
+      "aurora": 2
     }
   }
 }

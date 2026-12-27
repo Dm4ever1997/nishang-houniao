@@ -1322,6 +1322,189 @@
         "tile_hazard",
         "overload_pressure"
       ]
+    },
+    {
+      "id": "trappist_mag_guard",
+      "name": "磁暴守卫",
+      "tier": "normal",
+      "hp": 3400,
+      "shield": 900,
+      "size_tiles": 1,
+      "pursuit_steps": 1,
+      "pursuit_shield": 200,
+      "weak": "electromagnetic",
+      "resist": "kinetic",
+      "is_mechanical": true,
+      "desc": "在 TRAPPIST-1e 黑岩原野巡逻的重装磁暴机兵，借星风感应电流向地面投放磁暴脉冲格。",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "感应落雷",
+          "damage": 850,
+          "range_pattern": "global_player",
+          "place_tile": "charged_field",
+          "place_tile_target": "player",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "高压电弧",
+          "damage": 1000,
+          "range_pattern": "front_2",
+          "add_player_overload": 500,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "线圈架盾",
+          "damage": 750,
+          "range_pattern": "global_player",
+          "self_shield": 600,
+          "self_charge": 1,
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "mechanical",
+        "charge",
+        "tile_hazard",
+        "overload_pressure"
+      ]
+    },
+    {
+      "id": "trappist_reclaimer",
+      "name": "磁暴回收机",
+      "tier": "elite",
+      "hp": 3900,
+      "shield": 1100,
+      "size_tiles": 1,
+      "pursuit_steps": 1,
+      "pursuit_shield": 250,
+      "weak": "radiation",
+      "resist": "electromagnetic",
+      "is_mechanical": true,
+      "desc": "外覆法拉第铜网装甲的夜城磁暴回收机兵，抗电磁冲击，擅长过载压制与电容抓爪追击。",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "电容钳击",
+          "damage": 1150,
+          "range_pattern": "front_2",
+          "move_toward_player": 1,
+          "add_player_overload": 500,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "脉冲压制",
+          "damage": 950,
+          "range_pattern": "player_and_adj",
+          "place_tile": "charged_field",
+          "place_tile_target": "player",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "铜网加固",
+          "damage": 950,
+          "range_pattern": "global_player",
+          "self_shield": 900,
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "disruptor",
+        "overload_pressure",
+        "tile_hazard"
+      ]
+    },
+    {
+      "id": "boss_e1",
+      "name": "磁暴中继 E-1",
+      "tier": "boss",
+      "hp": 26000,
+      "shield": 2500,
+      "size_tiles": 2,
+      "pursuit_steps": 0,
+      "pursuit_shield": 0,
+      "weak": "electromagnetic",
+      "resist": "thermal",
+      "is_mechanical": true,
+      "desc": "耸立于 TRAPPIST-1e 磁层中继塔核心的高塔守卫，一阶段主动蓄电引雷，二阶段全场放电削减 EP。",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "线圈蓄电",
+          "damage": 950,
+          "range_pattern": "global_player",
+          "self_charge": 2,
+          "place_tile": "charged_field",
+          "place_tile_target": "player",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "高压引雷弧",
+          "damage": 1150,
+          "range_pattern": "front_3",
+          "self_shield": 800,
+          "add_player_overload": 500,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "磁层过载波",
+          "damage": 1100,
+          "range_pattern": "player_and_adj",
+          "self_charge": 1,
+          "place_tile": "charged_field",
+          "place_tile_target": "target",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        }
+      ],
+      "phase2": {
+        "hp_pct": 50,
+        "phase_shield": 1500,
+        "self_charge": 2,
+        "actions": [
+          {
+            "turn": 1,
+            "name": "全域磁暴放电",
+            "damage": 950,
+            "range_pattern": "all",
+            "emp_discharge": true,
+            "ep_drain": 1,
+            "add_player_overload": 500,
+            "friendly_fire": false
+          },
+          {
+            "turn": 2,
+            "name": "超导雷枪",
+            "damage": 1300,
+            "range_pattern": "front_3",
+            "self_charge": 2,
+            "place_tile": "charged_field",
+            "place_tile_target": "player",
+            "place_tile_turns": 2,
+            "self_shield": 700,
+            "friendly_fire": false
+          }
+        ]
+      },
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "multi_tile",
+        "phase_boss",
+        "charge",
+        "overload_pressure"
+      ]
     }
   ]
 }
