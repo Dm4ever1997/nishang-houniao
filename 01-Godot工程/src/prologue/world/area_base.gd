@@ -42,6 +42,8 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _nearest_id: String = ""
 var _nearest_pos: Vector2 = Vector2(-999.0, -999.0)
 var _last_player_pos: Vector2 = Vector2(-999.0, -999.0)
+var _s4_spawn_id: String = ""
+var _modal_markers_hidden: bool = false
 var _built: bool = false
 
 
@@ -172,6 +174,37 @@ func register_spawn(sp_id: String, pos: Vector2) -> void:
 	spawn_points[sp_id] = pos
 
 
+## Declarative S4 decision spawn registration (reusable for CH06-CH14).
+func register_s4_spawn(pos: Vector2, sp_id: String = "s4_decision") -> void:
+	_s4_spawn_id = sp_id
+	register_spawn(sp_id, pos)
+
+
+func get_s4_spawn_position(fallback_sp_id: String = "start") -> Vector2:
+	if _s4_spawn_id != "" and spawn_points.has(_s4_spawn_id):
+		return spawn_points[_s4_spawn_id]
+	return get_spawn_position(fallback_sp_id)
+
+
+## Places player at spawn (or override_pos when x >= 0) and snaps Camera2D smoothing cleanly.
+func place_player_at_spawn(
+	player_node: Node2D,
+	sp_id: String = "start",
+	facing: String = "right",
+	camera_node: Camera2D = null,
+	override_pos: Vector2 = Vector2(-1.0, -1.0)
+) -> Vector2:
+	var target_pos: Vector2 = override_pos if override_pos.x >= 0.0 else get_spawn_position(sp_id)
+	if player_node != null and is_instance_valid(player_node):
+		if player_node.has_method("teleport_to"):
+			player_node.call("teleport_to", target_pos, facing)
+		else:
+			player_node.position = target_pos
+	if camera_node != null and is_instance_valid(camera_node):
+		camera_node.reset_smoothing()
+	return target_pos
+
+
 func get_spawn_position(sp_id: String) -> Vector2:
 	if spawn_points.has(sp_id):
 		return spawn_points[sp_id]
@@ -189,6 +222,70 @@ func add_actor(id: String, pos: Vector2, actor: PrologueMapActor) -> PrologueMap
 	y_sort_layer.add_child(actor)
 	actors[id] = actor
 	return actor
+
+
+## Standardized marker-only hotspot registration (replaces 4-line boilerplate in CH06-CH14 areas).
+func register_marker_hotspot(
+	id: String,
+	pos: Vector2,
+	marker_kind: String,
+	marker_label: String,
+	prompt: String,
+	meta: Dictionary = {},
+	radius: float = 100.0,
+	trigger: String = "interact",
+	initially_visible: bool = true
+) -> PrologueMapActor:
+	var act: PrologueMapActor = PrologueMapActor.new()
+	act.setup_marker_only(id, marker_kind, marker_label)
+	act.visible = initially_visible
+	add_actor(id, pos, act)
+	var merged_meta: Dictionary = meta.duplicate(true)
+	if not merged_meta.has("hotspot_id"):
+		merged_meta["hotspot_id"] = id
+	add_interactable(id, pos, radius, trigger, prompt, merged_meta, act)
+	set_interactable_active(id, initially_visible)
+	return act
+
+
+## Standardized sprite-sheet NPC hotspot registration (backwards-compatible helper).
+func register_npc_hotspot(
+	id: String,
+	pos: Vector2,
+	sheet_path: String,
+	display_name: String,
+	prompt: String,
+	meta: Dictionary = {},
+	cols: int = 2,
+	rows: int = 1,
+	radius: float = 95.0,
+	initially_visible: bool = true
+) -> PrologueMapActor:
+	var act: PrologueMapActor = PrologueMapActor.new()
+	act.setup_npc_sheet(id, sheet_path, cols, rows, 96, 128, 118, "npc", display_name)
+	act.visible = initially_visible
+	add_actor(id, pos, act)
+	var merged_meta: Dictionary = meta.duplicate(true)
+	if not merged_meta.has("hotspot_id"):
+		merged_meta["hotspot_id"] = id
+	add_interactable(id, pos, radius, "interact", prompt, merged_meta, act)
+	set_interactable_active(id, initially_visible)
+	return act
+
+
+## One-line actor visibility + marker + interactable state sync for refresh_visual_state().
+func sync_hotspot_state(
+	id: String,
+	is_visible: bool,
+	is_active: bool,
+	marker_active: bool = false,
+	marker_kind: String = "main"
+) -> void:
+	var act: PrologueMapActor = get_actor(id)
+	if act != null and is_instance_valid(act):
+		act.visible = is_visible
+		act.set_marker_state(is_visible and marker_active, marker_kind)
+	set_interactable_active(id, is_active)
 
 
 func add_interactable(
@@ -403,6 +500,7 @@ func get_actor(id: String) -> PrologueMapActor:
 
 ## 弹窗或对话打开时隐藏地图上的交互光环与传送垫，避免边缘露底。
 func set_world_markers_visible(vis: bool) -> void:
+	_modal_markers_hidden = not vis
 	if _interact_glow_layer != null:
 		_interact_glow_layer.visible = vis
 	if portal_floor_layer != null:
@@ -413,6 +511,15 @@ func set_world_markers_visible(vis: bool) -> void:
 		var act: PrologueMapActor = item.get("actor", null) as PrologueMapActor
 		if act != null and is_instance_valid(act):
 			act.set_highlighted(vis and str(item["id"]) == _nearest_id and bool(item["active"]))
+
+
+## Modal-safe helper: hides/shows interact rings, portal mats/labels, and actor hover highlights.
+func sync_modal_visibility(modal_open: bool) -> void:
+	set_world_markers_visible(not modal_open)
+
+
+func is_world_markers_hidden() -> bool:
+	return _modal_markers_hidden
 
 
 func update_player_proximity(player_pos: Vector2, allow_triggers: bool, allow_portal_walkin: bool = true) -> Dictionary:

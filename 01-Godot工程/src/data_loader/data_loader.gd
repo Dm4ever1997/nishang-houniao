@@ -151,6 +151,7 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 				errors.append("weather %s field %s must be integer multiple of 50" % [wid, sk])
 		if w.has("end_turn_shield_crush_pct") and (not _is_whole_int(w.get("end_turn_shield_crush_pct")) or _to_int(w.get("end_turn_shield_crush_pct")) < 0 or _to_int(w.get("end_turn_shield_crush_pct")) > 100):
 			errors.append("weather %s end_turn_shield_crush_pct must be integer 0..100" % wid)
+		_validate_optional_tags(w, "weather %s" % wid, errors)
 
 	for oc_raw: Variant in overclock_list:
 		if typeof(oc_raw) != TYPE_DICTIONARY:
@@ -160,6 +161,7 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 		var base_id: String = str(oc.get("base_id", ""))
 		if not weather_ids.has(base_id):
 			errors.append("overclock %s references unknown base_id: %s" % [ocid, base_id])
+		_validate_optional_tags(oc, "overclock %s" % ocid, errors)
 
 	var zone_pools: Dictionary = _get_dict(weathers_doc, "zone_pools")
 	if zone_pools.is_empty():
@@ -314,6 +316,7 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 
 		if has_heal and c.get("exhaust", false) != true:
 			errors.append("card %s contains heal op and must set exhaust=true" % cid)
+		_validate_optional_tags(c, "card %s" % cid, errors)
 
 	# 5. Mutations
 	var mutation_ids: Dictionary[String, bool] = {}
@@ -343,6 +346,7 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 			errors.append("module %s has invalid affinity: %s" % [mod_id, aff])
 		if mod.has("ep_max_bonus") and (not _is_whole_int(mod.get("ep_max_bonus")) or _to_int(mod.get("ep_max_bonus")) < 0):
 			errors.append("module %s ep_max_bonus must be a non-negative integer" % mod_id)
+		_validate_optional_tags(mod, "module %s" % mod_id, errors)
 
 	# 7. Starter cores
 	var core_ids: Dictionary[String, bool] = {}
@@ -384,6 +388,7 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 		var e: Dictionary = e_raw as Dictionary
 		var eid: String = str(e.get("id", ""))
 		enemy_map[eid] = e
+		_validate_optional_tags(e, "enemy %s" % eid, errors)
 		if not _is_scaled_50(e.get("hp")) or _to_int(e.get("hp")) <= 0:
 			errors.append("enemy %s hp must be positive integer multiple of 50" % eid)
 		if not _is_scaled_50(e.get("shield")) or _to_int(e.get("shield")) < 0:
@@ -827,6 +832,19 @@ static func _get_array(d: Dictionary, key: String) -> Array:
 	if typeof(v) == TYPE_ARRAY:
 		return v as Array
 	return []
+
+
+static func _validate_optional_tags(d: Dictionary, label: String, errors: Array[String]) -> void:
+	if not d.has("tags"):
+		return
+	var raw_tags: Variant = d.get("tags")
+	if typeof(raw_tags) != TYPE_ARRAY:
+		errors.append("%s tags must be an array" % label)
+		return
+	var arr: Array = raw_tags as Array
+	for i: int in range(arr.size()):
+		if typeof(arr[i]) != TYPE_STRING or str(arr[i]).strip_edges() == "":
+			errors.append("%s tags[%d] must be a non-empty string" % [label, i])
 
 
 static func _get_dict(d: Dictionary, key: String) -> Dictionary:

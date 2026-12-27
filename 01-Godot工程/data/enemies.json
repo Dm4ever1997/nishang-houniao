@@ -35,7 +35,11 @@
           "friendly_fire": true
         }
       ],
-      "is_mechanical": true
+      "is_mechanical": true,
+      "tags": [
+        "mechanical",
+        "heavy_shield"
+      ]
     },
     {
       "id": "raider_unit",
@@ -66,6 +70,10 @@
           "range_pattern": "global_player",
           "friendly_fire": false
         }
+      ],
+      "tags": [
+        "organic",
+        "disruptor"
       ]
     },
     {
@@ -96,7 +104,10 @@
           "friendly_fire": false
         }
       ],
-      "is_mechanical": true
+      "is_mechanical": true,
+      "tags": [
+        "mechanical"
+      ]
     },
     {
       "id": "mortar_unit",
@@ -126,7 +137,11 @@
           "friendly_fire": true
         }
       ],
-      "is_mechanical": true
+      "is_mechanical": true,
+      "tags": [
+        "mechanical",
+        "tile_hazard"
+      ]
     },
     {
       "id": "steam_walker",
@@ -168,7 +183,14 @@
           "friendly_fire": true
         }
       ],
-      "is_mechanical": true
+      "is_mechanical": true,
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "tile_hazard",
+        "weather_control",
+        "disruptor"
+      ]
     },
     {
       "id": "rail_enforcer",
@@ -209,7 +231,12 @@
           "friendly_fire": true
         }
       ],
-      "is_mechanical": true
+      "is_mechanical": true,
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "disruptor"
+      ]
     },
     {
       "id": "boss_sweeper",
@@ -246,7 +273,13 @@
           "friendly_fire": true
         }
       ],
-      "is_mechanical": true
+      "is_mechanical": true,
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "multi_tile",
+        "disruptor"
+      ]
     },
     {
       "id": "boss_smelter",
@@ -285,7 +318,13 @@
           "friendly_fire": false
         }
       ],
-      "is_mechanical": true
+      "is_mechanical": true,
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "tile_hazard",
+        "weather_control"
+      ]
     },
     {
       "id": "boss_phase_hunter",
@@ -321,7 +360,11 @@
           "friendly_fire": false
         }
       ],
-      "is_mechanical": true
+      "is_mechanical": true,
+      "tags": [
+        "mechanical",
+        "heavy_shield"
+      ]
     },
     {
       "id": "mars_sweeper",
@@ -360,7 +403,11 @@
           "friendly_fire": true
         }
       ],
-      "is_mechanical": true
+      "is_mechanical": true,
+      "tags": [
+        "mechanical",
+        "disruptor"
+      ]
     },
     {
       "id": "boss_arbiter",
@@ -408,7 +455,14 @@
           "friendly_fire": false
         }
       ],
-      "is_mechanical": true
+      "is_mechanical": true,
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "disruptor",
+        "weather_control",
+        "overload_pressure"
+      ]
     },
     {
       "id": "mars_maintenance",
@@ -444,7 +498,11 @@
           "friendly_fire": false
         }
       ],
-      "is_mechanical": true
+      "is_mechanical": true,
+      "tags": [
+        "mechanical",
+        "heavy_shield"
+      ]
     },
     {
       "id": "boss_mars_seeder",
@@ -518,7 +576,14 @@
           }
         ]
       },
-      "is_mechanical": true
+      "is_mechanical": true,
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "multi_tile",
+        "phase_boss",
+        "weather_control"
+      ]
     },
     {
       "id": "venus_pressure_valve",
@@ -555,6 +620,10 @@
           "range_pattern": "player_and_adj",
           "friendly_fire": false
         }
+      ],
+      "tags": [
+        "mechanical",
+        "disruptor"
       ]
     },
     {
@@ -595,6 +664,12 @@
           "add_player_overload": 1000,
           "friendly_fire": false
         }
+      ],
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "tile_hazard",
+        "overload_pressure"
       ]
     },
     {
@@ -631,6 +706,9 @@
           "range_pattern": "global_player",
           "friendly_fire": false
         }
+      ],
+      "tags": [
+        "mechanical"
       ]
     },
     {
@@ -702,7 +780,16 @@
             "friendly_fire": false
           }
         ]
-      }
+      },
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "multi_tile",
+        "phase_boss",
+        "overload_pressure",
+        "disruptor",
+        "tile_hazard"
+      ]
     },
     {
       "id": "proxima_day_guard",
@@ -742,6 +829,12 @@
           "place_tile_turns": 2,
           "friendly_fire": false
         }
+      ],
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "overload_pressure",
+        "tile_hazard"
       ]
     },
     {
@@ -783,6 +876,10 @@
           "place_tile_turns": 2,
           "friendly_fire": false
         }
+      ],
+      "tags": [
+        "mechanical",
+        "disruptor"
       ]
     },
     {
@@ -860,7 +957,16 @@
             "friendly_fire": false
           }
         ]
-      }
+      },
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "multi_tile",
+        "phase_boss",
+        "overload_pressure",
+        "zone_flip",
+        "disruptor"
+      ]
     },
     {
       "id": "tauceti_sweeper",
@@ -901,6 +1007,11 @@
           "range_pattern": "self",
           "friendly_fire": false
         }
+      ],
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "disruptor"
       ]
     },
     {
@@ -942,6 +1053,11 @@
           "place_tile_turns": 2,
           "friendly_fire": false
         }
+      ],
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "disruptor"
       ]
     },
     {
@@ -1017,7 +1133,15 @@
             "friendly_fire": false
           }
         ]
-      }
+      },
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "multi_tile",
+        "phase_boss",
+        "disruptor",
+        "tile_debris"
+      ]
     },
     {
       "id": "teegarden_patrol",
@@ -1059,6 +1183,11 @@
           "self_shield": 600,
           "friendly_fire": false
         }
+      ],
+      "tags": [
+        "mechanical",
+        "tile_hazard",
+        "overload_pressure"
       ]
     },
     {
@@ -1103,6 +1232,13 @@
           "self_shield": 800,
           "friendly_fire": false
         }
+      ],
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "disruptor",
+        "overload_pressure",
+        "tile_hazard"
       ]
     },
     {
@@ -1177,7 +1313,15 @@
             "friendly_fire": false
           }
         ]
-      }
+      },
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "multi_tile",
+        "phase_boss",
+        "tile_hazard",
+        "overload_pressure"
+      ]
     }
   ]
 }
