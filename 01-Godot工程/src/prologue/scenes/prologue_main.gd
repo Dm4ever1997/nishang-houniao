@@ -61,6 +61,10 @@ const AREA_SCENES: Dictionary = {
 	# 第十二章《古表》· Kepler-452b
 	"k452_plain": "res://src/prologue/scenes/areas/k452_plain.tscn",
 	"k452_well": "res://src/prologue/scenes/areas/k452_well.tscn",
+	# 第十三章《逆潮》· 地球终局
+	"earth_return": "res://src/prologue/scenes/areas/earth_return.tscn",
+	"earth_tower": "res://src/prologue/scenes/areas/earth_tower.tscn",
+	"earth_receiver": "res://src/prologue/scenes/areas/earth_receiver.tscn",
 }
 
 var gd: GameData = null
@@ -95,6 +99,7 @@ var k218b_biovat_puzzle: K218bBiovatPuzzleUI = null
 var k186_thermal_puzzle: K186ThermalPuzzleUI = null
 var k442_lens_puzzle: K442LensPuzzleUI = null
 var k452_well_puzzle: K452WellPuzzleUI = null
+var earth_receiver_puzzle: EarthReceiverPuzzleUI = null
 var shop_recovery: PrologueShopRecoveryModal = null
 var skill_tree: PrologueSkillTreeModal = null
 var crafting_modal: PrologueCraftingModal = null
@@ -379,6 +384,16 @@ func _build_ui_layers() -> void:
 	k452_well_puzzle.closed.connect(_on_modal_closed)
 	ui_layer.add_child(k452_well_puzzle)
 
+	earth_receiver_puzzle = EarthReceiverPuzzleUI.new()
+	earth_receiver_puzzle.name = "EarthReceiverPuzzle"
+	earth_receiver_puzzle.z_index = Z_PUZZLE
+	earth_receiver_puzzle.node_flipped_sfx.connect(func() -> void: audio.play_sfx("node_flip", -8.0))
+	earth_receiver_puzzle.dome_recoil_sfx.connect(func() -> void: audio.play_sfx("dome_crack", -6.0))
+	earth_receiver_puzzle.dome_released_sfx.connect(func() -> void: audio.play_sfx("pulse_interrupt", -5.0))
+	earth_receiver_puzzle.puzzle_solved.connect(_on_earth_receiver_solved)
+	earth_receiver_puzzle.closed.connect(_on_modal_closed)
+	ui_layer.add_child(earth_receiver_puzzle)
+
 	skill_tree = PrologueSkillTreeModal.new()
 	skill_tree.name = "SkillTreeModal"
 	skill_tree.z_index = Z_SHOP
@@ -642,7 +657,9 @@ func _on_title_continue() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if p_state.load_game():
 		if p_state.prologue_complete:
-			if p_state.is_flag_true("ch12_kepler452_started") or p_state.current_area.begins_with("k452_"):
+			if p_state.is_flag_true("ch13_earth_started") or p_state.current_area.begins_with("earth_"):
+				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
+			elif p_state.is_flag_true("ch12_kepler452_started") or p_state.current_area.begins_with("k452_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
 			elif p_state.is_flag_true("ch11_kepler442_started") or p_state.current_area.begins_with("k442_"):
 				_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
@@ -855,6 +872,15 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	if area_id == "k452_well" and not p_state.is_flag_true("ch12_s2_intro_shown"):
 		p_state.set_flag("ch12_s2_intro_shown", true)
 		_play_dialogue_id("d_k12_well_start")
+	if area_id == "earth_return" and not p_state.is_flag_true("ch13_p1_intro_shown"):
+		p_state.set_flag("ch13_p1_intro_shown", true)
+		_play_dialogue_id("d_e13_start")
+	if area_id == "earth_tower" and not p_state.is_flag_true("ch13_s2_intro_shown"):
+		p_state.set_flag("ch13_s2_intro_shown", true)
+		_play_dialogue_id("d_e13_tower_start")
+	if area_id == "earth_receiver" and not p_state.is_flag_true("ch13_s3_intro_shown"):
+		p_state.set_flag("ch13_s3_intro_shown", true)
+		_play_dialogue_id("d_e13_receiver_start")
 	return true
 
 
@@ -1243,6 +1269,20 @@ func _handle_hotspot(hotspot_id: String, meta: Dictionary) -> void:
 			_handle_k452_seg11(meta)
 		"k452_decide":
 			_handle_k452_decide()
+		"e13_log":
+			_handle_e13_log(hotspot_id, meta)
+		"e13_crew":
+			_handle_e13_log(hotspot_id, meta)
+		"e13_battle":
+			_handle_e13_battle(hotspot_id, meta)
+		"e13_fann_confront":
+			_handle_e13_fann_confront(meta)
+		"e13_receiver_puzzle":
+			_handle_e13_receiver_puzzle(meta)
+		"e13_seg_final":
+			_handle_e13_seg_final(meta)
+		"e13_decide":
+			_handle_e13_decide()
 	_refresh_area_and_hud()
 
 
@@ -1416,7 +1456,9 @@ func _on_chapter_end_next_chapter() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null and p_state.is_flag_true("ch11_kepler442_complete") and not p_state.is_flag_true("ch12_kepler452_complete"):
+	if p_state != null and p_state.is_flag_true("ch12_kepler452_complete") and not p_state.is_flag_true("ch13_earth_complete"):
+		_enter_earth_final_chapter()
+	elif p_state != null and p_state.is_flag_true("ch11_kepler442_complete") and not p_state.is_flag_true("ch12_kepler452_complete"):
 		_enter_kepler452_chapter()
 	elif p_state != null and p_state.is_flag_true("ch10_kepler186_complete") and not p_state.is_flag_true("ch11_kepler442_complete"):
 		await _enter_kepler442_chapter_with_comic()
@@ -1574,6 +1616,25 @@ func _enter_kepler452_chapter() -> void:
 		p_state.claim_ch9_bio_reactor()
 		p_state.save_game()
 	_enter_gameplay_area("k452_plain", "start")
+	audio.set_external_music_active(false, 0.5)
+
+
+## 第十三章《逆潮》入章：EP 8（持有 phase_sink，含 entropy_expander 为 9），七元素全开；回航地球夜城拆掉寂光穹顶。
+func _enter_earth_final_chapter() -> void:
+	_hide_all_modals()
+	title_overlay.visible = false
+	if chapter_end_overlay != null:
+		chapter_end_overlay.visible = false
+	if p_state != null:
+		p_state.set_busy(false)
+		p_state.set_flag("ch13_earth_started", true)
+		p_state.claim_ch3_phase_battery()
+		p_state.claim_ch6_resonance_capacitor()
+		p_state.claim_ch9_biochemical_unlock()
+		p_state.claim_ch9_bio_reactor()
+		p_state.claim_ch12_phase_sink()
+		p_state.save_game()
+	_enter_gameplay_area("earth_return", "start")
 	audio.set_external_music_active(false, 0.5)
 
 
@@ -1827,6 +1888,22 @@ func _open_kepler452_chapter_end_overlay() -> void:
 			"新历 403 年，冬。\n离开 Kepler-452b 古表平原与相位井外环。\n四百年的井主交易、相位迁移与夜城货款真相已全部入账；相位沉井已并网（EP 上限 7 → 8）。\n\n下一站：回航地球 · 第十三章《逆潮》。",
 			"第十二章《古表》 · 完",
 			"CHAPTER 12 // GUBIAO",
+			"回航地球 · 《逆潮》"
+		)
+
+
+func _open_earth_final_chapter_end_overlay() -> void:
+	_hide_all_modals()
+	hud.visible = false
+	_in_gameplay = false
+	if audio != null:
+		audio.set_ending_music()
+	var fate_note: String = "失去换体系统的凡恩被带出王座厅，四百年后第一次抬头望见了真实的太阳。" if str(p_state.get_flag("ch13_fann_fate", "witness_sun")) == "witness_sun" else "凡恩留在了崩裂的铁架王座下，四百年的旧时代随之合拢。"
+	if chapter_end_overlay != null:
+		chapter_end_overlay.open_ending(
+			"新历 404 年，春。\n寂光穹顶彻底崩裂，四百零四年来第一束真太阳照亮夜城。\n%s\n第 13 颗逆熵静区完整坐标已写入星图冠顶——全城即将启航，进入最终章。" % fate_note,
+			"第十三章《逆潮》 · 完",
+			"CHAPTER 13 // EARTH RETURN",
 			""
 		)
 
@@ -2880,6 +2957,124 @@ func _handle_k452_decide() -> void:
 	_play_dialogue_id("d_k12_s4_decide")
 
 
+# ---------------------------------------------------------------------------
+# 第十三章《逆潮》· 地球终局（双终局 Boss：凡恩·王 & 天幕·牧者）
+# ---------------------------------------------------------------------------
+
+func _handle_e13_log(hotspot_id: String, meta: Dictionary) -> void:
+	if p_state.current_area == "earth_return" and hotspot_id != "E13R-01" and hotspot_id != "E13R-10" and not p_state.is_flag_true("ch13_p1_door"):
+		hud.show_toast("先去看看第九层那扇被拆除的 312 旧门残骸。")
+		return
+	var sf: String = str(meta.get("sets_flag", ""))
+	if sf != "":
+		p_state.set_flag(sf, true)
+	var dlg_id: String = str(meta.get("dialogue_id", ""))
+	if dlg_id != "":
+		_play_dialogue_id(dlg_id)
+	p_state.save_game()
+	_refresh_area_and_hud()
+
+
+func _handle_e13_battle(_hotspot_id: String, meta: Dictionary) -> void:
+	var bid: String = str(meta.get("battle_id", ""))
+	if bid == "" or p_state.is_battle_won(bid):
+		return
+	if bid == "E13-01":
+		if not (p_state.is_flag_true("ch13_p1_door") and p_state.is_flag_true("ch13_p1_broadcast") and p_state.is_flag_true("ch13_p1_list")):
+			hud.show_toast("先检视 312 旧门、截断暗市广播并砸开名单封锁链。")
+			return
+	elif bid == "E13-BOSS-FANN" and not p_state.is_flag_true("ch13_fann_confronted"):
+		hud.show_toast("先走上王座阶前与凡恩正面清算四百年账本。")
+		return
+	elif bid == "E13-BOSS-SHEPHERD" and not p_state.is_flag_true("ch13_312_final"):
+		hud.show_toast("先听完父亲顾长明留在天幕外壳的最后一段录音。")
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "")))
+
+
+func _handle_e13_fann_confront(meta: Dictionary) -> void:
+	if not p_state.is_flag_true("ch13_s2_miao"):
+		hud.show_toast("先与侧廊的苗岚核对王座换体维生舱。")
+		return
+	p_state.set_flag("ch13_fann_confronted", true)
+	p_state.set_flag("van_truth", true)
+	p_state.set_flag("312_truth", true)
+	p_state.save_game()
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_e13_fann_confront")))
+	_refresh_area_and_hud()
+
+
+func _handle_e13_receiver_puzzle(meta: Dictionary) -> void:
+	if p_state.is_flag_true("ch13_receiver_solved"):
+		_open_earth_receiver_puzzle()
+		return
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_e13_puzzle_intro")))
+
+
+func _open_earth_receiver_puzzle() -> void:
+	if earth_receiver_puzzle == null:
+		return
+	p_state.set_busy(true)
+	if current_area != null:
+		current_area.sync_modal_visibility(true)
+	earth_receiver_puzzle.open_puzzle(p_state)
+
+
+func _on_earth_receiver_solved(_res: Dictionary) -> void:
+	audio.play_sfx("dome_crack", -5.0)
+	audio.play_sfx("synth_ok", -6.0)
+	if current_area != null:
+		current_area.sync_modal_visibility(false)
+	hud.show_toast("三节点同步释放！天幕汲取功能离线，井主接收核心暴露！", 4.5)
+	p_state.save_game()
+	_refresh_area_and_hud()
+	_play_dialogue_id("d_e13_puzzle_done")
+
+
+func _handle_e13_seg_final(meta: Dictionary) -> void:
+	if not p_state.is_flag_true("ch13_receiver_solved"):
+		hud.show_toast("先在接收层三节点释放台切断天幕吸取。")
+		return
+	p_state.set_flag("ch13_312_final", true)
+	p_state.save_game()
+	_play_dialogue_id(str(meta.get("dialogue_id", "d_e13_312_final")))
+	_refresh_area_and_hud()
+
+
+func _handle_e13_decide() -> void:
+	if not p_state.is_battle_won("E13-BOSS-SHEPHERD"):
+		hud.show_toast("先击碎天幕之上的井主投影天幕·牧者。")
+		return
+	_play_dialogue_id("d_e13_s4_decide")
+
+
+## 击碎天幕·牧者后播放 6 格终局动态漫《逆潮日出》，点击第 6 格后切入接收层 S4 破晓抉择台
+func _play_earth_tide_comic(open_s4_after: bool = true) -> void:
+	p_state.set_flag("ch13_tide_comic_seen", true)
+	p_state.save_game()
+	p_state.set_busy(true)
+	if current_area != null:
+		current_area.sync_modal_visibility(true)
+	var hud_was_visible: bool = hud.visible
+	hud.visible = false
+	await _play_comic_file("res://data/prologue/comics/earth_tide.json", false)
+	if not is_inside_tree():
+		return
+	if current_area == null or p_state.current_area != "earth_receiver":
+		_enter_gameplay_area("earth_receiver", "s4_decision")
+		if current_area != null and player != null:
+			current_area.place_player_at_spawn(player, "s4_decision", "right", camera)
+		if camera != null:
+			camera.reset_smoothing()
+	hud.visible = hud_was_visible or _in_gameplay
+	if current_area != null:
+		current_area.sync_modal_visibility(false)
+	p_state.set_busy(false)
+	_refresh_area_and_hud()
+	if open_s4_after:
+		_play_dialogue_id("d_e13_s4_decide")
+
+
 func _mars_element_label(elem_id: String) -> String:
 	match elem_id:
 		"gravity":
@@ -3495,6 +3690,38 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		hud.show_toast("装配永久模块：相位沉井（EP 上限 7 → 8）！星图已解锁回航地球（CH13）。", 4.5)
 		_open_kepler452_chapter_end_overlay()
 		return
+	elif dialogue_id == "d_e13_after_shepherd":
+		p_state.claim_ch13_receiver_coord()
+		p_state.save_game()
+		if not p_state.is_flag_true("ch13_tide_comic_seen"):
+			await _play_earth_tide_comic(true)
+		else:
+			_refresh_area_and_hud()
+			_play_dialogue_id("d_e13_s4_decide")
+		return
+	elif dialogue_id == "d_e13_s4_decide":
+		if choice_id == "witness_sun":
+			p_state.set_flag("ch13_fann_fate", "witness_sun")
+			p_state.save_game()
+			_play_dialogue_id("d_e13_s4_witness")
+		elif choice_id == "let_fall":
+			p_state.set_flag("ch13_fann_fate", "let_fall")
+			p_state.save_game()
+			_play_dialogue_id("d_e13_s4_fall")
+		else:
+			_play_dialogue_id("d_e13_s4_decide")
+		return
+	elif dialogue_id == "d_e13_s4_witness" or dialogue_id == "d_e13_s4_fall":
+		_play_dialogue_id("d_e13_s4_depart")
+		return
+	elif dialogue_id == "d_e13_s4_depart":
+		p_state.claim_ch13_receiver_coord()
+		p_state.set_flag("ch13_earth_complete", true)
+		p_state.set_flag("homecoming_unlocked", true)
+		p_state.save_game()
+		hud.show_toast("天幕破开！星图已解锁第 13 颗逆熵静区完整坐标。", 4.5)
+		_open_earth_final_chapter_end_overlay()
+		return
 	elif post_act == "ch3_linyan_joined":
 		p_state.set_flag("ch3_linyan_rescued", true)
 		p_state.set_flag("crew_linyan_joined", true)
@@ -3597,6 +3824,8 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			return
 		elif pid == "k452_phase_well":
 			_open_k452_well_puzzle()
+		elif pid == "earth_receiver_nodes":
+			_open_earth_receiver_puzzle()
 			return
 	if _pending_clue_tutorial:
 		_pending_clue_tutorial = false
@@ -3997,6 +4226,8 @@ func _on_star_map_requested() -> void:
 		"ch10_kepler186_complete": p_state.is_flag_true("ch10_kepler186_complete"),
 		"ch11_kepler442_complete": p_state.is_flag_true("ch11_kepler442_complete"),
 		"ch12_kepler452_complete": p_state.is_flag_true("ch12_kepler452_complete"),
+		"ch13_earth_complete": p_state.is_flag_true("ch13_earth_complete"),
+		"ch14_guichao_named": p_state.is_flag_true("ch14_guichao_named"),
 	})
 	star_map.open_map()
 	audio.set_star_map_active(true)
@@ -4025,6 +4256,8 @@ func _on_star_map_world_enter(world_id: String) -> void:
 		await _enter_kepler442_chapter_with_comic()
 	elif world_id == "kepler_452b":
 		_enter_kepler452_chapter()
+	elif world_id == "earth_return":
+		_enter_earth_final_chapter()
 
 
 func _on_star_map_closed() -> void:
@@ -4033,7 +4266,7 @@ func _on_star_map_closed() -> void:
 	if p_state == null or p_data == null:
 		return
 	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d / K2-18b / Kepler-186f / Kepler-442b 章节：星图关闭后不回夜城 6 区图
-	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_") or p_state.current_area.begins_with("k186_") or p_state.current_area.begins_with("k442_") or p_state.current_area.begins_with("k452_"):
+	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_") or p_state.current_area.begins_with("k186_") or p_state.current_area.begins_with("k442_") or p_state.current_area.begins_with("k452_") or p_state.current_area.begins_with("earth_"):
 		if not _is_any_modal_open() and not _in_battle:
 			p_state.set_busy(false)
 		return
@@ -4408,6 +4641,22 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 		p_state.save_game()
 		hud.show_toast("击败初航之锚 P-12！获得重力卡：相位锚、古日。")
 		post_dlg = "d_k12_after_boss"
+	elif battle_id == "E13-01":
+		p_state.set_flag("ch13_p1_lift_open", true)
+		p_state.save_game()
+		hud.show_toast("击破夜城禁卫机兵！获得终局卡：逆熵脉冲。")
+		post_dlg = "d_e13_after_guards"
+	elif battle_id == "E13-O1":
+		hud.show_toast("击毁中央塔回收机！获得高塔补给 90 光铸点。")
+		post_dlg = "d_e13_after_reclaimer"
+	elif battle_id == "E13-BOSS-FANN":
+		p_state.save_game()
+		hud.show_toast("击败隐藏之王凡恩！直通天幕接收层的升降井已开启。")
+		post_dlg = "d_e13_after_fann"
+	elif battle_id == "E13-BOSS-SHEPHERD":
+		p_state.save_game()
+		hud.show_toast("击碎天幕·牧者！获得终局卡：日出。")
+		post_dlg = "d_e13_after_shepherd"
 
 	var sp_gain: int = int(roundf(float(p_data.get_battle(battle_id).get("reward_skill_points", 0))))
 	if sp_gain > 0:
@@ -4845,6 +5094,36 @@ func _compute_objective_text() -> String:
 			if not p_state.is_flag_true("ch12_kepler452_complete"):
 				return "目标：在古表航线抉择台决定回航地球"
 			return "目标：第十二章《古表》完成 · 回航地球（CH13）"
+		"earth_return":
+			if not p_state.is_flag_true("ch13_p1_door"):
+				return "目标：检视第九层被拆除的 312 旧门残骸"
+			if not p_state.is_flag_true("ch13_p1_broadcast"):
+				return "目标：协助 7 截断暗市旧广播塔"
+			if not p_state.is_flag_true("ch13_p1_list"):
+				return "目标：与托马砸开名单核对终端封锁链"
+			if not p_state.is_battle_won("E13-01"):
+				return "目标：击破电梯前的夜城禁卫机兵"
+			return "目标：搭乘高压电梯进入中央塔王座厅"
+		"earth_tower":
+			if not p_state.is_flag_true("ch13_s2_miao"):
+				return "目标：与侧廊的苗岚核对换体医疗舱"
+			if not p_state.is_flag_true("ch13_fann_confronted"):
+				return "目标：在铁架王座前与凡恩正面清算"
+			if not p_state.is_battle_won("E13-BOSS-FANN"):
+				return "目标：击败隐藏之王凡恩·王"
+			return "目标：乘升降井登上天幕之上接收层甲板"
+		"earth_receiver":
+			if not p_state.is_flag_true("ch13_s3_log"):
+				return "目标：与林砚读取接收层三节点勘测仪"
+			if not p_state.is_flag_true("ch13_receiver_solved"):
+				return "目标：在三节点释放台切断天幕吸取"
+			if not p_state.is_flag_true("ch13_312_final"):
+				return "目标：播放 312 顾长明的最终留言"
+			if not p_state.is_battle_won("E13-BOSS-SHEPHERD"):
+				return "目标：击碎天幕·牧者（井主投影）"
+			if not p_state.is_flag_true("ch13_earth_complete"):
+				return "目标：在天幕破晓抉择台决定凡恩命运并启程"
+			return "目标：第十三章《逆潮》完成 · 终章坐标已亮"
 	return "目标：探索夜城"
 
 
@@ -4867,6 +5146,7 @@ func _is_any_modal_open() -> bool:
 		or (k186_thermal_puzzle != null and k186_thermal_puzzle.visible)
 		or (k442_lens_puzzle != null and k442_lens_puzzle.visible)
 		or (k452_well_puzzle != null and k452_well_puzzle.visible)
+		or (earth_receiver_puzzle != null and earth_receiver_puzzle.visible)
 		or shop_recovery.visible
 		or skill_tree.visible
 		or crafting_modal.visible
@@ -4917,6 +5197,8 @@ func _hide_all_modals() -> void:
 		k442_lens_puzzle.visible = false
 	if k452_well_puzzle != null:
 		k452_well_puzzle.visible = false
+	if earth_receiver_puzzle != null:
+		earth_receiver_puzzle.visible = false
 	shop_recovery.visible = false
 	skill_tree.visible = false
 	crafting_modal.visible = false
@@ -5124,6 +5406,45 @@ func _prep_ch12_well_state(through_seg11: bool) -> void:
 		p_state.claim_ch12_ledger_reward()
 		p_state.set_flag("ch12_312_seg11", true)
 		p_state.record_battle_result("K12-O1", "victory")
+
+
+func _prep_ch13_base_state() -> void:
+	_prep_ch12_well_state(true)
+	p_state.record_battle_result("K12-BOSS", "victory")
+	p_state.claim_ch12_phase_sink()
+	p_state.set_flag("ch12_kepler452_complete", true)
+	p_state.set_flag("ch13_earth_started", true)
+	_mark_ch03_plus_tutorials_seen()
+	for ch12_h: String in ["k12_guards", "k12_reclaimer", "k12_boss_p12"]:
+		p_state.mark_hint_seen(ch12_h)
+
+
+func _prep_ch13_tower_state(confronted: bool) -> void:
+	_prep_ch13_base_state()
+	p_state.set_flag("ch13_p1_intro_shown", true)
+	p_state.set_flag("ch13_p1_door", true)
+	p_state.set_flag("ch13_p1_broadcast", true)
+	p_state.set_flag("ch13_p1_list", true)
+	p_state.set_flag("ch13_p1_lift_open", true)
+	p_state.set_flag("ch13_s2_intro_shown", true)
+	p_state.record_battle_result("E13-01", "victory")
+	if confronted:
+		p_state.set_flag("ch13_s2_miao", true)
+		p_state.set_flag("ch13_fann_confronted", true)
+		p_state.set_flag("van_truth", true)
+		p_state.set_flag("312_truth", true)
+
+
+func _prep_ch13_receiver_state(through_final: bool) -> void:
+	_prep_ch13_tower_state(true)
+	p_state.record_battle_result("E13-O1", "victory")
+	p_state.record_battle_result("E13-BOSS-FANN", "victory")
+	p_state.set_flag("ch13_s3_intro_shown", true)
+	if through_final:
+		p_state.set_flag("ch13_s3_log", true)
+		p_state.set_flag("ch13_receiver_solved", true)
+		p_state.set_flag("receiver_off", true)
+		p_state.set_flag("ch13_312_final", true)
 
 
 func apply_stage_preset(stage_key: String) -> void:
@@ -6250,6 +6571,56 @@ func apply_stage_preset(stage_key: String) -> void:
 			if camera != null:
 				camera.reset_smoothing()
 			_play_dialogue_id("d_k12_s4_decide")
+		"earth_comic":
+			_prep_ch13_receiver_state(true)
+			p_state.record_battle_result("E13-BOSS-SHEPHERD", "victory")
+			_enter_gameplay_area("earth_receiver", "s4_decision")
+			if current_area != null and player != null:
+				current_area.place_player_at_spawn(player, "s4_decision", "right", camera)
+			if camera != null:
+				camera.reset_smoothing()
+			_play_earth_tide_comic(false)
+		"earth_return":
+			_prep_ch13_base_state()
+			p_state.set_flag("ch13_p1_intro_shown", true)
+			_enter_gameplay_area("earth_return", "start")
+		"earth_tower":
+			_prep_ch13_tower_state(false)
+			_enter_gameplay_area("earth_tower", "from_return")
+		"earth_receiver":
+			_prep_ch13_receiver_state(false)
+			_enter_gameplay_area("earth_receiver", "from_tower")
+		"earth_puzzle":
+			_prep_ch13_receiver_state(false)
+			p_state.set_flag("ch13_s3_log", true)
+			_enter_gameplay_area("earth_receiver", "from_tower")
+			_open_earth_receiver_puzzle()
+		"earth_battle_guard":
+			_prep_ch13_base_state()
+			p_state.set_flag("ch13_p1_intro_shown", true)
+			p_state.set_flag("ch13_p1_door", true)
+			p_state.set_flag("ch13_p1_broadcast", true)
+			p_state.set_flag("ch13_p1_list", true)
+			_enter_gameplay_area("earth_return", "start")
+			_start_prologue_battle("E13-01")
+		"earth_boss_fann":
+			_prep_ch13_tower_state(true)
+			_enter_gameplay_area("earth_tower", "from_return")
+			_start_prologue_battle("E13-BOSS-FANN")
+		"earth_boss_shepherd":
+			_prep_ch13_receiver_state(true)
+			_enter_gameplay_area("earth_receiver", "from_tower")
+			_start_prologue_battle("E13-BOSS-SHEPHERD")
+		"earth_s4":
+			_prep_ch13_receiver_state(true)
+			p_state.record_battle_result("E13-BOSS-SHEPHERD", "victory")
+			p_state.set_flag("ch13_tide_comic_seen", true)
+			_enter_gameplay_area("earth_receiver", "s4_decision")
+			if current_area != null and player != null:
+				current_area.place_player_at_spawn(player, "s4_decision", "right", camera)
+			if camera != null:
+				camera.reset_smoothing()
+			_play_dialogue_id("d_e13_s4_decide")
 		"settings_title":
 			show_title()
 			_open_pause_settings(false)

@@ -151,6 +151,12 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 				errors.append("weather %s field %s must be integer multiple of 50" % [wid, sk])
 		if w.has("periodic_hazard_period") and (not _is_whole_int(w.get("periodic_hazard_period")) or _to_int(w.get("periodic_hazard_period")) < 1):
 			errors.append("weather %s periodic_hazard_period must be integer >= 1" % wid)
+		if w.has("receiver_drain_period") and (not _is_whole_int(w.get("receiver_drain_period")) or _to_int(w.get("receiver_drain_period")) < 1):
+			errors.append("weather %s receiver_drain_period must be integer >= 1" % wid)
+		if w.has("receiver_drain_shield_pct") and (not _is_whole_int(w.get("receiver_drain_shield_pct")) or _to_int(w.get("receiver_drain_shield_pct")) < 0 or _to_int(w.get("receiver_drain_shield_pct")) > 100):
+			errors.append("weather %s receiver_drain_shield_pct must be integer 0..100" % wid)
+		if w.has("receiver_drain_ep") and (not _is_whole_int(w.get("receiver_drain_ep")) or _to_int(w.get("receiver_drain_ep")) < 0):
+			errors.append("weather %s receiver_drain_ep must be integer >= 0" % wid)
 		if w.has("end_turn_shield_crush_pct") and (not _is_whole_int(w.get("end_turn_shield_crush_pct")) or _to_int(w.get("end_turn_shield_crush_pct")) < 0 or _to_int(w.get("end_turn_shield_crush_pct")) > 100):
 			errors.append("weather %s end_turn_shield_crush_pct must be integer 0..100" % wid)
 		_validate_optional_tags(w, "weather %s" % wid, errors)
@@ -408,6 +414,11 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 		for we_var: Variant in (e.get("weak_extra", []) as Array):
 			if not elem_ids.has(str(we_var)):
 				errors.append("enemy %s weak_extra unknown element: %s" % [eid, str(we_var)])
+		if e.has("weak_rotate_period") and (not _is_whole_int(e.get("weak_rotate_period")) or _to_int(e.get("weak_rotate_period")) < 1):
+			errors.append("enemy %s weak_rotate_period must be integer >= 1" % eid)
+		for wro_var: Variant in (e.get("weak_rotate_order", []) as Array):
+			if not elem_ids.has(str(wro_var)):
+				errors.append("enemy %s weak_rotate_order unknown element: %s" % [eid, str(wro_var)])
 		var p2: Dictionary = e.get("phase2", {}) as Dictionary
 		if not p2.is_empty():
 			if not _is_whole_int(p2.get("hp_pct", 60)) or _to_int(p2.get("hp_pct", 60)) < 1 or _to_int(p2.get("hp_pct", 60)) > 99:
@@ -421,6 +432,9 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 					errors.append("enemy %s phase2 action unknown range_pattern: %s" % [eid, p2rp])
 				if p2act.has("damage") and not _is_scaled_50(p2act.get("damage")):
 					errors.append("enemy %s phase2 action damage must be integer multiple of 50" % eid)
+				for p2k: String in ["channel_transfer_shield", "channel_transfer_heal", "channel_transfer_post_shield"]:
+					if p2act.has(p2k) and not _is_scaled_50(p2act.get(p2k)):
+						errors.append("enemy %s phase2 action %s must be integer multiple of 50" % [eid, p2k])
 		var actions: Array = _get_array(e, "actions")
 		if actions.is_empty():
 			errors.append("enemy %s actions must be non-empty" % eid)
@@ -548,6 +562,11 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 	if not kepler452_enc_list.is_empty():
 		_collect_unique_ids(kepler452_enc_list, "kepler452_encounters", enc_ids, errors)
 		_validate_encounter_entries(kepler452_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
+
+	var earth_final_enc_list: Array = _get_array(encounters_doc, "earth_final_encounters")
+	if not earth_final_enc_list.is_empty():
+		_collect_unique_ids(earth_final_enc_list, "earth_final_encounters", enc_ids, errors)
+		_validate_encounter_entries(earth_final_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
 
 	return errors
 
@@ -742,6 +761,9 @@ static func build_game_data(bundle: Dictionary) -> GameData:
 	for k12enc_raw: Variant in _get_array(encounters_doc, "kepler452_encounters"):
 		var k12enc: Dictionary = (k12enc_raw as Dictionary).duplicate(true)
 		gd.kepler452_encounters[str(k12enc["id"])] = k12enc
+	for e13enc_raw: Variant in _get_array(encounters_doc, "earth_final_encounters"):
+		var e13enc: Dictionary = (e13enc_raw as Dictionary).duplicate(true)
+		gd.earth_final_encounters[str(e13enc["id"])] = e13enc
 
 	if bundle.has("events") and typeof(bundle["events"]) == TYPE_DICTIONARY:
 		var ev_doc: Dictionary = bundle["events"] as Dictionary

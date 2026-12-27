@@ -5027,6 +5027,335 @@
       ],
       "optional_battles": [],
       "event_anchors": []
+    },
+    {
+      "id": "earth_return",
+      "code": "E13-1",
+      "floor": "E13-1",
+      "short_name": "夜城下层回廊",
+      "name": "地球 · 夜城下层回廊",
+      "chapter": 13,
+      "subtitle": "第十三章《逆潮》· 归航暗街",
+      "scene": "res://src/prologue/scenes/areas/earth_return.tscn",
+      "background": "res://assets/prologue/map/earth_return/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          260,
+          650
+        ],
+        "from_tower": [
+          1505,
+          565
+        ]
+      },
+      "exits": [
+        {
+          "id": "E13R-14",
+          "target_area": "earth_tower",
+          "target_spawn": "from_return",
+          "label": "进入：中央塔 · 王座厅",
+          "requires_flag": "ch13_p1_lift_open",
+          "unlock_hint": "先检视 312 旧门、截断暗市广播、砸开封锁链并击破夜城禁卫机兵"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "E13R-01",
+          "name": "被拆除的 312 旧门残骸",
+          "type": "e13_log",
+          "dialogue_id": "d_e13_old_door",
+          "sets_flag": "ch13_p1_door",
+          "position": [
+            455,
+            585
+          ]
+        },
+        {
+          "id": "E13R-02",
+          "name": "暗市旧广播塔",
+          "type": "e13_log",
+          "dialogue_id": "d_e13_broadcast",
+          "sets_flag": "ch13_p1_broadcast",
+          "position": [
+            745,
+            535
+          ]
+        },
+        {
+          "id": "E13R-03",
+          "name": "名单核对终端",
+          "type": "e13_log",
+          "dialogue_id": "d_e13_list_term",
+          "sets_flag": "ch13_p1_list",
+          "position": [
+            1030,
+            530
+          ]
+        },
+        {
+          "id": "E13R-04",
+          "name": "夜城禁卫机兵×2",
+          "type": "e13_battle",
+          "battle_id": "E13-01",
+          "dialogue_id": "d_e13_guards_pre",
+          "position": [
+            1385,
+            565
+          ]
+        },
+        {
+          "id": "E13R-05",
+          "name": "中央塔回收机（可选）",
+          "type": "e13_battle",
+          "battle_id": "E13-O1",
+          "dialogue_id": "d_e13_reclaimer_pre",
+          "position": [
+            1245,
+            745
+          ]
+        },
+        {
+          "id": "E13R-06",
+          "name": "林砚 · 穹顶大气光谱仪",
+          "type": "e13_crew",
+          "dialogue_id": "d_e13_linyan_dome",
+          "sets_flag": "ch13_crew_linyan",
+          "position": [
+            895,
+            760
+          ]
+        },
+        {
+          "id": "E13R-10",
+          "name": "老陈 · 暗街管廊",
+          "type": "e13_crew",
+          "dialogue_id": "d_e13_chen",
+          "sets_flag": "ch13_crew_chen",
+          "position": [
+            345,
+            730
+          ]
+        },
+        {
+          "id": "E13R-11",
+          "name": "伊内斯 · 旧食堂门前",
+          "type": "e13_crew",
+          "dialogue_id": "d_e13_ines",
+          "sets_flag": "ch13_crew_ines",
+          "position": [
+            615,
+            755
+          ]
+        }
+      ],
+      "optional_battles": [
+        "E13-O1"
+      ],
+      "event_anchors": []
+    },
+    {
+      "id": "earth_tower",
+      "code": "E13-2",
+      "floor": "E13-2",
+      "short_name": "中央塔王座厅",
+      "name": "地球 · 中央塔王座厅",
+      "chapter": 13,
+      "subtitle": "第十三章《逆潮》· 铁座清算",
+      "scene": "res://src/prologue/scenes/areas/earth_tower.tscn",
+      "background": "res://assets/prologue/map/earth_tower/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "from_return",
+      "spawns": {
+        "from_return": [
+          310,
+          625
+        ],
+        "start": [
+          310,
+          625
+        ],
+        "from_receiver": [
+          1495,
+          590
+        ]
+      },
+      "exits": [
+        {
+          "id": "E13T-00",
+          "target_area": "earth_return",
+          "target_spawn": "from_tower",
+          "label": "返回：夜城下层回廊",
+          "requires_flag": ""
+        },
+        {
+          "id": "E13T-05",
+          "target_area": "earth_receiver",
+          "target_spawn": "from_tower",
+          "label": "登上：天幕之上 · 接收层甲板",
+          "requires_flag": "ch13_s2_fann_won",
+          "unlock_hint": "先在王座厅正面对峙并击败凡恩·王"
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "E13T-01",
+          "name": "苗岚 · 换体医疗舱",
+          "type": "e13_log",
+          "dialogue_id": "d_e13_miao_throne",
+          "sets_flag": "ch13_s2_miao",
+          "position": [
+            620,
+            715
+          ]
+        },
+        {
+          "id": "E13T-02",
+          "name": "凡恩 · 旧王座前",
+          "type": "e13_fann_confront",
+          "dialogue_id": "d_e13_fann_confront",
+          "position": [
+            1065,
+            585
+          ]
+        },
+        {
+          "id": "E13T-03",
+          "name": "凡恩·王",
+          "type": "e13_battle",
+          "battle_id": "E13-BOSS-FANN",
+          "dialogue_id": "d_e13_fann_battle_pre",
+          "position": [
+            1240,
+            610
+          ]
+        },
+        {
+          "id": "E13T-04",
+          "name": "崩裂的铁架王座",
+          "type": "e13_log",
+          "dialogue_id": "d_e13_after_fann",
+          "position": [
+            1070,
+            680
+          ]
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
+    },
+    {
+      "id": "earth_receiver",
+      "code": "E13-3",
+      "floor": "E13-3",
+      "short_name": "天幕之上接收层",
+      "name": "地球 · 天幕之上接收层",
+      "chapter": 13,
+      "subtitle": "第十三章《逆潮》· 破幕日出",
+      "scene": "res://src/prologue/scenes/areas/earth_receiver.tscn",
+      "background": "res://assets/prologue/map/earth_receiver/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "default_spawn": "from_tower",
+      "spawns": {
+        "from_tower": [
+          360,
+          600
+        ],
+        "start": [
+          360,
+          600
+        ],
+        "s4_decision": [
+          1335,
+          645
+        ]
+      },
+      "exits": [
+        {
+          "id": "E13V-00",
+          "target_area": "earth_tower",
+          "target_spawn": "from_receiver",
+          "label": "返回：中央塔 · 王座厅",
+          "requires_flag": ""
+        }
+      ],
+      "hotspots": [
+        {
+          "id": "E13V-01",
+          "name": "接收层三节点勘测仪",
+          "type": "e13_log",
+          "dialogue_id": "d_e13_receiver_log",
+          "sets_flag": "ch13_s3_log",
+          "position": [
+            630,
+            675
+          ]
+        },
+        {
+          "id": "E13V-02",
+          "name": "接收层三节点释放台",
+          "type": "e13_receiver_puzzle",
+          "dialogue_id": "d_e13_puzzle_intro",
+          "position": [
+            860,
+            620
+          ]
+        },
+        {
+          "id": "E13V-03",
+          "name": "312 最终留言终端",
+          "type": "e13_seg_final",
+          "dialogue_id": "d_e13_312_final",
+          "position": [
+            1135,
+            590
+          ]
+        },
+        {
+          "id": "E13V-04",
+          "name": "天幕·牧者（井主投影）",
+          "type": "e13_battle",
+          "battle_id": "E13-BOSS-SHEPHERD",
+          "dialogue_id": "d_e13_shepherd_pre",
+          "position": [
+            1560,
+            650
+          ]
+        },
+        {
+          "id": "E13V-05",
+          "name": "天幕破晓抉择台",
+          "type": "e13_decide",
+          "dialogue_id": "d_e13_s4_decide",
+          "position": [
+            1395,
+            615
+          ]
+        },
+        {
+          "id": "E13V-10",
+          "name": "7 · 静区坐标冷库",
+          "type": "e13_log",
+          "dialogue_id": "d_e13_seven_coord",
+          "sets_flag": "ch13_crew_seven",
+          "position": [
+            1110,
+            775
+          ]
+        }
+      ],
+      "optional_battles": [],
+      "event_anchors": []
     }
   ]
 }

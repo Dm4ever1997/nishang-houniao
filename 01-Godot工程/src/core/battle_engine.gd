@@ -103,6 +103,8 @@ static func create_battle(
 		st.day_side = "right"
 	# 第四章 Tau Ceti e 碎环碰撞增幅（默认 100；CH04 设 150）
 	st.collision_bonus_pct = maxi(100, int(battle_opts.get("collision_bonus_pct", 100)))
+	# 第十三章地球《逆潮》：三节点释放后抑制 receiver_veil 天幕吸取
+	st.receiver_disabled = bool(battle_opts.get("receiver_disabled", false))
 
 	# Spawn enemies
 	for ent_raw: Variant in (enc.get("enemies", []) as Array):
@@ -128,6 +130,10 @@ static func create_battle(
 			"tile": int(roundf(float(ent.get("tile", 3)))),
 			"weak": str(edef.get("weak", "")),
 			"weak_extra": (edef.get("weak_extra", []) as Array).duplicate(),
+			"weak_rotate_order": (edef.get("weak_rotate_order", []) as Array).duplicate(),
+			"weak_rotate_period": int(roundf(float(edef.get("weak_rotate_period", 0)))),
+			"weak_rotate_index": 0,
+			"weak_hit_this_turn": false,
 			"resist": str(edef.get("resist", "")),
 			"phase": 1,
 			"action_index": 0,
@@ -278,6 +284,8 @@ func start_turn() -> void:
 	state.next_cost_minus = 0
 	state.next_cost_scope_filter = ""
 	state.next_damage_bonus_pct = 0
+	for ae_rst: Dictionary in state.get_alive_enemies():
+		ae_rst["weak_hit_this_turn"] = false
 	state.next_damage_scope_filter = ""
 	state.next_element_dmg_pct = 0
 	state.next_element_dmg_charges = 0
@@ -969,6 +977,11 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 				var local_base: int = base_dmg
 				if op_dict.has("bonus_if_in_well_flat") and GridSystem.is_enemy_in_well(state, e):
 					local_base += int(roundf(float(op_dict.get("bonus_if_in_well_flat", 0))))
+				if op_dict.has("bonus_target_shield_pct"):
+					var sh_pct_b: int = maxi(0, int(roundf(float(op_dict.get("bonus_target_shield_pct", 0)))))
+					var cur_esh: int = maxi(0, int(e.get("shield", 0)))
+					if sh_pct_b > 0 and cur_esh > 0:
+						local_base += int(floor(float(cur_esh * sh_pct_b) / 100.0))
 				var sts: Dictionary = e.get("statuses", {}) as Dictionary
 				var cond_pct: int = 100
 				if op_dict.has("bonus_if_burning_pct") and sts.has("burn"):
@@ -1058,6 +1071,21 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 				var had_vuln_pre: bool = sts.has("vulnerable")
 				var hp_dealt: int = _deal_card_damage(eid_uid, final_dmg, int(roundf(float(op_dict.get("pierce_pct", 0)))), 0, ignore_sh, elem)
 				total_hp_dmg += hp_dealt
+				# CH13 逆熵脉冲双轨打断（途径 A）：直接击碎 Boss 相位换体蓄力并附加眩晕 1 回合
+				if bool(op_dict.get("interrupt_channel", false)) and bool(e.get("alive", false)):
+					var ic_sts: Dictionary = e.get("statuses", {}) as Dictionary
+					if ic_sts.has("channel_transfer"):
+						ic_sts.erase("channel_transfer")
+						e["shield"] = 0
+						_add_status(ic_sts, "stun", 1, 1, false)
+						e["statuses"] = ic_sts
+						state.logs.append("CHANNEL_TRANSFER_INTERRUPTED_PULSE %s" % str(e.get("enemy_id", "")))
+						state.push_visual_event({
+							"type": "channel_interrupt",
+							"uid": eid_uid,
+							"tile": int(e.get("tile", 0)),
+							"by_pulse": true,
+						})
 				if had_vuln_pre:
 					total_vuln_hp_dmg += hp_dealt
 				if not hit_targets.has(e):
@@ -1558,6 +1586,16 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 				e["shield"] = maxi(0, int(e.get("shield", 0)) - val)
 		return
 
+	if op_name == "cleanse_player":
+		var cleansed_keys: Array[String] = []
+		for neg_k: String in ["burn", "pollution", "weaken", "vulnerable", "emp_vuln", "chill"]:
+			if state.player_statuses.has(neg_k):
+				state.player_statuses.erase(neg_k)
+				cleansed_keys.append(neg_k)
+		state.logs.append("PLAYER_CLEANSE %s" % str(cleansed_keys))
+		state.push_visual_event({ "type": "player_cleanse", "tile": state.player_tile, "cleared": cleansed_keys })
+		return
+
 	if op_name == "rewrite_weather":
 		var wid: String = str(op_dict.get("weather_id", "calm"))
 		var slot_offset: int = int(roundf(float(op_dict.get("slot_offset", 0))))
@@ -1756,6 +1794,20 @@ func _deal_card_damage(uid: int, dmg: int, pierce_pct: int, sunder: int, ignore_
 	var hp_dmg: int = _subtract_enemy_shield(e, final_dmg, pierce_pct, sunder, ignore_shield)
 	var absorbed: int = maxi(0, sh_before - int(e.get("shield", 0)))
 	var sh_broken: bool = (sh_before > 0 and int(e.get("shield", 0)) == 0)
+	var is_weak_hit: bool = state.enemy_is_weak(e, elem)
+	if is_weak_hit:
+		e["weak_hit_this_turn"] = true
+	# CH13 双轨零软锁打断（途径 B）：任意七系输出击破蓄力护盾即打断相位换体！
+	if sh_broken and sts.has("channel_transfer"):
+		sts.erase("channel_transfer")
+		e["statuses"] = sts
+		state.logs.append("CHANNEL_TRANSFER_INTERRUPTED_SHIELD %s" % str(e.get("enemy_id", "")))
+		state.push_visual_event({
+			"type": "channel_interrupt",
+			"uid": uid,
+			"tile": int(e.get("tile", 0)),
+			"by_pulse": false,
+		})
 	var hp_before_hit: int = int(e.get("hp", 0))
 	e["hp"] = maxi(0, int(e.get("hp", 0)) - hp_dmg)
 	var hp_lost: int = hp_before_hit - int(e.get("hp", 0))
@@ -1768,7 +1820,7 @@ func _deal_card_damage(uid: int, dmg: int, pierce_pct: int, sunder: int, ignore_
 		"shield_absorbed": absorbed,
 		"shield_broken": sh_broken,
 		"element": elem,
-		"weak": state.enemy_is_weak(e, elem),
+		"weak": is_weak_hit,
 		"ignore_shield": ignore_shield,
 		"reason": "card",
 	})
@@ -1826,6 +1878,16 @@ func deal_direct_damage_to_enemy(uid: int, dmg: int, ignore_shield: bool, _reaso
 	var hp_dmg: int = _subtract_enemy_shield(e, final_dmg, 0, 0, ignore_shield)
 	var absorbed: int = maxi(0, sh_before - int(e.get("shield", 0)))
 	var sh_broken: bool = (sh_before > 0 and int(e.get("shield", 0)) == 0)
+	if sh_broken and sts.has("channel_transfer"):
+		sts.erase("channel_transfer")
+		e["statuses"] = sts
+		state.logs.append("CHANNEL_TRANSFER_INTERRUPTED_SHIELD %s" % str(e.get("enemy_id", "")))
+		state.push_visual_event({
+			"type": "channel_interrupt",
+			"uid": uid,
+			"tile": int(e.get("tile", 0)),
+			"by_pulse": false,
+		})
 	e["hp"] = maxi(0, int(e.get("hp", 0)) - hp_dmg)
 	state.push_visual_event({
 		"type": "damage",
@@ -1896,6 +1958,9 @@ func _check_enemy_phase_transition(e: Dictionary) -> void:
 		if not state.element_locked_ids.has(lock_el):
 			state.element_locked_ids.append(lock_el)
 		state.element_locked_turns = maxi(state.element_locked_turns, int(roundf(float(p2.get("lock_element_turns", 2)))))
+	var p2_rw: String = str(p2.get("rewrite_weather", ""))
+	if p2_rw != "":
+		rewrite_weather(p2_rw, 0, maxi(2, int(roundf(float(p2.get("rewrite_weather_turns", 3))))), false)
 	state.logs.append("BOSS_PHASE2 %s" % str(e.get("enemy_id", "")))
 	state.push_visual_event({
 		"type": "boss_phase",
@@ -2400,6 +2465,8 @@ func _execute_enemy_single_action(e: Dictionary, od_in_pct: int) -> bool:
 			var stolen: int = int(floor(float(state.player_shield * abs_pct) / 100.0))
 			if abs_cap > 0:
 				stolen = mini(stolen, abs_cap)
+			if int(e.get("weak_rotate_period", 0)) > 0 and bool(e.get("weak_hit_this_turn", false)):
+				stolen = int(floor(float(stolen) / 2.0))
 			if stolen > 0:
 				state.player_shield = maxi(0, state.player_shield - stolen)
 				e["shield"] = int(e.get("shield", 0)) + stolen
@@ -2541,8 +2608,21 @@ func _execute_enemy_single_action(e: Dictionary, od_in_pct: int) -> bool:
 			_spawn_random_gravity_wells(maxi(1, int(roundf(float(act.get("random_wells", 2))))), maxi(1, int(roundf(float(act.get("random_wells_turns", 2))))))
 		if act.has("ep_drain"):
 			var drain_amt: int = maxi(1, int(roundf(float(act.get("ep_drain", 1)))))
-			state.pending_ep_drain += drain_amt
-			state.logs.append("PLAYER_EP_DRAIN_NEXT -%d" % drain_amt)
+			if int(e.get("weak_rotate_period", 0)) > 0 and bool(e.get("weak_hit_this_turn", false)):
+				drain_amt = int(floor(float(drain_amt) / 2.0))
+			if drain_amt > 0:
+				state.pending_ep_drain += drain_amt
+				state.logs.append("PLAYER_EP_DRAIN_NEXT -%d" % drain_amt)
+		if act.has("channel_transfer_shield") and bool(e.get("alive", false)):
+			var ct_sh: int = maxi(50, int(roundf(float(act.get("channel_transfer_shield", 3000)))))
+			var ct_heal: int = maxi(0, int(roundf(float(act.get("channel_transfer_heal", 2500)))))
+			var ct_post_sh: int = maxi(0, int(roundf(float(act.get("channel_transfer_post_shield", 1500)))))
+			e["shield"] = int(e.get("shield", 0)) + ct_sh
+			var ct_sts: Dictionary = e.get("statuses", {}) as Dictionary
+			ct_sts["channel_transfer"] = { "value": ct_heal, "post_shield": ct_post_sh, "turns": 2 }
+			e["statuses"] = ct_sts
+			state.logs.append("CHANNEL_TRANSFER_START %s shield+%d heal=%d" % [eid, ct_sh, ct_heal])
+			state.push_visual_event({ "type": "channel_start", "uid": euid, "tile": int(e.get("tile", from_tile)), "shield": ct_sh, "heal": ct_heal })
 		if act.has("rewrite_weather"):
 			rewrite_weather(str(act.get("rewrite_weather", "")), 0, 2, false)
 		if act.has("lock_weather_turns"):
@@ -2709,8 +2789,42 @@ func _settle_end_of_turn() -> void:
 			var p_dmg: int = pollution_tick_damage(e)
 			if p_dmg > 0:
 				deal_direct_damage_to_enemy(int(e.get("uid", -1)), p_dmg, true, "pollution_dot")
+		# CH13 凡恩换体蓄力结算：若玩家在蓄力回合内未能用逆熵脉冲或破盾打断，回合末回复 2500 HP + 1500 盾（绝不回满血）
+		if sts.has("channel_transfer") and bool(e.get("alive", false)):
+			var ct_d: Dictionary = sts["channel_transfer"] as Dictionary
+			if int(ct_d.get("turns", 0)) == 1:
+				var ct_h: int = maxi(0, int(ct_d.get("value", 2500)))
+				var ct_ps: int = maxi(0, int(ct_d.get("post_shield", 1500)))
+				var max_h_ct: int = int(e.get("max_hp", 1))
+				if ct_h > 0:
+					e["hp"] = mini(max_h_ct, int(e.get("hp", 0)) + ct_h)
+				if ct_ps > 0:
+					e["shield"] = int(e.get("shield", 0)) + ct_ps
+				state.logs.append("CHANNEL_TRANSFER_COMPLETE %s +%dHP +%dSH" % [str(e.get("enemy_id", "")), ct_h, ct_ps])
+				state.push_visual_event({
+					"type": "channel_complete",
+					"uid": int(e.get("uid", -1)),
+					"tile": int(e.get("tile", 0)),
+					"heal": ct_h,
+					"shield": ct_ps,
+				})
 		_decay_status_dict(sts)
 		e["statuses"] = sts
+		# CH13 天幕·牧者七系弱点确定性轮换（每 weak_rotate_period 回合切换下一弱点）
+		var wr_period: int = int(e.get("weak_rotate_period", 0))
+		var wr_order: Array = e.get("weak_rotate_order", []) as Array
+		if wr_period > 0 and not wr_order.is_empty() and bool(e.get("alive", false)) and (state.turn % wr_period) == 0:
+			var next_idx: int = (int(e.get("weak_rotate_index", 0)) + 1) % wr_order.size()
+			e["weak_rotate_index"] = next_idx
+			var next_el: String = str(wr_order[next_idx])
+			e["weak"] = next_el
+			state.logs.append("WEAK_ROTATE %s -> %s" % [str(e.get("enemy_id", "")), next_el])
+			state.push_visual_event({
+				"type": "weak_rotate",
+				"uid": int(e.get("uid", -1)),
+				"element": next_el,
+				"turn": state.turn,
+			})
 
 	# Weather end-of-turn hazard
 	var w: Dictionary = state.get_effective_weather_dict()
@@ -2731,6 +2845,34 @@ func _settle_end_of_turn() -> void:
 	var end_ov: int = int(roundf(float(w.get("end_turn_overload", 0))))
 	if end_ov > 0:
 		add_overload(end_ov)
+
+	# CH13 天幕接收层吸取（receiver_veil）：每 receiver_drain_period 回合末吸取护盾并削减下回合 EP；解开三节点后自动抑制
+	var rd_period: int = int(roundf(float(w.get("receiver_drain_period", 0))))
+	if rd_period > 0 and not state.receiver_disabled and (state.turn % rd_period) == 0:
+		var any_wr_hit: bool = false
+		for ae_wr: Dictionary in state.get_alive_enemies():
+			if int(ae_wr.get("weak_rotate_period", 0)) > 0 and bool(ae_wr.get("weak_hit_this_turn", false)):
+				any_wr_hit = true
+				break
+		var rd_sh_pct: int = clampi(int(roundf(float(w.get("receiver_drain_shield_pct", 0)))), 0, 100)
+		var rd_ep: int = maxi(0, int(roundf(float(w.get("receiver_drain_ep", 0)))))
+		if any_wr_hit:
+			rd_sh_pct = int(floor(float(rd_sh_pct) / 2.0))
+			rd_ep = int(floor(float(rd_ep) / 2.0))
+		var drained_sh: int = 0
+		if rd_sh_pct > 0 and state.player_shield > 0:
+			drained_sh = int(floor(float(state.player_shield * rd_sh_pct) / 100.0))
+			state.player_shield = maxi(0, state.player_shield - drained_sh)
+		if rd_ep > 0:
+			state.pending_ep_drain += rd_ep
+		if drained_sh > 0 or rd_ep > 0:
+			state.logs.append("RECEIVER_VEIL_DRAIN -sh=%d -ep=%d" % [drained_sh, rd_ep])
+			state.push_visual_event({
+				"type": "receiver_drain",
+				"tile": state.player_tile,
+				"shield": drained_sh,
+				"ep": rd_ep,
+			})
 
 	# CH08 极夜风带：每回合末顺风推未锚定敌人 1 格（撞墙/撞人触发标准 400 碰撞伤）；玩家未带盾且未锚定时顺风漂移 1 格
 	var wind_push: int = int(roundf(float(w.get("wind_push_per_turn", 0))))

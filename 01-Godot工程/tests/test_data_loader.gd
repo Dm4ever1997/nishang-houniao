@@ -66,16 +66,16 @@ func test_load_all_and_counts() -> bool:
 	if gd == null:
 		return true
 	assert_eq(gd.elements.size(), 7, "7 elements (kinetic/thermal/gravity/electromagnetic + pressure/radiation/biochemical)")
-	assert_eq(gd.weathers.size(), 23, "23 base weathers (incl. CH12 ancient_sun)")
-	assert_eq(gd.overclocks.size(), 23, "23 overclock weathers (incl. CH12 hyper_ancient_sun)")
+	assert_eq(gd.weathers.size(), 25, "25 base weathers (incl. CH13 receiver_veil + solar_wind)")
+	assert_eq(gd.overclocks.size(), 25, "25 overclock weathers (incl. CH13 hyper_receiver_veil + hyper_solar_wind)")
 	assert_eq(gd.tiles.size(), 12, "12 tiles (incl. emp_field + radiation_field + debris_field + thermal_fissure + charged_field + blight_mat)")
 	assert_eq(gd.obstacles.size(), 2, "2 obstacles")
 	assert_eq(gd.reactions.size(), 4, "4 reactions")
-	assert_eq(gd.cards.size(), 106, "106 cards (103 + CH12 3 gravity cards)")
+	assert_eq(gd.cards.size(), 108, "108 cards (106 + CH13 2 universal cards: inverse_entropy/sunrise)")
 	assert_eq(gd.mutations.size(), 10, "10 mutations")
 	assert_eq(gd.modules.size(), 25, "25 modules (incl. magnet_goggles + 8 seven-element modules)")
 	assert_eq(gd.starter_cores.size(), 4, "4 starter cores")
-	assert_eq(gd.enemies.size(), 47, "47 enemies (44 + CH12 3 Kepler-452b: k452_guard/k452_reclaimer/boss_p12)")
+	assert_eq(gd.enemies.size(), 51, "51 enemies (47 + CH13 4 Earth Return: earth_guard/earth_reclaimer/boss_fann/boss_shepherd)")
 	assert_eq(gd.encounters.size(), 10, "10 encounters")
 	return true
 

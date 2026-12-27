@@ -1703,6 +1703,154 @@
         }
       ],
       "reward_skill_points": 12
+    },
+    {
+      "id": "E13-01",
+      "name": "夜城禁卫机兵×2",
+      "area": "earth_return",
+      "hotspot_id": "E13R-04",
+      "optional": false,
+      "encounter_id": "e13_guards",
+      "core_id": "furnace",
+      "seed": 40131,
+      "objective_label": "目标：击破封锁中央塔电梯的夜城禁卫机兵",
+      "battle_opts": {
+        "weather_pool_override": "earth_final_pool",
+        "start_weather": "receiver_veil",
+        "backdrop_override": "res://assets/art/backgrounds/bg_earth_tower_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch13_p1_guards_won",
+      "reward_key": "E13_01",
+      "reward_cards": [
+        "inverse_entropy"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 70,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "e13_guards",
+          "text": "禁卫机兵弱电磁、抗动能；天幕接收每 2 回合吸 25% 盾并削 1 EP，获胜必得「逆熵脉冲」"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "E13-O1",
+      "name": "中央塔回收机",
+      "area": "earth_return",
+      "hotspot_id": "E13R-05",
+      "optional": true,
+      "encounter_id": "e13_reclaimer",
+      "core_id": "furnace",
+      "seed": 40132,
+      "objective_label": "目标：拦截暗街侧巷的中央塔回收机",
+      "battle_opts": {
+        "weather_pool_override": "earth_final_pool",
+        "start_weather": "receiver_veil",
+        "backdrop_override": "res://assets/art/backgrounds/bg_earth_tower_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch13_p1_reclaimer_won",
+      "reward_key": "E13_O1",
+      "reward_cards": [],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 90,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "e13_reclaimer",
+          "text": "中央塔回收机弱辐射、抗动能且会夺盾灌载，以辐射穿盾速破可夺取高塔补给"
+        }
+      ],
+      "reward_skill_points": 8
+    },
+    {
+      "id": "E13-BOSS-FANN",
+      "name": "凡恩·王",
+      "area": "earth_tower",
+      "hotspot_id": "E13T-03",
+      "optional": false,
+      "encounter_id": "e13_boss_fann",
+      "core_id": "furnace",
+      "seed": 40138,
+      "objective_label": "目标：击败中央塔王座厅的隐藏之王凡恩",
+      "battle_opts": {
+        "weather_pool_override": "earth_fann_pool",
+        "start_weather": "receiver_veil",
+        "backdrop_override": "res://assets/art/backgrounds/bg_earth_tower_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch13_s2_fann_won",
+      "reward_key": "E13_BOSS_FANN",
+      "reward_cards": [],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 110,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "e13_boss_fann",
+          "text": "凡恩·王无抗性且弱电磁；半血蓄力换体获 3000 盾，打出「逆熵脉冲」可瞬断眩晕，或任意七系破盾亦可打断"
+        }
+      ],
+      "reward_skill_points": 12
+    },
+    {
+      "id": "E13-BOSS-SHEPHERD",
+      "name": "天幕·牧者",
+      "area": "earth_receiver",
+      "hotspot_id": "E13V-04",
+      "optional": false,
+      "encounter_id": "e13_boss_shepherd",
+      "core_id": "furnace",
+      "seed": 40139,
+      "objective_label": "目标：击碎天幕之上的井主投影天幕·牧者",
+      "battle_opts": {
+        "weather_pool_override": "earth_shepherd_pool",
+        "start_weather": "receiver_veil",
+        "backdrop_override": "res://assets/art/backgrounds/bg_earth_receiver_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch13_s3_shepherd_won",
+      "reward_key": "E13_BOSS_SHEPHERD",
+      "reward_cards": [
+        "sunrise"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 130,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "e13_boss_shepherd",
+          "text": "天幕·牧者每 2 回合轮换七系弱点，命中当回合弱点可令收割减半；半血自动切破幕日光（全系 ×125%、0 熵切态）"
+        }
+      ],
+      "reward_skill_points": 14
     }
   ]
 }

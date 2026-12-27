@@ -68,7 +68,7 @@ func _build_ui() -> void:
 	_globe.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_globe.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(_globe)
-	_globe.call("setup", _worlds, Callable(self, "_world_unlocked"))
+	_globe.call("setup", _worlds, Callable(self, "_world_unlocked"), Callable(self, "_world_display_name"))
 	_globe.connect("planet_picked", Callable(self, "_on_planet_picked"))
 
 	var title_vb: VBoxContainer = VBoxContainer.new()
@@ -204,6 +204,20 @@ func _on_planet_picked(id: String) -> void:
 	_refresh_panel()
 
 
+func _world_display_name(w: Dictionary) -> String:
+	var rev_flag: String = str(w.get("revealed_by", ""))
+	if rev_flag != "" and bool(_unlock_flags.get(rev_flag, false)):
+		return str(w.get("revealed_name", w.get("name", w.get("id", ""))))
+	return str(w.get("name", w.get("id", "")))
+
+
+func _world_display_sub(w: Dictionary) -> String:
+	var rev_flag: String = str(w.get("revealed_by", ""))
+	if rev_flag != "" and bool(_unlock_flags.get(rev_flag, false)):
+		return str(w.get("revealed_sub", w.get("sub", "")))
+	return str(w.get("sub", ""))
+
+
 func _unlocked_world_names() -> Array[String]:
 	var names: Array[String] = []
 	for w_raw: Variant in _worlds:
@@ -211,7 +225,7 @@ func _unlocked_world_names() -> Array[String]:
 			continue
 		var w: Dictionary = w_raw as Dictionary
 		if _world_unlocked(w):
-			names.append(str(w.get("name", w.get("id", ""))))
+			names.append(_world_display_name(w))
 	return names
 
 
@@ -232,12 +246,12 @@ func _refresh_panel() -> void:
 		_desc_lbl.text = _wrap_panel_text("点击一颗星球。拖动可以旋转星图，滚轮缩放。点亮的星球可以进入；暗着的还没有抵达。", 14)
 		var unlocked_names: Array[String] = _unlocked_world_names()
 		var unlocked_str: String = " / ".join(unlocked_names) if not unlocked_names.is_empty() else "地球"
-		_status_lbl.text = _wrap_panel_text("已解锁：%s。\n按航线逐站解锁：火星 → 金星 → 比邻星 b → Tau Ceti e → 蒂加登星 b → TRAPPIST-1e → LHS 1140 b → TOI-700 d → K2-18b → Kepler-186f → Kepler-442b → Kepler-452b。" % unlocked_str, 13)
+		_status_lbl.text = _wrap_panel_text("已解锁：%s。\n按航线逐站解锁：火星 → 金星 → 比邻星 b → Tau Ceti e → 蒂加登星 b → TRAPPIST-1e → LHS 1140 b → TOI-700 d → K2-18b → Kepler-186f → Kepler-442b → Kepler-452b → 回航地球 → 第 13 颗坐标。" % unlocked_str, 13)
 		_action_btn.text = "返回"
 		return
 	var w: Dictionary = _world_by_id(_selected_id)
 	var earth_return_ready: bool = (_selected_id == "earth" and bool(_unlock_flags.get("ch12_kepler452_complete", false)))
-	_title_lbl.text = "地球 · 逆潮回航" if earth_return_ready else str(w.get("name", _selected_id))
+	_title_lbl.text = "地球 · 逆潮回航" if earth_return_ready else _world_display_name(w)
 	var desc_src: String = str(w.get("return_desc", w.get("desc", ""))) if earth_return_ready else str(w.get("desc", ""))
 	_desc_lbl.text = _wrap_panel_text(desc_src, 14)
 	var unlocked: bool = _world_unlocked(w)
@@ -260,7 +274,9 @@ func _refresh_panel() -> void:
 	var note: String = "尚未抵达 —— 后续章节会到达这里。"
 	if unlocked:
 		if earth_return_ready:
-			note = "第十二章《古表》真相已明，已解锁回航地球航线（第十三章《逆潮》即将开启）。"
+			note = "第十三章《逆潮》已就绪，点击下方按钮回航夜城，拆掉寂光穹顶与接收层。"
+		elif _selected_id == "guichao":
+			note = "已从接收层冷库夺回第 13 颗逆熵静区完整坐标（终章航线即将开启）。"
 		elif _selected_id == "venus":
 			note = "第二章《熔压》已就绪，点击下方按钮启程。"
 		elif _selected_id == "proxima_b":
@@ -285,9 +301,11 @@ func _refresh_panel() -> void:
 			note = "第十二章《古表》已就绪，点击下方按钮前往 Kepler-452b 古表平原与相位井。"
 		else:
 			note = "地球：夜城。火星：第一章《赤沙》。金星：第二章《熔压》。比邻星 b：第三章《永昼》。Tau Ceti e：第四章《碎环》。蒂加登星 b：第五章《灼缘》。TRAPPIST-1e：第六章《磁暴》。LHS 1140 b：第七章《高重》。TOI-700 d：第八章《长夜》。K2-18b：第九章《深蓝》。Kepler-186f：第十章《寒岸》。Kepler-442b：第十一章《长庚》。Kepler-452b：第十二章《古表》。"
-	var sub_src: String = str(w.get("return_sub", w.get("sub", ""))) if earth_return_ready else str(w.get("sub", ""))
+	var sub_src: String = str(w.get("return_sub", w.get("sub", ""))) if earth_return_ready else _world_display_sub(w)
 	_status_lbl.text = _wrap_panel_text("%s · %s%s\n%s" % [sub_src, status, sites_text, note], 13)
-	if _selected_id == "venus" and unlocked:
+	if earth_return_ready:
+		_action_btn.text = "回航地球 · 《逆潮》"
+	elif _selected_id == "venus" and unlocked:
 		_action_btn.text = "前往金星 · 《熔压》"
 	elif _selected_id == "proxima_b" and unlocked:
 		_action_btn.text = "跃迁至比邻星 b · 《永昼》"
@@ -314,6 +332,11 @@ func _refresh_panel() -> void:
 
 
 func _on_action() -> void:
+	if _selected_id == "earth" and bool(_unlock_flags.get("ch12_kepler452_complete", false)):
+		visible = false
+		closed.emit()
+		world_enter_requested.emit("earth_return")
+		return
 	if (_selected_id == "venus" or _selected_id == "proxima_b" or _selected_id == "tau_ceti_e" or _selected_id == "teegarden_b" or _selected_id == "trappist_1e" or _selected_id == "lhs_1140_b" or _selected_id == "toi_700_d" or _selected_id == "k2_18b" or _selected_id == "kepler_186f" or _selected_id == "kepler_442b" or _selected_id == "kepler_452b") and _world_unlocked(_world_by_id(_selected_id)):
 		var wid: String = _selected_id
 		visible = false

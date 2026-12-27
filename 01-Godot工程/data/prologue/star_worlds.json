@@ -349,6 +349,26 @@
           "desc": "四通道谐波解析台、井心账本与初航之锚 P-12 所在。"
         }
       ]
+    },
+    {
+      "id": "guichao",
+      "name": "第 13 颗",
+      "sub": "逆熵静区 · 完整坐标",
+      "unlocked_by": "ch13_earth_complete",
+      "revealed_by": "ch14_guichao_named",
+      "revealed_name": "归巢",
+      "revealed_sub": "候鸟 · 第十三颗",
+      "current": false,
+      "pos3": [
+        -0.13,
+        0.99,
+        0.0
+      ],
+      "color": "#5ec7a8",
+      "desc": "从崩解的接收层冷库夺回的被抹除星表坐标：处于天然逆熵静区，井主网络无法接入与收割，拥有液态海洋、温和富氧大气与真实晴空。",
+      "sprite": "res://assets/prologue/star/guichao.png",
+      "sprite_fallback": "res://assets/prologue/star/earth.png",
+      "landing_sites": []
     }
   ]
 }

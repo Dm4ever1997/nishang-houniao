@@ -43,6 +43,7 @@ var planet_label_layouts: Array[Dictionary] = []
 var planet_label_rects: Dictionary = {}
 
 var unlocked_fn: Callable   # 父节点给的判断：func(world) -> bool
+var name_fn: Callable       # 可选动态星球显示名：func(world) -> String（供第 13 颗防剧透）
 var planet_nodes: Dictionary = {}   # id -> Sprite2D（星球贴图用节点画，_draw 里画贴图会变白）
 var _label_layer: Control = null
 var _shade_tex: GradientTexture2D = null
@@ -101,19 +102,27 @@ func _ghosts() -> void:
 		ghosts.append(Vector3(r * cos(th), y, r * sin(th)))
 
 
-func setup(ws: Array, unlocked_check: Callable) -> void:
+func setup(ws: Array, unlocked_check: Callable, name_resolver: Callable = Callable()) -> void:
 	worlds = ws
 	unlocked_fn = unlocked_check
+	name_fn = name_resolver
 	for ch in planet_nodes.values():
 		if is_instance_valid(ch):
 			ch.queue_free()
 	planet_nodes.clear()
 	for w in worlds:
 		var path := str(w.get("sprite", ""))
-		if path == "" or not ResourceLoader.exists(path):
+		var resolved_path := ""
+		if path != "" and ResourceLoader.exists(path):
+			resolved_path = path
+		else:
+			var fb_path := str(w.get("sprite_fallback", ""))
+			if fb_path != "" and ResourceLoader.exists(fb_path):
+				resolved_path = fb_path
+		if resolved_path == "":
 			continue
 		var sp := Sprite2D.new()
-		sp.texture = load(path)
+		sp.texture = load(resolved_path)
 		sp.centered = true
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		add_child(sp)
@@ -423,7 +432,7 @@ func _compute_planet_label_layouts() -> void:
 		var depth: float = float(planet_depth[id])
 		var rad: float = float(planet_radius[id])
 		var unlocked: bool = _world_unlocked(w)
-		var nm: String = str(w.get("name", id))
+		var nm: String = str(name_fn.call(w)) if name_fn.is_valid() else str(w.get("name", id))
 		var fs: int = int(roundf(22.0 * clampf(sc, 0.80, 1.12)))
 		var name_sz: Vector2 = font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 		var name_h: float = ceilf(font.get_height(fs))

@@ -397,6 +397,9 @@ func _infer_portrait_id(speaker: String) -> String:
 	# 第一章：园丁（旧环境控制主机）
 	if speaker == "园丁" or speaker.begins_with("园丁"):
 		return "gardener"
+	# 第十三章：井主 / 天幕·牧者（Stage 3A 合入 portraits/well_master.png 后自动经 ResourceLoader 加载）
+	if speaker == "井主" or speaker.begins_with("井主") or speaker.begins_with("天幕·牧者"):
+		return "well_master"
 	return ""
 
 

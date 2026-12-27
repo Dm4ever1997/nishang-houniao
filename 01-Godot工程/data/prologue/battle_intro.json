@@ -204,6 +204,30 @@
       "title": "初航之锚 P-12",
       "line": "被相位井冷光改写的初代巨锚轰然抬升。一阶段锚定厚盾，半血解锚引发井口吸盾与全场井啸——以重力与辐射破局。",
       "boss": true
+    },
+    "E13-01": {
+      "eyebrow": "CHAPTER 13 // EARTH // LOWER CORRIDOR",
+      "title": "夜城禁卫机兵",
+      "line": "两台夜城禁卫机兵封死了通往中央塔的高压电梯。天幕接收每两回合汲取护盾与熵能——切电磁撕开它们的盾阵。",
+      "boss": false
+    },
+    "E13-O1": {
+      "eyebrow": "OPTIONAL // CENTRAL TOWER RECLAIMER",
+      "title": "中央塔回收机",
+      "line": "潜伏在暗街侧巷的中央塔精锐回收机正锁定着回航信号。切辐射穿盾摧毁它的夺盾炮。",
+      "boss": false
+    },
+    "E13-BOSS-FANN": {
+      "eyebrow": "CHAPTER 13 // EARTH // THRONE HALL",
+      "title": "凡恩·王",
+      "line": "铁架王座前，四百年的换体虚影在凡恩身后亮起。半血蓄力换体时打出逆熵脉冲即可瞬断眩晕，或以七系破盾同样打断。",
+      "boss": true
+    },
+    "E13-BOSS-SHEPHERD": {
+      "eyebrow": "CHAPTER 13 // EARTH // RECEIVER LAYER",
+      "title": "天幕·牧者",
+      "line": "井主的巨型几何星环在云海之上展开。每两回合轮换七系弱点，命中弱点可削半收割——撕裂天幕，迎向四百年来第一场日出。",
+      "boss": true
     }
   }
 }

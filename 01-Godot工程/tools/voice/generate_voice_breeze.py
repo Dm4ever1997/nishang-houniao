@@ -72,6 +72,7 @@ VOICES = {
     "v312": "voc_37rfhedn863n",
     "fann": "voc_z62npu3sytxz",
     "linyan": "voc_mbxnyzdjwqv9",
+    "well_master": "voc_hbnv799kc7bz",
     "translator": "voc_cc9mhfrqw4z2",
     "xiangnong": "voc_b86bfwct4cjn",
     "recycler": "voc_cc9mhfrqw4z2",
@@ -88,6 +89,7 @@ VOICE_NAMES = {
     "v312": "三一二·顾长明",
     "fann": "凡恩·隐藏之王",
     "linyan": "林砚·勘测员",
+    "well_master": "井主·天幕牧者",
     "translator": "专业翻译官（中文·预设）",
     "xiangnong": "香农小姐（清冷·预设）",
     "recycler": "专业翻译官（回收机兵通讯·预设）",
@@ -104,6 +106,7 @@ BREEZE_SPEED = {
     "v312": 0.93,
     "fann": 0.94,
     "linyan": 0.96,
+    "well_master": 0.88,
     "translator": 0.86,
     "xiangnong": 0.90,
     "recycler": 0.94,
@@ -120,6 +123,7 @@ BREEZE_PITCH = {
     "v312": 1.00,
     "fann": 1.00,
     "linyan": 1.00,
+    "well_master": 0.91,
     "translator": 0.86,
     "xiangnong": 0.98,
     "recycler": 0.80,
@@ -248,7 +252,8 @@ SPEAKER_ROUTE = {
     "312": ("breeze", "v312"), "312（旧终端）": ("breeze", "v312"),
     "312（旧录音）": ("breeze", "v312"), "顾长明": ("breeze", "v312"),
     "凡恩": ("breeze", "fann"), "凡恩（通讯器）": ("breeze", "fann"),
-    # 普通杂兵 / 回收机兵通讯走非独占预设（绝不复用上述 10 个独占音色）
+    "井主": ("breeze", "well_master"), "天幕·牧者": ("breeze", "well_master"), "井主（投影）": ("breeze", "well_master"),
+    # 普通杂兵 / 回收机兵通讯走非独占预设（绝不复用上述独占音色）
     "门房老李": ("breeze", "translator"), "老板": ("breeze", "translator"),
     "回收机兵（通讯）": ("breeze", "recycler"),
     "轨道回收机（通讯）": ("breeze", "recycler"),
@@ -263,6 +268,8 @@ SPEAKER_ROUTE = {
     "观测台回收机（通讯）": ("breeze", "recycler"),
     "初航守卫（通讯）": ("breeze", "recycler"),
     "深空回收机（通讯）": ("breeze", "recycler"),
+    "夜城禁卫（通讯）": ("breeze", "recycler"),
+    "中央塔回收机（通讯）": ("breeze", "recycler"),
     "情报商": ("edge", "broker"), "维修工": ("edge", "worker"),
     "船工": ("edge", "dockhand"), "地头蛇": ("edge", "thug"),
     "孩子": ("edge", "child"), "园丁": ("edge", "gardener"),
@@ -315,6 +322,11 @@ BREEZE_INSTRUCTIONS = {
     "初航之锚 P-12": "被相位井改写的初航之锚主构人工智能播报：极低沉、宏大冰冷、平直克制、带深邃倒扣日晷井腔回响，不要激昂，不要播音腔。",
     "初航守卫（通讯）": "初航外围重盾守卫机的重力封锁广播：冰冷、平直、无情绪起伏、带厚重青铜金属感，短句干脆，不要播音腔。",
     "深空回收机（通讯）": "夜城深空回收机的相位抽盾清场广播：冰冷、平直、无情绪起伏、带深空加密电流金属感，短句干脆，不要播音腔。",
+    "夜城禁卫（通讯）": "中央塔禁卫机兵的一级戒严封锁广播：冰冷、平直、无情绪起伏、带高压警报金属感，短句干脆，不要播音腔。",
+    "中央塔回收机（通讯）": "中央塔精锐回收机的锁定清场广播：冰冷、平直、无情绪起伏、带高塔加密电流金属感，短句干脆，不要播音腔。",
+    "井主": "极度冷静、完全平直单调、毫无情绪起伏的古老非人深沉低音，匀速冰冷宣读，像跨越星系的几何共振投影，无呼吸叹息，吐字清晰克制，不要嘶吼，不要老年烟嗓。",
+    "天幕·牧者": "极度冷静、完全平直单调、毫无情绪起伏的古老非人深沉低音，匀速冰冷宣读，像跨越星系的几何共振投影，无呼吸叹息，吐字清晰克制，不要嘶吼，不要老年烟嗓。",
+    "井主（投影）": "极度冷静、完全平直单调、毫无情绪起伏的古老非人深沉低音，匀速冰冷宣读，像跨越星系的几何共振投影，无呼吸叹息，吐字清晰克制，不要嘶吼，不要老年烟嗓。",
     "林砚": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。",
     "E-04": "二十八岁冷静理性的行星地质与辐射勘测员，清澈干练的青年男中音，偏冷偏干、吐字精准有条理、克制客观，不要激昂，不要播音腔。",
     "回收机兵（通讯）": "夜城回收机兵的机械通讯广播：冰冷、平直、无情绪起伏、带低沉金属感，短句干脆，不要播音腔。",
@@ -764,7 +776,7 @@ def ffmpeg_run(args: list[str]) -> bool:
     return True
 
 
-def postprocess(src_mp3: Path, dst_mp3: Path, pitch_factor: float, trim: bool = False) -> bool:
+def postprocess(src_mp3: Path, dst_mp3: Path, pitch_factor: float, trim: bool = False, extra_af: str = "") -> bool:
     """降调（保留语速）+ 高通/齿音衰减/轻压缩/响度归一，输出 24k mono mp3。"""
     f = pitch_factor
     af = (
@@ -776,6 +788,8 @@ def postprocess(src_mp3: Path, dst_mp3: Path, pitch_factor: float, trim: bool = 
             "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-40dB,"
             "areverse,silenceremove=start_periods=1:start_silence=0.04:start_threshold=-40dB,areverse,"
         )
+    if extra_af:
+        af += extra_af
     af += (
         "highpass=f=70,equalizer=f=4800:t=q:w=0.8:g=-2,"
         "acompressor=threshold=-18dB:ratio=2.5:attack=10:release=220,"
@@ -787,7 +801,7 @@ def postprocess(src_mp3: Path, dst_mp3: Path, pitch_factor: float, trim: bool = 
     ])
 
 
-def synth_full(text: str, synth_chunk, pitch_factor: float, dst: Path, trim: bool = False) -> bool:
+def synth_full(text: str, synth_chunk, pitch_factor: float, dst: Path, trim: bool = False, extra_af: str = "") -> bool:
     """长句按标点拆段合成后拼成一个 mp3；单句直接合成。"""
     chunks = split_chunks(text)
     with tempfile.TemporaryDirectory() as td:
@@ -813,7 +827,7 @@ def synth_full(text: str, synth_chunk, pitch_factor: float, dst: Path, trim: boo
         if not ffmpeg_run(["-y", "-i", str(joined), "-codec:a", "libmp3lame", "-b:a", "128k",
                            str(joined_mp3), "-loglevel", "error"]):
             return False
-        return postprocess(joined_mp3, dst, pitch_factor, trim)
+        return postprocess(joined_mp3, dst, pitch_factor, trim, extra_af)
 
 
 def mp3_duration(path: Path) -> float:
@@ -988,10 +1002,11 @@ def main() -> int:
                     return j, True, meta_ef
                 return j, False, None
             print("GEN", j["id"], "|", who, "| BREEZE", key, "|", text[:30], flush=True)
+            ex_af = "lowpass=f=3600,aecho=0.88:0.88:14:0.12," if key == "well_master" else ""
             ok = synth_full(
                 text,
                 lambda ch, out: breeze_chunk(ch, VOICES[key], instr, BREEZE_SPEED.get(key, 0.95), out),
-                BREEZE_PITCH.get(key, 0.97), dst, trim,
+                BREEZE_PITCH.get(key, 0.97), dst, trim, extra_af=ex_af,
             )
             return j, ok, None
         spec = EDGE_VOICES[key]
@@ -1050,7 +1065,7 @@ def main() -> int:
     manifest["engine_note"] = (
         "v1.0 11独占音色肖像重构方案（Phase 0-B）：417=voc_548ttgz4v6pd；418=voc_rw3gy8k6ea72；旁白/系统/旧锚AI=voc_dbcqe5r7ua5a；"
         "老陈=voc_mvhtw9vnmsz8；托马=voc_fknycf4tmgsc；伊内斯=voc_gfnujayzu94r；苗岚=voc_vbgpgayg9rmb；"
-        "7=voc_dmygncacknrm；312/顾长明=voc_37rfhedn863n；凡恩=voc_z62npu3sytxz；林砚=voc_mbxnyzdjwqv9；"
+        "7=voc_dmygncacknrm；312/顾长明=voc_37rfhedn863n；凡恩=voc_z62npu3sytxz；林砚=voc_mbxnyzdjwqv9；井主/天幕·牧者=voc_hbnv799kc7bz（槽位13/20）；"
         "普通杂兵/回收机兵通讯用 BreezeBlue 中文非独占预设（voc_cc9mhfrqw4z2/voc_b86bfwct4cjn）与 "
         "edge-tts 中文预设（云健/云扬/云希/晓晓/云夏），详见 speakers 与 tools/voice/generate_voice_breeze.py。"
     )

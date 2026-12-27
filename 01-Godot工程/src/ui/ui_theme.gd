@@ -585,6 +585,8 @@ static func status_cn(status_key: String, info: Dictionary = {}) -> String:
 			return "稳态锚定%s" % t_suf
 		"anchored":
 			return "沉锚锁地%s" % t_suf
+		"channel_transfer":
+			return "相位换体蓄力%s" % t_suf
 		"burn":
 			return ("点燃%d%s" % [val, t_suf]) if val > 0 else ("点燃%s" % t_suf)
 		"weaken":
@@ -632,7 +634,7 @@ static func status_icon_id(status_key: String) -> String:
 			return "stat_emp"
 		"burn", "burn_mult_turn", "next_thermal_extra_turn":
 			return "stat_burn"
-		"anchor_self", "resist", "anchored":
+		"anchor_self", "resist", "anchored", "channel_transfer":
 			return "stat_resist"
 		"weaken", "weak", "vulnerable":
 			return "stat_weak"

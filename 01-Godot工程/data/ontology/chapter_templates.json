@@ -840,6 +840,78 @@
         "res://assets/art/cards/ancient_sun.jpg",
         "res://assets/art/cards/quiet_star.jpg"
       ]
+    },
+    {
+      "chapter_id": "ch13",
+      "chapter_num": 13,
+      "title_zh": "逆潮",
+      "planet_id": "earth",
+      "calendar_label": "新历 404 年春",
+      "unlocks_element": "",
+      "ep_max": 8,
+      "areas": [
+        "earth_return",
+        "earth_tower",
+        "earth_receiver"
+      ],
+      "puzzle_id": "earth_receiver_nodes",
+      "extra_puzzles": [],
+      "boss_battle_id": "E13-BOSS-SHEPHERD",
+      "boss_encounter_id": "e13_boss_shepherd",
+      "boss_enemy_id": "boss_shepherd",
+      "extra_boss_battle_id": "E13-BOSS-FANN",
+      "extra_boss_encounter_id": "e13_boss_fann",
+      "extra_boss_enemy_id": "boss_fann",
+      "comic_id": "earth_tide",
+      "ending_comic_id": "",
+      "bgm_id": "earth_final_ambient",
+      "s4_decision_dialogue": "d_e13_s4_decide",
+      "s4_spawn": {
+        "area_id": "earth_receiver",
+        "spawn_id": "s4_decision",
+        "pos": [
+          1335.0,
+          645.0
+        ]
+      },
+      "next_planet_unlock": {
+        "planet_id": "guichao",
+        "flag": "ch13_earth_complete"
+      },
+      "qa_presets": [
+        "earth_comic",
+        "earth_return",
+        "earth_tower",
+        "earth_receiver",
+        "earth_puzzle",
+        "earth_battle_guard",
+        "earth_boss_fann",
+        "earth_boss_shepherd",
+        "earth_s4"
+      ],
+      "voice_prefix": "d_e13_",
+      "required_art_paths": [
+        "res://assets/prologue/star/earth.png",
+        "res://assets/prologue/portraits/fann.png",
+        "res://assets/prologue/portraits/well_master.png",
+        "res://assets/prologue/map/earth_return/background.png",
+        "res://assets/prologue/map/earth_tower/background.png",
+        "res://assets/prologue/map/earth_receiver/background.png",
+        "res://assets/art/backgrounds/bg_earth_tower_2d.png",
+        "res://assets/art/backgrounds/bg_earth_receiver_2d.png",
+        "res://assets/art/units/earth_guard.png",
+        "res://assets/art/units/earth_reclaimer.png",
+        "res://assets/art/units/boss_fann.png",
+        "res://assets/art/units/boss_shepherd.png",
+        "res://assets/art/cards/inverse_entropy.jpg",
+        "res://assets/art/cards/sunrise.jpg",
+        "res://assets/prologue/comic/earth_tide/panel_01.png",
+        "res://assets/prologue/comic/earth_tide/panel_02.png",
+        "res://assets/prologue/comic/earth_tide/panel_03.png",
+        "res://assets/prologue/comic/earth_tide/panel_04.png",
+        "res://assets/prologue/comic/earth_tide/panel_05.png",
+        "res://assets/prologue/comic/earth_tide/panel_06.png"
+      ]
     }
   ]
 }

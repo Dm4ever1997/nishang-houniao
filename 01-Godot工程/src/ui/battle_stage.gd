@@ -62,6 +62,9 @@ const BG_GRID: Dictionary = {
 	"bg_k442_observatory_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
 	# 第十二章《古表》Kepler-452b 相位井外环古铜玄武岩日晷甲板战斗底图（Stage 3A 合图后 PIL 复核微调；初值落于 y=0.515..0.700）
 	"bg_k452_well_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第十三章《逆潮》地球中央塔王座厅 & 天幕之上接收层战斗底图（Stage 3A 合图后 PIL 复核微调；初值落于 y=0.515..0.700）
+	"bg_earth_tower_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
+	"bg_earth_receiver_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
 }
 const BG_GRID_DEFAULT: Dictionary = { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] }
 
@@ -116,6 +119,10 @@ const UNIT_HEIGHT_SCALE: Dictionary = {
 	"k452_guard": 0.92,
 	"k452_reclaimer": 0.95,
 	"boss_p12": 1.28,
+	"earth_guard": 0.92,
+	"earth_reclaimer": 0.95,
+	"boss_fann": 1.22,
+	"boss_shepherd": 1.32,
 }
 
 var _state: BattleState = null
@@ -1421,6 +1428,15 @@ func _draw_weather_particles(canvas: Control, arr: Array[Dictionary], is_front: 
 				canvas.draw_circle(Vector2(px, py), sz * 0.82, as_col)
 				if is_front and k == 0:
 					canvas.draw_arc(Vector2(px, py), sz * 1.45, 0.0, TAU, 10, Color(as_col.r, as_col.g, as_col.b, as_col.a * 0.45), 1.1, true)
+			"receiver_veil", "hyper_receiver_veil":
+				var rv_col: Color = Color(0.46, 0.72, 0.98, a_scale * 0.68) if k == 0 else Color(0.82, 0.88, 1.08, a_scale * 0.50)
+				canvas.draw_line(Vector2(px, py - sz * 2.2), Vector2(px, py + sz * 2.2), rv_col, 1.4, true)
+				canvas.draw_circle(Vector2(px, py), sz * 0.55, rv_col)
+			"solar_wind", "hyper_solar_wind":
+				var sw_col: Color = Color(1.38, 1.06, 0.50, a_scale * 0.85) if k == 0 else Color(1.18, 0.84, 0.38, a_scale * 0.68)
+				canvas.draw_circle(Vector2(px, py), sz * 0.92, sw_col)
+				if is_front:
+					canvas.draw_line(Vector2(px - sz * 2.4, py - sz * 1.0), Vector2(px + sz * 2.4, py + sz * 1.0), Color(sw_col.r, sw_col.g, sw_col.b, sw_col.a * 0.55), 1.5, true)
 			"aurora", "prism_aurora":
 				var ca: Color = Color(0.45, 1.55, 1.15, a_scale * 0.8) if k == 0 else (Color(1.55, 0.52, 1.35, a_scale * 0.75) if k == 1 else Color(1.65, 1.32, 0.55, a_scale * 0.70))
 				canvas.draw_circle(Vector2(px, py), sz * 0.72, ca)

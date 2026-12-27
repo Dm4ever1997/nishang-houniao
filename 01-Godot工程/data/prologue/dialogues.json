@@ -7345,6 +7345,581 @@
           "bank_fallback": false
         }
       ]
+    },
+    {
+      "id": "d_e13_start",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "K-7 穿幕迫降完成。我们回来了——不是回来认错，是回来拆掉夜城头顶四百年的假夜空。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_start_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "整条下层回廊的旧扫描波全安静下来了。中央塔里的人知道我们回来了，他们在等我们上去。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_start_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_old_door",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "第九层这扇旧门被拆得只剩空框，门牌刮干净了，连他当年焊过的合页都被撬走了。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_old_door_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "他们以为把门框拆掉，就能让整座城忘掉三一二。可他的账本和名字，现在全在我们手里。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_old_door_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_broadcast",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "暗市广播塔接管完毕。我把四百年换体账本和十二座中继塔图谱推给全城了，这一次，谁也别想再用名单捂嘴。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_broadcast_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_list_term",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "这道封锁链是我当年亲手挂上的。今天我亲手把它砸开——中央塔电梯口只剩两台禁卫机兵，过去把门撕开！",
+          "voice": "res://assets/prologue/voice/lines/d_e13_list_term_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_chen",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "第三车间这排老蒸汽管还是我三十年前打的防松焊。等咱们把天幕掀开，我要带着街坊们一起把真太阳看个够。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_chen_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_ines",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "旧食堂后厨的大锅还架着呢，里头煮的还是灰汤。等这仗打完，我要带所有人去真正晒得到太阳、种得出青菜的地方。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_ines_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_linyan_dome",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "光谱仪读数坐实了：太阳从未熄灭，只是十二座轨道光学电磁节点合拢了寂光穹顶，把大气光合通量硬压到零点一以下。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_linyan_dome_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "连续四百零四年断绝光合作用，地表土壤微生物和表层海洋生态早已崩溃。就算今天破开天幕，地球生态也需要数个世纪才能恢复。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_linyan_dome_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_guards_pre",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "夜城禁卫（通讯）",
+          "portrait_id": "",
+          "text": "中央塔一级戒严。未登记返航目标禁止上行，立即执行高塔封锁清除。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_guards_pre_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "triggers_battle": "E13-01"
+    },
+    {
+      "id": "d_e13_after_guards",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "右臂核心刚同步出一段新指令——逆熵脉冲。能直接泄载穿盾，还能打断高阶相位蓄力。电梯通了，上中央塔。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_after_guards_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_reclaimer_pre",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "中央塔回收机（通讯）",
+          "portrait_id": "",
+          "text": "检索到高危逆熵样本与失窃核心。启动中央塔精锐回收程序，剥离护盾。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_reclaimer_pre_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "triggers_battle": "E13-O1"
+    },
+    {
+      "id": "d_e13_after_reclaimer",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "中央塔最精锐的回收机也不过如此。补给全收好了，去王座厅见那位躲了四百年的执政官吧。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_after_reclaimer_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_tower_start",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "中央塔王座厅。那张铁架王座后面没有卫兵，只有一个人坐在冷光里等我们。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_tower_start_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_miao_throne",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "侧廊隐藏着一整套相位换体维生舱，神经排异阈值被人为抹平了。他不是什么神明，只是一个靠不断更换躯壳拖延死亡的老人。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_miao_throne_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_fann_confront",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "凡恩",
+          "portrait_id": "fann",
+          "text": "你们走完了十二颗星，还是回到这里了。坐吧——或者站着也行，你们一路上大概早就懒得听我客套了。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "我们在古表平原看到了十二把空铁椅，也读完了井心的账本。新历元年至今的隐藏之王，全是你一个人。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_1.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "凡恩",
+          "portrait_id": "fann",
+          "text": "不错。初航队领队是我，建城的人是我，每任王都是凡恩。你手里的账本没有写错一个字。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_2.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "你亲口承认了。四百年前在古表，你把其余十一名队员交进井光，换来寂光穹顶和凡恩永生的换体协议。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_3.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "凡恩",
+          "portrait_id": "fann",
+          "text": "我不是恶魔，孩子。我只是怕死——当年我也怕整座地球在太空里一起熄灭。井主开出了价码，我选了最稳妥的一笔买卖。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_4.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "稳妥？把一批批探索队和迁徙名单按期送去给井主当货款，让几十万人活在假灯底下替你续命，这也叫稳妥？",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_5.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "凡恩",
+          "portrait_id": "fann",
+          "text": "如果不签那份凡恩与井主交易的契约，夜城连第一百年都撑不过去。灯至少亮了四百年，人们至少有配额、有热汤、有明天。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_6.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "那我父亲呢？第九层那场所谓的管线爆炸，到底是怎么回事？",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_7.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "凡恩",
+          "portrait_id": "fann",
+          "text": "三一二是唯一逃回来的人。他偷走了账本，想当众揭开天幕，让所有人都知道井的存在。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_8.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "凡恩",
+          "portrait_id": "fann",
+          "text": "我只能选一个办法让夜城继续亮下去。管线事故是我批的——他死前还在笑，说总有一天有人会替他把门打开。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_9.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "别叫他三一二。我查完旧档案了——他的真名叫顾长明。他不是你账本里可以划掉的编号。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_10.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "顾长明……我记住这个名字了。凡恩，把被抹掉的第 13 颗坐标交出来。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_11.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "凡恩",
+          "portrait_id": "fann",
+          "text": "第 13 颗不是我藏起来的。是井主吃不到它，才在原始星表里亲手把它抹成了零。完整坐标锁在天幕顶端的接收层冷库里。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_12.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "那我们就上去拿，再把寂光穹顶拆掉，让整座夜城一起离开这口牧场。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_13.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "凡恩",
+          "portrait_id": "fann",
+          "text": "说得真轻巧。四百年来，我也动过一两次逃跑的念头——可我问你一个问题，{hero}：你带得走所有人吗？",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_14.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "带得走。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_15.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "凡恩",
+          "portrait_id": "fann",
+          "text": "几十万条命，没有名额筛选，没有顺序表，凭你手里那只老旧的逆熵核心？",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_16.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "我们一路走过十二颗星，带回了第八名船员，也留住了所有人的名字。门一旦打开，就不再按名单挑人。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_17.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "凡恩",
+          "portrait_id": "fann",
+          "text": "那就让我亲自看看吧。我守了一辈子夜城，如果你连我这具旧躯壳和四百年的换体权柄都打不穿，就别谈替所有人开门。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_18.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "你的换体时代到今天为止。放马过来吧，凡恩。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_confront_19.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_fann_battle_pre",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "凡恩",
+          "portrait_id": "fann",
+          "text": "王座权柄已接通。让我看看顾长明留下的第七号载体，究竟能不能撑住四百年的分量。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_fann_battle_pre_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "triggers_battle": "E13-BOSS-FANN"
+    },
+    {
+      "id": "d_e13_after_fann",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "凡恩",
+          "portrait_id": "fann",
+          "text": "换体回路断了……四百年来，我第一次觉得这具身体真的老了。听着——井在天上。你要带所有人走，得先把它弄瞎。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_after_fann_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "升降井通往天幕外壳。我们上去拆掉接收层，把天还给夜城。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_after_fann_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_receiver_start",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "这里就是寂光穹顶外甲板。漆黑天幕把阳光挡在云海之外，前面三座高塔正源源不断把夜城的波动传向深空。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_receiver_start_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_receiver_log",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "三座节点彼此锁死：总档位维持穹顶谐振，双倍太阳光通加名单收割再扣遮光决定光通反演，而名单收割双倍压低收割链路差。必须同时调平三项才能反相释放。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_receiver_log_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_puzzle_intro",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "我接上释放台总线了。只要把天幕遮光、名单收割和太阳光通三座节点同时拉进绿区，就能切断牧者的吸取链路！",
+          "voice": "res://assets/prologue/voice/lines/d_e13_puzzle_intro_0.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "triggers_puzzle": "earth_receiver_nodes"
+    },
+    {
+      "id": "d_e13_puzzle_done",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "三节点全部反相锁稳！天幕汲取下线，云海上面——有什么东西的投影降下来了！",
+          "voice": "res://assets/prologue/voice/lines/d_e13_puzzle_done_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "井主",
+          "portrait_id": "well_master",
+          "text": "四百年的稳定产出出现异常波动。未授权载体正在拆除接收节点——启动天幕牧者投影，执行网络校准。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_puzzle_done_1.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_312_final",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "312（旧录音）",
+          "portrait_id": "",
+          "text": "我不后悔逃回来。我只后悔没能早一点把门打开。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_312_final_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "312（旧录音）",
+          "portrait_id": "",
+          "text": "现在，轮到你了。别替我复仇，替他们把门打开。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_312_final_1.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "老陈、托马、伊内斯、苗岚、7、林砚、{guide}、还有我——{hero}。爸爸，顾长明，所有人的名字都在这里。我们现在就去开门。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_312_final_2.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_shepherd_pre",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "井主",
+          "portrait_id": "well_master",
+          "text": "个体执念毫无意义。这枚投影会循环重构七种物理抗性，将你们的逆熵核心回收归零。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_shepherd_pre_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "你不是神，只是一道隔着一千四百光年的影子。七种元素都在我们手里——今天就把你的眼睛打瞎！",
+          "voice": "res://assets/prologue/voice/lines/d_e13_shepherd_pre_1.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "triggers_battle": "E13-BOSS-SHEPHERD"
+    },
+    {
+      "id": "d_e13_after_shepherd",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "井主",
+          "portrait_id": "well_master",
+          "text": "接收层链路崩解……静区坐标溢流。记录变更：该星系样本已脱离牧场协议。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_after_shepherd_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_seven_coord",
+      "category": "crew",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "抢出来了！接收层冷库崩溃前最后半秒，我把第 13 颗逆熵静区的完整坐标全抄进星图了——井主根本吃不到那里！",
+          "voice": "res://assets/prologue/voice/lines/d_e13_seven_coord_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_s4_decide",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "天幕彻底破开了，四百零四年来第一束真太阳照进了夜城。可地表土壤和海洋生态链已被四百年黑夜摧毁，光靠这颗星球，今年冬天根本种不出粮食。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_s4_decide_0.mp3",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "破开天幕夺回的是尊严与自由，而能让全城人活下去的地方，是刚刚写入星图的第 13 颗逆熵静区完整坐标。临走前，你打算怎么处置失去换体系统的凡恩？",
+          "voice": "res://assets/prologue/voice/lines/d_e13_s4_decide_1.mp3",
+          "bank_fallback": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "witness_sun",
+          "label": "带他出王座厅，让他活着看到真正的太阳"
+        },
+        {
+          "id": "let_fall",
+          "label": "让他留在崩塌的旧王座下，结束四百年的账"
+        }
+      ]
+    },
+    {
+      "id": "d_e13_s4_witness",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "凡恩",
+          "portrait_id": "fann",
+          "text": "原来太阳是暖的……四百年了，我都快忘了它照在皮肤上是什么感觉。去吧，把门全打开。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_s4_witness_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_s4_fall",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "铁架王座和他的四百年一起停在阴影里了。不再恨他，也不原谅他——我们该去接大家离开这里了。",
+          "voice": "res://assets/prologue/voice/lines/d_e13_s4_fall_0.mp3",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_e13_s4_depart",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "第 13 颗逆熵静区完整坐标已锁定在星图冠顶。全员登舰——终章航程，现在启航！",
+          "voice": "res://assets/prologue/voice/lines/d_e13_s4_depart_0.mp3",
+          "bank_fallback": false
+        }
+      ]
     }
   ]
 }

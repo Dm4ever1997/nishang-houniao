@@ -103,7 +103,11 @@
     "K11-BOSS": 40119,
     "K12-01": 40121,
     "K12-O1": 40122,
-    "K12-BOSS": 40129
+    "K12-BOSS": 40129,
+    "E13-01": 40131,
+    "E13-O1": 40132,
+    "E13-BOSS-FANN": 40138,
+    "E13-BOSS-SHEPHERD": 40139
   },
   "required_supplies": {
     "oxygen": 2,
@@ -187,5 +191,6 @@
   "ch10_hash_cabinet_reward_key": "CH10_HASH_CABINET",
   "ch11_photo_log_reward_key": "CH11_PHOTO_LOG",
   "ch12_ledger_reward_key": "CH12_LEDGER",
-  "ch12_phase_sink_reward_key": "CH12_PHASE_SINK"
+  "ch12_phase_sink_reward_key": "CH12_PHASE_SINK",
+  "ch13_receiver_coord_reward_key": "CH13_RECEIVER_COORD"
 }

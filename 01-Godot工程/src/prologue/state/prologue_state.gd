@@ -1530,6 +1530,66 @@ func claim_ch12_phase_sink() -> Dictionary:
 	return res
 
 
+## 第十三章地球《逆潮》接收层三节点释放（天幕遮光 DOME / 名单收割 LIST / 太阳光通 SUN，各 1-4 档）
+## 穹顶谐振 R1 = DOME + LIST + SUN（目标 9）；光通反演 R2 = 2*SUN - DOME + LIST（目标 9）；
+## 收割链路差 R3 = 4 + DOME - 2*LIST + SUN（目标 4）。
+## 系数矩阵满秩，64 态中仅唯一解同时满足三项；双绿截光诱饵伪解 (3,3,3) 与 (4,3,2) 均使 R2 失配。
+const E13_R1_TARGET: int = 9
+const E13_R2_TARGET: int = 9
+const E13_R3_TARGET: int = 4
+
+
+static func compute_earth_receiver_metrics(dome: int, list_v: int, sun: int) -> Dictionary:
+	var cd: int = clampi(dome, 1, 4)
+	var cl: int = clampi(list_v, 1, 4)
+	var cs: int = clampi(sun, 1, 4)
+	var r1: int = cd + cl + cs
+	var r2: int = 2 * cs - cd + cl
+	var r3: int = 4 + cd - 2 * cl + cs
+	return {
+		"dome_resonance": r1,
+		"flux_inversion": r2,
+		"harvest_delta": r3,
+		"aligned": (r1 == E13_R1_TARGET and r2 == E13_R2_TARGET and r3 == E13_R3_TARGET),
+	}
+
+
+func solve_earth_receiver_nodes(nodes: Dictionary) -> Dictionary:
+	ensure_data_loaded()
+	var cd: int = clampi(int(roundf(float(nodes.get("DOME", 4)))), 1, 4)
+	var cl: int = clampi(int(roundf(float(nodes.get("LIST", 1)))), 1, 4)
+	var cs: int = clampi(int(roundf(float(nodes.get("SUN", 1)))), 1, 4)
+	var m: Dictionary = compute_earth_receiver_metrics(cd, cl, cs)
+	if not bool(m.get("aligned", false)):
+		return {
+			"ok": false,
+			"solved": false,
+			"reason": "receiver_flux_mismatch",
+			"metrics": m,
+		}
+	var already: bool = bool(puzzles_solved.get("earth_receiver_nodes", false))
+	puzzles_solved["earth_receiver_nodes"] = true
+	set_flag("ch13_receiver_solved", true)
+	set_flag("receiver_off", true)
+	return {
+		"ok": true,
+		"solved": true,
+		"already_solved": already,
+		"metrics": m,
+	}
+
+
+## 第十三章接收层冷库第 13 颗完整坐标抢救奖励（发放 60 光铸点，幂等）
+func claim_ch13_receiver_coord() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch13_receiver_coord_reward_key", "CH13_RECEIVER_COORD"))
+	var res: Dictionary = claim_reward_once(key, { "shards": 60 })
+	set_flag("ch13_coord_recovered", true)
+	return res
+
+
 func is_battle_won(battle_id: String) -> bool:
 	return bool(battles_won.get(battle_id, false))
 

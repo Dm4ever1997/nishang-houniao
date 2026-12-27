@@ -90,6 +90,15 @@
       "first_legal_well_master_reveal": true,
       "cannot_stay_well_contaminated": true
     },
+    "earth_return": {
+      "dome_years": 404,
+      "dome_relay_nodes": 12,
+      "sun_never_extinguished": true,
+      "surface_ecosystem_recovery_centuries": true,
+      "shepherd_is_network_projection": true,
+      "first_legal_fann_king_confession": true,
+      "ch14_terms_strictly_locked": true
+    },
     "no_natural_satellites_rule": {
       "enforced": true,
       "forbidden_satellite_names": [
@@ -329,6 +338,28 @@
       "survival_invariants": {
         "night_city_founded_year": 1,
         "not_a_list_victim": true
+      }
+    }
+  ],
+  "antagonist_entities": [
+    {
+      "id": "well_master",
+      "display_name": "井主 / 天幕·牧者",
+      "role": "跨星系相位井网络主宰（CH13 以天幕·牧者投影形态降临）",
+      "speaker_names": [
+        "井主",
+        "天幕·牧者",
+        "井主（投影）"
+      ],
+      "voice_key": "well_master",
+      "voice_id": "voc_hbnv799kc7bz",
+      "breeze_slot": "13/20",
+      "portrait_path": "res://assets/prologue/portraits/well_master.png",
+      "first_appearance_chapter": 13,
+      "survival_invariants": {
+        "is_network_projection": true,
+        "is_mechanical": false,
+        "not_physical_body_in_solar_system": true
       }
     }
   ],
@@ -668,6 +699,10 @@
         {
           "kind": "dialogue",
           "id": "d_k12_chen_chairs"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_e13_chen"
         }
       ],
       "payoff_refs": [],
@@ -732,6 +767,10 @@
         {
           "kind": "dialogue",
           "id": "d_k12_seven_ledger"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_e13_312_final"
         }
       ],
       "payoff_refs": [],
@@ -786,6 +825,10 @@
         {
           "kind": "dialogue",
           "id": "d_k12_ines"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_e13_ines"
         }
       ],
       "payoff_refs": [],
@@ -793,10 +836,10 @@
     },
     {
       "id": "fs_dome_and_twelve_nodes",
-      "title_zh": "夜城封闭天幕与 12 个外频中继节点（CH00 → CH13）",
+      "title_zh": "夜城封闭天幕与 12 个外频中继节点（CH00 → CH13 完整回收）",
       "planted_chapter": 0,
       "payoff_chapter": 13,
-      "status": "in_progress",
+      "status": "paid_off",
       "character_ids": [
         "vane",
         "417",
@@ -824,8 +867,21 @@
           "id": "C12"
         }
       ],
-      "payoff_refs": [],
-      "summary_zh": "第九层向天幕输送同频脉冲与天幕外沿 12 节点，最终指向 CH13 地球接收层决战。"
+      "payoff_refs": [
+        {
+          "kind": "dialogue",
+          "id": "d_e13_linyan_dome"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_e13_puzzle_done"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_e13_s4_decide"
+        }
+      ],
+      "summary_zh": "CH00 埋下的第九层脉冲与 12 节点线索在 CH13 完整回收：林砚实测太阳从未熄灭，解开接收层三节点并击碎天幕·牧者后寂光穹顶彻底崩裂，阳光重返夜城。"
     },
     {
       "id": "fs_417_agency_arc",
@@ -880,6 +936,10 @@
         {
           "kind": "dialogue",
           "id": "d_k12_s4_leave"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_e13_s4_depart"
         }
       ],
       "payoff_refs": [],
@@ -926,9 +986,18 @@
         {
           "kind": "dialogue",
           "id": "d_k12_after_comic"
+        },
+        {
+          "kind": "dialogue",
+          "id": "d_e13_seven_coord"
         }
       ],
-      "payoff_refs": [],
+      "payoff_refs": [
+        {
+          "kind": "dialogue",
+          "id": "d_e13_s4_depart"
+        }
+      ],
       "summary_zh": "7 在 TOI-700 d 发现被抹零的 13 号星表槽位，在 Kepler-186f 挖出被手工覆零的哈希，在 Kepler-442b 发现被擦除的尾标；CH12 418 读完井心账本点破「第 13 颗不在名单里不是因为它不好；是因为井吃不到它」，完整坐标锁至 CH13、真名锁至 CH14。"
     },
     {

@@ -37,17 +37,23 @@ const FRAME_SOCKETS: Dictionary = {
 const CARD_ART_ALIASES: Dictionary = {
 	"tactical_dash": "phase_blink",
 	"forward_lunge": "rocket_punch",
-	# Stage 3A merge removes these temporary CH12 aliases once real card art lands (ResourceLoader checks real card jpg first!)
+	# Stage 3A merge removes these temporary CH12/CH13 aliases once real card art lands (ResourceLoader checks real card jpg first!)
 	"quiet_star": "gravity_lash",
 	"phase_anchor": "heavy_press",
 	"ancient_sun": "deep_well",
+	"inverse_entropy": "vent_cannon",
+	"sunrise": "solar_mirror",
 }
 
 const UNIT_ART_FALLBACKS: Dictionary = {
-	# Stage 3A merge removes these temporary CH12 fallbacks once real unit pngs land (ResourceLoader checks real unit png first!)
+	# Stage 3A merge removes these temporary CH12/CH13 fallbacks once real unit pngs land (ResourceLoader checks real unit png first!)
 	"k452_guard": "k442_long_guard",
 	"k452_reclaimer": "k442_reclaimer",
 	"boss_p12": "boss_k11",
+	"earth_guard": "riot_unit",
+	"earth_reclaimer": "tauceti_reclaimer",
+	"boss_fann": "boss_arbiter",
+	"boss_shepherd": "boss_k11",
 }
 
 ## 元素徽章图标（res://assets/icons/elem_<id>.png）。7 系图标已全部就位。
@@ -274,7 +280,7 @@ static func get_status_icon(status_key: String) -> Texture2D:
 			return get_icon_texture("stat_emp")
 		"charge":
 			return get_icon_texture("stat_emp")
-		"resist", "anchor_self", "anchored":
+		"resist", "anchor_self", "anchored", "channel_transfer":
 			return get_icon_texture("stat_resist")
 		"gravity_well", "singularity_well", "collapse":
 			return get_icon_texture("tile_gravity_well")

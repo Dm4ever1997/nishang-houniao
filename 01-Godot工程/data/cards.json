@@ -35,7 +35,8 @@
     "em_surge",
     "deep_well",
     "free_shift",
-    "long_gate"
+    "long_gate",
+    "cleanse_player"
   ],
   "cards": [
     {
@@ -4317,6 +4318,85 @@
         "aoe",
         "tile_gravity",
         "overload_build"
+      ]
+    },
+    {
+      "id": "inverse_entropy",
+      "name": "逆熵脉冲",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "vent_overload",
+          "mode": "none",
+          "clear_pct": 40,
+          "ratio_pct": 0
+        },
+        {
+          "op": "damage",
+          "value": 600,
+          "bonus_target_shield_pct": 50,
+          "ignore_shield": true,
+          "interrupt_channel": true,
+          "target": "enemy"
+        }
+      ],
+      "desc": "泄去 40% 过载；无视盾 600 + 目标 50% 盾伤，击碎换体蓄力并眩晕。",
+      "tags": [
+        "universal",
+        "overload_vent",
+        "shield_break",
+        "stun"
+      ]
+    },
+    {
+      "id": "sunrise",
+      "name": "日出",
+      "category": "special",
+      "scope": "universal",
+      "element": "",
+      "cost": 3,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": true,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "heal",
+          "value": 1300
+        },
+        {
+          "op": "cleanse_player"
+        },
+        {
+          "op": "apply_status",
+          "status": "burn",
+          "value": 500,
+          "turns": 2,
+          "target": "all_enemies"
+        },
+        {
+          "op": "rewrite_weather",
+          "weather_id": "solar_wind",
+          "slot_offset": 0,
+          "turns": 2
+        }
+      ],
+      "desc": "消耗：回 1300 血并净化负面；全体点燃 500×2，改星象为破幕日光。",
+      "tags": [
+        "universal",
+        "sustain",
+        "burn",
+        "aoe",
+        "weather_control"
       ]
     }
   ]

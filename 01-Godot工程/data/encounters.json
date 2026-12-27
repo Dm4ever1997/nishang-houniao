@@ -961,5 +961,71 @@
       ],
       "obstacles": []
     }
+  ],
+  "earth_final_encounters": [
+    {
+      "id": "e13_guards",
+      "name": "夜城禁卫机兵×2",
+      "zone": 1,
+      "tier": "normal",
+      "weather_pool": "earth_final_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "earth_guard",
+          "tile": 4
+        },
+        {
+          "enemy_id": "earth_guard",
+          "tile": 15
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "e13_reclaimer",
+      "name": "中央塔回收机",
+      "zone": 1,
+      "tier": "elite",
+      "weather_pool": "earth_final_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "earth_reclaimer",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "e13_boss_fann",
+      "name": "凡恩·王",
+      "zone": 1,
+      "tier": "boss",
+      "weather_pool": "earth_fann_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "boss_fann",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "e13_boss_shepherd",
+      "name": "天幕·牧者",
+      "zone": 1,
+      "tier": "boss",
+      "weather_pool": "earth_shepherd_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "boss_shepherd",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    }
   ]
 }

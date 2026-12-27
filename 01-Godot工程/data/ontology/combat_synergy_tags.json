@@ -48,7 +48,8 @@
     { "id": "phase_boss", "category": "enemy_trait", "label_zh": "两阶段首领", "desc_zh": "低血量切换二阶段行为模式的主线首领。" },
     { "id": "zone_flip", "category": "enemy_trait", "label_zh": "昼夜翻转", "desc_zh": "在战场上切换永昼/永夜半场增益边界。" },
     { "id": "overload_pressure", "category": "enemy_trait", "label_zh": "过载压迫", "desc_zh": "向玩家灌注过载，逼迫控温或泄载。" },
-    { "id": "disruptor", "category": "enemy_trait", "label_zh": "控场干扰", "desc_zh": "通过推拉位移、干扰格或虚弱打乱玩家站位。" }
+    { "id": "disruptor", "category": "enemy_trait", "label_zh": "控场干扰", "desc_zh": "通过推拉位移、干扰格或虚弱打乱玩家站位。" },
+    { "id": "weak_rotate", "category": "enemy_trait", "label_zh": "七系弱点轮换", "desc_zh": "按固定周期轮换七元素弱点，命中当回合弱点可压制其收割效果。" }
   ],
   "weather_synergies": [
     {
@@ -211,6 +212,20 @@
       "counter_tags": ["gravity", "radiation", "shield", "overload_vent", "sustain"],
       "anti_tags": [],
       "hint_zh": "Kepler-452b 古日湿温室：重力 ×150%、热能 ×150%，每 3 回合末全场古日灼烧 300 无视盾；善用相位锚抗拉与静星稳态，重力井内可触发古日额外增伤。"
+    },
+    {
+      "weather_id": "receiver_veil",
+      "boosted_tags": ["ep_economy", "shield", "shield_break"],
+      "counter_tags": ["overload_vent", "shield", "ep_economy", "phase_shift"],
+      "anti_tags": [],
+      "hint_zh": "地球寂光穹顶：全系 ×100%，每 2 回合末吸取 25% 护盾并削减下回合 1 EP（解开接收层三节点谜题后自动抑制吸取）。"
+    },
+    {
+      "weather_id": "solar_wind",
+      "boosted_tags": ["phase_shift", "adaptive_form", "draw", "overload_build"],
+      "counter_tags": ["overload_vent", "sustain"],
+      "anti_tags": [],
+      "hint_zh": "破幕日光：七系全 ×125%、切主元素 0 熵、回合末过载 +5%，适合七系高速轮切追击天幕·牧者当前弱点。"
     }
   ],
   "trait_counter_rules": [
@@ -248,6 +263,11 @@
       "trait": "disruptor",
       "counter_tags": ["displacement", "collision", "shield"],
       "note_zh": "面对推拉控场敌机，带护盾反推或位移回位牌抢回主动权。"
+    },
+    {
+      "trait": "weak_rotate",
+      "counter_tags": ["phase_shift", "adaptive_form", "shield_break", "overload_vent"],
+      "note_zh": "面对七系弱点轮换首领，利用形态牌与 0 熵切态精准命中当回合弱点以削半其吸盾与削熵。"
     }
   ],
   "boss_counter_profiles": [
@@ -432,6 +452,41 @@
         "penetrating_beam"
       ],
       "hint_zh": "初航之锚 P-12 弱重力/辐射、抗热能；一阶段锚定叠厚盾并铺重力井，用重力压榨与辐射穿盾压血；二阶段解除锚定转入井口潮涌吸盾 40% 并强拉灌载，以相位锚抗拉、静星稳态与古日/重力井连击收官。"
+    },
+    {
+      "enemy_id": "boss_fann",
+      "chapter_id": "ch13",
+      "required_unlock_flags": [],
+      "primary_counter_tags": ["electromagnetic", "shield_break", "overload_vent", "stun"],
+      "avoid_tags": [],
+      "recommended_cards": [
+        "inverse_entropy",
+        "charge_primer",
+        "ion_storm",
+        "surge_coil",
+        "gravity_crush",
+        "penetrating_beam",
+        "quiet_star"
+      ],
+      "hint_zh": "凡恩·王无任何元素抗性、弱电磁；一阶段权柄锁元素并削熵，半血进入相位换体蓄力（3000 盾）——打出「逆熵脉冲」可瞬断眩晕，或任意七系破盾同样打断零软锁。"
+    },
+    {
+      "enemy_id": "boss_shepherd",
+      "chapter_id": "ch13",
+      "required_unlock_flags": [],
+      "primary_counter_tags": ["phase_shift", "adaptive_form", "shield_break", "sustain"],
+      "avoid_tags": [],
+      "recommended_cards": [
+        "inverse_entropy",
+        "sunrise",
+        "pulse",
+        "aurora_dash",
+        "quiet_star",
+        "gravity_crush",
+        "bite",
+        "corrode"
+      ],
+      "hint_zh": "天幕·牧者为非机械井主投影、无抗性且每 2 回合确定性轮换七系弱点；命中当回合弱点即令收割减半，半血自动切入破幕日光（全系 ×125%、0 熵切态）以七系连切收官。"
     }
   ],
   "chapter_deck_prep": [
@@ -522,6 +577,14 @@
       "avoid_tags": ["thermal"],
       "key_mechanic_zh": "Kepler-452b 入章继承 EP = 7，章末获相位沉井升至 EP = 8；古日湿温室每 3 回合末全场灼烧 300 无视盾，P-12 一阶段锚定厚盾、二阶段吸盾 40% 并强拉灌载。",
       "prep_tip_zh": "先在古表平原拿静星与可选深空回收机的相位锚套件（首记 AOE -20%），以重力穿盾与辐射破防稳压 P-12。"
+    },
+    {
+      "chapter_id": "ch13",
+      "weather_pool": "earth_final_pool",
+      "recommended_tags": ["electromagnetic", "shield_break", "phase_shift", "overload_vent", "sustain"],
+      "avoid_tags": [],
+      "key_mechanic_zh": "EP 上限提升至 8（含熵能扩展器最高 9）；天幕接收每 2 回合汲取护盾与 EP（解开三节点后抑制），双终局 Boss 分别考验双轨换体打断与七系弱点轮换。",
+      "prep_tip_zh": "回廊强制战必得「逆熵脉冲」，配合七系形态牌与高破盾输出，在凡恩换体蓄力与牧者破幕日光窗口打满终局爆发。"
     }
   ]
 }

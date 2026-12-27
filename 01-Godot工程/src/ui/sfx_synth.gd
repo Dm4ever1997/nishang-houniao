@@ -362,6 +362,9 @@ func _generate_all_streams() -> void:
 	_store_stream("well_pulse", _make_well_pulse(0.58, 0.48))
 	_store_stream("channel_tune", _make_channel_tune(0.26, 0.45))
 	_store_stream("anchor_lock", _make_anchor_lock(0.46, 0.52))
+	_store_stream("dome_crack", _make_dome_crack(0.64, 0.52))
+	_store_stream("node_flip", _make_node_flip(0.26, 0.46))
+	_store_stream("pulse_interrupt", _make_pulse_interrupt(0.48, 0.54))
 
 	_store_stream("heavy_hit", _make_heavy_punch(0.24, 0.72, 170.0, 36.0))
 	_store_stream("hit_weak_crit", _make_weak_crit(0.36, 0.74))
@@ -1371,6 +1374,53 @@ func _make_anchor_lock(dur: float, amp: float) -> AudioStreamWAV:
 		var thud: float = sin(TAU * lerpf(145.0, 48.0, pow(t, 0.55)) * sec) * 0.46
 		var lock_ring: float = sin(TAU * 440.0 * sec) * 0.18 * exp(-8.0 * t) + sin(TAU * 660.0 * sec) * 0.12 * exp(-10.0 * t)
 		var v: float = (thud + lock_ring) * env * amp
+		bl[i] = v * 1.02
+		br[i] = v * 0.98
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_dome_crack(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 26.0) * exp(-3.4 * t)
+		var boom: float = sin(TAU * lerpf(120.0, 32.0, pow(t, 0.5)) * sec) * 0.52
+		var glass: float = sin(TAU * 1480.0 * sec) * 0.16 * exp(-12.0 * t) + sin(TAU * 880.0 * sec) * 0.12 * exp(-9.0 * t)
+		var v: float = (boom + glass) * env * amp
+		bl[i] = v * (0.96 + 0.04 * sin(TAU * 6.0 * t))
+		br[i] = v * (0.96 - 0.04 * sin(TAU * 6.0 * t))
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_node_flip(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 30.0) * exp(-8.0 * t)
+		var snap: float = sin(TAU * lerpf(420.0, 680.0, t) * sec) * 0.36 + sin(TAU * 1020.0 * sec) * 0.14 * exp(-14.0 * t)
+		var v: float = snap * env * amp
+		bl[i] = v * 1.04
+		br[i] = v * 0.94
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_pulse_interrupt(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		var env: float = minf(1.0, t * 24.0) * exp(-3.8 * t)
+		var shatter: float = sin(TAU * lerpf(640.0, 140.0, pow(t, 0.45)) * sec) * 0.44 + sin(TAU * 960.0 * sec) * 0.20 * exp(-7.5 * t)
+		var ring: float = sin(TAU * 220.0 * sec) * 0.24
+		var v: float = (shatter + ring) * env * amp
 		bl[i] = v * 1.02
 		br[i] = v * 0.98
 	return _pack_wav_stereo(bl, br)

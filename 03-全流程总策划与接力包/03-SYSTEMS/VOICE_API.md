@@ -26,7 +26,8 @@
 | `seven` | `7` / `七` | 七·黑客少年 | `voc_dmygncacknrm` | `1.02` | `1.00` | Personal（designed · Phase 0-B · 19岁街头男黑客 · F0 ~170–182 Hz） |
 | `v312` | `312` / `312（旧终端）` / `312（旧录音）` / `顾长明` | 三一二·顾长明 | `voc_37rfhedn863n` | `0.93` | `1.00` | Personal（designed · Phase 0-B · 42岁清瘦工程师父亲 · F0 ~99–103 Hz） |
 | `fann` | `凡恩` / `凡恩（通讯器）` | 凡恩·隐藏之王 | `voc_z62npu3sytxz` | `0.94` | `1.00` | Personal（designed · Phase 0-B · 48岁银鬓贵族执政官 · F0 ~90–91 Hz） |
-| `linyan` | `林砚` / `E-04` | 林砚·勘测员 | `voc_mbxnyzdjwqv9` | `0.96` | `1.00` | Personal（designed · Phase 0-B · 28岁青年地质勘测员 · F0 ~114–136 Hz；账号共 `12/20`，余 `8` 槽位） |
+| `linyan` | `林砚` / `E-04` | 林砚·勘测员 | `voc_mbxnyzdjwqv9` | `0.96` | `1.00` | Personal（designed · Phase 0-B · 28岁青年地质勘测员 · F0 ~114–136 Hz） |
+| `well_master` | `井主` / `天幕·牧者` / `牧者` | 井主·天幕牧者 | `voc_hbnv799kc7bz` | `0.88` | `0.91` | Personal（designed · Batch 4 CH13 · 古老沉静低沉非人压迫威严男声 · F0 ~80–84 Hz / 质心 950–1150 Hz；账号共 `13/20`，余 `7` 槽位） |
 
 - **非独占预设（仅限普通杂兵 / 回收机兵通讯）**：
   - `translator`（`门房老李` / `老板`）：专业翻译官 `voc_cc9mhfrqw4z2`（speed `0.86`, pitch `0.86`）

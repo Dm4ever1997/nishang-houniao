@@ -52,6 +52,8 @@ func build_battle_request(battle_id: String, p_state: PrologueStateManager, p_da
 			unlocked.append(el_id)
 	if not unlocked.is_empty():
 		bopts["unlocked_elements"] = unlocked
+	if p_state.is_flag_true("ch13_receiver_solved"):
+		bopts["receiver_disabled"] = true
 
 	var seeds_map: Dictionary = p_data.config.get("battle_seeds", {}) as Dictionary
 	var fixed_seed: int = int(roundf(float(bdef.get("seed", seeds_map.get(battle_id, 39801)))))

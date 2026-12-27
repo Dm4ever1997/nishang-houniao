@@ -2548,6 +2548,255 @@
         "overload_pressure",
         "disruptor"
       ]
+    },
+    {
+      "id": "earth_guard",
+      "name": "夜城禁卫机兵",
+      "tier": "normal",
+      "is_mechanical": true,
+      "hp": 4000,
+      "shield": 1300,
+      "size_tiles": 1,
+      "weak": "electromagnetic",
+      "resist": "kinetic",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "封锁盾阵",
+          "damage": 850,
+          "self_shield": 500,
+          "range_pattern": "row",
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "高压镇压戟",
+          "damage": 1050,
+          "add_player_overload": 500,
+          "range_pattern": "player_and_adj",
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "overload_pressure"
+      ]
+    },
+    {
+      "id": "earth_reclaimer",
+      "name": "中央塔回收机",
+      "tier": "elite",
+      "is_mechanical": true,
+      "hp": 4600,
+      "shield": 1500,
+      "size_tiles": 1,
+      "weak": "radiation",
+      "resist": "kinetic",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "夺盾射线",
+          "damage": 900,
+          "absorb_player_shield_pct": 35,
+          "absorb_player_shield_cap": 800,
+          "range_pattern": "row",
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "高塔过载脉冲",
+          "damage": 1150,
+          "add_player_overload": 1000,
+          "range_pattern": "player_and_adj",
+          "friendly_fire": false
+        }
+      ],
+      "tags": [
+        "mechanical",
+        "heavy_shield",
+        "overload_pressure",
+        "disruptor"
+      ]
+    },
+    {
+      "id": "boss_fann",
+      "name": "凡恩·王",
+      "tier": "boss",
+      "is_mechanical": false,
+      "hp": 34000,
+      "shield": 4500,
+      "size_tiles": 2,
+      "weak": "electromagnetic",
+      "resist": "",
+      "phase1_name": "夜城王座",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "王座权柄",
+          "damage": 850,
+          "self_shield": 600,
+          "lock_element_turns": 1,
+          "ep_drain": 1,
+          "range_pattern": "row",
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "铁座裁决",
+          "damage": 1200,
+          "range_pattern": "player_and_adj",
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "寂光压制",
+          "damage": 900,
+          "self_shield": 500,
+          "add_player_overload": 500,
+          "range_pattern": "all",
+          "friendly_fire": false
+        }
+      ],
+      "phase2": {
+        "hp_pct": 50,
+        "name": "相位换体",
+        "actions": [
+          {
+            "turn": 1,
+            "name": "相位换体蓄力",
+            "damage": 700,
+            "channel_transfer_shield": 3000,
+            "channel_transfer_heal": 2500,
+            "channel_transfer_post_shield": 1000,
+            "range_pattern": "row",
+            "friendly_fire": false
+          },
+          {
+            "turn": 2,
+            "name": "旧躯双格扫击",
+            "damage": 1250,
+            "add_player_overload": 500,
+            "range_pattern": "player_and_adj",
+            "friendly_fire": false
+          },
+          {
+            "turn": 3,
+            "name": "四百年权柄",
+            "damage": 1000,
+            "ep_drain": 1,
+            "self_shield": 500,
+            "range_pattern": "all",
+            "friendly_fire": false
+          },
+          {
+            "turn": 4,
+            "name": "王座余震",
+            "damage": 1050,
+            "range_pattern": "front_2",
+            "friendly_fire": false
+          }
+        ]
+      },
+      "tags": [
+        "organic",
+        "heavy_shield",
+        "multi_tile",
+        "phase_boss",
+        "overload_pressure",
+        "disruptor"
+      ]
+    },
+    {
+      "id": "boss_shepherd",
+      "name": "天幕·牧者",
+      "tier": "boss",
+      "is_mechanical": false,
+      "hp": 40000,
+      "shield": 5000,
+      "size_tiles": 2,
+      "weak": "kinetic",
+      "resist": "",
+      "weak_rotate_period": 2,
+      "weak_rotate_order": [
+        "kinetic",
+        "thermal",
+        "gravity",
+        "electromagnetic",
+        "pressure",
+        "radiation",
+        "biochemical"
+      ],
+      "phase1_name": "天幕收割",
+      "actions": [
+        {
+          "turn": 1,
+          "name": "接收层汲取",
+          "damage": 900,
+          "absorb_player_shield_pct": 30,
+          "absorb_player_shield_cap": 900,
+          "ep_drain": 1,
+          "range_pattern": "all",
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "轨道校准光束",
+          "damage": 1250,
+          "range_pattern": "player_and_adj",
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "星环接收阵",
+          "damage": 850,
+          "self_shield": 800,
+          "add_player_overload": 500,
+          "range_pattern": "row",
+          "friendly_fire": false
+        }
+      ],
+      "phase2": {
+        "hp_pct": 50,
+        "name": "破幕决战",
+        "rewrite_weather": "solar_wind",
+        "rewrite_weather_turns": 3,
+        "actions": [
+          {
+            "turn": 1,
+            "name": "相位穹顶震荡",
+            "damage": 1300,
+            "add_player_overload": 500,
+            "range_pattern": "all",
+            "friendly_fire": false
+          },
+          {
+            "turn": 2,
+            "name": "星环收割反扑",
+            "damage": 1100,
+            "absorb_player_shield_pct": 25,
+            "absorb_player_shield_cap": 800,
+            "range_pattern": "player_and_adj",
+            "friendly_fire": false
+          },
+          {
+            "turn": 3,
+            "name": "网络坍缩脉冲",
+            "damage": 1150,
+            "self_shield": 700,
+            "range_pattern": "all",
+            "friendly_fire": false
+          }
+        ]
+      },
+      "tags": [
+        "organic",
+        "heavy_shield",
+        "multi_tile",
+        "phase_boss",
+        "weak_rotate",
+        "overload_pressure"
+      ]
     }
   ]
 }

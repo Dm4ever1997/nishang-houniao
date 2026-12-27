@@ -118,7 +118,7 @@ func _run_all() -> void:
 		assert_true(ArtRegistry.get_unit_texture("obstacle", obs_id) != null, "obstacle sprite loads for %s" % obs_id)
 	for sum_id: String in ["ember_furnace", "sentry_drone", "gravity_beacon"]:
 		assert_true(ArtRegistry.get_unit_texture("summon", sum_id) != null, "summon sprite loads for %s" % sum_id)
-	assert_eq(bs.gd.cards.size(), 106, "card database contains all 106 cards")
+	assert_eq(bs.gd.cards.size(), 108, "card database contains all 108 cards")
 	for cid_var: Variant in bs.gd.cards.keys():
 		var cid_str: String = str(cid_var)
 		assert_true(ArtRegistry.get_card_texture(cid_str) != null, "card art loads for %s" % cid_str)
@@ -590,6 +590,23 @@ func _check_batch3_puzzle_wrapping() -> void:
 	assert_eq(_has_leading_kinsoku_punct(k442._status_lbl.text), false, "CH11: K442 failure text has 0 leading punctuation")
 	assert_eq(k442._status_lbl.get_line_count(), k442._status_lbl.text.split("\n").size(), "CH11: K442 failure text has 0 secondary Label re-wraps")
 	k442.queue_free()
+
+	# CH13 earth_receiver_puzzle rule bar & failure text
+	var e13p: EarthReceiverPuzzleUI = EarthReceiverPuzzleUI.new()
+	vp.add_child(e13p)
+	e13p.open_puzzle(null)
+	e13p.confirm_release()
+	await process_frame
+	await process_frame
+	var e13_clue: Label = e13p.find_child("RuleClueLabel", true, false) as Label
+	assert_true(e13_clue != null, "CH13: EarthReceiverPuzzleUI RuleClueLabel exists")
+	if e13_clue != null:
+		assert_eq(_has_leading_kinsoku_punct(e13_clue.text), false, "CH13: E13 rule bar has 0 leading punctuation")
+		assert_eq(e13_clue.get_line_count(), e13_clue.text.split("\n").size(), "CH13: E13 rule bar has 0 secondary Label re-wraps")
+	assert_true(e13p._status_lbl.text.contains("第1次"), "CH13: E13 failure text keeps 第1次 intact")
+	assert_eq(_has_leading_kinsoku_punct(e13p._status_lbl.text), false, "CH13: E13 failure text has 0 leading punctuation")
+	assert_eq(e13p._status_lbl.get_line_count(), e13p._status_lbl.text.split("\n").size(), "CH13: E13 failure text has 0 secondary Label re-wraps")
+	e13p.queue_free()
 
 	vp.queue_free()
 	await process_frame

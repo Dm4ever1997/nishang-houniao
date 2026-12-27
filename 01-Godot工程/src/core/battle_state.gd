@@ -79,6 +79,8 @@ var pending_ep_drain: int = 0
 var displacement_penalty_opt: int = 0
 # CH09 K2-18b 全海洋浮台规则：非生化牌推拉/位移 -1 格（自身保底 1 格 +500 过载），生化牌豁免
 var no_ground: bool = false
+# CH13 地球《逆潮》：解开接收层三节点谜题后抑制 receiver_veil 天幕汲取（护盾/EP 吸取）
+var receiver_disabled: bool = false
 # CH08 极夜风带与极光冲刺：本回合自身位移次数（供风带连击增段）与下次 0 费切态标志；回合开始清空
 var self_moves_this_turn: int = 0
 var enemies_displaced_this_turn: int = 0
