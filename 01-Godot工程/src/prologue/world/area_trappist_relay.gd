@@ -16,29 +16,38 @@ func _configure_area_meta() -> void:
 	primary_light_radius = 650.0
 	particle_mode = "sparks"
 
-	register_spawn("from_plain", Vector2(255.0, 875.0))
-	register_spawn("start", Vector2(255.0, 875.0))
+	register_spawn("from_plain", Vector2(390.0, 645.0))
+	register_spawn("start", Vector2(390.0, 645.0))
 	register_s4_spawn(Vector2(1335.0, 650.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧防磁气闸、三组巨型超导线圈基座与八角高压铁栅背墙
+	# 北侧防磁气闸门框、三组巨型超导线圈基座与高压铁栅背墙
 	add_wall_polygon(PackedVector2Array([
 		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 470.0),
 		Vector2(1680.0, 475.0), Vector2(1360.0, 470.0), Vector2(960.0, 480.0),
-		Vector2(620.0, 540.0), Vector2(360.0, 610.0), Vector2(140.0, 720.0),
-		Vector2(0.0, 740.0),
+		Vector2(620.0, 520.0), Vector2(380.0, 540.0), Vector2(210.0, 555.0),
+		Vector2(0.0, 575.0),
 	]))
-	# 左侧防磁气闸外墙
-	add_wall_rect(Rect2(0.0, 740.0, 65.0, 340.0))
+	# 左下管沟与护栏下方低坑（限制玩家停留在格栅栈桥与主地板上）
+	add_wall_polygon(PackedVector2Array([
+		Vector2(0.0, 575.0), Vector2(210.0, 575.0), Vector2(250.0, 665.0),
+		Vector2(610.0, 995.0), Vector2(610.0, 1080.0), Vector2(0.0, 1080.0),
+	]))
+	# 中央弧形控制台实体（留出北侧宽阔走廊通往右侧八角平台）
+	add_wall_polygon(PackedVector2Array([
+		Vector2(785.0, 695.0), Vector2(1090.0, 695.0), Vector2(1235.0, 800.0),
+		Vector2(1235.0, 975.0), Vector2(1065.0, 975.0), Vector2(1065.0, 825.0),
+		Vector2(860.0, 825.0), Vector2(785.0, 855.0),
+	]))
 	# 右侧与右下高压母线护墙
 	add_wall_polygon(PackedVector2Array([
 		Vector2(1775.0, 470.0), Vector2(1920.0, 470.0),
-		Vector2(1920.0, 1080.0), Vector2(1540.0, 1080.0),
-		Vector2(1765.0, 915.0), Vector2(1795.0, 645.0),
+		Vector2(1920.0, 1080.0), Vector2(1505.0, 1080.0),
+		Vector2(1745.0, 865.0), Vector2(1795.0, 645.0),
 	]))
 	# 底部钢格栅护栏
-	add_wall_rect(Rect2(65.0, 1025.0, 1475.0, 55.0))
+	add_wall_rect(Rect2(610.0, 1015.0, 900.0, 65.0))
 
 
 func _build_foreground_occluders() -> void:
@@ -48,12 +57,12 @@ func _build_foreground_occluders() -> void:
 func _build_area_entities() -> void:
 	var back_mark: PrologueMapActor = PrologueMapActor.new()
 	back_mark.setup_marker_only("E6R-00", "exit", "返回：黑岩原野")
-	add_actor("E6R-00", Vector2(120.0, 895.0), back_mark)
-	add_portal("E6R-00", Vector2(120.0, 895.0), "trappist_plain", "from_relay", "返回：黑岩原野", "left", "", 52.0, 96.0, back_mark)
+	add_actor("E6R-00", Vector2(260.0, 595.0), back_mark)
+	add_portal("E6R-00", Vector2(260.0, 595.0), "trappist_plain", "from_relay", "返回：黑岩原野", "left", "", 52.0, 96.0, back_mark)
 
 	register_marker_hotspot(
 		"E6R-01",
-		Vector2(420.0, 720.0),
+		Vector2(560.0, 625.0),
 		"main",
 		"线圈维护日志",
 		"读取旧磁层天线相位维护日志",
@@ -82,7 +91,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"E6R-04",
-		Vector2(1220.0, 610.0),
+		Vector2(1235.0, 620.0),
 		"main",
 		"中继主控记录仪",
 		"读取终端（312 第 5 段）",
@@ -116,7 +125,7 @@ func _build_area_entities() -> void:
 
 	register_npc_hotspot(
 		"E6R-05",
-		Vector2(365.0, 835.0),
+		Vector2(520.0, 735.0),
 		"npc_miao.png",
 		"苗岚",
 		"与苗岚交谈（核心电磁感应监测）",
@@ -124,17 +133,19 @@ func _build_area_entities() -> void:
 	)
 	register_npc_hotspot(
 		"E6R-10",
-		Vector2(620.0, 760.0),
+		Vector2(675.0, 665.0),
 		"npc_seven.png",
 		"7",
 		"与 7 交谈（回收队加密校验包）",
 		{ "hotspot_id": "E6R-10", "type": "trappist_crew", "dialogue_id": "d_tp6_seven", "sets_flag": "ch6_crew_seven" },
+		2,
+		1,
 		90.0,
 		false
 	)
 	register_marker_hotspot(
 		"E6R-11",
-		Vector2(700.0, 920.0),
+		Vector2(685.0, 865.0),
 		"npc",
 		"林砚 · 大气谱仪台",
 		"与林砚核对 18% 宜居度与磁暴剥蚀数据",
@@ -143,15 +154,15 @@ func _build_area_entities() -> void:
 	)
 	register_npc_hotspot(
 		"E6R-12",
-		Vector2(1320.0, 815.0),
+		Vector2(1385.0, 735.0),
 		"npc_418_sheet.png",
 		"418",
 		"与 418 交谈（稀薄空气与电脉冲）",
 		{ "hotspot_id": "E6R-12", "type": "trappist_crew", "dialogue_id": "d_tp6_418", "sets_flag": "ch6_crew_418" },
-		95.0,
-		false,
 		4,
-		4
+		4,
+		95.0,
+		false
 	)
 
 
@@ -183,15 +194,15 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(420.0, 720.0)
+		return Vector2(560.0, 625.0)
 	if not p_state.is_flag_true("ch6_s2_coil_log"):
-		return Vector2(420.0, 720.0)
+		return Vector2(560.0, 625.0)
 	if not p_state.is_flag_true("ch6_antenna_solved"):
 		return Vector2(785.0, 595.0)
 	if not p_state.is_flag_true("ch6_s2_capacitor_claimed"):
 		return Vector2(1010.0, 540.0)
 	if not p_state.is_flag_true("ch6_312_seg5"):
-		return Vector2(1220.0, 610.0)
+		return Vector2(1235.0, 620.0)
 	if not p_state.is_battle_won("E6-BOSS"):
 		return Vector2(1595.0, 665.0)
 	return Vector2(1385.0, 615.0)

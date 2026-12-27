@@ -57,7 +57,10 @@ func _test_ch06_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 		var cdef: Dictionary = gd.get_card(cid)
 		assert_true(not cdef.is_empty(), "CH06 EM card exists: %s" % cid)
 		assert_eq(str(cdef.get("element", "")), "electromagnetic", "card %s element is electromagnetic" % cid)
-		assert_true(ArtRegistry.get_card_texture(cid) != null, "card %s resolves texture (real or Stage 1A fallback)" % cid)
+		assert_eq(ArtRegistry.CARD_ART_ALIASES.has(cid), false, "card %s uses zero fallback alias" % cid)
+		var cpath: String = "res://assets/art/cards/%s.jpg" % cid
+		assert_true(FileAccess.file_exists(cpath) and FileAccess.file_exists(cpath + ".import") and ResourceLoader.exists(cpath), "card %s real jpg + .import + ResourceLoader" % cid)
+		assert_true(ArtRegistry.get_card_texture(cid) != null, "card %s resolves real texture" % cid)
 
 	# Hard-sci-fi thin_air physics: pressure x60, kinetic x75, gravity x100, electromagnetic x180, shift 0 EP
 	assert_true(gd.weathers.has("thin_air"), "weather thin_air exists")
@@ -75,13 +78,43 @@ func _test_ch06_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 	assert_true(gd.zone_pools.has("trappist_pool"), "trappist_pool exists")
 	assert_true(gd.zone_pools.has("trappist_boss_pool"), "trappist_boss_pool exists")
 
+	var unit_layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/units/unit_layout.json")) as Dictionary
 	for eid: String in ["trappist_mag_guard", "trappist_reclaimer", "boss_e1"]:
 		var edef: Dictionary = gd.get_enemy(eid)
 		assert_true(not edef.is_empty(), "CH06 enemy exists: %s" % eid)
 		assert_eq(bool(edef.get("is_mechanical", false)), true, "enemy %s is_mechanical=true" % eid)
-		assert_true(ArtRegistry.get_unit_texture("enemy", eid) != null, "enemy %s resolves texture" % eid)
+		assert_eq(ArtRegistry.UNIT_ART_FALLBACKS.has(eid), false, "enemy %s uses zero fallback" % eid)
+		var upath: String = "res://assets/art/units/%s.png" % eid
+		assert_true(FileAccess.file_exists(upath) and FileAccess.file_exists(upath + ".import") and ResourceLoader.exists(upath), "enemy %s real png + .import + ResourceLoader" % eid)
+		assert_true(unit_layout.has(eid), "enemy %s registered in unit_layout.json" % eid)
+		assert_true(ArtRegistry.get_unit_texture("enemy", eid) != null, "enemy %s resolves real texture" % eid)
 	assert_true(float(BattleStage.UNIT_HEIGHT_SCALE.get("boss_e1", 0.0)) >= 1.25, "boss_e1 Boss scale >= 1.25")
 	assert_true(BattleStage.BG_GRID.has("bg_trappist_relay_2d"), "BattleStage.BG_GRID calibrates bg_trappist_relay_2d")
+
+	# Verify ALL 16 CH06 real art files exist + .import + ResourceLoader (zero fallbacks)
+	var ch06_art: Array[String] = [
+		"res://assets/prologue/star/lhs_1140_b.png",
+		"res://assets/prologue/map/trappist_plain/background.png",
+		"res://assets/prologue/map/trappist_relay/background.png",
+		"res://assets/art/backgrounds/bg_trappist_relay_2d.png",
+		"res://assets/art/units/trappist_mag_guard.png",
+		"res://assets/art/units/trappist_reclaimer.png",
+		"res://assets/art/units/boss_e1.png",
+		"res://assets/prologue/comic/trappist_arrival/panel_01.png",
+		"res://assets/prologue/comic/trappist_arrival/panel_02.png",
+		"res://assets/prologue/comic/trappist_arrival/panel_03.png",
+		"res://assets/prologue/comic/trappist_arrival/panel_04.png",
+		"res://assets/prologue/comic/trappist_arrival/panel_05.png",
+		"res://assets/prologue/comic/trappist_arrival/panel_06.png",
+		"res://assets/art/cards/charge_primer.jpg",
+		"res://assets/art/cards/ion_storm.jpg",
+		"res://assets/art/cards/surge_coil.jpg",
+	]
+	assert_eq(ch06_art.size(), 16, "CH06 real art checklist has 16 assets")
+	for ap: String in ch06_art:
+		assert_true(FileAccess.file_exists(ap), "CH06 real art exists: %s" % ap)
+		assert_true(FileAccess.file_exists(ap + ".import"), "CH06 .import sidecar exists: %s.import" % ap)
+		assert_true(ResourceLoader.exists(ap), "CH06 ResourceLoader.exists: %s" % ap)
 
 	# Multi-enemy stagger check (distinct col AND distinct row)
 	assert_eq(gd.trappist_encounters.size(), 3, "3 trappist encounters")
@@ -337,5 +370,7 @@ func _test_ch06_stage_presets() -> void:
 		assert_true(main_node.p_state.has_seen_hint("tut_pressure_5"), "CH06 preset %s pre-marks CH02 tutorials seen" % pr)
 	assert_eq(main_node.p_state.current_area, "trappist_relay", "trappist_s4 lands in trappist_relay")
 	assert_true(main_node.dialogue_box.visible, "trappist_s4 immediately triggers S4 decision dialogue")
+	if main_node.player != null:
+		assert_true(main_node.player.position.distance_to(Vector2(1335.0, 650.0)) < 2.0, "trappist_s4 spawns beside the settlement console")
 
 	main_node.free()

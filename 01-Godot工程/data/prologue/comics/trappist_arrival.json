@@ -4,7 +4,7 @@
   "title": "TRAPPIST-1e · 磁暴",
   "subtitle": "序 · 稀薄与电弧",
   "bgm": "res://assets/audio/bgm/main_bgm.ogg",
-  "source": "依据 CH06_CH08_BATCH2_BLUEPRINT.md §2.3（6 格真实动态漫分镜，Stage 3 合图自动无缝加载）。",
+  "source": "依据 CH06_CH08_BATCH2_BLUEPRINT.md §2.3（6 格真实动态漫分镜，Stage 3A 已合入全部真实资产，0 回退）。",
   "scenes": [
     {
       "bg": "res://assets/prologue/comic/trappist_arrival/panel_01.png",

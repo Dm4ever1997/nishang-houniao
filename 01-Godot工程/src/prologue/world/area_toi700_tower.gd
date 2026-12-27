@@ -11,29 +11,29 @@ extends PrologueAreaBase
 func _configure_area_meta() -> void:
 	area_id = "toi700_tower"
 	bg_path = "map/toi700_tower/background.png"
-	# Stage 3 合入真美术前的优雅回退：复用既有控制室底图并压成永夜冰蓝极光色调
-	bg_fallback_path = "map/proxima_base/background.png"
-	bg_fallback_tint = Color(0.54, 0.72, 0.84, 1.0)
 	primary_light_pos = Vector2(1140.0, 490.0)
 	primary_light_color = Color(0.40, 0.96, 0.76, 0.24)
 	primary_light_radius = 660.0
 	particle_mode = "wind"
 
-	register_spawn("from_night", Vector2(255.0, 875.0))
-	register_spawn("start", Vector2(255.0, 875.0))
+	register_spawn("from_night", Vector2(415.0, 675.0))
+	register_spawn("start", Vector2(415.0, 675.0))
 	register_s4_spawn(Vector2(1335.0, 645.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧结霜涡轮机架、冷存导航主柜与全景冰窗背墙
+	# 北侧结霜涡轮机架、冷存导航主柜实体与全景冰窗背墙（开放左气闸入口→双阶梯→主控钢甲板）
 	add_wall_polygon(PackedVector2Array([
 		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 470.0),
-		Vector2(1680.0, 475.0), Vector2(1360.0, 470.0), Vector2(960.0, 482.0),
-		Vector2(620.0, 540.0), Vector2(360.0, 610.0), Vector2(140.0, 720.0),
-		Vector2(0.0, 740.0),
+		Vector2(1680.0, 475.0), Vector2(1235.0, 475.0), Vector2(1210.0, 645.0),
+		Vector2(870.0, 650.0), Vector2(685.0, 625.0), Vector2(485.0, 555.0),
+		Vector2(230.0, 555.0), Vector2(0.0, 600.0),
 	]))
-	# 左侧防风气闸墙
-	add_wall_rect(Rect2(0.0, 740.0, 65.0, 340.0))
+	# 左下护栏下方低坑（防止进入底墙管井）
+	add_wall_polygon(PackedVector2Array([
+		Vector2(0.0, 600.0), Vector2(215.0, 600.0), Vector2(310.0, 710.0),
+		Vector2(660.0, 1025.0), Vector2(660.0, 1080.0), Vector2(0.0, 1080.0),
+	]))
 	# 右侧与右下交战甲板挡墙
 	add_wall_polygon(PackedVector2Array([
 		Vector2(1775.0, 470.0), Vector2(1920.0, 470.0),
@@ -41,7 +41,7 @@ func _build_area_collisions() -> void:
 		Vector2(1765.0, 915.0), Vector2(1795.0, 645.0),
 	]))
 	# 底部铆接钢甲板护栏
-	add_wall_rect(Rect2(65.0, 1025.0, 1475.0, 55.0))
+	add_wall_rect(Rect2(660.0, 1020.0, 880.0, 60.0))
 
 
 func _build_foreground_occluders() -> void:
@@ -51,12 +51,12 @@ func _build_foreground_occluders() -> void:
 func _build_area_entities() -> void:
 	var back_mark: PrologueMapActor = PrologueMapActor.new()
 	back_mark.setup_marker_only("N8R-00", "exit", "返回：永夜冰海")
-	add_actor("N8R-00", Vector2(120.0, 895.0), back_mark)
-	add_portal("N8R-00", Vector2(120.0, 895.0), "toi700_night", "from_tower", "返回：永夜冰海", "left", "", 52.0, 96.0, back_mark)
+	add_actor("N8R-00", Vector2(300.0, 615.0), back_mark)
+	add_portal("N8R-00", Vector2(300.0, 615.0), "toi700_night", "from_tower", "返回：永夜冰海", "left", "", 52.0, 96.0, back_mark)
 
 	register_marker_hotspot(
 		"N8R-01",
-		Vector2(420.0, 720.0),
+		Vector2(470.0, 755.0),
 		"main",
 		"涡轮维护志",
 		"读取老陈与林砚核对的涡轮维护志",
@@ -65,7 +65,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"N8R-02",
-		Vector2(785.0, 595.0),
+		Vector2(825.0, 725.0),
 		"main",
 		"风带叶片调角台",
 		"调节三组涡轮叶片攻角恢复风电",
@@ -74,7 +74,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"N8R-03",
-		Vector2(1015.0, 545.0),
+		Vector2(1065.0, 690.0),
 		"main",
 		"冷存导航主柜",
 		"读取冷存导航台与被抹零的第 13 槽位",
@@ -85,7 +85,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"N8R-04",
-		Vector2(1220.0, 610.0),
+		Vector2(1235.0, 620.0),
 		"main",
 		"312 第 7 段录音终端",
 		"播放 312 留在第八站的旧录音",
@@ -119,7 +119,7 @@ func _build_area_entities() -> void:
 
 	register_npc_hotspot(
 		"N8R-05",
-		Vector2(365.0, 835.0),
+		Vector2(550.0, 835.0),
 		"npc_miao.png",
 		"苗岚",
 		"与苗岚交谈（极夜节律与深海减压剂）",
@@ -131,7 +131,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"N8R-11",
-		Vector2(705.0, 915.0),
+		Vector2(830.0, 855.0),
 		"npc",
 		"林砚 · 环流统计台",
 		"与林砚核对前八站致命短板统计",
@@ -181,15 +181,15 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(420.0, 720.0)
+		return Vector2(470.0, 755.0)
 	if not p_state.is_flag_true("ch8_s2_blade_log"):
-		return Vector2(420.0, 720.0)
+		return Vector2(470.0, 755.0)
 	if not p_state.is_flag_true("ch8_blades_solved"):
-		return Vector2(785.0, 595.0)
+		return Vector2(825.0, 725.0)
 	if not p_state.is_flag_true("ch8_s2_nav_cabinet"):
-		return Vector2(1015.0, 545.0)
+		return Vector2(1065.0, 690.0)
 	if not p_state.is_flag_true("ch8_312_seg7"):
-		return Vector2(1220.0, 610.0)
+		return Vector2(1235.0, 620.0)
 	if not p_state.is_battle_won("N8-BOSS"):
 		return Vector2(1595.0, 665.0)
 	return Vector2(1385.0, 615.0)

@@ -60,7 +60,10 @@ func _test_ch08_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 		var cdef: Dictionary = gd.get_card(cid)
 		assert_true(not cdef.is_empty(), "CH08 kinetic card exists: %s" % cid)
 		assert_eq(str(cdef.get("element", "")), "kinetic", "card %s element is kinetic" % cid)
-		assert_true(ArtRegistry.get_card_texture(cid) != null, "card %s resolves texture (real or Stage 1C fallback)" % cid)
+		assert_eq(ArtRegistry.CARD_ART_ALIASES.has(cid), false, "card %s uses zero fallback alias" % cid)
+		var cpath: String = "res://assets/art/cards/%s.jpg" % cid
+		assert_true(FileAccess.file_exists(cpath) and FileAccess.file_exists(cpath + ".import") and ResourceLoader.exists(cpath), "card %s real jpg + .import + ResourceLoader" % cid)
+		assert_true(ArtRegistry.get_card_texture(cid) != null, "card %s resolves real texture" % cid)
 		for op_raw: Variant in (cdef.get("ops", []) as Array):
 			var od: Dictionary = op_raw as Dictionary
 			if str(od.get("op", "")) == "damage":
@@ -83,12 +86,42 @@ func _test_ch08_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 	assert_true(gd.zone_pools.has("toi700_boss_pool"), "toi700_boss_pool exists")
 
 	# Enemies & boss
+	var unit_layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/units/unit_layout.json")) as Dictionary
 	for eid: String in ["toi700_night_guard", "toi700_reclaimer", "boss_n1"]:
 		var edef: Dictionary = gd.get_enemy(eid)
 		assert_true(not edef.is_empty(), "CH08 enemy exists: %s" % eid)
 		assert_eq(bool(edef.get("is_mechanical", false)), true, "enemy %s is_mechanical=true" % eid)
 		assert_eq(int(edef.get("hp", 0)) % 50, 0, "enemy %s HP multiple of 50" % eid)
-		assert_true(ArtRegistry.get_unit_texture("enemy", eid) != null, "enemy %s resolves texture" % eid)
+		assert_eq(ArtRegistry.UNIT_ART_FALLBACKS.has(eid), false, "enemy %s uses zero fallback" % eid)
+		var upath: String = "res://assets/art/units/%s.png" % eid
+		assert_true(FileAccess.file_exists(upath) and FileAccess.file_exists(upath + ".import") and ResourceLoader.exists(upath), "enemy %s real png + .import + ResourceLoader" % eid)
+		assert_true(unit_layout.has(eid), "enemy %s registered in unit_layout.json" % eid)
+		assert_true(ArtRegistry.get_unit_texture("enemy", eid) != null, "enemy %s resolves real texture" % eid)
+
+	# Verify ALL 16 CH08 real art files exist + .import + ResourceLoader (zero fallbacks)
+	var ch08_art: Array[String] = [
+		"res://assets/prologue/star/k2_18b.png",
+		"res://assets/prologue/map/toi700_night/background.png",
+		"res://assets/prologue/map/toi700_tower/background.png",
+		"res://assets/art/backgrounds/bg_toi700_tower_2d.png",
+		"res://assets/art/units/toi700_night_guard.png",
+		"res://assets/art/units/toi700_reclaimer.png",
+		"res://assets/art/units/boss_n1.png",
+		"res://assets/prologue/comic/toi700_arrival/panel_01.png",
+		"res://assets/prologue/comic/toi700_arrival/panel_02.png",
+		"res://assets/prologue/comic/toi700_arrival/panel_03.png",
+		"res://assets/prologue/comic/toi700_arrival/panel_04.png",
+		"res://assets/prologue/comic/toi700_arrival/panel_05.png",
+		"res://assets/prologue/comic/toi700_arrival/panel_06.png",
+		"res://assets/art/cards/aurora_dash.jpg",
+		"res://assets/art/cards/gale_combo.jpg",
+		"res://assets/art/cards/wind_shear.jpg",
+	]
+	assert_eq(ch08_art.size(), 16, "CH08 real art checklist has 16 assets")
+	for ap: String in ch08_art:
+		assert_true(FileAccess.file_exists(ap), "CH08 real art exists: %s" % ap)
+		assert_true(FileAccess.file_exists(ap + ".import"), "CH08 .import sidecar exists: %s.import" % ap)
+		assert_true(ResourceLoader.exists(ap), "CH08 ResourceLoader.exists: %s" % ap)
 	var boss_def: Dictionary = gd.get_enemy("boss_n1")
 	assert_eq(int(boss_def.get("hp", 0)), 27000, "boss_n1 HP 27000")
 	assert_eq(int(boss_def.get("shield", 0)), 3000, "boss_n1 shield 3000")
@@ -128,8 +161,9 @@ func _test_ch08_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 	var comic_lines: int = 0
 	for sc_raw: Variant in scenes:
 		var sc: Dictionary = sc_raw as Dictionary
-		assert_true(str(sc.get("bg_fallback", "")) != "", "toi700_arrival panel has graceful bg_fallback before Stage 3")
-		assert_true(ResourceLoader.exists(str(sc.get("bg_fallback", ""))), "toi700_arrival bg_fallback resolves via ResourceLoader")
+		var bg_p: String = str(sc.get("bg", ""))
+		assert_true(bg_p != "" and FileAccess.file_exists(bg_p) and ResourceLoader.exists(bg_p), "toi700_arrival panel loads real PNG directly: %s" % bg_p)
+		assert_eq(sc.has("bg_fallback"), false, "toi700_arrival panel has zero bg_fallback after Stage 3A")
 		for _ln_raw: Variant in (sc.get("lines", []) as Array):
 			comic_lines += 1
 	assert_eq(comic_lines, 6, "toi700_arrival has 6 voiced lines")

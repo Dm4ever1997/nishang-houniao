@@ -4,12 +4,10 @@
   "title": "TOI-700 d · 长夜",
   "subtitle": "序 · 冰海与极光",
   "bgm": "res://assets/audio/bgm/main_bgm.ogg",
-  "source": "依据 CH06_CH08_BATCH2_BLUEPRINT.md §2.5（6 格真实动态漫分镜，Stage 3 合图自动无缝加载）。",
+  "source": "依据 CH06_CH08_BATCH2_BLUEPRINT.md §2.5（6 格真实动态漫分镜，Stage 3A 已合入全部真实资产，0 回退）。",
   "scenes": [
     {
       "bg": "res://assets/prologue/comic/toi700_arrival/panel_01.png",
-      "bg_fallback": "res://assets/prologue/comic/departure/07_earth.png",
-      "bg_fallback_tint": "#5C8FA8",
       "lines": [
         {
           "text": "新历四百零一年，冬。潮汐锁定把 TOI-700 d 冻成无尽长夜，暗红矮星只在地平线露出一线红边，冷绿极光垂落冰海。",
@@ -21,8 +19,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/toi700_arrival/panel_02.png",
-      "bg_fallback": "res://assets/prologue/comic/departure/02_liftoff.png",
-      "bg_fallback_tint": "#5C8FA8",
       "lines": [
         {
           "text": "这里没有白天。还好有风——永昼面灌过来的环球寒风，把冰原上的旧风带发电塔群吹得整夜不停。",
@@ -34,8 +30,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/toi700_arrival/panel_03.png",
-      "bg_fallback": "res://assets/prologue/comic/departure/05_core.png",
-      "bg_fallback_tint": "#5C8FA8",
       "lines": [
         {
           "text": "发电站控制室结满白霜，三组巨型涡轮调角连杆卡死在偏置位，冷绿极光透过全景冰窗铺满铁甲板。",
@@ -47,8 +41,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/toi700_arrival/panel_04.png",
-      "bg_fallback": "res://assets/prologue/comic/departure/06_system.png",
-      "bg_fallback_tint": "#5C8FA8",
       "lines": [
         {
           "text": "冷存导航台里亮着十二个星标，可底层槽位多出一格——第十三号位被人手动填零抹掉，只留下一道孤红校验灯。",
@@ -60,8 +52,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/toi700_arrival/panel_05.png",
-      "bg_fallback": "res://assets/prologue/comic/departure/03_launch.png",
-      "bg_fallback_tint": "#5C8FA8",
       "lines": [
         {
           "text": "极光暴雪深处，帆状宽翼的夜航守卫 N-1 张开冰刃双翼，借极夜风带顺风扑向甲板。",
@@ -73,8 +63,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/toi700_arrival/panel_06.png",
-      "bg_fallback": "res://assets/prologue/comic/departure/08_leave.png",
-      "bg_fallback_tint": "#5C8FA8",
       "lines": [
         {
           "text": "风带养得活铁塔，却养不活几十万人。记下被删的那一格，跨过长夜——下一站，深蓝无陆的 K2-18b。",

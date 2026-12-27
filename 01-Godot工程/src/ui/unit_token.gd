@@ -502,7 +502,12 @@ func _profile_for_unit() -> int:
 	match unit_def_id:
 		"boss_arbiter":
 			return 3
-		"boss_smelter", "boss_sweeper", "steam_walker", "mortar_unit", "hound_unit", "mars_sweeper", "mars_maintenance", "boss_mars_seeder":
+		"boss_smelter", "boss_sweeper", "steam_walker", "mortar_unit", "hound_unit", \
+		"mars_sweeper", "mars_maintenance", "boss_mars_seeder", \
+		"boss_a1", "boss_b1", "boss_c1", "boss_t1", \
+		"trappist_mag_guard", "trappist_reclaimer", "boss_e1", \
+		"lhs_ore_hauler", "lhs_mine_guard", "boss_l1", \
+		"toi700_night_guard", "toi700_reclaimer", "boss_n1":
 			return 2
 		_:
 			return 1

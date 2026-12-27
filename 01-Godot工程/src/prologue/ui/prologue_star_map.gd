@@ -155,7 +155,8 @@ func open_map() -> void:
 	if _globe != null:
 		_globe.call("clear_selection")
 	_refresh_panel()
-	_back_btn.grab_focus()
+	if _back_btn != null and _back_btn.is_inside_tree():
+		_back_btn.grab_focus()
 
 
 func close_map() -> void:
@@ -214,20 +215,29 @@ func _unlocked_world_names() -> Array[String]:
 	return names
 
 
+func _wrap_panel_text(raw: String, font_size: int) -> String:
+	var f: Font = UiTheme.get_ui_font()
+	if f == null:
+		return raw
+	var panel_w: float = _info_panel.size.x if (_info_panel != null and _info_panel.size.x > 120.0) else 324.0
+	var max_w: float = maxf(220.0, panel_w - 40.0)
+	return UiTheme.wrap_cjk_kinsoku(raw, f, font_size, max_w)
+
+
 func _refresh_panel() -> void:
 	if _title_lbl == null:
 		return
 	if _selected_id == "":
 		_title_lbl.text = "星域总图"
-		_desc_lbl.text = "点击一颗星球。拖动可以旋转星图，滚轮缩放。点亮的星球可以进入；暗着的还没有抵达。"
+		_desc_lbl.text = _wrap_panel_text("点击一颗星球。拖动可以旋转星图，滚轮缩放。点亮的星球可以进入；暗着的还没有抵达。", 14)
 		var unlocked_names: Array[String] = _unlocked_world_names()
 		var unlocked_str: String = " / ".join(unlocked_names) if not unlocked_names.is_empty() else "地球"
-		_status_lbl.text = "已解锁：%s。\n按航线逐站解锁：火星 → 金星 → 比邻星 b → Tau Ceti e → 蒂加登星 b → TRAPPIST-1e → LHS 1140 b → TOI-700 d。" % unlocked_str
+		_status_lbl.text = _wrap_panel_text("已解锁：%s。\n按航线逐站解锁：火星 → 金星 → 比邻星 b → Tau Ceti e → 蒂加登星 b → TRAPPIST-1e → LHS 1140 b → TOI-700 d。" % unlocked_str, 13)
 		_action_btn.text = "返回"
 		return
 	var w: Dictionary = _world_by_id(_selected_id)
 	_title_lbl.text = str(w.get("name", _selected_id))
-	_desc_lbl.text = str(w.get("desc", ""))
+	_desc_lbl.text = _wrap_panel_text(str(w.get("desc", "")), 14)
 	var unlocked: bool = _world_unlocked(w)
 	var status: String = "未抵达"
 	if bool(w.get("current", false)):
@@ -263,7 +273,7 @@ func _refresh_panel() -> void:
 			note = "已解锁 · 第九章《深海》（即将开启）。"
 		else:
 			note = "地球：夜城。火星：第一章《赤沙》。金星：第二章《熔压》。比邻星 b：第三章《永昼》。Tau Ceti e：第四章《碎环》。蒂加登星 b：第五章《灼缘》。TRAPPIST-1e：第六章《磁暴》。LHS 1140 b：第七章《高重》。TOI-700 d：第八章《长夜》。"
-	_status_lbl.text = "%s · %s%s\n%s" % [str(w.get("sub", "")), status, sites_text, note]
+	_status_lbl.text = _wrap_panel_text("%s · %s%s\n%s" % [str(w.get("sub", "")), status, sites_text, note], 13)
 	if _selected_id == "venus" and unlocked:
 		_action_btn.text = "前往金星 · 《熔压》"
 	elif _selected_id == "proxima_b" and unlocked:

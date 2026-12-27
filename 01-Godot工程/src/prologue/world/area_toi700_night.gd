@@ -12,32 +12,35 @@ extends PrologueAreaBase
 func _configure_area_meta() -> void:
 	area_id = "toi700_night"
 	bg_path = "map/toi700_night/background.png"
-	# Stage 3 合入真美术前的优雅回退：复用既有冰原底图并压成永夜冷蓝极光色调
-	bg_fallback_path = "map/m3_polar/background.png"
-	bg_fallback_tint = Color(0.56, 0.72, 0.86, 1.0)
 	primary_light_pos = Vector2(1060.0, 360.0)
 	primary_light_color = Color(0.42, 0.94, 0.78, 0.24)
 	primary_light_radius = 680.0
 	particle_mode = "wind"
 
-	register_spawn("start", Vector2(280.0, 745.0))
-	register_spawn("from_tower", Vector2(1505.0, 650.0))
+	register_spawn("start", Vector2(300.0, 650.0))
+	register_spawn("from_tower", Vector2(1475.0, 470.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧挤压冰脊、冰崖与旧风塔基座
+	# 北侧冰崖、断裂冰谷与风塔上部壁体（开放左侧停泊坪、中岛风标与右上风塔防风闸门平台）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 495.0),
-		Vector2(1640.0, 515.0), Vector2(1420.0, 540.0), Vector2(1180.0, 525.0),
-		Vector2(760.0, 520.0), Vector2(460.0, 548.0), Vector2(120.0, 600.0),
-		Vector2(0.0, 600.0),
+		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 415.0),
+		Vector2(1625.0, 415.0), Vector2(1345.0, 420.0), Vector2(1155.0, 520.0),
+		Vector2(1065.0, 550.0), Vector2(935.0, 565.0), Vector2(810.0, 725.0),
+		Vector2(695.0, 710.0), Vector2(615.0, 575.0), Vector2(615.0, 425.0),
+		Vector2(420.0, 385.0), Vector2(125.0, 445.0), Vector2(0.0, 460.0),
 	]))
-	# 左侧冰海断脊
-	add_wall_rect(Rect2(0.0, 600.0, 100.0, 480.0))
+	# 东南部冰海裂沟与冰块断崖（阻挡桥下冰河，仅留两条桥面与风标中岛，拐角留足宽敞通行净距）
+	add_wall_polygon(PackedVector2Array([
+		Vector2(125.0, 795.0), Vector2(500.0, 810.0), Vector2(735.0, 975.0),
+		Vector2(1065.0, 780.0), Vector2(1250.0, 775.0), Vector2(1250.0, 655.0),
+		Vector2(1430.0, 565.0), Vector2(1645.0, 565.0), Vector2(1920.0, 565.0),
+		Vector2(1920.0, 1080.0), Vector2(0.0, 1080.0), Vector2(0.0, 795.0),
+	]))
+	# 左侧冰海边界
+	add_wall_rect(Rect2(0.0, 460.0, 115.0, 325.0))
 	# 右侧风塔外壁防风墙
-	add_wall_rect(Rect2(1725.0, 495.0, 195.0, 585.0))
-	# 底部冰缝护栏
-	add_wall_rect(Rect2(100.0, 1005.0, 1625.0, 75.0))
+	add_wall_rect(Rect2(1635.0, 415.0, 285.0, 145.0))
 
 
 func _build_foreground_occluders() -> void:
@@ -47,7 +50,7 @@ func _build_foreground_occluders() -> void:
 func _build_area_entities() -> void:
 	register_marker_hotspot(
 		"N8-01H",
-		Vector2(345.0, 640.0),
+		Vector2(425.0, 565.0),
 		"main",
 		"K-7 冰脊停泊坪",
 		"检查防风锚索与极夜风带读数",
@@ -56,7 +59,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"N8-02H",
-		Vector2(755.0, 580.0),
+		Vector2(1065.0, 625.0),
 		"main",
 		"极夜气象风标",
 		"与林砚读取环流切变梯度与涡轮规律",
@@ -65,7 +68,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"N8-03H",
-		Vector2(1070.0, 595.0),
+		Vector2(1375.0, 480.0),
 		"main",
 		"风塔旧信标",
 		"让 7 破译风塔旧信标星表头",
@@ -74,7 +77,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"N8-04H",
-		Vector2(1275.0, 705.0),
+		Vector2(1455.0, 515.0),
 		"enemy",
 		"夜航守卫×2",
 		"夜航守卫×2",
@@ -85,10 +88,10 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"N8-05H",
-		Vector2(835.0, 855.0),
+		Vector2(460.0, 460.0),
 		"enemy",
 		"风带回收机（可选）",
-		"拦截：冰脊背风处风带回收机（可选）",
+		"拦截：停泊坪北缘风带回收机（可选）",
 		{ "hotspot_id": "N8-05H", "type": "toi700_battle", "battle_id": "N8-O1", "dialogue_id": "d_n8_reclaimer_pre" },
 		100.0,
 		"interact",
@@ -97,7 +100,7 @@ func _build_area_entities() -> void:
 
 	register_npc_hotspot(
 		"N8-10H",
-		Vector2(955.0, 790.0),
+		Vector2(1015.0, 695.0),
 		"npc_toma.png",
 		"托马",
 		"与托马交谈（冰原警戒与风带回收机）",
@@ -105,7 +108,7 @@ func _build_area_entities() -> void:
 	)
 	register_npc_hotspot(
 		"N8-11H",
-		Vector2(225.0, 825.0),
+		Vector2(230.0, 560.0),
 		"npc_ines.png",
 		"伊内斯",
 		"与伊内斯交谈（永夜盐冰与 20% 宜居度）",
@@ -113,7 +116,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"N8-13H",
-		Vector2(1155.0, 915.0),
+		Vector2(1170.0, 715.0),
 		"clue",
 		"冰海干冰晶",
 		"拾取：干冰",
@@ -123,10 +126,10 @@ func _build_area_entities() -> void:
 
 	var to_tower: PrologueMapActor = PrologueMapActor.new()
 	to_tower.setup_marker_only("N8-14H", "exit", "进入：风带发电站")
-	add_actor("N8-14H", Vector2(1635.0, 625.0), to_tower)
+	add_actor("N8-14H", Vector2(1525.0, 450.0), to_tower)
 	add_portal(
 		"N8-14H",
-		Vector2(1635.0, 625.0),
+		Vector2(1525.0, 450.0),
 		"toi700_tower",
 		"from_night",
 		"进入：风带发电站",
@@ -170,13 +173,13 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(345.0, 640.0)
+		return Vector2(425.0, 565.0)
 	if not p_state.is_flag_true("ch8_p1_landing"):
-		return Vector2(345.0, 640.0)
+		return Vector2(425.0, 565.0)
 	if not p_state.is_flag_true("ch8_p1_windvane"):
-		return Vector2(755.0, 580.0)
+		return Vector2(1065.0, 625.0)
 	if not p_state.is_flag_true("ch8_p1_beacon"):
-		return Vector2(1070.0, 595.0)
+		return Vector2(1375.0, 480.0)
 	if not p_state.is_battle_won("N8-01"):
-		return Vector2(1275.0, 705.0)
-	return Vector2(1635.0, 625.0)
+		return Vector2(1455.0, 515.0)
+	return Vector2(1525.0, 450.0)

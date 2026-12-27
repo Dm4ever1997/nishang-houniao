@@ -17,24 +17,34 @@ func _configure_area_meta() -> void:
 	primary_light_radius = 680.0
 	particle_mode = "sparks"
 
-	register_spawn("start", Vector2(280.0, 740.0))
-	register_spawn("from_relay", Vector2(1505.0, 645.0))
+	register_spawn("start", Vector2(320.0, 525.0))
+	register_spawn("from_relay", Vector2(1425.0, 750.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧黑岩峭壁、旧 K 船残骸上部、磁层天线塔基座与防磁闸门上墙
+	# 北侧黑岩峭壁、旧 K 船残骸与磁层天线塔基座（完整开放左侧八角绝缘停泊坪与东侧防磁闸前岩原）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 495.0),
-		Vector2(1640.0, 515.0), Vector2(1420.0, 540.0), Vector2(1180.0, 520.0),
-		Vector2(760.0, 515.0), Vector2(460.0, 545.0), Vector2(120.0, 600.0),
-		Vector2(0.0, 600.0),
+		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 560.0),
+		Vector2(1620.0, 565.0), Vector2(1420.0, 540.0), Vector2(1110.0, 515.0),
+		Vector2(905.0, 505.0), Vector2(615.0, 495.0), Vector2(495.0, 395.0),
+		Vector2(245.0, 395.0), Vector2(120.0, 485.0), Vector2(0.0, 510.0),
+	]))
+	# 中央紫电裂缝（北段，保留下方宽阔钢格栅桥通道）
+	add_wall_polygon(PackedVector2Array([
+		Vector2(920.0, 505.0), Vector2(1105.0, 515.0), Vector2(1045.0, 675.0),
+		Vector2(980.0, 755.0), Vector2(870.0, 685.0), Vector2(900.0, 585.0),
+	]))
+	# 中央紫电裂缝（南段，位于下桥下方）
+	add_wall_polygon(PackedVector2Array([
+		Vector2(620.0, 865.0), Vector2(735.0, 895.0), Vector2(885.0, 975.0),
+		Vector2(860.0, 1020.0), Vector2(560.0, 1020.0),
 	]))
 	# 左侧原野断崖
-	add_wall_rect(Rect2(0.0, 600.0, 100.0, 480.0))
+	add_wall_rect(Rect2(0.0, 510.0, 115.0, 570.0))
 	# 右侧地下防磁闸护墙
-	add_wall_rect(Rect2(1725.0, 495.0, 195.0, 585.0))
+	add_wall_rect(Rect2(1680.0, 560.0, 240.0, 520.0))
 	# 底部岩脊边界
-	add_wall_rect(Rect2(100.0, 1005.0, 1625.0, 75.0))
+	add_wall_rect(Rect2(115.0, 1015.0, 1565.0, 65.0))
 
 
 func _build_foreground_occluders() -> void:
@@ -44,7 +54,7 @@ func _build_foreground_occluders() -> void:
 func _build_area_entities() -> void:
 	register_marker_hotspot(
 		"E6-01H",
-		Vector2(345.0, 635.0),
+		Vector2(445.0, 505.0),
 		"main",
 		"K-7 绝缘停泊坪",
 		"核查 K-7 稀薄大气与接地感应流读数",
@@ -53,7 +63,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"E6-02H",
-		Vector2(740.0, 575.0),
+		Vector2(650.0, 635.0),
 		"main",
 		"地磁测绘桩",
 		"与林砚测绘 0.82g 黑岩与稀薄大气地磁相位",
@@ -62,7 +72,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"E6-03H",
-		Vector2(1065.0, 585.0),
+		Vector2(805.0, 550.0),
 		"main",
 		"旧 K 系列船残骸",
 		"核对斜插岩原的旧探索船残骸编号",
@@ -71,7 +81,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"E6-04H",
-		Vector2(1265.0, 700.0),
+		Vector2(1265.0, 715.0),
 		"enemy",
 		"磁暴守卫×2",
 		"磁暴守卫×2",
@@ -82,7 +92,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"E6-05H",
-		Vector2(825.0, 845.0),
+		Vector2(1385.0, 915.0),
 		"enemy",
 		"磁暴回收机（可选）",
 		"拦截：黑岩原野磁暴回收机（可选）",
@@ -102,7 +112,7 @@ func _build_area_entities() -> void:
 	)
 	register_npc_hotspot(
 		"E6-11H",
-		Vector2(220.0, 815.0),
+		Vector2(235.0, 555.0),
 		"npc_ines.png",
 		"伊内斯",
 		"与伊内斯交谈（低气压沸点与接地垫）",
@@ -110,7 +120,7 @@ func _build_area_entities() -> void:
 	)
 	register_npc_hotspot(
 		"E6-12H",
-		Vector2(945.0, 785.0),
+		Vector2(1095.0, 815.0),
 		"npc_toma.png",
 		"托马",
 		"与托马交谈（法拉第护甲与回收机踪迹）",
@@ -118,7 +128,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"E6-13H",
-		Vector2(1150.0, 915.0),
+		Vector2(1150.0, 920.0),
 		"clue",
 		"超导铜缆残段",
 		"拾取：电磁线圈",
@@ -128,10 +138,10 @@ func _build_area_entities() -> void:
 
 	var to_relay: PrologueMapActor = PrologueMapActor.new()
 	to_relay.setup_marker_only("E6-14H", "exit", "进入：磁层中继控制室")
-	add_actor("E6-14H", Vector2(1635.0, 625.0), to_relay)
+	add_actor("E6-14H", Vector2(1535.0, 705.0), to_relay)
 	add_portal(
 		"E6-14H",
-		Vector2(1635.0, 625.0),
+		Vector2(1535.0, 705.0),
 		"trappist_relay",
 		"from_plain",
 		"进入：磁层中继控制室",
@@ -176,11 +186,11 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(345.0, 635.0)
+		return Vector2(445.0, 505.0)
 	if not p_state.is_flag_true("ch6_p1_landing"):
-		return Vector2(345.0, 635.0)
+		return Vector2(445.0, 505.0)
 	if not p_state.is_flag_true("ch6_p1_geology"):
-		return Vector2(740.0, 575.0)
+		return Vector2(650.0, 635.0)
 	if not p_state.is_battle_won("E6-01"):
-		return Vector2(1265.0, 700.0)
-	return Vector2(1635.0, 625.0)
+		return Vector2(1265.0, 715.0)
+	return Vector2(1535.0, 705.0)

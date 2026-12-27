@@ -12,37 +12,44 @@ extends PrologueAreaBase
 func _configure_area_meta() -> void:
 	area_id = "lhs_mine"
 	bg_path = "map/lhs_mine/background.png"
-	# Stage 3 合入真美术前的优雅回退：复用既有旧站内景底图并压成灰靛琥珀色调
-	bg_fallback_path = "map/teegarden_station/background.png"
-	bg_fallback_tint = Color(0.60, 0.56, 0.72, 1.0)
 	primary_light_pos = Vector2(1120.0, 505.0)
 	primary_light_color = Color(0.96, 0.70, 0.42, 0.22)
 	primary_light_radius = 640.0
 	particle_mode = "slow_dust"
 
-	register_spawn("from_canyon", Vector2(255.0, 875.0))
-	register_spawn("start", Vector2(255.0, 875.0))
+	register_spawn("from_canyon", Vector2(255.0, 870.0))
+	register_spawn("start", Vector2(255.0, 870.0))
 	register_s4_spawn(Vector2(1335.0, 645.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧电梯配重架、三组铸铁配重基座与钻探大厅背墙
+	# 北侧电梯配重架、三组铸铁配重基座与钻探大厅背墙（完整保留左侧上下两条格栅栈桥）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 470.0),
-		Vector2(1680.0, 475.0), Vector2(1360.0, 470.0), Vector2(960.0, 482.0),
-		Vector2(620.0, 540.0), Vector2(360.0, 610.0), Vector2(140.0, 720.0),
-		Vector2(0.0, 740.0),
+		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 520.0),
+		Vector2(1660.0, 540.0), Vector2(1360.0, 540.0), Vector2(1120.0, 505.0),
+		Vector2(920.0, 505.0), Vector2(685.0, 515.0), Vector2(360.0, 640.0),
+		Vector2(110.0, 750.0), Vector2(0.0, 760.0),
+	]))
+	# 左侧配重井洞口（严格封闭井口，迫使玩家沿上下格栅栈桥绕行）
+	add_wall_polygon(PackedVector2Array([
+		Vector2(345.0, 775.0), Vector2(645.0, 605.0), Vector2(725.0, 675.0),
+		Vector2(510.0, 910.0),
+	]))
+	# 中央下方深渊缺口
+	add_wall_polygon(PackedVector2Array([
+		Vector2(720.0, 1025.0), Vector2(950.0, 855.0), Vector2(1125.0, 920.0),
+		Vector2(1170.0, 1025.0),
 	]))
 	# 左侧配重层闸墙
-	add_wall_rect(Rect2(0.0, 740.0, 65.0, 340.0))
+	add_wall_rect(Rect2(0.0, 760.0, 70.0, 320.0))
 	# 右侧与右下钻探大厅承重墙
 	add_wall_polygon(PackedVector2Array([
-		Vector2(1775.0, 470.0), Vector2(1920.0, 470.0),
+		Vector2(1775.0, 520.0), Vector2(1920.0, 520.0),
 		Vector2(1920.0, 1080.0), Vector2(1540.0, 1080.0),
 		Vector2(1765.0, 915.0), Vector2(1795.0, 645.0),
 	]))
 	# 底部承重钢板护栏
-	add_wall_rect(Rect2(65.0, 1025.0, 1475.0, 55.0))
+	add_wall_rect(Rect2(70.0, 1025.0, 1470.0, 55.0))
 
 
 func _build_foreground_occluders() -> void:
@@ -52,12 +59,12 @@ func _build_foreground_occluders() -> void:
 func _build_area_entities() -> void:
 	var back_mark: PrologueMapActor = PrologueMapActor.new()
 	back_mark.setup_marker_only("L7R-00", "exit", "返回：高重峡谷")
-	add_actor("L7R-00", Vector2(120.0, 895.0), back_mark)
-	add_portal("L7R-00", Vector2(120.0, 895.0), "lhs_canyon", "from_mine", "返回：高重峡谷", "left", "", 52.0, 96.0, back_mark)
+	add_actor("L7R-00", Vector2(145.0, 815.0), back_mark)
+	add_portal("L7R-00", Vector2(145.0, 815.0), "lhs_canyon", "from_mine", "返回：高重峡谷", "left", "", 52.0, 96.0, back_mark)
 
 	register_marker_hotspot(
 		"L7R-01",
-		Vector2(420.0, 720.0),
+		Vector2(435.0, 675.0),
 		"main",
 		"矿工配重手册",
 		"读取旧矿工的配重操作手册",
@@ -66,7 +73,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"L7R-02",
-		Vector2(785.0, 595.0),
+		Vector2(795.0, 575.0),
 		"main",
 		"配重升降控制台",
 		"配平三组铸铁配重",
@@ -75,7 +82,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"L7R-03",
-		Vector2(1010.0, 545.0),
+		Vector2(1010.0, 535.0),
 		"main",
 		"旧排异原型档案柜",
 		"破译核心层旧档案柜",
@@ -86,7 +93,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"L7R-04",
-		Vector2(1220.0, 610.0),
+		Vector2(1215.0, 605.0),
 		"main",
 		"L-1 晶振握手总线",
 		"将右臂接入 L-1 总线握手",
@@ -97,7 +104,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"L7R-06",
-		Vector2(1595.0, 665.0),
+		Vector2(1585.0, 700.0),
 		"enemy",
 		"沉锚 L-1",
 		"沉锚 L-1",
@@ -120,7 +127,7 @@ func _build_area_entities() -> void:
 
 	register_npc_hotspot(
 		"L7R-05",
-		Vector2(365.0, 835.0),
+		Vector2(375.0, 935.0),
 		"npc_miao.png",
 		"苗岚",
 		"与苗岚交谈（右臂核心排异读数）",
@@ -132,7 +139,7 @@ func _build_area_entities() -> void:
 	)
 	register_npc_hotspot(
 		"L7R-10",
-		Vector2(620.0, 760.0),
+		Vector2(895.0, 695.0),
 		"npc_seven.png",
 		"7",
 		"与 7 交谈（右臂只读扇区）",
@@ -144,7 +151,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"L7R-11",
-		Vector2(700.0, 920.0),
+		Vector2(710.0, 880.0),
 		"npc",
 		"林砚 · 重力测绘台",
 		"与林砚核对 6% 宜居度与高重生理数据",
@@ -193,15 +200,15 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(420.0, 720.0)
+		return Vector2(435.0, 675.0)
 	if not p_state.is_flag_true("ch7_s2_manual"):
-		return Vector2(420.0, 720.0)
+		return Vector2(435.0, 675.0)
 	if not p_state.is_flag_true("ch7_counterweight_solved"):
-		return Vector2(785.0, 595.0)
+		return Vector2(795.0, 575.0)
 	if not p_state.is_flag_true("ch7_s2_proto"):
-		return Vector2(1010.0, 545.0)
+		return Vector2(1010.0, 535.0)
 	if not p_state.is_flag_true("ch7_312_seg6"):
-		return Vector2(1220.0, 610.0)
+		return Vector2(1215.0, 605.0)
 	if not p_state.is_battle_won("L7-BOSS"):
-		return Vector2(1595.0, 665.0)
+		return Vector2(1585.0, 700.0)
 	return Vector2(1385.0, 615.0)

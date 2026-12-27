@@ -37,34 +37,9 @@ const FRAME_SOCKETS: Dictionary = {
 const CARD_ART_ALIASES: Dictionary = {
 	"tactical_dash": "phase_blink",
 	"forward_lunge": "rocket_punch",
-	# Stage 3 merge removes these temporary CH06 aliases once real card art lands (ResourceLoader checks real card jpg first!)
-	"charge_primer": "static_needle",
-	"ion_storm": "emp_cannon",
-	"surge_coil": "magnet_shield",
-	# Stage 3 merge removes these temporary CH07 aliases once real card art lands (ResourceLoader checks real card jpg first!)
-	"ballast_drop": "crushing_drop",
-	"deep_well": "micro_well",
-	"heavy_press": "gravity_lash",
-	# Stage 3 merge removes these temporary CH08 aliases once real card art lands (ResourceLoader checks real card jpg first!)
-	"aurora_dash": "phase_blink",
-	"gale_combo": "momentum_rush",
-	"wind_shear": "debris_sling",
 }
 
-const UNIT_ART_FALLBACKS: Dictionary = {
-	# Stage 3 merge removes these temporary CH06 fallbacks once real unit pngs land (ResourceLoader checks real unit png first!)
-	"trappist_mag_guard": "mars_maintenance",
-	"trappist_reclaimer": "tauceti_reclaimer",
-	"boss_e1": "boss_b1",
-	# Stage 3 merge removes these temporary CH07 fallbacks once real unit pngs land (ResourceLoader checks real unit png first!)
-	"lhs_ore_hauler": "steam_walker",
-	"lhs_mine_guard": "riot_unit",
-	"boss_l1": "boss_c1",
-	# Stage 3 merge removes these temporary CH08 fallbacks once real unit pngs land (ResourceLoader checks real unit png first!)
-	"toi700_night_guard": "raider_unit",
-	"toi700_reclaimer": "tauceti_reclaimer",
-	"boss_n1": "boss_phase_hunter",
-}
+const UNIT_ART_FALLBACKS: Dictionary = {}
 
 ## 元素徽章图标（res://assets/icons/elem_<id>.png）。7 系图标已全部就位。
 const ELEMENT_ICON_IDS: Dictionary = {

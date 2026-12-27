@@ -1,6 +1,8 @@
 # 从这里开始（接力者 5 分钟导览）
 
-> **[2026-12-27 最新进度接力入口]** Batch 1（序章 + CH01 火星 + 7 元素底座 + CH02 金星 + **CH03 比邻星 b《永昼》+ CH04 Tau Ceti e《碎环》+ CH05 蒂加登星 b《灼缘》+ 三大游戏本体论底座 + 首轮 GPU QA 全缺陷清零**）已全部完工并过 27 套 9,332 断言门禁；请先读 [`HANDOVER-CH05-TO-CH06.md`](HANDOVER-CH05-TO-CH06.md) 再启动 **CH06 TRAPPIST-1e《磁暴》**（[`02-CHAPTERS/CH06-TRAPPIST-1E.md`](02-CHAPTERS/CH06-TRAPPIST-1E.md)）。
+> **[2026-12-27 Batch 2 完结 · 最新进度接力入口]** Batch 2（Phase 0-B 8 名核心配角肖像对齐音色重构 + **CH06 TRAPPIST-1e《磁暴》+ CH07 LHS 1140 b《高重》+ CH08 TOI-700 d《长夜》** + 48 张真美术合图与 PIL 像素级坐标校准 + 零回退永久门禁硬化 + `v0.16.0` 双端导出）已全部完工并过 **31/31 套 20,203 断言**全量无头门禁（`PENDING_STAGE3_ART` 与 `PENDING_STAGE3_ENEMIES` 全空）；星图已实装真球体并解锁至 **K2-18b（第九站）**。请先读 [`HANDOVER-CH08-TO-CH09.md`](HANDOVER-CH08-TO-CH09.md) 再启动 **Batch 3（CH09 K2-18b《深蓝》[解锁生化] → CH10 Kepler-186f《寒岸》→ CH11 Kepler-442b《长庚》）**（[`02-CHAPTERS/CH09-K2-18B.md`](02-CHAPTERS/CH09-K2-18B.md)）。
+
+> **[2026-12-27 Batch 1 历史接力入口]** Batch 1（序章 + CH01 火星 + 7 元素底座 + CH02 金星 + CH03 比邻星 b《永昼》+ CH04 Tau Ceti e《碎环》+ CH05 蒂加登星 b《灼缘》+ 三大游戏本体论底座 + 首轮 GPU QA 全缺陷清零）交接记录见 [`HANDOVER-CH05-TO-CH06.md`](HANDOVER-CH05-TO-CH06.md)。
 
 > 你是接手《逆熵：候鸟》后续章节的开发/美术/写作。本包告诉你：已有什么、接下来做什么、按什么规则做、参考图在哪。
 
