@@ -451,5 +451,56 @@
       ],
       "obstacles": []
     }
+  ],
+  "proxima_encounters": [
+    {
+      "id": "p3_day_guards",
+      "name": "永昼守卫×2",
+      "zone": 1,
+      "tier": "normal",
+      "weather_pool": "proxima_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "proxima_day_guard",
+          "tile": 4
+        },
+        {
+          "enemy_id": "proxima_day_guard",
+          "tile": 15
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "p3_stalker",
+      "name": "暗区潜伏者",
+      "zone": 1,
+      "tier": "elite",
+      "weather_pool": "proxima_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "proxima_stalker",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    },
+    {
+      "id": "p3_boss_b1",
+      "name": "旧基地 B-1",
+      "zone": 1,
+      "tier": "boss",
+      "weather_pool": "proxima_boss_pool",
+      "player_tile": 7,
+      "enemies": [
+        {
+          "enemy_id": "boss_b1",
+          "tile": 10
+        }
+      ],
+      "obstacles": []
+    }
   ]
 }

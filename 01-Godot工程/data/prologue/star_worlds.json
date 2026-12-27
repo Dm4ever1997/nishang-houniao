@@ -26,7 +26,7 @@
       "current": false,
       "pos3": [
         0.68,
-        0.30,
+        0.3,
         0.67
       ],
       "color": "#c06a3b",
@@ -59,7 +59,7 @@
       "pos3": [
         -0.68,
         0.42,
-        0.60
+        0.6
       ],
       "color": "#d9a14a",
       "desc": "地表 92 bar 高压、约 464°C；50 km 硫酸云层中段悬停着耐压浮空锚站 A-1，仍在周期性发信。",
@@ -80,7 +80,7 @@
     {
       "id": "proxima_b",
       "name": "比邻星 b",
-      "sub": "潮汐锁定 · 第三站",
+      "sub": "永昼 · 第三站",
       "unlocked_by": "ch2_venus_complete",
       "current": false,
       "pos3": [
@@ -90,7 +90,34 @@
       ],
       "color": "#a85a4a",
       "desc": "红矮星近轨行星，永昼与永夜分界线上的晨昏带。工牌 E-04 的医疗舱低功耗休眠信号仍在回应。",
-      "sprite": "",
+      "sprite": "res://assets/prologue/star/proxima_b.png",
+      "landing_sites": [
+        {
+          "id": "proxima_term",
+          "name": "晨昏线外沿",
+          "desc": "红矮星永昼与永夜交界的狭长荒原，旧基地 B-1 闸门所在。"
+        },
+        {
+          "id": "proxima_base",
+          "name": "旧基地 B-1 · 掩体",
+          "desc": "晨昏镜阵列、地下 18 米医疗隔离舱与 B-1 核心舱。"
+        }
+      ]
+    },
+    {
+      "id": "tau_ceti_e",
+      "name": "Tau Ceti e",
+      "sub": "碎环 · 第四站",
+      "unlocked_by": "ch3_proxima_complete",
+      "current": false,
+      "pos3": [
+        -0.52,
+        -0.54,
+        0.66
+      ],
+      "color": "#7aa6c2",
+      "desc": "类太阳恒星天仓五的碎屑盘行星，星周岩尘撞击频繁。旧轨道弹射站仍在轨道残环中运转。",
+      "sprite": "res://assets/prologue/star/tau_ceti_e.png",
       "landing_sites": []
     }
   ]

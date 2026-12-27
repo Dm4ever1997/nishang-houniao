@@ -2739,6 +2739,203 @@
         }
       ],
       "desc": "气压：全体 500 伤，全体窒息（虚弱 -30%）2 回合；抽 1 张。"
+    },
+    {
+      "id": "contaminate",
+      "name": "污染",
+      "category": "attack",
+      "scope": "element",
+      "element": "radiation",
+      "cost": 1,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 250,
+          "target": "enemy"
+        },
+        {
+          "op": "apply_status",
+          "status": "pollution",
+          "value": 200,
+          "turns": 2,
+          "target": "enemy"
+        }
+      ],
+      "desc": "辐射：250 伤，施加 2 层污染。"
+    },
+    {
+      "id": "ray",
+      "name": "射线",
+      "category": "attack",
+      "scope": "element",
+      "element": "radiation",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 700,
+          "pierce_pct": 50,
+          "target": "enemy"
+        }
+      ],
+      "desc": "辐射：700 伤，穿透 50% 护盾。"
+    },
+    {
+      "id": "irradiate",
+      "name": "辐照",
+      "category": "attack",
+      "scope": "element",
+      "element": "radiation",
+      "cost": 2,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 400,
+          "bonus_if_polluted_pct": 60,
+          "target": "all_enemies"
+        }
+      ],
+      "desc": "辐射：全体 400 伤；带污染目标 +60%。"
+    },
+    {
+      "id": "half_life",
+      "name": "半衰期",
+      "category": "special",
+      "scope": "element",
+      "element": "radiation",
+      "cost": 1,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "apply_status",
+          "status": "pollution",
+          "value": 200,
+          "turns": 3,
+          "if_polluted_turns": 1,
+          "if_polluted_draw": 1,
+          "target": "enemy"
+        }
+      ],
+      "desc": "辐射：施加 3 层污染；已有污染改为 +1 层并抽 1。"
+    },
+    {
+      "id": "penetrating_beam",
+      "name": "穿透束",
+      "category": "attack",
+      "scope": "element",
+      "element": "radiation",
+      "cost": 3,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 1100,
+          "ignore_shield": true,
+          "target": "enemy"
+        }
+      ],
+      "desc": "辐射：1100 伤，完全无视护盾。"
+    },
+    {
+      "id": "decay_field",
+      "name": "衰变场",
+      "category": "special",
+      "scope": "element",
+      "element": "radiation",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "place_tile",
+          "tile_id": "radiation_field",
+          "turns": 2,
+          "target": "tile_and_lr"
+        }
+      ],
+      "desc": "辐射：在目标及左右格铺 2 回合辐射场（回合末叠污染）。"
+    },
+    {
+      "id": "rad_shield",
+      "name": "辐射屏障",
+      "category": "defense",
+      "scope": "element",
+      "element": "radiation",
+      "cost": 1,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "shield",
+          "value": 700
+        },
+        {
+          "op": "apply_status",
+          "status": "rad_barrier",
+          "value": 30,
+          "turns": 2,
+          "target": "player"
+        }
+      ],
+      "desc": "辐射：700 护盾；2 回合内首次受击减伤 30%。"
+    },
+    {
+      "id": "isotope",
+      "name": "同位素",
+      "category": "attack",
+      "scope": "element",
+      "element": "radiation",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 500,
+          "target": "enemy"
+        },
+        {
+          "op": "apply_status",
+          "status": "pollution",
+          "value": 200,
+          "turns": 2,
+          "if_polluted_draw": 1,
+          "target": "enemy"
+        }
+      ],
+      "desc": "辐射：500 伤并施加 2 层污染；已有污染再抽 1。"
     }
   ]
 }

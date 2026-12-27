@@ -94,6 +94,11 @@ static func create_battle(
 			st.locked_elements.append(el_id)
 	# 回合末压碎护盾（供旧锚 A-1 二阶段等 Boss 规则使用；默认 0）
 	st.end_turn_shield_crush_pct = clampi(int(battle_opts.get("end_turn_shield_crush_pct", 0)), 0, 100)
+	# 第三章比邻星 b 昼夜半场规则（默认 false）
+	st.day_night_zones = bool(battle_opts.get("day_night_zones", false))
+	st.day_side = str(battle_opts.get("day_side", "right"))
+	if st.day_side != "left" and st.day_side != "right":
+		st.day_side = "right"
 
 	# Spawn enemies
 	for ent_raw: Variant in (enc.get("enemies", []) as Array):
@@ -890,6 +895,11 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 					cond_pct += int(roundf(float(op_dict.get("bonus_if_displaced_pct", 0))))
 				if op_dict.has("bonus_if_in_well_pct") and GridSystem.is_enemy_in_well(state, e):
 					cond_pct += int(roundf(float(op_dict.get("bonus_if_in_well_pct", 0))))
+				if op_dict.has("bonus_if_polluted_pct") and pollution_stacks(e) > 0:
+					cond_pct += int(roundf(float(op_dict.get("bonus_if_polluted_pct", 0))))
+				# 比邻星 b 昼夜半场：处于永昼区的目标受辐射/热能伤害 +30%
+				if state.day_night_zones and (elem == "radiation" or elem == "thermal") and state.is_tile_in_day_zone(int(e.get("tile", 0))):
+					cond_pct += 30
 				# 贴脸压制是【动能】的元素特质，不是每张伤害牌自带的常驻规则：
 				# 只有当前结算元素为 kinetic（主元素切到动能时的形态牌 / 动能专属牌）才生效。
 				if elem == "kinetic":
@@ -1180,6 +1190,16 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 			var e: Dictionary = state.get_enemy_by_uid(target_euid)
 			if not e.is_empty():
 				GridSystem.place_tile(state, int(e.get("tile", -1)), tile_id, turns, self, true)
+		elif tgt_mode == "tile_and_lr":
+			var center_t: int = int(ctx.get("target_tile", -1))
+			if center_t >= 0 and center_t < state.grid_size:
+				GridSystem.place_tile(state, center_t, tile_id, turns, self, true)
+				var cx: int = state.tile_x(center_t)
+				var cy: int = state.tile_y(center_t)
+				if cx > 0:
+					GridSystem.place_tile(state, cy * state.grid_width + (cx - 1), tile_id, turns, self, true)
+				if cx + 1 < state.grid_width:
+					GridSystem.place_tile(state, cy * state.grid_width + (cx + 1), tile_id, turns, self, true)
 		elif tgt_mode == "all_enemy_tiles":
 			for e: Dictionary in state.get_alive_enemies():
 				GridSystem.place_tile(state, int(e.get("tile", -1)), tile_id, turns, self, true)
@@ -1198,7 +1218,12 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 				if st_name == "burn":
 					_apply_burn(e, st_val, st_turns)
 				elif st_name == "pollution":
-					_apply_pollution(e, st_val, st_turns)
+					var had_pol: bool = pollution_stacks(e) > 0
+					var eff_turns: int = int(roundf(float(op_dict.get("if_polluted_turns", st_turns)))) if had_pol else st_turns
+					_apply_pollution(e, st_val, eff_turns)
+					var extra_draw: int = int(roundf(float(op_dict.get("if_polluted_draw", 0))))
+					if had_pol and extra_draw > 0:
+						draw_cards(extra_draw)
 				else:
 					_add_status(e.get("statuses", {}) as Dictionary, st_name, st_val, st_turns, false)
 		return
@@ -1347,6 +1372,10 @@ func compute_damage(enemy: Dictionary, base_dmg: int, scope: String, elem: Strin
 		dmg = int(floor(float(dmg) * float(buff_pct) / 100.0))
 		dmg = int(floor(float(dmg) * float(cond_pct) / 100.0))
 		dmg = int(floor(float(dmg) * float(card_mult_pct) / 100.0))
+		var p_weak_u: Dictionary = state.player_statuses.get("weaken", {}) as Dictionary
+		if int(p_weak_u.get("turns", 0)) > 0:
+			var wpct_u: int = clampi(int(p_weak_u.get("value", 30)), 0, 80)
+			dmg = int(floor(float(dmg) * float(100 - wpct_u) / 100.0))
 		return maxi(0, dmg)
 
 	# Non-universal full multiplier pipeline
@@ -1382,6 +1411,11 @@ func compute_damage(enemy: Dictionary, base_dmg: int, scope: String, elem: Strin
 	dmg = int(floor(float(dmg) * float(buff_pct) / 100.0))
 	dmg = int(floor(float(dmg) * float(cond_pct) / 100.0))
 	dmg = int(floor(float(dmg) * float(card_mult_pct) / 100.0))
+	# 玩家虚弱（如 Boss B-1 P2 施加）：伤害 -30%
+	var p_weak: Dictionary = state.player_statuses.get("weaken", {}) as Dictionary
+	if int(p_weak.get("turns", 0)) > 0:
+		var wpct: int = clampi(int(p_weak.get("value", 30)), 0, 80)
+		dmg = int(floor(float(dmg) * float(100 - wpct) / 100.0))
 	return maxi(0, dmg)
 
 
@@ -1537,6 +1571,14 @@ func _check_enemy_phase_transition(e: Dictionary) -> void:
 	e["action_index"] = 0
 	if p2.has("sandstorm_period"):
 		state.sandstorm_period = maxi(2, int(roundf(float(p2.get("sandstorm_period", 2)))))
+	if bool(p2.get("flip_day_night", false)) and state.day_night_zones:
+		state.day_side = "left" if state.day_side == "right" else "right"
+		state.logs.append("DAY_NIGHT_FLIP -> %s" % state.day_side)
+		state.push_visual_event({ "type": "day_night_flip", "day_side": state.day_side })
+	if p2.has("phase_shield"):
+		var p2_sh: int = int(roundf(float(p2.get("phase_shield", 0))))
+		if p2_sh > 0:
+			e["shield"] = int(e.get("shield", 0)) + p2_sh
 	var lock_el: String = str(p2.get("lock_element", ""))
 	if lock_el != "":
 		if not state.element_locked_ids.has(lock_el):
@@ -2157,6 +2199,21 @@ func _execute_enemy_turn() -> void:
 			state.element_locked_turns = maxi(state.element_locked_turns, int(roundf(float(act.get("lock_element_turns", 2)))))
 		if act.has("add_player_overload"):
 			add_overload(int(roundf(float(act.get("add_player_overload", 0)))))
+		if act.has("heal_self"):
+			var h_self: int = int(roundf(float(act.get("heal_self", 0))))
+			if h_self > 0 and bool(e.get("alive", false)):
+				var max_h: int = int(e.get("max_hp", 1))
+				e["hp"] = mini(max_h, int(e.get("hp", 0)) + h_self)
+				state.logs.append("ENEMY_HEAL %s +%d" % [eid, h_self])
+		var aps: String = str(act.get("apply_player_status", ""))
+		if aps != "":
+			var aps_val: int = int(roundf(float(act.get("apply_player_status_value", 30))))
+			var aps_turns: int = maxi(1, int(roundf(float(act.get("apply_player_status_turns", 1)))))
+			_add_status(state.player_statuses, aps, aps_val, aps_turns, false)
+		if bool(act.get("flip_day_night", false)) and state.day_night_zones:
+			state.day_side = "left" if state.day_side == "right" else "right"
+			state.logs.append("DAY_NIGHT_FLIP -> %s" % state.day_side)
+			state.push_visual_event({ "type": "day_night_flip", "day_side": state.day_side })
 		if bool(act.get("teleport_away", false)) and not GridSystem.is_enemy_rooted(state, e):
 			var tp_pre: int = int(e.get("tile", from_tile))
 			var dest: int = GridSystem.find_open_tile_far_from_player(state, 2, int(e.get("size_tiles", 1)), euid)
@@ -2180,8 +2237,13 @@ func _execute_enemy_turn() -> void:
 
 
 func _settle_end_of_turn() -> void:
-	# Enemy burn DoT and status decay
+	# Enemy burn DoT, radiation_field stacking, and status decay
 	for e: Dictionary in state.get_alive_enemies():
+		var e_tile: int = int(e.get("tile", -1))
+		if e_tile >= 0 and e_tile < state.tile_effects.size():
+			var e_te: Dictionary = state.tile_effects[e_tile]
+			if str(e_te.get("kind", "")) == "radiation_field":
+				_apply_pollution(e, 0, 1)
 		var sts: Dictionary = e.get("statuses", {}) as Dictionary
 		if sts.has("burn"):
 			var bd: Dictionary = sts["burn"] as Dictionary
@@ -2219,6 +2281,10 @@ func _settle_end_of_turn() -> void:
 				"amount": crushed,
 				"pct": crush_pct,
 			})
+
+	# 比邻星 b 昼夜半场：玩家回合末处于永夜区回复 200 生命（50 倍数）
+	if state.day_night_zones and not state.is_tile_in_day_zone(state.player_tile):
+		_heal_player(200, "eternal_night_zone")
 
 	# Overheat residue in hand triggers self-damage
 	for ci: CardInstance in state.hand:
@@ -2443,7 +2509,7 @@ func _infer_card_target_kind(cdef: Dictionary) -> String:
 			return "move_tile"
 		if op_n == "spawn_obstacle":
 			return "empty_tile"
-		if op_n == "place_tile" and str(od.get("target", "")) == "tile":
+		if op_n == "place_tile" and (str(od.get("target", "")) == "tile" or str(od.get("target", "")) == "tile_and_lr"):
 			return "tile"
 		if op_n == "pull_to_center" and str(od.get("center", "target_tile")) == "target_tile":
 			return "tile"
@@ -2762,6 +2828,13 @@ func _apply_defensive_modules(hit_dmg: int, intent_tiles: Array[int]) -> int:
 	if state.has_module("phase_anchor_kit") and not state.phase_anchor_kit_used and intent_tiles.size() > 1:
 		state.phase_anchor_kit_used = true
 		out = int(floor(float(out * (100 - _module_effect_value("phase_anchor_kit", 20))) / 100.0))
+	# 辐射屏障（rad_barrier）：2 回合内首次受击减伤 value%
+	if state.player_statuses.has("rad_barrier"):
+		var rb: Dictionary = state.player_statuses["rad_barrier"] as Dictionary
+		if int(rb.get("turns", 0)) > 0:
+			var rpct: int = clampi(int(rb.get("value", 30)), 0, 80)
+			out = int(floor(float(out * (100 - rpct)) / 100.0))
+			state.player_statuses.erase("rad_barrier")
 	return maxi(0, out)
 
 

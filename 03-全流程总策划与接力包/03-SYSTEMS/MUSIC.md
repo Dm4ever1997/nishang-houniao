@@ -53,5 +53,6 @@
 | 文件 | 章节 / 区域映射 | 参数 | 合成来源 / 授权 | 日期 |
 |---|---|---|---|---|
 | `01-Godot工程/assets/audio/bgm/venus_ambient.ogg` | CH02 金星《熔压》（`venus_cloud`、`venus_anchor`）；Boss / 动态漫 / 星图仍用 `main_bgm.ogg` | 26.00s，44.1 kHz 立体声，Ogg Vorbis（q=5），`-18.99 LUFS` / `-10.02 dBTP`，4.0s 等功率环形交叉淡化无缝循环（seam delta `0.0039`），无鼓、无人声 | 本项目自研程序化离线合成（Python `numpy` + `imageio-ffmpeg` `libvorbis` 两遍 `loudnorm`）：46.25 Hz 深层地压低频 Drone + 黄铜/铸铁受热谐波 + 硫酸云带通粉红蒸汽嘶声 + 稀疏金属受热泛音；100% 原创自产，无第三方采样或商用曲参考，可随工程自由商用分发 | 2026-12-26 |
+| `01-Godot工程/assets/audio/bgm/proxima_ambient.ogg` | CH03 比邻星 b《永昼》（`proxima_term`、`proxima_base`）；Boss / 动态漫 / 星图仍用 `main_bgm.ogg` | 28.00s，44.1 kHz 立体声，Ogg Vorbis（q=5），`-18.51 LUFS` / `-8.59 dBTP`，4.0s 等功率环形交叉淡化无缝循环（seam delta `0.00553`），无鼓、无人声 | 本项目自研程序化离线合成（Python stdlib + `ffmpeg` `libvorbis` 两遍 `loudnorm`）：55 Hz 红矮星 58 BPM 低频脉动 + 永昼暖谐波/永夜冷泛音 28s 晨昏过渡 + 辐射尘带通气流 + 稀疏冷晶脉冲；100% 原创自产，无第三方采样或商用曲参考，可随工程自由商用分发 | 2026-12-27 |
 
-> **新增气压音效**（不重命名既有音效）：`PrologueAudio` 与 `SfxSynth` 均已新增 `pressure_hiss`（泄压蒸汽嘶声）、`pressure_thump`（气压低频冲击）、`sonic_shock`（声波震荡）；`SfxSynth` 另含 `shift_pressure` / `hit_pressure`（3 take 池）。
+> **新增气压与辐射音效**（不重命名既有音效）：`PrologueAudio` 与 `SfxSynth` 均已新增气压系 `pressure_hiss` / `pressure_thump` / `sonic_shock` 与辐射系 `geiger_tick`（盖革计数滴答）/ `fission_burst`（裂变引爆脉冲）；`PrologueAudio` 另含 `mirror_rotate`（晨昏镜转动）；`SfxSynth` 另含 `shift_pressure` / `hit_pressure`、`shift_radiation` / `hit_radiation`（3 take 池）。

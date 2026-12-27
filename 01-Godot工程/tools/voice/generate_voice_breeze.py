@@ -55,10 +55,10 @@ try:
 except Exception:  # noqa: BLE001
     edge_tts = None
 
-KEY = os.environ.get("BREEZE_API_KEY", "")  # 公开副本不携带密钥；向作者要 key，或设置环境变量 BREEZE_API_KEY
+KEY = os.environ.get("BREEZE_API_KEY", "") or os.environ.get("BREEZEBLUE_API_KEY", "")  # 公开副本不携带密钥；向作者要 key，或设置环境变量 BREEZE_API_KEY
 API = "https://api.breeze.blue/v1/text-to-speech/%s/stream?output_format=mp3"
 
-# BreezeBlue 音色（10 个核心角色独占个人音色 + 2 个非独占中文预设给普通 NPC/回收机兵）
+# BreezeBlue 音色（11 个核心角色独占个人音色 + 2 个非独占中文预设给普通 NPC/回收机兵）
 VOICES = {
     "hero": "voc_548ttgz4v6pd",
     "guide": "voc_rw3gy8k6ea72",
@@ -70,6 +70,7 @@ VOICES = {
     "seven": "voc_fsx7vwbfax8y",
     "v312": "voc_xyatp4cmsvxx",
     "fann": "voc_u2s8fspdxs9a",
+    "linyan": "voc_bhb3j9r3hjfx",
     "translator": "voc_cc9mhfrqw4z2",
     "xiangnong": "voc_b86bfwct4cjn",
     "recycler": "voc_cc9mhfrqw4z2",
@@ -85,6 +86,7 @@ VOICE_NAMES = {
     "seven": "七·黑客少年",
     "v312": "三一二·顾长明",
     "fann": "凡恩·隐藏之王",
+    "linyan": "林砚·勘测员",
     "translator": "专业翻译官（中文·预设）",
     "xiangnong": "香农小姐（清冷·预设）",
     "recycler": "专业翻译官（回收机兵通讯·预设）",
@@ -100,6 +102,7 @@ BREEZE_SPEED = {
     "seven": 1.02,
     "v312": 0.92,
     "fann": 0.93,
+    "linyan": 0.94,
     "translator": 0.86,
     "xiangnong": 0.90,
     "recycler": 0.94,
@@ -115,6 +118,7 @@ BREEZE_PITCH = {
     "seven": 1.00,
     "v312": 0.98,
     "fann": 0.97,
+    "linyan": 0.98,
     "translator": 0.86,
     "xiangnong": 0.98,
     "recycler": 0.80,
@@ -227,12 +231,13 @@ SPEAKER_ROUTE = {
     "418": ("breeze", "guide"), "418（通讯器）": ("breeze", "guide"),
     "旁白": ("breeze", "narr"), "系统": ("breeze", "narr"), "逆熵核心": ("breeze", "narr"),
     "旧终端": ("breeze", "narr"), "废弃终端": ("breeze", "narr"), "空船日志": ("breeze", "narr"),
-    "喇叭": ("breeze", "narr"), "旧锚 A-1": ("breeze", "narr"),
+    "喇叭": ("breeze", "narr"), "旧锚 A-1": ("breeze", "narr"), "旧基地 B-1": ("breeze", "narr"),
     "老陈": ("breeze", "chen"),
     "托马": ("breeze", "toma"),
     "伊内斯": ("breeze", "ines"),
     "苗岚": ("breeze", "miao"),
     "7": ("breeze", "seven"),
+    "林砚": ("breeze", "linyan"), "E-04": ("breeze", "linyan"),
     "312": ("breeze", "v312"), "312（旧终端）": ("breeze", "v312"),
     "312（旧录音）": ("breeze", "v312"), "顾长明": ("breeze", "v312"),
     "凡恩": ("breeze", "fann"), "凡恩（通讯器）": ("breeze", "fann"),
@@ -270,6 +275,8 @@ BREEZE_INSTRUCTIONS = {
     "门房老李": "六十岁上下的门房，声音沙哑、慢，见惯事，带点疲惫。",
     "老板": "四十多岁的黑市老板，压低声音，精明、不耐烦。",
     "旧锚 A-1": "老旧浮空锚站的工业人工智能播报：沉稳低沉、平直缓慢、略带金属回声与低通失真感，不要激昂，不要播音腔。",
+    "旧基地 B-1": "系外旧基地人工智能播报：低沉平直、略带空间回响与冰冷机械感，语速稳定，不要激昂，不要播音腔。",
+    "林砚": "二十七岁行星地质与辐射勘测员，清瘦沉稳的青年男声，略带低温休眠复温后的轻微沙哑与克制感，吐字清晰有条理、冷静客观，不要激昂，不要播音腔。",
     "回收机兵（通讯）": "夜城回收机兵的机械通讯广播：冰冷、平直、无情绪起伏、带低沉金属感，短句干脆，不要播音腔。",
 }
 DEFAULT_BREEZE_INSTRUCTION = "沉稳、克制的男声旁白，像深夜回忆往事。语速中等偏慢，停顿自然，不要拖长音，不要播音腔，不要激昂。"
@@ -401,6 +408,15 @@ TONES = {
     "venus_02": "指着云海里的锚站，冷静、专注。",
     "venus_05": "看见旧锚核心亮起，声音压低、警觉。",
     "venus_07": "简短收束，干脆而坚定。",
+    # ---- 第三章比邻星 b《永昼》 ----
+    "d_p3_linyan_rescue_1": "临床抢救式的冷峻与紧迫，报完生命体征后略微压低声音，清晰有力。",
+    "d_p3_linyan_rescue_2": "敲击铅门后缓慢开口，声音沙哑厚重，抛给听者最尖锐的现实质问。",
+    "d_p3_linyan_rescue_3": "刚复温靠在支架上，声音微哑但吐字极稳、极冷静，最后一句「是零」干脆落定。",
+    "d_p3_linyan_rescue_5": "摩挲着工牌沉默半拍，带着被时代甩下七年的复杂与克制，最后诚恳道谢。",
+    "d_p3_312_seg2_1": "312 留下的加密磁带录音：低沉缓慢、「更安静的牧场」咬字清冷而沉重。",
+    "d_p3_boss_pre_0": "旧基地 B-1 核心封存协议启动，低沉平直、带冰冷空间感。",
+    "d_p3_after_boss_0": "核心停机、指令解封，语速更慢、像把最后的档案交托给后来者。",
+    "d_p3_s4_leave_0": "带着第八名船员启程，低沉、干脆、有分量。",
 }
 
 # 语音文本与字幕文本不同的特例（字幕保留名字占位；配音读顺口的版本）。
@@ -438,7 +454,8 @@ def clean_text(s: str) -> str:
     s = s.replace("47 号", "四十七号").replace("47号", "四十七号")
     s = s.replace("92 bar", "九十二个大气压").replace("92bar", "九十二个大气压")
     s = s.replace("0%", "百分之零").replace("50%", "百分之五十")
-    s = s.replace("A-1", "A一").replace("E-04", "E零四")
+    s = s.replace("A-1", "A一").replace("B-1", "B一").replace("E-04", "E零四")
+    s = s.replace("11%", "百分之十一").replace("Tau Ceti e", "天仓五e").replace("比邻星 b", "比邻星b")
     s = s.replace("第 5 格", "第五格").replace("按 5", "按五")
     s = s.replace("12℃", "十二摄氏度").replace("12 ℃", "十二摄氏度").replace("℃", "摄氏度")
     s = s.replace("L1", "L一")

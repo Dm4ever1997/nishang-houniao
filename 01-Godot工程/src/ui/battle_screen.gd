@@ -275,12 +275,14 @@ func _build_battle_layout() -> void:
 	_stage.tile_hovered.connect(_on_stage_tile_hovered)
 	_arena_panel.add_child(_stage)
 
-	# Transient guidance pill (hidden by default — NO permanent seed banner clutter!)
+	# Transient guidance pill (hidden by default — centered cleanly inside the 522px corridor between UnitInfoPlayer & UnitInfoEnemies!)
 	_headline_pill = PanelContainer.new()
 	_headline_pill.z_index = Z_HEADLINE
 	_headline_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_headline_pill.anchor_left = 0.28
-	_headline_pill.anchor_right = 0.72
+	_headline_pill.anchor_left = 0.5
+	_headline_pill.anchor_right = 0.5
+	_headline_pill.offset_left = -244.0
+	_headline_pill.offset_right = 244.0
 	_headline_pill.offset_top = 60.0
 	_headline_pill.offset_bottom = 84.0
 	_headline_pill.visible = false

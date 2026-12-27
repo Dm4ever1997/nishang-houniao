@@ -2143,6 +2143,345 @@
       ],
       "optional_battles": [],
       "event_anchors": []
+    },
+    {
+      "id": "proxima_term",
+      "name": "比邻星 b · 晨昏线外沿",
+      "chapter": "CH03",
+      "default_spawn": "start",
+      "spawns": {
+        "start": [
+          360,
+          690
+        ],
+        "from_base": [
+          1540,
+          650
+        ]
+      },
+      "hotspots": [
+        {
+          "id": "P3-01",
+          "name": "K-7 停泊点",
+          "type": "proxima_log",
+          "dialogue_id": "d_p3_lander",
+          "sets_flag": "ch3_p1_lander",
+          "position": [
+            340,
+            620
+          ]
+        },
+        {
+          "id": "P3-02",
+          "name": "辐射监测桩",
+          "type": "proxima_log",
+          "dialogue_id": "d_p3_monitor",
+          "sets_flag": "ch3_p1_monitor",
+          "position": [
+            780,
+            540
+          ]
+        },
+        {
+          "id": "P3-03",
+          "name": "暗区通风井",
+          "type": "proxima_log",
+          "dialogue_id": "d_p3_vent",
+          "sets_flag": "ch3_p1_vent",
+          "position": [
+            540,
+            860
+          ]
+        },
+        {
+          "id": "P3-04",
+          "name": "废弃勘测营地",
+          "type": "proxima_log",
+          "dialogue_id": "d_p3_camp",
+          "sets_flag": "ch3_p1_camp",
+          "position": [
+            1140,
+            515
+          ]
+        },
+        {
+          "id": "P3-05",
+          "name": "旧基地 B-1 外闸",
+          "type": "proxima_log",
+          "dialogue_id": "d_p3_gate",
+          "sets_flag": "ch3_p1_gate",
+          "position": [
+            1380,
+            540
+          ]
+        },
+        {
+          "id": "P3-06",
+          "name": "永昼守卫×2",
+          "type": "proxima_battle",
+          "battle_id": "P3-01",
+          "dialogue_id": "d_p3_guards_pre",
+          "position": [
+            1350,
+            720
+          ]
+        },
+        {
+          "id": "P3-07",
+          "name": "暗区潜伏者（可选）",
+          "type": "proxima_battle",
+          "battle_id": "P3-O1",
+          "dialogue_id": "d_p3_stalker_pre",
+          "position": [
+            690,
+            930
+          ]
+        },
+        {
+          "id": "P3-10",
+          "name": "托马",
+          "type": "proxima_crew",
+          "dialogue_id": "d_p3_toma",
+          "sets_flag": "ch3_crew_toma",
+          "position": [
+            1060,
+            620
+          ]
+        },
+        {
+          "id": "P3-11",
+          "name": "7",
+          "type": "proxima_crew",
+          "dialogue_id": "d_p3_seven",
+          "sets_flag": "ch3_crew_seven",
+          "position": [
+            465,
+            775
+          ]
+        },
+        {
+          "id": "P3-12",
+          "name": "伊内斯",
+          "type": "proxima_crew",
+          "dialogue_id": "d_p3_ines",
+          "sets_flag": "ch3_crew_ines",
+          "position": [
+            270,
+            760
+          ]
+        },
+        {
+          "id": "P3-13",
+          "name": "铅屏蔽电池",
+          "type": "proxima_gather",
+          "resource_id": "old_battery",
+          "amount": 1,
+          "position": [
+            960,
+            885
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "id": "P3-14",
+          "target_area": "proxima_base",
+          "target_spawn": "from_term",
+          "position": [
+            1625,
+            625
+          ],
+          "requires_flag": "ch3_p1_gate_open",
+          "unlock_hint": "先击退外沿的永昼守卫，解除 B-1 外闸封锁",
+          "label": "进入：旧基地 B-1",
+          "direction": "right",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "code": "P3-1",
+      "floor": "P3-1",
+      "short_name": "晨昏线外沿",
+      "subtitle": "永昼",
+      "scene": "res://src/prologue/scenes/areas/proxima_term.tscn",
+      "background": "res://assets/prologue/map/proxima_term/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "next": [
+        "proxima_base"
+      ],
+      "can_return": true,
+      "can_return_from": [
+        "proxima_base"
+      ],
+      "bgm": "proxima_ambient",
+      "ambient": "proxima_ambient",
+      "optional_battles": [
+        "P3-O1"
+      ],
+      "event_anchors": []
+    },
+    {
+      "id": "proxima_base",
+      "name": "比邻星 b · 旧基地 B-1",
+      "chapter": "CH03",
+      "default_spawn": "from_term",
+      "spawns": {
+        "from_term": [
+          240,
+          880
+        ],
+        "start": [
+          240,
+          880
+        ]
+      },
+      "hotspots": [
+        {
+          "id": "P3B-01",
+          "name": "旧测绘日志",
+          "type": "proxima_log",
+          "dialogue_id": "d_p3_mirror_clue",
+          "sets_flag": "ch3_mirror_clue_read",
+          "position": [
+            520,
+            825
+          ]
+        },
+        {
+          "id": "P3B-02",
+          "name": "晨昏镜控制台",
+          "type": "proxima_mirrors",
+          "dialogue_id": "d_p3_mirrors_intro",
+          "position": [
+            820,
+            720
+          ]
+        },
+        {
+          "id": "P3B-03",
+          "name": "地下医疗隔离舱",
+          "type": "proxima_linyan_rescue",
+          "dialogue_id": "d_p3_linyan_rescue",
+          "position": [
+            470,
+            595
+          ]
+        },
+        {
+          "id": "P3B-04",
+          "name": "医疗导航终端",
+          "type": "proxima_log",
+          "dialogue_id": "d_p3_312_seg2",
+          "sets_flag": "ch3_312_seg2",
+          "position": [
+            685,
+            565
+          ]
+        },
+        {
+          "id": "P3B-05",
+          "name": "耐辐射屏蔽模块",
+          "type": "proxima_unlock_radiation",
+          "dialogue_id": "d_p3_rad_module",
+          "position": [
+            1110,
+            690
+          ]
+        },
+        {
+          "id": "P3B-06",
+          "name": "旧基地 B-1 核心",
+          "type": "proxima_battle",
+          "battle_id": "P3-BOSS",
+          "dialogue_id": "d_p3_boss_pre",
+          "position": [
+            1580,
+            635
+          ]
+        },
+        {
+          "id": "P3B-07",
+          "name": "B-1 导航主控台",
+          "type": "proxima_decide",
+          "dialogue_id": "d_p3_s4_decide",
+          "position": [
+            1385,
+            610
+          ]
+        },
+        {
+          "id": "P3B-10",
+          "name": "老陈",
+          "type": "proxima_crew",
+          "dialogue_id": "d_p3_chen",
+          "sets_flag": "ch3_crew_chen",
+          "position": [
+            960,
+            845
+          ]
+        },
+        {
+          "id": "P3B-11",
+          "name": "苗岚",
+          "type": "proxima_crew",
+          "dialogue_id": "d_p3_miao",
+          "sets_flag": "ch3_crew_miao",
+          "position": [
+            595,
+            695
+          ]
+        },
+        {
+          "id": "P3B-12",
+          "name": "418",
+          "type": "proxima_crew",
+          "dialogue_id": "d_p3_418_book",
+          "sets_flag": "ch3_crew_418_book",
+          "position": [
+            1240,
+            845
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "id": "P3B-00",
+          "target_area": "proxima_term",
+          "target_spawn": "from_base",
+          "position": [
+            120,
+            895
+          ],
+          "requires_flag": "",
+          "unlock_hint": "",
+          "label": "返回：晨昏线外沿",
+          "direction": "left",
+          "one_way": false,
+          "confirm_no_return": false
+        }
+      ],
+      "code": "P3-2",
+      "floor": "P3-2",
+      "short_name": "旧基地 B-1",
+      "subtitle": "永昼",
+      "scene": "res://src/prologue/scenes/areas/proxima_base.tscn",
+      "background": "res://assets/prologue/map/proxima_base/background.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "next": [],
+      "can_return": true,
+      "can_return_from": [
+        "proxima_term"
+      ],
+      "bgm": "proxima_ambient",
+      "ambient": "proxima_ambient",
+      "optional_battles": [],
+      "event_anchors": []
     }
   ]
 }

@@ -3072,6 +3072,528 @@
           "text": "气压接进切换台了，就是第 5 格。按 5 切过去，用击退和窒息打乱它们的站位。"
         }
       ]
+    },
+    {
+      "id": "d_p3_start",
+      "area": "proxima_term",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "首次虫洞跃迁完成，K-7 已降落在比邻星 b 晨昏带。外部辐射底噪比金星高出两个量级。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "天空那颗红矮星一动不动。往右一步是烤裂的永昼荒原，往左就是结冰的永夜。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "旧基地 B-1 就在前方晨昏线上。我收到一组极微弱的医疗舱低功耗回波，来源在基地地下。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_lander",
+      "area": "proxima_term",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "船壳铅衬刚挨了一轮粒子风，辐射剂量表已经跳黄。K-7 不能在永昼侧久停。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "先去查前面的辐射监测桩和旧基地外闸，找一条避开耀斑直射的进站路。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_monitor",
+      "area": "proxima_term",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "辐射监测桩屏幕闪烁：永昼侧高能质子通量达致死量级；永夜侧无直射耀斑，但地表低于零下四十度。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "这颗红矮星耀斑太频了。没有厚岩层和铅屏蔽，人在地表暴露几个小时就会出现急性辐射损伤。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_vent",
+      "area": "proxima_term",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "通风井下面有两股信号：一股是医疗舱快断气的求救心跳，另一股……是夜城回收队的加密残频！",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "回收机兵（通讯）",
+          "portrait_id": "",
+          "text": "「指令残片：系外第三站。回收编号遗失目标。低优先级休眠单元无需打捞，任其耗竭。」",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "听见没有？他们早就知道下面有人睡在医疗舱里，直接标了个『无需打捞』！",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_camp",
+      "area": "proxima_term",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "废弃勘测营地的遮阳篷被耀斑烤得脆裂，地上散落着旧探索队制式防辐射头盔与空燃料箱。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "我查了这批人的配给单。他们带了单程跃迁燃料，却根本没配足返航的推进剂。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_gate",
+      "area": "proxima_term",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "旧基地 B-1",
+          "portrait_id": "",
+          "text": "「未登记船籍代码。永昼外围警戒协议生效，禁止进入旧基地 B-1 内部。」",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "外闸锁死了，两台永昼守卫正朝这边靠过来。放倒它们，把闸门撬开！",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_guards_pre",
+      "area": "proxima_term",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "注意脚下晨昏分界线！右半永昼区会让辐射和热能伤害暴涨，退进左半永夜区则能在回合末稳住生命。",
+          "bank_fallback": false,
+          "trigger_battle": "P3-01"
+        }
+      ]
+    },
+    {
+      "id": "d_p3_after_guards",
+      "area": "proxima_term",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "永昼守卫停机了，外闸应急锁弹开。我们进 B-1 内部。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_stalker_pre",
+      "area": "proxima_term",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "永夜阴影里窜出来一台潜伏机！它怕电磁，别让它把你拽进干扰格！",
+          "bank_fallback": false,
+          "trigger_battle": "P3-O1"
+        }
+      ]
+    },
+    {
+      "id": "d_p3_toma",
+      "area": "proxima_term",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "托马",
+          "portrait_id": "toma",
+          "text": "夜城里人人都以为探索队是去占新地盘的。可你看这副甲——连回去的车票都没给他们留。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_seven",
+      "area": "proxima_term",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "7",
+          "portrait_id": "seven",
+          "text": "我把 B-1 外围所有被划掉的探索队编号全录进卡里了。只要卡没碎，他们就不算白来这一趟。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_ines",
+      "area": "proxima_term",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "伊内斯",
+          "portrait_id": "ines",
+          "text": "锅里温着盐水和稀米汤。要是下面那位勘测员真还喘着气，醒来第一口得喝热乎的。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_base_start",
+      "area": "proxima_base",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "基地内部主干道全靠应急灯吊着。冷却塔过热切断了地下医疗舱的门锁供电。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "得先把中间那套晨昏反射镜调准，把永昼热流导进冷却塔，地下舱门才肯开。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_mirror_clue",
+      "area": "proxima_base",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "旧测绘日志残页：「晨昏镜稳态序列 D-L-D —— 左镜直射九十度引光、中镜折射四十五度入冷却塔、右镜直射九十度封住地下医疗舱。」",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_mirrors_intro",
+      "area": "proxima_base",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "三面反光镜的控制柄还能动。按旧测绘日志的序列调准角度，把核心温度压回绿区。",
+          "bank_fallback": false,
+          "trigger_puzzle": "proxima_mirrors"
+        }
+      ]
+    },
+    {
+      "id": "d_p3_mirrors_done",
+      "area": "proxima_base",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "光路锁死，反应堆温度回落到安全区！左侧地下医疗隔离舱的锁已经弹开了——快去看 E-04！",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_linyan_rescue",
+      "area": "proxima_base",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "地下十八米玄武岩掩体深处，十二厘米厚的硼铅隔离门缓缓滑开。寒雾散尽，一台沾满霜花的液氮玻璃化低温停滞舱正闪着刺眼红灯：电容余量 1.7%。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "核心体温三十四点八度，下肢重度废用性肌萎缩，除碳罐只剩不到三十六小时。他不是醒着等救援——是同位素电池掉穿底线，舱体启动了防冻死强制复温。我们再晚两天，这里就是停尸柜。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "十八米玄武岩压在顶上，外加地球运来的铅衬和同位素电池。要是有人问，他能在这儿熬七年，是不是说明比邻星 b 能住人——",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "不是住，老哥。七个日历年，我加起来清醒不到四十八小时。靠的是一口地球造的低温铁棺材、三升液氧和一块快烧干的电池。走出这道铅门，红矮星一次耀斑就能把人烤穿。这颗星给活人的余地——是零。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "我们在金星锚站墙上找到的这块牌子，背面写着你的休眠信号『待查』。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "那是新历三九二年出港前，留在金星锚站的备查副牌……原来有人收到过回波，只是没人获准回头。谢谢你们把门撬开。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "别急着起身，先让苗医生带你回 K-7 医务室。林砚，我们是沿着旧航线往下走的船。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "行星地质与辐射勘测员，E-04，林砚。等腿脚缓过来，前面星系的碎屑带和地热读数，我帮你们算。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_linyan_after",
+      "area": "proxima_base",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "当年耀斑砸下来的时候，母舰按日程直接跃迁了，只剩这台还没漏液的医疗舱能封住我。我把 B-1 辐射屏蔽层的接法标在终端里了。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_312_seg2",
+      "area": "proxima_base",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "系统",
+          "portrait_id": "",
+          "text": "医疗导航终端深层缓存亮起一段被隐藏的加密语音——与金星控制室同源的 312 编号印记。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "312（旧录音）",
+          "portrait_id": "",
+          "text": "「别信『找到新家』这句话。他们只是在找一块更安静的牧场。」",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "更安静的牧场……这些探索队不是找不到家，是被一路留在了半路上。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "我把这段记录收进了档案。前方的屏蔽舱亮起来了，可以接入耐辐射模块。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_rad_module",
+      "area": "proxima_base",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "林砚标出的耐辐射屏蔽模块正在与你的右臂核心同步——新的频率稳住了！",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "强辐射峰值下，你的核心接口排异读数依然是一条直线……先别管，我记在本子上了，专注眼前的战斗。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_boss_pre",
+      "area": "proxima_base",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "旧基地 B-1",
+          "portrait_id": "",
+          "text": "「核心封存协议激活。非法接入者，立即终止星图提取。永昼——永夜循环启动。」",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "用刚接上的辐射频率穿透它的护盾，等它翻转昼夜再引爆裂变！",
+          "bank_fallback": false,
+          "trigger_battle": "P3-BOSS"
+        }
+      ]
+    },
+    {
+      "id": "d_p3_after_boss",
+      "area": "proxima_base",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "旧基地 B-1",
+          "portrait_id": "",
+          "text": "「核心停机……导航档案解封。这里的记录，本就是留给后来者的……」",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "第三段星图和一块完好的相位电池已经提取完毕。去导航主控台做这一站的评估吧。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_chen",
+      "area": "proxima_base",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "老陈",
+          "portrait_id": "chen",
+          "text": "我翻完了 B-1 反应堆的登站名册，没有我闺女的名字。没找着也好……至少她没被冻在这口冰窟窿里。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_miao",
+      "area": "proxima_base",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "苗岚",
+          "portrait_id": "miao",
+          "text": "林砚的电解质已经补回安全线，但萎缩的肌肉至少得在 K-7 上做几个月复健。别让他太早出舱。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_418_book",
+      "area": "proxima_base",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "我在《名字簿》的『活着』那一栏，添上了第八个名字：林砚。{hero}，这还是第一次，我们的船上多了一个活人。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_s4_decide",
+      "area": "proxima_base",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "418",
+          "portrait_id": "418",
+          "text": "比邻星 b 宜居度评估：约 11%——仅指晨昏带地下岩层掩体可作短期物理避难；开放地表长期定居可行性为 0%。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "林砚",
+          "portrait_id": "linyan",
+          "text": "下一段星图指向十一点九光年外的 Tau Ceti e。那里有十倍于太阳系的碎屑盘，但总比留在耀斑底下等电池耗干强。",
+          "bank_fallback": false
+        },
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "把相位电池装进反应炉，全员登舰。要留在这片晨昏带，还是继续往前走？",
+          "bank_fallback": false
+        }
+      ],
+      "choices": [
+        {
+          "id": "leave",
+          "text": "启程：装上相位电池，前往 Tau Ceti e（主线）"
+        },
+        {
+          "id": "stay",
+          "text": "留下：查看晨昏带避难短结局"
+        }
+      ]
+    },
+    {
+      "id": "d_p3_s4_stay",
+      "area": "proxima_base",
+      "category": "optional",
+      "nodes": [
+        {
+          "speaker": "旁白",
+          "portrait_id": "",
+          "text": "【短结局 · 铅门之后】你们关上十八米玄武岩下的隔离门，靠着旧反应堆勉强又撑过三个耀斑季。可电池终会衰变，没有太阳、没有泥土，也没有明天。你重新按下主控台的启程键。",
+          "bank_fallback": false
+        }
+      ]
+    },
+    {
+      "id": "d_p3_s4_leave",
+      "area": "proxima_base",
+      "category": "main",
+      "nodes": [
+        {
+          "speaker": "417",
+          "portrait_id": "417",
+          "text": "我们走。装上相位电池，把林砚和这里的记录一起带上——下一站，Tau Ceti e。",
+          "bank_fallback": false
+        }
+      ]
     }
   ]
 }

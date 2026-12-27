@@ -29,6 +29,9 @@ var locked_elements: Array[String] = []
 var unreleased_elements: Array[String] = []
 # 回合末碾碎玩家护盾的百分比（Boss/战斗规则；默认 0 = 不影响任何现有战斗）
 var end_turn_shield_crush_pct: int = 0
+# 第三章比邻星 b 昼夜半场规则：按列分左(0..2)/右(3..5)两半场；永昼区辐射/热能受击 +30%，永夜区玩家回合末回血 200
+var day_night_zones: bool = false
+var day_side: String = "right" # "right" (cols 3..5) | "left" (cols 0..2)
 # 被敌人临时瘫痪的指定元素（例如播种机 A-7 的电磁脉冲只锁电磁）
 var element_locked_ids: Array[String] = []
 var element_locked_turns: int = 0
@@ -154,6 +157,14 @@ func tile_x(tile_idx: int) -> int:
 
 func tile_y(tile_idx: int) -> int:
 	return int(float(tile_idx - posmod(tile_idx, grid_width)) / float(grid_width))
+
+
+func is_tile_in_day_zone(tile_idx: int) -> bool:
+	if not day_night_zones or tile_idx < 0 or tile_idx >= grid_size:
+		return false
+	var col: int = tile_x(tile_idx)
+	var half: int = int(float(grid_width) * 0.5)
+	return (col >= half) if day_side == "right" else (col < half)
 
 
 func is_critical() -> bool:

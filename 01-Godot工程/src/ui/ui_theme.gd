@@ -355,6 +355,8 @@ static func tile_badge_text(te: Dictionary) -> String:
 			return "超导轨 %dT" % turns if tier >= 2 else "加速轨 %dT" % turns
 		"emp_field":
 			return "干扰 %dT" % turns
+		"radiation_field":
+			return "辐射场 %dT" % turns
 		_:
 			return "%s %dT" % [kind, turns]
 
@@ -374,6 +376,8 @@ static func tile_badge_color(te: Dictionary) -> Color:
 			return COL_KINETIC
 		"emp_field":
 			return Color("#7C6EF8")
+		"radiation_field":
+			return COL_RADIATION
 		_:
 			return COL_MUTED
 
@@ -427,6 +431,9 @@ static func status_cn(status_key: String, info: Dictionary = {}) -> String:
 			return "电荷×%d%s" % [maxi(1, val), t_suf]
 		"pollution":
 			return "污染×%d（每回合 %d）" % [maxi(1, turns), val] if val > 0 else "污染×%d" % maxi(1, turns)
+		"rad_barrier":
+			var rbp: int = val if val > 0 else 30
+			return "辐射屏障-%d%%%s" % [rbp, t_suf]
 		"pressure_boost":
 			var pbp: int = val if val > 0 else 30
 			return "压缩增压+%d%%%s" % [pbp, t_suf]
@@ -457,7 +464,9 @@ static func status_icon_id(status_key: String) -> String:
 		"charge":
 			return "stat_emp"
 		"pollution":
-			return "stat_burn"
+			return "elem_radiation"
+		"rad_barrier":
+			return "stat_shield"
 		"pressure_boost":
 			return "stat_resist"
 		"dodge":
@@ -493,6 +502,12 @@ static func weather_badge_color(wid: String) -> Color:
 	match wid:
 		"high_pressure":
 			return COL_PRESSURE
+		"eternal_day":
+			return COL_THERMAL
+		"eternal_night":
+			return Color("#60A5FA")
+		"flare":
+			return COL_RADIATION
 		"heatwave", "rich_oxygen":
 			return COL_THERMAL
 		"gale":
@@ -519,6 +534,8 @@ static func weather_short_tag(wdef: Dictionary) -> String:
 		return "散热/EP-1"
 	if wid == "aurora" or wid == "prism_aurora":
 		return "0费切态"
+	if wid == "eternal_night" or wid == "hyper_night":
+		return "0费/抽+1"
 	var parts: Array[String] = []
 	var p: int = int(roundf(float(mults.get("pressure", 100))))
 	var r: int = int(roundf(float(mults.get("radiation", 100))))

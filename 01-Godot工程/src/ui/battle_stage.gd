@@ -40,6 +40,8 @@ const BG_GRID: Dictionary = {
 	"bg_mars_utopia": { "tl": Vector2(0.10, 0.52), "tr": Vector2(0.90, 0.52), "bl": Vector2(0.03, 0.70), "br": Vector2(0.97, 0.70), "v": [0.0, 0.30, 0.63, 1.0] },
 	# 第二章《熔压》金星浮空锚站 A-1 战斗底图（铆接钢甲板平面校准，避开上方拱窗）
 	"bg_venus_anchor_2d": { "tl": Vector2(0.10, 0.43), "tr": Vector2(0.90, 0.43), "bl": Vector2(0.03, 0.675), "br": Vector2(0.97, 0.675), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第三章《永昼》比邻星 b 旧基地 B-1 战斗底图（下半 ~55% 暗铁钢板）
+	"bg_proxima_base_2d": { "tl": Vector2(0.10, 0.43), "tr": Vector2(0.90, 0.43), "bl": Vector2(0.03, 0.675), "br": Vector2(0.97, 0.675), "v": [0.0, 0.30, 0.63, 1.0] },
 }
 const BG_GRID_DEFAULT: Dictionary = { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] }
 
@@ -61,6 +63,9 @@ const UNIT_HEIGHT_SCALE: Dictionary = {
 	"venus_furnace_unit": 0.96,
 	"venus_recycler": 0.88,
 	"boss_a1": 1.29,
+	"proxima_day_guard": 0.92,
+	"proxima_stalker": 0.88,
+	"boss_b1": 1.28,
 }
 
 var _state: BattleState = null
@@ -407,13 +412,13 @@ func get_tooltip_at_tile(tile_idx: int) -> Dictionary:
 
 func _weather_shader_idx(wid: String) -> int:
 	match wid:
-		"heatwave", "solar_storm", "high_pressure", "hyper_pressure":
+		"heatwave", "solar_storm", "high_pressure", "hyper_pressure", "eternal_day", "hyper_day", "flare", "hyper_flare":
 			return 1
 		"rich_oxygen":
 			return 2
 		"gale", "tempest":
 			return 3
-		"heavy_gravity", "event_horizon":
+		"heavy_gravity", "event_horizon", "eternal_night", "hyper_night":
 			return 4
 		"cold_snap", "absolute_zero":
 			return 5
@@ -1162,7 +1167,7 @@ func _dispatch_single_event(ev: Dictionary, vfx: VfxLayer, juice: ArenaJuice, sf
 		var tp_turns: int = int(ev.get("turns", 2))
 		apply_preview_tile_effect(tp_t, tp_id, tp_turns)
 		var tp_pos2: Vector2 = get_tile_floor_global(tp_t) - Vector2(0.0, 4.0)
-		var tc2: Color = UiTheme.COL_THERMAL if (tp_id == "fire" or tp_id == "lava") else (Color("#7C6EF8") if tp_id == "emp_field" else (UiTheme.COL_GRAVITY if tp_id.contains("well") else UiTheme.COL_KINETIC))
+		var tc2: Color = UiTheme.COL_THERMAL if (tp_id == "fire" or tp_id == "lava") else (UiTheme.COL_RADIATION if tp_id == "radiation_field" else (Color("#7C6EF8") if tp_id == "emp_field" else (UiTheme.COL_GRAVITY if tp_id.contains("well") else UiTheme.COL_KINETIC)))
 		vfx.spawn_ring(tp_pos2, 74.0, tc2, 0.28)
 		vfx.spawn_burst(tp_pos2, 12, tc2, 210.0, Vector2.UP)
 	elif t == "emp_debuff":
@@ -1395,15 +1400,29 @@ func _draw_stage_overlay() -> void:
 			_stage_overlay.draw_line(q[2], q[2].lerp(q[3], tick), lcol, 3.0)
 			_stage_overlay.draw_line(q[2], q[2].lerp(q[1], tick * 2.0), lcol, 3.0)
 		else:
-			# Idle: delicate seams only, faint side tint so both 3x3 halves read at a glance
+			# Idle: delicate seams only, faint side tint (or Proxima b Day/Night split zone tint!)
 			var side_tint: Color = Color(0.30, 0.55, 0.95, 0.05) if not enemy_side else Color(0.95, 0.35, 0.30, 0.05)
+			if _state != null and _state.day_night_zones:
+				var in_day: bool = _state.is_tile_in_day_zone(i)
+				side_tint = Color(0.96, 0.28, 0.18, 0.14) if in_day else Color(0.18, 0.44, 0.94, 0.14)
 			_stage_overlay.draw_colored_polygon(q, side_tint)
 			if is_hover:
 				_stage_overlay.draw_colored_polygon(q, Color(1.0, 0.86, 0.50, 0.10))
 			_stage_overlay.draw_polyline(outline, Color(0.86, 0.70, 0.44, 0.26 if not is_hover else 0.70), 1.0 if not is_hover else 1.8, true)
 
-	# Brass centre seam between the two 3x3 halves
-	_stage_overlay.draw_line(grid_point(0.5, 0.0), grid_point(0.5, 1.0), Color(0.95, 0.76, 0.42, 0.42), 2.0, true)
+	# Brass centre seam between the two 3x3 halves (glowing terminator split when day_night_zones active)
+	var seam_col: Color = Color(0.98, 0.78, 0.36, 0.78) if (_state != null and _state.day_night_zones) else Color(0.95, 0.76, 0.42, 0.42)
+	_stage_overlay.draw_line(grid_point(0.5, 0.0), grid_point(0.5, 1.0), seam_col, 2.8 if (_state != null and _state.day_night_zones) else 2.0, true)
+	if font != null and _state != null and _state.day_night_zones:
+		var left_day: bool = (_state.day_side == "left")
+		var left_lbl: String = "☀ 永昼区 · 辐/热+30%" if left_day else "☾ 永夜区 · 回合末+200血"
+		var right_lbl: String = "☾ 永夜区 · 回合末+200血" if left_day else "☀ 永昼区 · 辐/热+30%"
+		var lp_top: Vector2 = grid_point(0.25, 0.0) + Vector2(-78.0, -20.0)
+		var rp_top: Vector2 = grid_point(0.75, 0.0) + Vector2(-78.0, -20.0)
+		_stage_overlay.draw_rect(Rect2(lp_top, Vector2(156.0, 17.0)), Color(0.04, 0.05, 0.09, 0.82))
+		_stage_overlay.draw_rect(Rect2(rp_top, Vector2(156.0, 17.0)), Color(0.04, 0.05, 0.09, 0.82))
+		_stage_overlay.draw_string(font, lp_top + Vector2(0.0, 13.0), left_lbl, HORIZONTAL_ALIGNMENT_CENTER, 156.0, 10, Color("#FF9A76") if left_day else Color("#93C5FD"))
+		_stage_overlay.draw_string(font, rp_top + Vector2(0.0, 13.0), right_lbl, HORIZONTAL_ALIGNMENT_CENTER, 156.0, 10, Color("#93C5FD") if left_day else Color("#FF9A76"))
 
 	# Row labels: 后排 / 中排 / 前排 at the left edge of each row
 	if font != null:
@@ -1687,6 +1706,13 @@ func _draw_ground_fx_on(canvas: Control, tile_idx: int, te: Dictionary, font: Fo
 				zig.append(zp)
 			canvas.draw_polyline(zig, Color(0.50, 1.38, 1.95, 0.90 * ep_pulse), 2.2, true)
 			canvas.draw_polyline(zig, Color(1.65, 1.15, 2.0, 0.80 * ep_pulse), 1.0, true)
+	if kind == "radiation_field":
+		var rf_pulse: float = 0.68 + 0.32 * sin(_anim_t * 6.4 + float(tile_idx))
+		var rf_out: PackedVector2Array = PackedVector2Array([q[0], q[1], q[2], q[3], q[0]])
+		if _fx_glow_tex != null:
+			canvas.draw_texture_rect(_fx_glow_tex, glow_rect, false, Color(0.65, 1.15, 0.28, 0.30 * rf_pulse))
+		canvas.draw_colored_polygon(q, Color(0.46, 0.72, 0.16, 0.20 * rf_pulse))
+		canvas.draw_polyline(rf_out, Color(0.72, 0.92, 0.30, 0.92 * rf_pulse), 2.4, true)
 
 	# Compact rounded terrain badge fixed to BOTTOM-LEFT corner (never overlaps top-right 危 XXX or center unit feet!)
 	if font != null:

@@ -901,6 +901,62 @@ func claim_ch2_pressure_unlock() -> Dictionary:
 	return res
 
 
+## 第三章比邻星 b《永昼》晨昏镜温度计算（0..100%，唯一安全稳态解 L=2, M=1, R=2 -> 32%）
+static func compute_proxima_mirror_temp(l_ang: int, m_ang: int, r_ang: int) -> int:
+	var dl: int = absi(clampi(l_ang, 0, 2) - 2)
+	var dm: int = absi(clampi(m_ang, 0, 2) - 1)
+	var dr: int = absi(clampi(r_ang, 0, 2) - 2)
+	return clampi(32 + dl * 20 + dm * 22 + dr * 16, 20, 100)
+
+
+func solve_proxima_mirrors(mirrors: Dictionary) -> Dictionary:
+	ensure_data_loaded()
+	var l_ang: int = clampi(int(roundf(float(mirrors.get("L", 0)))), 0, 2)
+	var m_ang: int = clampi(int(roundf(float(mirrors.get("M", 0)))), 0, 2)
+	var r_ang: int = clampi(int(roundf(float(mirrors.get("R", 1)))), 0, 2)
+	var temp_val: int = compute_proxima_mirror_temp(l_ang, m_ang, r_ang)
+	if not (l_ang == 2 and m_ang == 1 and r_ang == 2):
+		return {
+			"ok": false,
+			"solved": false,
+			"reason": "misaligned",
+			"temp": temp_val,
+		}
+	var already: bool = bool(puzzles_solved.get("proxima_mirrors", false))
+	puzzles_solved["proxima_mirrors"] = true
+	set_flag("ch3_mirrors_aligned", true)
+	return {
+		"ok": true,
+		"solved": true,
+		"already_solved": already,
+		"temp": temp_val,
+	}
+
+
+func claim_ch3_radiation_unlock() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch3_radiation_unlock_reward_key", "CH3_RADIATION_UNLOCK"))
+	var cards: Array = data.config.get(
+		"ch3_radiation_unlock_cards",
+		["contaminate", "ray", "half_life", "rad_shield"]
+	) as Array
+	var res: Dictionary = claim_reward_once(key, { "cards": cards })
+	set_flag("ch3_radiation_unlocked", true)
+	return res
+
+
+func claim_ch3_phase_battery() -> Dictionary:
+	ensure_data_loaded()
+	if data == null:
+		return { "ok": false, "claimed": false, "reason": "no_data" }
+	var key: String = str(data.config.get("ch3_phase_battery_reward_key", "CH3_PHASE_BATTERY"))
+	var res: Dictionary = claim_reward_once(key, { "modules": ["phase_battery"] })
+	set_flag("ch3_phase_battery_claimed", true)
+	return res
+
+
 func is_battle_won(battle_id: String) -> bool:
 	return bool(battles_won.get(battle_id, false))
 

@@ -27,6 +27,10 @@ func _initialize() -> void:
 		_run_prologue_battles(gd, bot)
 		quit(0)
 		return
+	if _has_flag("--ch03"):
+		_run_ch03_sims(gd, bot)
+		quit(0)
+		return
 
 	var cells: Array[Dictionary] = []
 	for core_id: String in CORES:
@@ -120,6 +124,63 @@ func _parse_int_arg(prefix: String, default_val: int) -> int:
 		if a.begins_with(prefix):
 			return int(a.get_slice("=", 1))
 	return default_val
+
+
+func _run_ch03_sims(gd: GameData, bot: StrategyBot) -> void:
+	var trials: int = maxi(1, _parse_int_arg("--trials=", 20))
+	var base_4elem: Array = [
+		{ "card_id": "pulse", "mutations": [] }, { "card_id": "pulse", "mutations": [] },
+		{ "card_id": "hard_shell", "mutations": [] }, { "card_id": "hard_shell", "mutations": [] },
+		{ "card_id": "ember_storm", "mutations": [] }, { "card_id": "backdraft", "mutations": [] },
+		{ "card_id": "gravity_lash", "mutations": [] }, { "card_id": "arc_stun", "mutations": [] },
+		{ "card_id": "pressure_bullet", "mutations": [] }, { "card_id": "gale_wall", "mutations": [] },
+		{ "card_id": "vacuum_cavity", "mutations": [] }, { "card_id": "sonic_cannon", "mutations": [] },
+	]
+	var rad_deck: Array = [
+		{ "card_id": "contaminate", "mutations": [] }, { "card_id": "contaminate", "mutations": [] },
+		{ "card_id": "ray", "mutations": [] }, { "card_id": "irradiate", "mutations": [] },
+		{ "card_id": "half_life", "mutations": [] }, { "card_id": "rad_shield", "mutations": [] },
+		{ "card_id": "rad_shield", "mutations": [] }, { "card_id": "isotope", "mutations": [] },
+		{ "card_id": "decay_field", "mutations": [] }, { "card_id": "penetrating_beam", "mutations": [] },
+		{ "card_id": "pulse", "mutations": [] }, { "card_id": "hard_shell", "mutations": [] },
+	]
+	var configs: Array[Dictionary] = [
+		{ "label": "P3-01 Guards (base)", "enc": "p3_day_guards", "pool": "proxima_pool", "sw": "eternal_day", "deck": base_4elem },
+		{ "label": "P3-O1 Stalker (base)", "enc": "p3_stalker", "pool": "proxima_pool", "sw": "eternal_night", "deck": base_4elem },
+		{ "label": "P3-BOSS B-1 (base4)", "enc": "p3_boss_b1", "pool": "proxima_boss_pool", "sw": "eternal_day", "deck": base_4elem },
+		{ "label": "P3-BOSS B-1 (rad8)", "enc": "p3_boss_b1", "pool": "proxima_boss_pool", "sw": "eternal_day", "deck": rad_deck },
+	]
+	print("=== CH03 比邻星 b 双牌组无头平衡模拟 (trials=%d per bucket) ===" % trials)
+	var total_errs: int = 0
+	for cfg: Dictionary in configs:
+		var wins: int = 0
+		var hp_sum: float = 0.0
+		var turns_sum: float = 0.0
+		var errs: int = 0
+		for i: int in range(trials):
+			var opts: Dictionary = {
+				"weather_pool_override": str(cfg["pool"]),
+				"start_weather": str(cfg["sw"]),
+				"day_night_zones": true,
+				"day_side": "right",
+				"unlocked_elements": ["pressure", "radiation"],
+			}
+			var eng: BattleEngine = BattleEngine.create_battle(gd, str(cfg["enc"]), "furnace", 39930 + i * 31, cfg["deck"] as Array, ["entropy_expander"], opts)
+			if eng == null:
+				errs += 1
+				continue
+			bot.play_battle(eng)
+			if not eng.state.check_zone_invariant().is_empty():
+				errs += 1
+			if eng.state.result == "victory":
+				wins += 1
+			hp_sum += float(eng.state.player_hp) / maxf(1.0, float(eng.state.player_max_hp)) * 100.0
+			turns_sum += float(eng.state.turn)
+		total_errs += errs
+		print("%-22s | N=%2d | Win=%5.1f%% | AvgHP=%5.1f%% | AvgT=%4.1f | Errs=%d" % [
+			str(cfg["label"]), trials, float(wins) * 100.0 / float(trials), hp_sum / float(trials), turns_sum / float(trials), errs
+		])
+	print("CH03 sim total_errs=%d" % total_errs)
 
 
 func _run_prologue_battles(gd: GameData, bot: StrategyBot) -> void:

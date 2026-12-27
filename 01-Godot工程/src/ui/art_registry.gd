@@ -37,9 +37,23 @@ const FRAME_SOCKETS: Dictionary = {
 const CARD_ART_ALIASES: Dictionary = {
 	"tactical_dash": "phase_blink",
 	"forward_lunge": "rocket_punch",
+	# CH03 辐射 8 张卡面临时回退（Art Worker 合入真实 assets/art/cards/<id>.jpg 后自动切换真图）
+	"contaminate": "arc_stun",
+	"ray": "arc_lance",
+	"irradiate": "asphyxia_field",
+	"half_life": "backup_battery",
+	"penetrating_beam": "arc_lance",
+	"decay_field": "compressed_chamber",
+	"rad_shield": "coolant_shield",
+	"isotope": "ember_spark",
 }
 
-const UNIT_ART_FALLBACKS: Dictionary = {}
+const UNIT_ART_FALLBACKS: Dictionary = {
+	# CH03 敌方单位临时回退（Art Worker 合入真实 assets/art/units/<id>.png 后自动切换真图）
+	"proxima_day_guard": "steam_walker",
+	"proxima_stalker": "rail_enforcer",
+	"boss_b1": "boss_arbiter",
+}
 
 ## 元素徽章图标（res://assets/icons/elem_<id>.png）。7 系图标已全部就位。
 const ELEMENT_ICON_IDS: Dictionary = {
@@ -252,8 +266,10 @@ static func get_status_icon(status_key: String) -> Texture2D:
 			return get_icon_texture("stat_dodge")
 		"weak", "weaken", "vulnerable":
 			return get_icon_texture("stat_weak")
-		"pollution":
-			return get_icon_texture("stat_burn")
+		"pollution", "radiation_field":
+			return get_icon_texture("elem_radiation")
+		"rad_barrier":
+			return get_icon_texture("stat_shield")
 		"pressure_boost":
 			return get_icon_texture("stat_resist")
 		"stun":

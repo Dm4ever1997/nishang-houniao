@@ -516,6 +516,135 @@
         }
       ],
       "reward_skill_points": 10
+    },
+    {
+      "id": "P3-01",
+      "name": "永昼守卫",
+      "area": "proxima_term",
+      "hotspot_id": "P3-06",
+      "optional": false,
+      "encounter_id": "p3_day_guards",
+      "core_id": "furnace",
+      "seed": 39931,
+      "objective_label": "目标：击退晨昏线外沿的两台永昼守卫",
+      "battle_opts": {
+        "weather_pool_override": "proxima_pool",
+        "start_weather": "eternal_day",
+        "day_night_zones": true,
+        "day_side": "right",
+        "backdrop_override": "res://assets/art/backgrounds/bg_proxima_base_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch3_p1_guards_won",
+      "reward_key": "P3_01",
+      "reward_cards": [
+        "irradiate",
+        "isotope"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 0,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "p3_daynight",
+          "text": "昼夜半场：右半「永昼区」受辐射/热能伤害 +30%，左半「永夜区」回合末回复 200 生命"
+        },
+        {
+          "id": "p3_dayguard",
+          "text": "永昼守卫抗热能、会拉高过载；善用永夜回血与位移"
+        }
+      ],
+      "reward_skill_points": 6
+    },
+    {
+      "id": "P3-O1",
+      "name": "暗区潜伏者（可选）",
+      "area": "proxima_term",
+      "hotspot_id": "P3-07",
+      "optional": true,
+      "encounter_id": "p3_stalker",
+      "core_id": "furnace",
+      "seed": 39932,
+      "objective_label": "目标：清除暗区通风井旁的潜伏者",
+      "battle_opts": {
+        "weather_pool_override": "proxima_pool",
+        "start_weather": "eternal_night",
+        "day_night_zones": true,
+        "day_side": "right",
+        "backdrop_override": "res://assets/art/backgrounds/bg_proxima_base_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch3_p1_stalker_won",
+      "reward_key": "P3_O1",
+      "reward_cards": [
+        "decay_field"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 40,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "p3_stalker",
+          "text": "暗区潜伏者弱电磁、抗动能；「永夜」星象下切态 0 熵且多抽 1 张"
+        }
+      ],
+      "reward_skill_points": 5
+    },
+    {
+      "id": "P3-BOSS",
+      "name": "旧基地 B-1",
+      "area": "proxima_base",
+      "hotspot_id": "P3B-06",
+      "optional": false,
+      "encounter_id": "p3_boss_b1",
+      "core_id": "furnace",
+      "seed": 39939,
+      "objective_label": "目标：停下旧基地 B-1 核心",
+      "battle_opts": {
+        "weather_pool_override": "proxima_boss_pool",
+        "start_weather": "eternal_day",
+        "day_night_zones": true,
+        "day_side": "right",
+        "backdrop_override": "res://assets/art/backgrounds/bg_proxima_base_2d.png",
+        "objective": {
+          "type": "defeat_all",
+          "turns": 0
+        },
+        "enemy_hp_mult_pct": 100,
+        "enemy_dmg_mult_pct": 100
+      },
+      "win_flag": "ch3_boss_b1_won",
+      "reward_key": "P3_BOSS",
+      "reward_cards": [
+        "penetrating_beam"
+      ],
+      "reward_modules": [],
+      "reward_clues": [],
+      "reward_shards": 0,
+      "reward_supplies": {},
+      "teaching_hints": [
+        {
+          "id": "p3_boss_weak",
+          "text": "旧基地 B-1 弱辐射、抗动能；切键 6「辐射」触发裂变引爆污染，穿透护盾"
+        },
+        {
+          "id": "p3_boss_flip",
+          "text": "B-1 每 2 回合及进入二阶段会翻转昼夜半场，留意脚下红/蓝分界线"
+        }
+      ],
+      "reward_skill_points": 12
     }
   ]
 }

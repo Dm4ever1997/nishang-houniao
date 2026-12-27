@@ -26,6 +26,7 @@
 | `seven` | `7` | 七·黑客少年 | `voc_fsx7vwbfax8y` | `1.02` | `1.00` | Personal（designed） |
 | `v312` | `312` / `312（旧终端）` / `312（旧录音）` / `顾长明` | 三一二·顾长明 | `voc_xyatp4cmsvxx` | `0.92` | `0.98` | Personal（designed） |
 | `fann` | `凡恩` / `凡恩（通讯器）` | 凡恩·隐藏之王 | `voc_u2s8fspdxs9a` | `0.93` | `0.97` | Personal（designed） |
+| `linyan` | `林砚` / `E-04` | 林砚·勘测员 | `voc_bhb3j9r3hjfx` | `0.94` | `0.98` | Personal（designed，CH03 新开，账号 `12/20`，余 `8` 槽位） |
 
 - **非独占预设（仅限普通杂兵 / 回收机兵通讯）**：
   - `translator`（`门房老李` / `老板`）：专业翻译官 `voc_cc9mhfrqw4z2`（speed `0.86`, pitch `0.86`）

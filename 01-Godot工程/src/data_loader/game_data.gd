@@ -29,6 +29,7 @@ var encounters: Dictionary[String, Dictionary] = {}
 var prologue_encounters: Dictionary[String, Dictionary] = {}
 var mars_encounters: Dictionary[String, Dictionary] = {}
 var venus_encounters: Dictionary[String, Dictionary] = {}
+var proxima_encounters: Dictionary[String, Dictionary] = {}
 var events: Dictionary[String, Dictionary] = {}
 var event_order: Array[String] = []
 var ascensions: Array[Dictionary] = []
@@ -102,11 +103,14 @@ func get_encounter(id: String) -> Dictionary:
 	var m_item: Dictionary = mars_encounters.get(id, {})
 	if not m_item.is_empty():
 		return m_item
-	return venus_encounters.get(id, {})
+	var v_item: Dictionary = venus_encounters.get(id, {})
+	if not v_item.is_empty():
+		return v_item
+	return proxima_encounters.get(id, {})
 
 
 func has_encounter(id: String) -> bool:
-	return encounters.has(id) or prologue_encounters.has(id) or mars_encounters.has(id) or venus_encounters.has(id)
+	return encounters.has(id) or prologue_encounters.has(id) or mars_encounters.has(id) or venus_encounters.has(id) or proxima_encounters.has(id)
 
 
 func get_event(id: String) -> Dictionary:

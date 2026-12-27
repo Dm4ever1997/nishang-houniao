@@ -296,6 +296,7 @@ func _generate_all_streams() -> void:
 	_store_stream("shift_thermal", _make_thermal_hit(0.22, 0.44))
 	_store_stream("shift_gravity", _make_gravity_hit(0.26, 0.48))
 	_store_stream("shift_pressure", _make_pressure_thump(0.22, 0.46))
+	_store_stream("shift_radiation", _make_radiation_ping(0.24, 0.46))
 
 	# Multi-take combat impacts (zero robotic repetition!)
 	var hits: Array[AudioStreamWAV] = []
@@ -321,6 +322,13 @@ func _generate_all_streams() -> void:
 	_store_stream("pressure_hiss", _make_pressure_hiss(0.42, 0.44))
 	_store_stream("pressure_thump", _make_pressure_thump(0.26, 0.58))
 	_store_stream("sonic_shock", _make_sonic_shock(0.34, 0.54))
+	var rad_hits: Array[AudioStreamWAV] = []
+	for ti: int in range(3):
+		_noise_state = 13107 + ti * 6131
+		rad_hits.append(_make_radiation_hit(0.24, 0.56))
+	_store_pool("hit_radiation", rad_hits)
+	_store_stream("geiger_tick", _make_geiger_tick(0.28, 0.42))
+	_store_stream("fission_burst", _make_fission_burst(0.38, 0.58))
 
 	_store_stream("heavy_hit", _make_heavy_punch(0.24, 0.72, 170.0, 36.0))
 	_store_stream("hit_weak_crit", _make_weak_crit(0.36, 0.74))
@@ -816,6 +824,70 @@ func _make_sonic_shock(dur: float, amp: float) -> AudioStreamWAV:
 		var s: float = (sin(ph) * 0.65 + sin(ph * 1.5) * 0.25 + _next_noise() * 0.16 * exp(-8.0 * t)) * env * amp
 		bl[i] = s
 		br[i] = s * 0.94
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_radiation_ping(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	var ph: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		ph += TAU * lerpf(540.0, 960.0, t) / float(MIX_RATE)
+		var env: float = minf(1.0, float(i) / 28.0) * exp(-4.2 * t)
+		var tick: float = _next_noise() * (1.0 if (i % 640) < 18 else 0.0) * 0.35
+		var s: float = (sin(ph) * 0.62 + sin(ph * 1.5) * 0.22 + tick) * env * amp
+		bl[i] = s
+		br[i] = s * 0.96
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_radiation_hit(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	var ph: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		ph += TAU * lerpf(780.0, 140.0, pow(t, 0.55)) / float(MIX_RATE)
+		var env: float = minf(1.0, float(i) / 24.0) * exp(-4.6 * t)
+		var s: float = (sin(ph) * 0.64 + _next_noise() * exp(-14.0 * t) * 0.42) * env * amp
+		bl[i] = s
+		br[i] = s * 0.94
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_geiger_tick(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	var clicks: Array[float] = [0.05, 0.21, 0.39, 0.62, 0.81]
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var s: float = 0.0
+		for cp: float in clicks:
+			var dt: float = t - cp
+			if dt >= 0.0 and dt < 0.024:
+				var e: float = exp(-dt * 240.0)
+				s += (sin(dt * TAU * 2700.0) * 0.65 + _next_noise() * 0.55) * e
+		bl[i] = clampf(s * amp, -0.95, 0.95)
+		br[i] = clampf(s * 0.93 * amp, -0.95, 0.95)
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_fission_burst(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array(); bl.resize(n)
+	var br: PackedFloat32Array = PackedFloat32Array(); br.resize(n)
+	var ph: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		ph += TAU * lerpf(920.0, 88.0, pow(t, 0.5)) / float(MIX_RATE)
+		var env: float = minf(1.0, float(i) / 30.0) * exp(-3.5 * t)
+		var s: float = (sin(ph) * 0.62 + sin(ph * 2.04) * 0.26 + _next_noise() * exp(-10.0 * t) * 0.42) * env * amp
+		bl[i] = s
+		br[i] = s * 0.95
 	return _pack_wav_stereo(bl, br)
 
 

@@ -703,6 +703,164 @@
           }
         ]
       }
+    },
+    {
+      "id": "proxima_day_guard",
+      "name": "永昼守卫",
+      "tier": "normal",
+      "hp": 3200,
+      "shield": 900,
+      "size_tiles": 1,
+      "pursuit_steps": 1,
+      "pursuit_shield": 200,
+      "weak": "radiation",
+      "resist": "thermal",
+      "is_mechanical": true,
+      "actions": [
+        {
+          "turn": 1,
+          "name": "赤日热浪",
+          "damage": 850,
+          "range_pattern": "row",
+          "add_player_overload": 1000,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "耐热护甲",
+          "self_shield": 700,
+          "range_pattern": "self",
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "炙烤压制",
+          "damage": 1000,
+          "range_pattern": "player_and_adj",
+          "place_tile": "fire",
+          "place_tile_target": "target",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        }
+      ]
+    },
+    {
+      "id": "proxima_stalker",
+      "name": "暗区潜伏者",
+      "tier": "elite",
+      "hp": 3000,
+      "shield": 600,
+      "size_tiles": 1,
+      "pursuit_steps": 2,
+      "pursuit_shield": 200,
+      "weak": "electromagnetic",
+      "resist": "kinetic",
+      "is_mechanical": true,
+      "actions": [
+        {
+          "turn": 1,
+          "name": "暗影勾拽",
+          "damage": 800,
+          "range_pattern": "global_player",
+          "push_player": 1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "冷锋切割",
+          "damage": 1100,
+          "range_pattern": "front_1",
+          "move_toward_player": 1,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "夜幕干扰",
+          "self_shield": 600,
+          "range_pattern": "self",
+          "place_tile": "emp_field",
+          "place_tile_target": "player",
+          "place_tile_turns": 2,
+          "friendly_fire": false
+        }
+      ]
+    },
+    {
+      "id": "boss_b1",
+      "name": "旧基地 B-1",
+      "tier": "boss",
+      "hp": 28000,
+      "shield": 4000,
+      "size_tiles": 2,
+      "pursuit_steps": 0,
+      "pursuit_shield": 0,
+      "weak": "radiation",
+      "resist": "kinetic",
+      "is_mechanical": true,
+      "actions": [
+        {
+          "turn": 1,
+          "name": "永昼辐射束",
+          "damage": 1100,
+          "range_pattern": "global_player",
+          "add_player_overload": 1000,
+          "friendly_fire": false
+        },
+        {
+          "turn": 2,
+          "name": "晨昏翻转",
+          "damage": 950,
+          "range_pattern": "player_and_adj",
+          "flip_day_night": true,
+          "self_shield": 1000,
+          "friendly_fire": false
+        },
+        {
+          "turn": 3,
+          "name": "耀斑过载波",
+          "damage": 1250,
+          "range_pattern": "global_player",
+          "add_player_overload": 1500,
+          "friendly_fire": false
+        }
+      ],
+      "phase2": {
+        "hp_pct": 50,
+        "flip_day_night": true,
+        "phase_shield": 2000,
+        "actions": [
+          {
+            "turn": 1,
+            "name": "永夜吸能",
+            "damage": 1000,
+            "heal_self": 1000,
+            "range_pattern": "global_player",
+            "apply_player_status": "weaken",
+            "apply_player_status_value": 30,
+            "apply_player_status_turns": 1,
+            "friendly_fire": false
+          },
+          {
+            "turn": 2,
+            "name": "相位翻昼",
+            "damage": 1150,
+            "range_pattern": "player_and_adj",
+            "flip_day_night": true,
+            "place_tile": "emp_field",
+            "place_tile_target": "player",
+            "place_tile_turns": 2,
+            "friendly_fire": false
+          },
+          {
+            "turn": 3,
+            "name": "核心衰变脉冲",
+            "damage": 1350,
+            "ignore_shield": true,
+            "range_pattern": "global_player",
+            "friendly_fire": false
+          }
+        ]
+      }
     }
   ]
 }

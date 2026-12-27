@@ -423,7 +423,7 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 			var act: Dictionary = act_raw as Dictionary
 			if not _is_whole_int(act.get("turn")) or _to_int(act.get("turn")) < 1:
 				errors.append("enemy %s action missing valid turn >= 1" % eid)
-			for ak: String in ["damage", "self_shield", "add_player_overload"]:
+			for ak: String in ["damage", "self_shield", "heal_self", "add_player_overload"]:
 				if act.has(ak) and not _is_scaled_50(act.get(ak)):
 					errors.append("enemy %s action field %s must be integer multiple of 50" % [eid, ak])
 			var rw: String = str(act.get("rewrite_weather", ""))
@@ -491,6 +491,11 @@ static func validate_bundle(bundle: Dictionary) -> Array[String]:
 	if not venus_enc_list.is_empty():
 		_collect_unique_ids(venus_enc_list, "venus_encounters", enc_ids, errors)
 		_validate_encounter_entries(venus_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
+
+	var proxima_enc_list: Array = _get_array(encounters_doc, "proxima_encounters")
+	if not proxima_enc_list.is_empty():
+		_collect_unique_ids(proxima_enc_list, "proxima_encounters", enc_ids, errors)
+		_validate_encounter_entries(proxima_enc_list, zone_pools, enemy_map, obstacle_ids, grid_width, grid_size, errors)
 
 	return errors
 
@@ -655,6 +660,9 @@ static func build_game_data(bundle: Dictionary) -> GameData:
 	for venc_raw: Variant in _get_array(encounters_doc, "venus_encounters"):
 		var venc: Dictionary = (venc_raw as Dictionary).duplicate(true)
 		gd.venus_encounters[str(venc["id"])] = venc
+	for prenc_raw: Variant in _get_array(encounters_doc, "proxima_encounters"):
+		var prenc: Dictionary = (prenc_raw as Dictionary).duplicate(true)
+		gd.proxima_encounters[str(prenc["id"])] = prenc
 
 	if bundle.has("events") and typeof(bundle["events"]) == TYPE_DICTIONARY:
 		var ev_doc: Dictionary = bundle["events"] as Dictionary

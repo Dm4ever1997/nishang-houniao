@@ -11,6 +11,7 @@ const BGM_PATHS: Dictionary = {
 	"main_bgm": "res://assets/audio/bgm/main_bgm.ogg",
 	"planet_ambient": "res://assets/audio/bgm/planet_ambient.ogg",
 	"venus_ambient": "res://assets/audio/bgm/venus_ambient.ogg",
+	"proxima_ambient": "res://assets/audio/bgm/proxima_ambient.ogg",
 	"intro_bgm": "res://assets/audio/bgm/intro_bgm.wav",
 }
 
@@ -261,6 +262,8 @@ func _desired_mode() -> String:
 func _explore_bgm_for_area(area_id: String) -> String:
 	if (area_id == "venus_cloud" or area_id == "venus_anchor") and _bgm_streams.has("venus_ambient"):
 		return "venus_ambient"
+	if (area_id == "proxima_term" or area_id == "proxima_base") and _bgm_streams.has("proxima_ambient"):
+		return "proxima_ambient"
 	return "planet_ambient"
 
 
@@ -498,6 +501,8 @@ func _generate_all_streams() -> void:
 	_amb_beds["p6_launch"] = _make_bed_launch(2.8, 0.18)
 	_amb_beds["venus_cloud"] = _make_bed_venus(2.8, 0.16)
 	_amb_beds["venus_anchor"] = _make_bed_venus(2.8, 0.18)
+	_amb_beds["proxima_term"] = _make_bed_proxima(2.8, 0.16)
+	_amb_beds["proxima_base"] = _make_bed_proxima(2.8, 0.18)
 
 	# 3 varied metal-grate footsteps
 	_footstep_takes = []
@@ -522,6 +527,9 @@ func _generate_all_streams() -> void:
 	_sfx_streams["pressure_hiss"] = _make_pressure_hiss(0.46, 0.36)
 	_sfx_streams["pressure_thump"] = _make_pressure_thump(0.28, 0.42)
 	_sfx_streams["sonic_shock"] = _make_sonic_shock(0.36, 0.38)
+	_sfx_streams["geiger_tick"] = _make_geiger_tick(0.32, 0.34)
+	_sfx_streams["fission_burst"] = _make_fission_burst(0.42, 0.44)
+	_sfx_streams["mirror_rotate"] = _make_mirror_rotate(0.26, 0.32)
 
 
 func _make_bed_title(dur: float, amp: float) -> AudioStreamWAV:
@@ -849,6 +857,82 @@ func _make_sonic_shock(dur: float, amp: float) -> AudioStreamWAV:
 		ph += TAU * f / float(MIX_RATE)
 		var env: float = minf(1.0, float(i) / 40.0) * exp(-3.6 * t)
 		var s: float = (sin(ph) * 0.65 + sin(ph * 1.5) * 0.25 + _next_noise() * 0.16 * exp(-8.0 * t)) * env * amp
+		bl[i] = s
+		br[i] = s * 0.94
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_bed_proxima(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var lp_l: float = 0.0
+	var lp_r: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var sec: float = float(i) / float(MIX_RATE)
+		lp_l = lp_l * 0.94 + _next_noise() * 0.06
+		lp_r = lp_r * 0.94 + _next_noise() * 0.06
+		var sub: float = sin(TAU * 55.0 * sec) * 0.36 + sin(TAU * 82.4 * sec) * 0.14
+		var pulse: float = 0.72 + 0.28 * sin(t * TAU * 2.0)
+		bl[i] = (sub * pulse + lp_l * 0.85) * amp
+		br[i] = (sub * 0.96 * pulse + lp_r * 0.85) * amp
+	return _pack_wav_stereo(bl, br, true)
+
+
+func _make_geiger_tick(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var clicks: Array[float] = [0.04, 0.17, 0.31, 0.54, 0.72, 0.86]
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var s: float = 0.0
+		for cp: float in clicks:
+			var dt: float = t - cp
+			if dt >= 0.0 and dt < 0.025:
+				var e: float = exp(-dt * 240.0)
+				s += (sin(dt * TAU * 2800.0) * 0.65 + _next_noise() * 0.55) * e
+		bl[i] = clampf(s * amp, -0.95, 0.95)
+		br[i] = clampf(s * 0.92 * amp, -0.95, 0.95)
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_fission_burst(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var ph: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		var f: float = lerpf(880.0, 95.0, pow(t, 0.5))
+		ph += TAU * f / float(MIX_RATE)
+		var env: float = minf(1.0, float(i) / 32.0) * exp(-3.4 * t)
+		var crackle: float = _next_noise() * exp(-10.0 * t) * 0.42
+		var s: float = (sin(ph) * 0.62 + sin(ph * 2.02) * 0.24 + crackle) * env * amp
+		bl[i] = s
+		br[i] = s * 0.95
+	return _pack_wav_stereo(bl, br)
+
+
+func _make_mirror_rotate(dur: float, amp: float) -> AudioStreamWAV:
+	var n: int = maxi(1, int(roundf(dur * float(MIX_RATE))))
+	var bl: PackedFloat32Array = PackedFloat32Array()
+	var br: PackedFloat32Array = PackedFloat32Array()
+	bl.resize(n)
+	br.resize(n)
+	var ph: float = 0.0
+	for i: int in range(n):
+		var t: float = float(i) / float(n)
+		ph += TAU * lerpf(260.0, 520.0, t) / float(MIX_RATE)
+		var env: float = sin(t * PI) * exp(-1.6 * t)
+		var s: float = (sin(ph) * 0.55 + sin(ph * 1.5) * 0.22 + _next_noise() * 0.14) * env * amp
 		bl[i] = s
 		br[i] = s * 0.94
 	return _pack_wav_stereo(bl, br)
