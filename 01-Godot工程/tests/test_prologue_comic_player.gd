@@ -86,6 +86,7 @@ func _run_all() -> void:
 	await _test_stop_and_replay()
 	_test_skip_current()
 	_test_all_ch00_ch14_comics_advance_and_finish()
+	_test_all_comics_subtitle_balanced_no_widow()
 	_test_audio_bus_untouched(bus_count_before, bus_names_before, master_volume_before)
 	await _test_all_comic_presets_route_to_target_scenes()
 
@@ -326,6 +327,62 @@ func _test_all_ch00_ch14_comics_advance_and_finish() -> void:
 		_asset_eq(steps, total_lines, "CH00-CH14 comic advances exactly %d lines to finish: %s" % [total_lines, path])
 		_asset_eq(_player.is_playing(), false, "CH00-CH14 comic stops playing on final panel click: %s" % path)
 		_asset_eq(_finished_count, before + 1, "CH00-CH14 comic emits finished exactly once: %s" % path)
+
+
+func _test_all_comics_subtitle_balanced_no_widow() -> void:
+	var font: Font = UiTheme.get_ui_font()
+	_asset_true(font != null, "P2-2: UI font loads for comic subtitle wrap check")
+	if font == null:
+		return
+	var line_size: int = 32
+	var max_w: float = 1280.0 - clampf(1280.0 * 0.055, 24.0, 140.0) * 2.0 - 8.0
+	var total_checked: int = 0
+	var widow_failures: Array[String] = []
+	var kinsoku_failures: Array[String] = []
+	var width_failures: Array[String] = []
+	var ch12_p6_ok: bool = false
+	var ch13_p6_ok: bool = false
+
+	for path: String in ALL_CH00_CH14_COMICS:
+		var data: Dictionary = _read_json(path)
+		var cid: String = str(data.get("id", path))
+		for sc_v: Variant in (data.get("scenes", []) as Array):
+			if not (sc_v is Dictionary):
+				continue
+			for ln_v: Variant in ((sc_v as Dictionary).get("lines", []) as Array):
+				if not (ln_v is Dictionary):
+					continue
+				var raw: String = str((ln_v as Dictionary).get("text", ""))
+				if raw == "":
+					continue
+				total_checked += 1
+				var wrapped: String = PrologueComicPlayer.format_subtitle_text(raw, font, line_size, max_w)
+				var raw_paras: PackedStringArray = raw.split("\n")
+				var w_lines: PackedStringArray = wrapped.split("\n")
+				for li: int in range(w_lines.size()):
+					var wl: String = w_lines[li]
+					if li >= 1 and wl != "" and UiTheme.CJK_NO_LINE_START.contains(wl[0]):
+						kinsoku_failures.append("%s:'%s'" % [cid, wl.left(8)])
+					var lw: float = font.get_string_size(wl, HORIZONTAL_ALIGNMENT_LEFT, -1, line_size).x
+					if lw > max_w + 1.0:
+						width_failures.append("%s(%.1f>%.1f)" % [cid, lw, max_w])
+				# Only check auto-wrapped multi-line paragraphs (not intentional manual line breaks in raw JSON)
+				if raw_paras.size() == 1 and w_lines.size() >= 2:
+					var tail: String = w_lines[w_lines.size() - 1]
+					var clean_n: int = UiTheme._line_clean_char_count(tail)
+					if clean_n <= 2:
+						widow_failures.append("%s(tail='%s')" % [cid, tail])
+				if cid == "k452_truth" and raw.contains("是因为井吃不到它"):
+					ch12_p6_ok = (w_lines.size() == 2 and UiTheme._line_clean_char_count(w_lines[1]) >= 4)
+				if cid == "earth_tide" and raw.contains("倾泻进夜城街道"):
+					ch13_p6_ok = (w_lines.size() == 2 and UiTheme._line_clean_char_count(w_lines[1]) >= 4)
+
+	_asset_true(total_checked >= 100, "P2-2: audited all %d comic subtitle lines across 16 comics" % total_checked)
+	_asset_true(ch12_p6_ok, "P2-2: CH12 Panel 6 (k452_truth) balances cleanly without 1-char '它。' widow")
+	_asset_true(ch13_p6_ok, "P2-2: CH13 Panel 6 (earth_tide) balances cleanly without 1-char '道。' widow")
+	_asset_eq(widow_failures.size(), 0, "P2-2: 0 comic subtitles end with 1-2 char CJK widow tail (%s)" % ", ".join(widow_failures))
+	_asset_eq(kinsoku_failures.size(), 0, "P2-2: 0 comic subtitle lines start with forbidden kinsoku punct (%s)" % ", ".join(kinsoku_failures))
+	_asset_eq(width_failures.size(), 0, "P2-2: 0 comic subtitle lines exceed 1280x720 safe width (%s)" % ", ".join(width_failures))
 
 
 func _test_all_comic_presets_route_to_target_scenes() -> void:

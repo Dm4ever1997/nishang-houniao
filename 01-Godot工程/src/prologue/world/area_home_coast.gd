@@ -82,16 +82,14 @@ func _build_area_entities() -> void:
 		{ "hotspot_id": "H14C-02", "type": "h14_log", "dialogue_id": "d_h14_stele", "sets_flag": "ch14_p1_stele" },
 		100.0
 	)
-	# 3. 林砚 · 终局全合格地质测绘点
-	register_npc_hotspot(
+	# 3. 林砚 · 终局全合格地质测绘点（与 CH04-CH13 一致使用测绘标尺标记热点，避免引用不存在的 npc_linyan.png 留下孤影）
+	register_marker_hotspot(
 		"H14C-03",
 		Vector2(885.0, 495.0),
-		"npc_linyan.png",
+		"npc",
 		"林砚 · 归巢测绘标尺",
 		"听取林砚对归巢大气、辐射与淡水的最终实测报告",
 		{ "hotspot_id": "H14C-03", "type": "h14_log", "dialogue_id": "d_h14_linyan", "sets_flag": "ch14_p1_linyan" },
-		2,
-		1,
 		98.0
 	)
 	# 4. 老陈与托马 · 海岸平地与净水塔选址

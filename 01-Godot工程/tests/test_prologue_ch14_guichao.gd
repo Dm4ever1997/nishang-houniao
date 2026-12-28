@@ -262,6 +262,15 @@ func test_03_ch14_areas_trial_choice_and_fann_continuity() -> bool:
 	assert_true(coast.get_actor("H14C-01") != null, "home_coast has Ines forest actor")
 	assert_true(coast.get_actor("H14C-03") != null, "home_coast has Lin Yan survey actor")
 	assert_true(coast.get_actor("H14C-05") != null, "home_coast has Miao core check actor")
+	# P2-1 regression gate: zero actors with orphaned ground shadows when sprite_tex == null (e.g. missing npc_linyan.png)
+	var orphan_shadows: Array[String] = []
+	for aid_k: Variant in coast.actors.keys():
+		var act_n: PrologueMapActor = coast.actors[aid_k] as PrologueMapActor
+		if act_n != null and act_n._shadow_rx > 1.0 and act_n.sprite_tex == null:
+			orphan_shadows.append(str(aid_k))
+	assert_eq(orphan_shadows.size(), 0, "P2-1: home_coast has 0 orphaned shadows without sprite textures (%s)" % ", ".join(orphan_shadows))
+	var linyan_act: PrologueMapActor = coast.get_actor("H14C-03")
+	assert_eq(linyan_act._shadow_rx, 0.0, "P2-1: H14C-03 Lin Yan survey point uses clean marker hotspot with 0 dark oval shadow")
 	st.claim_ch14_coast_support()
 	assert_eq(st.is_flag_true("ch14_bridge_open"), true, "claim_ch14_coast_support opens bridge")
 	var has_all_hands: bool = false

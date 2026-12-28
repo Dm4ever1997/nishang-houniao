@@ -73,6 +73,7 @@ func _build_ui() -> void:
 
 	var title_vb: VBoxContainer = VBoxContainer.new()
 	title_vb.position = Vector2(44.0, 30.0)
+	title_vb.z_index = 250
 	title_vb.add_theme_constant_override("separation", 2)
 	add_child(title_vb)
 
@@ -91,6 +92,7 @@ func _build_ui() -> void:
 
 	# Right-side info / actions card (keeps the globe unobstructed).
 	_info_panel = PanelContainer.new()
+	_info_panel.z_index = 250
 	_info_panel.anchor_left = 1.0
 	_info_panel.anchor_right = 1.0
 	_info_panel.anchor_top = 0.0
@@ -235,7 +237,7 @@ func _wrap_panel_text(raw: String, font_size: int) -> String:
 		return raw
 	var panel_w: float = _info_panel.size.x if (_info_panel != null and _info_panel.size.x > 120.0) else 324.0
 	var max_w: float = maxf(220.0, panel_w - 40.0)
-	return UiTheme.wrap_cjk_kinsoku(raw, f, font_size, max_w)
+	return UiTheme.wrap_cjk_kinsoku_balanced(raw, f, font_size, max_w)
 
 
 func _refresh_panel() -> void:

@@ -481,6 +481,12 @@ func _refresh_layout() -> void:
 		_apply_subtitle_text(_current_text)
 
 
+static func format_subtitle_text(raw_text: String, font: Font, line_size: int, max_w: float) -> String:
+	if raw_text == "" or font == null or max_w <= 40.0:
+		return raw_text
+	return UiTheme.wrap_cjk_kinsoku_balanced(raw_text, font, line_size, max_w)
+
+
 func _apply_subtitle_text(raw_text: String) -> void:
 	if _subtitle_label == null:
 		return
@@ -492,7 +498,7 @@ func _apply_subtitle_text(raw_text: String) -> void:
 	var margin_x: float = clampf(w * 0.055, 24.0, 140.0)
 	var line_size: int = int(clampf(roundf(h * 0.044), 20.0, 64.0))
 	var max_w: float = maxf(w - margin_x * 2.0 - 8.0, 200.0)
-	_subtitle_label.text = UiTheme.wrap_cjk_kinsoku(raw_text, _font_regular, line_size, max_w)
+	_subtitle_label.text = format_subtitle_text(raw_text, _font_regular, line_size, max_w)
 
 
 func _read_data(data_path: String) -> Dictionary:

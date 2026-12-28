@@ -369,6 +369,9 @@ func _run_all() -> void:
 	# Batch 2 P1-2 & Batch 3 P2-3: CardView body text fit + CJK kinsoku + % token integrity across ALL cards
 	await _check_all_cards_text_fit(vp2, bs.gd)
 
+	# Batch 4 Stage 4A P1-1: Enemy HUD name 0-clipping sweep across ALL 52 CH00-CH14 enemies & bosses
+	await _check_all_enemy_hud_names_no_clip(bs)
+
 	# Batch 3 P1-1: Battle opening tip banner width/overflow + CJK kinsoku audit across ALL CH00-CH11 battles
 	await _check_all_battle_opening_tips()
 
@@ -480,6 +483,79 @@ func _check_all_cards_text_fit(vp: SubViewport, gd: GameData) -> void:
 	assert_eq(bad_kinsoku_cards.size(), 0, "P2-3: all %d cards have 0 orphan leading punctuation (bad=%s)" % [gd.cards.size(), ", ".join(bad_kinsoku_cards)])
 	assert_eq(split_pct_cards.size(), 0, "P2-3: all %d cards keep all NN%% tokens intact across lines (split=%s)" % [gd.cards.size(), ", ".join(split_pct_cards)])
 	cv.queue_free()
+	await process_frame
+
+
+func _check_all_enemy_hud_names_no_clip(bs: BattleScreen) -> void:
+	var font_bold: Font = UiTheme.get_ui_font_bold()
+	assert_true(font_bold != null, "P1-1: bold UI font loads for enemy HUD name measurement")
+	if font_bold == null:
+		return
+	var en_panel_rect: Rect2 = bs._ui_enemy_panel.get_global_rect()
+	var pill_rect: Rect2 = bs._headline_pill.get_global_rect()
+	assert_true(en_panel_rect.position.x - pill_rect.end.x >= 12.0, "P1-1: enemy HUD keeps >=12px clearance from headline pill (got %.1f)" % (en_panel_rect.position.x - pill_rect.end.x))
+	assert_true(en_panel_rect.end.x <= 1280.0, "P1-1: enemy HUD stays inside 1280px viewport (end.x=%.1f)" % en_panel_rect.end.x)
+
+	var st: BattleState = bs.engine.state
+	var checked: int = 0
+	var clipped_names: Array[String] = []
+	var p12_verified: bool = false
+	for eid_v: Variant in bs.gd.enemies.keys():
+		var eid: String = str(eid_v)
+		var edef: Dictionary = bs.gd.get_enemy(eid)
+		var ename: String = str(edef.get("name", eid))
+		var req_name_w: float = font_bold.get_string_size(ename, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+
+		# Pick longest action text across phase1 & phase2 to stress-test the right-side intent width
+		var acts: Array = (edef.get("actions", []) as Array).duplicate()
+		if edef.has("phase2") and typeof(edef["phase2"]) == TYPE_DICTIONARY:
+			var p2_acts: Array = ((edef["phase2"] as Dictionary).get("actions", []) as Array)
+			for a2: Variant in p2_acts:
+				acts.append(a2)
+		var worst_idx: int = 0
+		var worst_len: int = -1
+		for ai: int in range(acts.size()):
+			var a_d: Dictionary = acts[ai] as Dictionary
+			var nm_len: int = str(a_d.get("name", "")).length() + (6 if int(a_d.get("damage", 0)) > 0 else 4)
+			if nm_len > worst_len:
+				worst_len = nm_len
+				worst_idx = ai
+
+		var mock_e: Dictionary = {
+			"uid": 9000 + checked,
+			"enemy_id": eid,
+			"name": ename,
+			"hp": int(edef.get("hp", 3000)),
+			"max_hp": int(edef.get("hp", 3000)),
+			"shield": int(edef.get("shield", 400)),
+			"weak": str(edef.get("weak", "")),
+			"resist": str(edef.get("resist", "")),
+			"action_index": worst_idx % maxi(1, (edef.get("actions", []) as Array).size()),
+			"statuses": {},
+			"planned_pursuit": false,
+			"alive": true,
+		}
+		for ch: Node in bs._ui_enemy_rows.get_children():
+			bs._ui_enemy_rows.remove_child(ch)
+			ch.queue_free()
+		bs._ui_enemy_row_refs = []
+		var row: HBoxContainer = bs._build_enemy_info_row(st, mock_e)
+		bs._ui_enemy_rows.add_child(row)
+		await process_frame
+		var ref: Dictionary = bs._ui_enemy_row_refs[0]
+		var name_lbl: Label = ref["name"] as Label
+		var name_r: Rect2 = name_lbl.get_global_rect()
+		checked += 1
+		if name_lbl.clip_text or name_lbl.size.x + 0.5 < req_name_w or name_r.end.x > en_panel_rect.end.x:
+			clipped_names.append("%s('%s' alloc=%.1f req=%.1f clip=%s)" % [eid, ename, name_lbl.size.x, req_name_w, str(name_lbl.clip_text)])
+		if eid == "boss_p12":
+			p12_verified = true
+			assert_eq(name_lbl.text, "初航之锚 P-12", "P1-1: boss_p12 renders full name 初航之锚 P-12")
+			assert_true(not name_lbl.clip_text and name_lbl.size.x + 0.5 >= req_name_w, "P1-1: boss_p12 name allocated %.1fpx >= required %.1fpx" % [name_lbl.size.x, req_name_w])
+	assert_true(checked >= 52, "P1-1: audited all %d enemies in enemies.json" % checked)
+	assert_true(p12_verified, "P1-1: boss_p12 verified in enemy HUD sweep")
+	assert_eq(clipped_names.size(), 0, "P1-1: 0 clipped enemy/boss names across all %d enemies (clipped=%s)" % [checked, ", ".join(clipped_names)])
+	bs.refresh_all(false)
 	await process_frame
 
 

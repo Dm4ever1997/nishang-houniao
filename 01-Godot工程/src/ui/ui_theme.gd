@@ -154,6 +154,148 @@ static func wrap_cjk_kinsoku(text: String, font: Font, font_size: int, max_width
 	return "\n".join(out_lines)
 
 
+## Balanced CJK kinsoku wrapper for cinematic subtitles & compact multi-line UI copy.
+## Uses minimum required line count (never inflates 1-line text into 2 lines), strictly
+## preserves all CJK kinsoku token boundaries (never starts a line with `。，！？；：…—`),
+## and balances line widths via dynamic programming so 2+ line subtitles never end with
+## awkward 1-2 character CJK widow tails (e.g. `它。` or `道。`).
+static func wrap_cjk_kinsoku_balanced(text: String, font: Font, font_size: int, max_width: float) -> String:
+	if text == "" or font == null or max_width <= 40.0:
+		return text
+	var paragraphs: PackedStringArray = text.split("\n")
+	var out_lines: PackedStringArray = PackedStringArray()
+	for para: String in paragraphs:
+		if para == "":
+			out_lines.append("")
+			continue
+		if font.get_string_size(para, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= max_width:
+			out_lines.append(para)
+			continue
+		var tokens: Array[String] = _tokenize_cjk_kinsoku(para)
+		var greedy: PackedStringArray = _greedy_wrap_tokens(tokens, font, font_size, max_width)
+		var target_lines: int = greedy.size()
+		if target_lines <= 1 or tokens.size() <= 2:
+			for gl: String in greedy:
+				out_lines.append(gl)
+			continue
+		var balanced: PackedStringArray = _dp_balance_tokens(tokens, target_lines, font, font_size, max_width)
+		if balanced.is_empty():
+			for gl2: String in greedy:
+				out_lines.append(gl2)
+		else:
+			for bl: String in balanced:
+				out_lines.append(bl)
+	return "\n".join(out_lines)
+
+
+static func _greedy_wrap_tokens(tokens: Array[String], font: Font, font_size: int, max_width: float) -> PackedStringArray:
+	var lines: PackedStringArray = PackedStringArray()
+	var cur: String = ""
+	for tok: String in tokens:
+		if cur == "":
+			cur = tok
+			continue
+		var cand: String = cur + tok
+		if font.get_string_size(cand, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= max_width:
+			cur = cand
+		else:
+			lines.append(cur.strip_edges(false, true))
+			cur = tok.strip_edges(true, false)
+	if cur != "":
+		lines.append(cur)
+	return lines
+
+
+static func _line_clean_char_count(line: String) -> int:
+	var count: int = 0
+	for i: int in range(line.length()):
+		var ch: String = line[i]
+		if ch != " " and ch != "\t" and not CJK_NO_LINE_START.contains(ch) and not CJK_NO_LINE_END.contains(ch):
+			count += 1
+	return count
+
+
+static func _dp_balance_tokens(tokens: Array[String], num_lines: int, font: Font, font_size: int, max_width: float) -> PackedStringArray:
+	var n: int = tokens.size()
+	if n == 0 or num_lines <= 1:
+		return PackedStringArray()
+	var total_w: float = font.get_string_size("".join(tokens), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var ideal_w: float = total_w / float(num_lines)
+	var major_stops: String = "。！？；：—"
+	var minor_stops: String = "，、,"
+	const INF: float = 1e18
+
+	# dp[k][j] = minimum cost to pack tokens[0..j) into k lines (1..num_lines)
+	# Use plain Array (reference-semantic) rather than Packed*Array (copy-on-write).
+	var dp: Array = []
+	var prev: Array = []
+	for _k: int in range(num_lines + 1):
+		var row_c: Array = []
+		var row_p: Array = []
+		row_c.resize(n + 1)
+		row_p.resize(n + 1)
+		for idx: int in range(n + 1):
+			row_c[idx] = INF
+			row_p[idx] = -1
+		dp.append(row_c)
+		prev.append(row_p)
+	(dp[0] as Array)[0] = 0.0
+
+	for k: int in range(1, num_lines + 1):
+		var cur_dp: Array = dp[k] as Array
+		var pre_dp: Array = dp[k - 1] as Array
+		var cur_prev: Array = prev[k] as Array
+		for i: int in range(k - 1, n):
+			if float(pre_dp[i]) >= INF * 0.5:
+				continue
+			var seg: String = ""
+			for j: int in range(i + 1, n + 1):
+				var tok: String = tokens[j - 1]
+				seg = tok.strip_edges(true, false) if seg == "" else (seg + tok)
+				var trimmed: String = seg.strip_edges(false, true)
+				var sw: float = font.get_string_size(trimmed, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+				if sw > max_width and j > i + 1:
+					break
+				var diff: float = sw - ideal_w
+				var cost: float = diff * diff
+				# Strong penalty against 1-2 char CJK orphan tails (e.g. `它。` / `道。` / `达。`)
+				var clean_chars: int = _line_clean_char_count(trimmed)
+				if clean_chars <= 1:
+					cost += 1.2e7
+				elif clean_chars == 2:
+					cost += 4.5e6
+				elif clean_chars == 3 and k == num_lines:
+					cost += 8.0e5
+				# Natural clause break preference on non-final lines (when still reasonably balanced)
+				if k < num_lines and trimmed.length() > 0:
+					var last_ch: String = trimmed[trimmed.length() - 1]
+					if major_stops.contains(last_ch):
+						cost -= ideal_w * ideal_w * 0.14
+					elif minor_stops.contains(last_ch):
+						cost -= ideal_w * ideal_w * 0.08
+				var cand_total: float = float(pre_dp[i]) + cost
+				if cand_total < float(cur_dp[j]):
+					cur_dp[j] = cand_total
+					cur_prev[j] = i
+
+	if float((dp[num_lines] as Array)[n]) >= INF * 0.5:
+		return PackedStringArray()
+
+	var result: Array[String] = []
+	var end_idx: int = n
+	for k: int in range(num_lines, 0, -1):
+		var start_idx: int = int((prev[k] as Array)[end_idx])
+		if start_idx < 0:
+			return PackedStringArray()
+		var line_str: String = ""
+		for t_i: int in range(start_idx, end_idx):
+			var tk: String = tokens[t_i]
+			line_str = tk.strip_edges(true, false) if line_str == "" else (line_str + tk)
+		result.push_front(line_str.strip_edges(false, true))
+		end_idx = start_idx
+	return PackedStringArray(result)
+
+
 static func _is_ascii_digit(ch: String) -> bool:
 	if ch.length() != 1:
 		return false

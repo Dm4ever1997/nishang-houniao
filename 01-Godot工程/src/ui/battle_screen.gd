@@ -2407,7 +2407,7 @@ func _build_unit_info_bar() -> void:
 	_ui_enemy_panel.clip_contents = true
 	_ui_enemy_panel.anchor_left = 1.0
 	_ui_enemy_panel.anchor_right = 1.0
-	_ui_enemy_panel.offset_left = -376.0
+	_ui_enemy_panel.offset_left = -382.0
 	_ui_enemy_panel.offset_right = -10.0
 	_ui_enemy_panel.offset_top = 48.0
 	_ui_enemy_panel.offset_bottom = 160.0
@@ -2520,12 +2520,11 @@ func _build_enemy_info_row(st: BattleState, e: Dictionary) -> HBoxContainer:
 
 	var l1: HBoxContainer = HBoxContainer.new()
 	l1.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l1.add_theme_constant_override("separation", 4)
+	l1.add_theme_constant_override("separation", 3)
 	vb.add_child(l1)
 	var name_lbl: Label = _make_hud_lbl(str(e.get("name", eid)), 11, Color("#F7E6D8"))
 	name_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	name_lbl.clip_text = true
-	name_lbl.custom_minimum_size = Vector2(64.0, 0.0)
+	name_lbl.clip_text = false
 	l1.add_child(name_lbl)
 	var wr: Array[String] = []
 	var weak: String = str(e.get("weak", ""))
@@ -2537,6 +2536,7 @@ func _build_enemy_info_row(st: BattleState, e: Dictionary) -> HBoxContainer:
 		l1.add_child(_make_badged_icon(14.0, "stat_resist", Color("#94A3B8")))
 		wr.append("抗%s" % UiTheme.element_cn(resist).left(1))
 	var wr_lbl: Label = _make_hud_lbl(" ".join(wr), 10, UiTheme.element_color(weak).lerp(Color.WHITE, 0.20) if weak != "" else UiTheme.COL_MUTED)
+	wr_lbl.clip_text = false
 	l1.add_child(wr_lbl)
 	var e_sts: Dictionary = e.get("statuses", {}) as Dictionary
 	if e_sts.has("burn"):

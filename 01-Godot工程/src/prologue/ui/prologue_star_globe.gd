@@ -145,6 +145,40 @@ func get_max_planet_sphere_z_index() -> int:
 	return max_z
 
 
+func get_min_planet_sphere_z_index() -> int:
+	var min_z: int = 999
+	for sp_raw: Variant in planet_nodes.values():
+		var sp: Sprite2D = sp_raw as Sprite2D
+		if sp != null and is_instance_valid(sp):
+			min_z = mini(min_z, sp.z_index)
+	return min_z
+
+
+func get_drawn_sphere_diagnostics() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for w_raw: Variant in worlds:
+		var w: Dictionary = w_raw as Dictionary
+		var id: String = str(w.get("id", ""))
+		var sp: Sprite2D = planet_nodes.get(id, null) as Sprite2D
+		if sp == null or not is_instance_valid(sp):
+			continue
+		var tex: Texture2D = sp.texture
+		out.append({
+			"id": id,
+			"pos": sp.position,
+			"radius": float(planet_radius.get(id, 0.0)),
+			"depth": float(planet_depth.get(id, 0.0)),
+			"alpha": sp.modulate.a,
+			"z_index": sp.z_index,
+			"visible": sp.visible,
+			"tex_valid": tex != null,
+			"tex_size": tex.get_size() if tex != null else Vector2.ZERO,
+			"sprite_path": str(w.get("sprite", "")),
+			"resource_path": tex.resource_path if tex != null else "",
+		})
+	return out
+
+
 func get_planet_label_rects() -> Dictionary:
 	return planet_label_rects.duplicate(true)
 
@@ -201,14 +235,14 @@ func _world_pos3(w: Dictionary) -> Vector3:
 
 func _center() -> Vector2:
 	if size.x < 10.0 or size.y < 10.0:
-		return Vector2(550.0, 382.0)
-	return Vector2(size.x * 0.43, size.y * 0.53)
+		return Vector2(480.0, 381.6)
+	return Vector2(size.x * 0.375, size.y * 0.530)
 
 
 func _radius() -> float:
 	if size.x < 10.0 or size.y < 10.0:
-		return 230.0
-	return minf(size.x * 0.27, size.y * 0.32)
+		return 244.8
+	return minf(size.x * 0.248, size.y * 0.340)
 
 
 func _project(v: Vector3) -> Dictionary:
@@ -248,10 +282,17 @@ func _update_planet_projections() -> void:
 		var id := str(w["id"])
 		var pr: Dictionary = _project(_world_pos3(w))
 		var sc: float = float(pr["scale"])
+		var depth: float = float(pr["depth"])
+		var depth_t: float = clampf((depth + 1.0) * 0.5, 0.0, 1.0)
+		var rad: float = 30.0 * lerpf(0.76, 1.16, depth_t) * zoom
+		if id == "guichao":
+			rad = maxf(rad * 1.24, 38.0 * zoom)
+		elif id == "earth":
+			rad *= 1.08
 		planet_screen[id] = pr["pos"]
 		planet_scale[id] = sc
-		planet_depth[id] = float(pr["depth"])
-		planet_radius[id] = 46.0 * sc
+		planet_depth[id] = depth
+		planet_radius[id] = rad
 
 
 func _update_planet_nodes() -> void:
@@ -261,19 +302,20 @@ func _update_planet_nodes() -> void:
 			continue
 		var sp: Sprite2D = planet_nodes[id]
 		var depth: float = float(planet_depth[id])
+		var depth_t: float = clampf((depth + 1.0) * 0.5, 0.0, 1.0)
 		var rad: float = float(planet_radius[id])
 		var unlocked := _world_unlocked(w)
 		sp.position = planet_screen[id]
+		sp.visible = true
 		var tw: float = maxf(1.0, float(sp.texture.get_width()))
 		sp.scale = Vector2(rad * 2.0 / tw, rad * 2.0 / tw)
-		var alpha := 1.0 if unlocked else 0.85
-		if depth < -0.2:
-			alpha *= 0.55
+		var alpha := lerpf(0.88, 1.0, depth_t) if unlocked else 0.85
 		if unlocked:
 			sp.modulate = Color(1, 1, 1, alpha)
 		else:
-			sp.modulate = Color(0.40, 0.42, 0.50, alpha)
-		sp.z_index = clampi(int(roundf(depth * 100.0)), -100, 100)
+			sp.modulate = Color(0.46, 0.48, 0.56, alpha)
+		# Keep all 14 spheres strictly > 0 so back-hemisphere planets never sink behind the opaque starfield backdrop (z=0).
+		sp.z_index = 10 + clampi(int(roundf((depth + 1.0) * 50.0)), 0, 100)
 
 
 func _draw() -> void:
@@ -356,11 +398,13 @@ func _draw_planets() -> void:
 		var unlocked := _world_unlocked(w)
 		var base_col := Color(str(w.get("color", "#6a86a8")))
 		var rad: float = float(planet_radius[id])
-		var alpha := 1.0 if unlocked else 0.6
-		if depth < -0.2:
-			alpha *= 0.55
+		var depth_t: float = clampf((depth + 1.0) * 0.5, 0.0, 1.0)
+		var alpha := lerpf(0.88, 1.0, depth_t) if unlocked else 0.6
 		for g in 4:
 			draw_circle(p, rad * (1.35 + 0.18 * g), Color(base_col.r, base_col.g, base_col.b, 0.05 * alpha))
+		if id == "guichao" and unlocked:
+			draw_arc(p, rad * 1.18, 0, TAU, 56, Color(0.95, 0.81, 0.48, 0.72), 2.0, true)
+			draw_arc(p, rad * 1.34, 0, TAU, 56, Color(0.37, 0.78, 0.66, 0.36), 1.6, true)
 		if not planet_nodes.has(id):
 			draw_circle(p, rad, Color(base_col.r, base_col.g, base_col.b, alpha))
 			draw_circle(p + Vector2(-rad * 0.25, -rad * 0.25), rad * 0.55, Color(1, 1, 1, 0.08 * alpha))
@@ -433,18 +477,22 @@ func _compute_planet_label_layouts() -> void:
 		var rad: float = float(planet_radius[id])
 		var unlocked: bool = _world_unlocked(w)
 		var nm: String = str(name_fn.call(w)) if name_fn.is_valid() else str(w.get("name", id))
-		var fs: int = int(roundf(22.0 * clampf(sc, 0.80, 1.12)))
-		var name_sz: Vector2 = font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
-		var name_h: float = ceilf(font.get_height(fs))
+		var is_crown: bool = (id == "guichao" and unlocked)
+		var lbl_font: Font = UiTheme.get_ui_font_bold() if is_crown else font
+		if lbl_font == null:
+			lbl_font = font
+		var fs: int = 22 if is_crown else int(roundf(19.0 * clampf(sc, 0.84, 1.12)))
+		var name_sz: Vector2 = lbl_font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+		var name_h: float = ceilf(lbl_font.get_height(fs))
 		var sub_txt: String = "" if unlocked else "未抵达"
-		var sub_fs: int = 15
+		var sub_fs: int = 14
 		var sub_w: float = font.get_string_size(sub_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sub_fs).x if sub_txt != "" else 0.0
 		var sub_h: float = ceilf(font.get_height(sub_fs)) + 2.0 if sub_txt != "" else 0.0
 		var box_w: float = maxf(name_sz.x, sub_w) + 10.0
 		var box_h: float = name_h + sub_h + 4.0
 
 		var candidates: Array[Vector2] = []
-		for ring_pad: float in [8.0, 20.0, 36.0, 56.0]:
+		for ring_pad: float in [6.0, 16.0, 28.0, 44.0]:
 			var gap: float = rad + ring_pad
 			# Below, above, right, left, and 4 diagonals
 			candidates.append(Vector2(p.x - box_w * 0.5, p.y + gap))
@@ -497,12 +545,13 @@ func _compute_planet_label_layouts() -> void:
 			"sub_fs": sub_fs,
 			"name_w": name_sz.x,
 			"sub_w": sub_w,
-			"ascent": font.get_ascent(fs),
+			"ascent": lbl_font.get_ascent(fs),
 			"name_h": name_h,
 			"sub_ascent": font.get_ascent(sub_fs),
 			"planet_pos": p,
 			"planet_rad": rad,
 			"unlocked": unlocked,
+			"is_crown": is_crown,
 			"alpha": alpha,
 			"depth": depth,
 			"rect": best_rect,
@@ -590,9 +639,13 @@ func _draw_planet_labels() -> void:
 			_label_layer.draw_line(rim_pt, near_pt, Color(0.55, 0.80, 0.78, 0.38 * alpha), 1.2, true)
 		var lx: float = r.position.x + (r.size.x - name_w) * 0.5
 		var ly: float = r.position.y + 2.0 + ascent
-		var txt_col: Color = Color(FG.r, FG.g, FG.b, alpha) if unlocked else Color(0.70, 0.74, 0.76, alpha)
-		_label_layer.draw_string_outline(font, Vector2(lx, ly), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(outline_col.r, outline_col.g, outline_col.b, 0.92 * alpha))
-		_label_layer.draw_string(font, Vector2(lx, ly), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, txt_col)
+		var is_crown: bool = bool(item.get("is_crown", false))
+		var draw_font: Font = UiTheme.get_ui_font_bold() if is_crown else font
+		if draw_font == null:
+			draw_font = font
+		var txt_col: Color = Color(ACCENT.r, ACCENT.g, ACCENT.b, alpha) if is_crown else (Color(FG.r, FG.g, FG.b, alpha) if unlocked else Color(0.70, 0.74, 0.76, alpha))
+		_label_layer.draw_string_outline(draw_font, Vector2(lx, ly), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(outline_col.r, outline_col.g, outline_col.b, 0.92 * alpha))
+		_label_layer.draw_string(draw_font, Vector2(lx, ly), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, txt_col)
 		var sub_txt: String = str(item["sub"])
 		if sub_txt != "":
 			var sub_fs: int = int(item["sub_fs"])

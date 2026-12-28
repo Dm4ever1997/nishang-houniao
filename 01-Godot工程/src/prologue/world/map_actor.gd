@@ -68,9 +68,14 @@ func setup_npc_sheet(
 	_anim_sprite.sprite_frames = sf
 	add_child(_anim_sprite)
 	_anim_sprite.play("idle")
-	_shadow_rx = float(frame_w) * 0.24
-	_shadow_ry = float(frame_w) * 0.10
-	_marker_y = -float(anchor_y) - 6.0
+	if sprite_tex != null:
+		_shadow_rx = float(frame_w) * 0.24
+		_shadow_ry = float(frame_w) * 0.10
+		_marker_y = -float(anchor_y) - 6.0
+	else:
+		_shadow_rx = 0.0
+		_shadow_ry = 0.0
+		_marker_y = -32.0
 	queue_redraw()
 
 
