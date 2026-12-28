@@ -99,6 +99,34 @@ func _test_ch12_data_and_5tier_epistemic_gates(gd: GameData, pd: PrologueData) -
 	assert_eq(int(boss_def.get("size_tiles", 0)), 2, "boss_p12 is 2-tile boss")
 	assert_true(BattleStage.BG_GRID.has("bg_k452_well_2d"), "BattleStage.BG_GRID registers bg_k452_well_2d")
 
+	# Zero-fallback hardening: all 15 CH12 real art files exist + .import + ResourceLoader.exists + 3 units in unit_layout.json
+	var ch12_art: Array[String] = [
+		"res://assets/prologue/map/k452_plain/background.png",
+		"res://assets/prologue/map/k452_well/background.png",
+		"res://assets/art/backgrounds/bg_k452_well_2d.png",
+		"res://assets/art/units/k452_guard.png",
+		"res://assets/art/units/k452_reclaimer.png",
+		"res://assets/art/units/boss_p12.png",
+		"res://assets/art/cards/phase_anchor.jpg",
+		"res://assets/art/cards/ancient_sun.jpg",
+		"res://assets/art/cards/quiet_star.jpg",
+		"res://assets/prologue/comic/k452_truth/panel_01.png",
+		"res://assets/prologue/comic/k452_truth/panel_02.png",
+		"res://assets/prologue/comic/k452_truth/panel_03.png",
+		"res://assets/prologue/comic/k452_truth/panel_04.png",
+		"res://assets/prologue/comic/k452_truth/panel_05.png",
+		"res://assets/prologue/comic/k452_truth/panel_06.png",
+	]
+	for ap: String in ch12_art:
+		assert_true(FileAccess.file_exists(ap), "CH12 real art exists: %s" % ap)
+		assert_true(FileAccess.file_exists(ap + ".import"), "CH12 .import exists: %s" % ap)
+		assert_true(ResourceLoader.exists(ap), "CH12 ResourceLoader.exists: %s" % ap)
+	assert_eq(ArtRegistry.UNIT_ART_FALLBACKS.has("k452_guard") or ArtRegistry.UNIT_ART_FALLBACKS.has("k452_reclaimer") or ArtRegistry.UNIT_ART_FALLBACKS.has("boss_p12"), false, "CH12 zero unit fallbacks in ArtRegistry")
+	assert_eq(ArtRegistry.CARD_ART_ALIASES.has("quiet_star") or ArtRegistry.CARD_ART_ALIASES.has("phase_anchor") or ArtRegistry.CARD_ART_ALIASES.has("ancient_sun"), false, "CH12 zero card aliases in ArtRegistry")
+	var ul_doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/units/unit_layout.json")) as Dictionary
+	for eid_ul: String in ["k452_guard", "k452_reclaimer", "boss_p12"]:
+		assert_true(ul_doc.has(eid_ul), "unit_layout.json registers %s" % eid_ul)
+
 	# Multi-enemy stagger: distinct col AND distinct row
 	assert_eq(gd.kepler452_encounters.size(), 3, "3 kepler452 encounters")
 	var pair_enemies: Array = gd.get_encounter("k12_guards").get("enemies", []) as Array
@@ -480,7 +508,7 @@ func _test_ch12_stage_presets() -> void:
 
 	# kepler452_s4 (spawns beside console at s4_decision + immediate dialogue trigger)
 	assert_eq(main_node.p_state.current_area, "k452_well", "preset kepler452_s4 enters k452_well")
-	assert_true(main_node.player.position.distance_to(Vector2(1335.0, 645.0)) < 2.0, "preset kepler452_s4 places player at S4 console (1335,645)")
+	assert_true(main_node.player.position.distance_to(Vector2(1615.0, 485.0)) < 2.0, "preset kepler452_s4 places player at S4 console (1615,485) on solid eastern sundial deck")
 	assert_true(main_node.dialogue_box.visible, "preset kepler452_s4 triggers S4 decision dialogue immediately")
 
 	# kepler452_comic

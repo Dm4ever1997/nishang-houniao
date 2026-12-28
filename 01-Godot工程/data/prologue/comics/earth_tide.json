@@ -8,8 +8,6 @@
   "scenes": [
     {
       "bg": "res://assets/prologue/comic/earth_tide/panel_01.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_01.png",
-      "bg_fallback_tint": "#c4d8ee",
       "lines": [
         {
           "text": "新历四百零四年春，K-7 逆着外频信道刺穿漆黑的寂光穹顶。下方夜城密密麻麻的冷蓝霓虹迎面扑来。",
@@ -27,8 +25,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/earth_tide/panel_02.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_02.png",
-      "bg_fallback_tint": "#bfd0e4",
       "lines": [
         {
           "text": "下层回廊里，父亲三一二当年的旧门已被拆成空框，广播塔仍一遍遍重复着名单秩序。",
@@ -46,8 +42,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/earth_tide/panel_03.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_03.png",
-      "bg_fallback_tint": "#ccd4e4",
       "lines": [
         {
           "text": "中央塔王座厅里，隐藏之王凡恩独自坐在铁架王座上，四百年换体留下的苍白虚影在身后明灭。",
@@ -65,8 +59,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/earth_tide/panel_04.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_04.png",
-      "bg_fallback_tint": "#d8d4c4",
       "lines": [
         {
           "text": "带得走。你靠换体偷来的不是永生，只是把所有人关在暗处替你付账。",
@@ -84,8 +76,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/earth_tide/panel_05.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_05.png",
-      "bg_fallback_tint": "#d8dee8",
       "lines": [
         {
           "text": "接收层节点反相失衡。你们打碎了这枚投影，却无法抹去跨星系网络里的记录。",
@@ -103,8 +93,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/earth_tide/panel_06.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_06.png",
-      "bg_fallback_tint": "#f5dfba",
       "lines": [
         {
           "text": "漆黑穹顶轰然裂开金色长缝，四百零四年来第一束真正温暖的朝阳倾泻进夜城街道。",

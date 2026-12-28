@@ -37,28 +37,9 @@ const FRAME_SOCKETS: Dictionary = {
 const CARD_ART_ALIASES: Dictionary = {
 	"tactical_dash": "phase_blink",
 	"forward_lunge": "rocket_punch",
-	# Stage 3A merge removes these temporary CH12/CH13/CH14 aliases once real card art lands (ResourceLoader checks real card jpg first!)
-	"quiet_star": "gravity_lash",
-	"phase_anchor": "heavy_press",
-	"ancient_sun": "deep_well",
-	"inverse_entropy": "vent_cannon",
-	"sunrise": "solar_mirror",
-	"all_hands": "gale_wall",
-	"homecoming": "solar_mirror",
-	"nest": "aurora_dash",
 }
 
-const UNIT_ART_FALLBACKS: Dictionary = {
-	# Stage 3A merge removes these temporary CH12/CH13/CH14 fallbacks once real unit pngs land (ResourceLoader checks real unit png first!)
-	"k452_guard": "k442_long_guard",
-	"k452_reclaimer": "k442_reclaimer",
-	"boss_p12": "boss_k11",
-	"earth_guard": "riot_unit",
-	"earth_reclaimer": "tauceti_reclaimer",
-	"boss_fann": "boss_arbiter",
-	"boss_shepherd": "boss_k11",
-	"boss_keeper": "boss_k11",
-}
+const UNIT_ART_FALLBACKS: Dictionary = {}
 
 ## 元素徽章图标（res://assets/icons/elem_<id>.png）。7 系图标已全部就位。
 const ELEMENT_ICON_IDS: Dictionary = {

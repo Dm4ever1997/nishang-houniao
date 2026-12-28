@@ -500,7 +500,7 @@ func _profile_for_unit() -> int:
 	if entity_kind == "obstacle":
 		return 4
 	match unit_def_id:
-		"boss_arbiter":
+		"boss_arbiter", "boss_shepherd", "boss_keeper":
 			return 3
 		"k218b_biomass", "boss_d1":
 			return 5
@@ -512,9 +512,12 @@ func _profile_for_unit() -> int:
 		"toi700_night_guard", "toi700_reclaimer", "boss_n1", \
 		"k218b_diver", \
 		"k186_coast_guard", "k186_reclaimer", "boss_furnace", \
-		"k442_long_guard", "k442_reclaimer", "boss_k11":
+		"k442_long_guard", "k442_reclaimer", "boss_k11", \
+		"k452_guard", "k452_reclaimer", "boss_p12", \
+		"earth_guard", "earth_reclaimer":
 			return 2
 		_:
+			# Humanoid units (incl. boss_fann) use grounded breathing + coat-hem sway
 			return 1
 
 

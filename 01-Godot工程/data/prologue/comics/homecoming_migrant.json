@@ -8,8 +8,6 @@
   "scenes": [
     {
       "bg": "res://assets/prologue/comic/homecoming_migrant/panel_01.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_01.png",
-      "bg_fallback_tint": "#cdebe2",
       "lines": [
         {
           "text": "新历四百零四年夏，K-7 穿过最后一跳。没有漆黑天幕，也没有相位井，蔚蓝海岸、白色古树林与真正的晴空在眼前展开。",
@@ -27,8 +25,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/homecoming_migrant/panel_02.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_02.png",
-      "bg_fallback_tint": "#e0ecd6",
       "lines": [
         {
           "text": "在无字几何石碑与旧城遗迹尽头，青铜星环缠绕的守巢者塔缓缓点亮温暖灯芯。",
@@ -40,8 +36,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/homecoming_migrant/panel_03.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_03.png",
-      "bg_fallback_tint": "#e8e4c8",
       "lines": [
         {
           "text": "我是上一代候鸟留下的守巢者。你们带着七系火种和整颗星球的重量而来——把门打开，向我证明你们不是按名单挑选的人。",
@@ -59,8 +53,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/homecoming_migrant/panel_04.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_04.png",
-      "bg_fallback_tint": "#f5e3be",
       "lines": [
         {
           "text": "金色相位巨门在海岸广场上缓缓张开，另一端直连日光下的夜城废墟。无数人牵着手排成长队，一步步跨进风与阳光里。",
@@ -78,8 +70,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/homecoming_migrant/panel_05.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_05.png",
-      "bg_fallback_tint": "#f2dec4",
       "lines": [
         {
           "text": "顾长明、陈守义的女儿、还有没来得及领号的人——我把《名字簿》从头念到尾，一个名字也没落下。",
@@ -97,8 +87,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/homecoming_migrant/panel_06.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_06.png",
-      "bg_fallback_tint": "#d9f0ec",
       "lines": [
         {
           "text": "成群候鸟掠过白色森林与晴朗海天。候鸟不是找到了一块陆地，它们是学会了把整片天空带在身上。",

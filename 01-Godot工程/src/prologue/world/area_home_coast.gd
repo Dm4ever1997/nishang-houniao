@@ -11,32 +11,43 @@ extends PrologueAreaBase
 func _configure_area_meta() -> void:
 	area_id = "home_coast"
 	bg_path = "map/home_coast/background.png"
-	bg_fallback_path = "map/k442_plateau/background.png"
-	bg_fallback_tint = Color(0.86, 1.06, 1.02, 1.0)
 	primary_light_pos = Vector2(1180.0, 300.0)
 	primary_light_color = Color(0.96, 0.92, 0.68, 0.28)
 	primary_light_radius = 840.0
 	particle_mode = "warm_dust"
 
-	register_spawn("start", Vector2(360.0, 625.0))
-	register_spawn("from_tower", Vector2(1595.0, 595.0))
+	register_spawn("start", Vector2(340.0, 620.0))
+	register_spawn("from_tower", Vector2(1585.0, 690.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧浅海湾岸线与白色古树林外缘
+	# 北侧白色古树林边缘、无字石碑基座（留前方广场可走近）与右上浅海湾护岸（严禁踏入桥北水面）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 445.0),
-		Vector2(1660.0, 445.0), Vector2(1240.0, 425.0), Vector2(820.0, 440.0),
-		Vector2(440.0, 485.0), Vector2(190.0, 515.0), Vector2(0.0, 535.0),
+		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 755.0),
+		Vector2(1805.0, 745.0), Vector2(1695.0, 695.0), Vector2(1580.0, 585.0),
+		Vector2(1450.0, 495.0), Vector2(1300.0, 445.0), Vector2(1160.0, 415.0),
+		Vector2(1135.0, 425.0), Vector2(1035.0, 425.0), Vector2(990.0, 405.0),
+		Vector2(760.0, 380.0), Vector2(540.0, 345.0), Vector2(240.0, 385.0),
+		Vector2(0.0, 455.0),
 	]))
-	# 南侧海崖低岸护栏
+	# 左侧石台东侧矮石墙（保留北侧 >=115px 宽阔林道通往石碑广场）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 820.0), Vector2(450.0, 865.0), Vector2(990.0, 890.0),
-		Vector2(1530.0, 860.0), Vector2(1775.0, 755.0), Vector2(1920.0, 735.0),
+		Vector2(600.0, 470.0), Vector2(635.0, 460.0), Vector2(760.0, 565.0),
+		Vector2(755.0, 610.0), Vector2(655.0, 695.0), Vector2(630.0, 670.0),
+		Vector2(710.0, 595.0), Vector2(705.0, 570.0),
+	]))
+	# 南侧石台护墙、蓝海湾水岸线与古石桥南栏杆（计入 r=15px 碰撞贴边，零踩水浮空，桥面留 115px 宽道）
+	add_wall_polygon(PackedVector2Array([
+		Vector2(0.0, 770.0), Vector2(215.0, 815.0), Vector2(555.0, 815.0),
+		Vector2(665.0, 750.0), Vector2(780.0, 610.0), Vector2(885.0, 545.0),
+		Vector2(980.0, 590.0), Vector2(1130.0, 580.0), Vector2(1210.0, 560.0),
+		Vector2(1345.0, 590.0), Vector2(1485.0, 685.0), Vector2(1595.0, 795.0),
+		Vector2(1745.0, 880.0), Vector2(1920.0, 860.0),
 		Vector2(1920.0, 1080.0), Vector2(0.0, 1080.0),
 	]))
-	add_wall_rect(Rect2(0.0, 520.0, 200.0, 310.0))
-	add_wall_rect(Rect2(1740.0, 445.0, 180.0, 300.0))
+	# 左右封壁
+	add_wall_rect(Rect2(0.0, 450.0, 195.0, 330.0))
+	add_wall_rect(Rect2(1815.0, 745.0, 105.0, 130.0))
 
 
 func _build_foreground_occluders() -> void:
@@ -47,12 +58,12 @@ func _build_area_entities() -> void:
 	# K-7 海岸停泊坪（视觉地标）
 	var k7: PrologueMapActor = PrologueMapActor.new()
 	k7.setup_prop("H14C-K7", "k7_shuttle.png", "K-7 海岸着陆点", 240.0)
-	add_actor("H14C-K7", Vector2(280.0, 540.0), k7)
+	add_actor("H14C-K7", Vector2(290.0, 510.0), k7)
 
 	# 1. 伊内斯 · 白色古树林与温热黑土
 	register_npc_hotspot(
 		"H14C-01",
-		Vector2(540.0, 620.0),
+		Vector2(495.0, 565.0),
 		"npc_ines.png",
 		"伊内斯 · 白色古树林",
 		"与伊内斯察看白树林下温热湿润的真正黑土",
@@ -64,7 +75,7 @@ func _build_area_entities() -> void:
 	# 2. 无字几何石碑（给出三环耦合规律，0 字面剧透）
 	register_marker_hotspot(
 		"H14C-02",
-		Vector2(820.0, 585.0),
+		Vector2(1060.0, 480.0),
 		"main",
 		"无字几何石碑",
 		"与 7 辨识石碑上刻着的三环信标物理约束",
@@ -74,7 +85,7 @@ func _build_area_entities() -> void:
 	# 3. 林砚 · 终局全合格地质测绘点
 	register_npc_hotspot(
 		"H14C-03",
-		Vector2(1070.0, 650.0),
+		Vector2(885.0, 495.0),
 		"npc_linyan.png",
 		"林砚 · 归巢测绘标尺",
 		"听取林砚对归巢大气、辐射与淡水的最终实测报告",
@@ -86,7 +97,7 @@ func _build_area_entities() -> void:
 	# 4. 老陈与托马 · 海岸平地与净水塔选址
 	register_npc_hotspot(
 		"H14C-04",
-		Vector2(760.0, 770.0),
+		Vector2(495.0, 730.0),
 		"npc_chen.png",
 		"老陈与托马 · 海岸平地",
 		"与老陈、托马查看新海岸的第一片安家地基",
@@ -98,7 +109,7 @@ func _build_area_entities() -> void:
 	# 5. 苗岚 · 逆熵静区核心监测点（完成后赠予 all_hands + homecoming）
 	register_npc_hotspot(
 		"H14C-05",
-		Vector2(1320.0, 635.0),
+		Vector2(1255.0, 505.0),
 		"npc_miao.png",
 		"苗岚 · 静区核心监测",
 		"让苗岚复核右臂第七号核心在归巢静区的最终平稳曲线",
@@ -108,13 +119,13 @@ func _build_area_entities() -> void:
 		100.0
 	)
 
-	# 6. 通往守巢者塔与迁徙门广场的古石桥
+	# 6. 通往守巢者塔与迁徙门广场的古石桥东口
 	var exit_mark: PrologueMapActor = PrologueMapActor.new()
 	exit_mark.setup_marker_only("H14C-06", "exit", "前往：守巢者塔 · 迁徙门广场")
-	add_actor("H14C-06", Vector2(1675.0, 595.0), exit_mark)
+	add_actor("H14C-06", Vector2(1690.0, 780.0), exit_mark)
 	add_portal(
 		"H14C-06",
-		Vector2(1675.0, 595.0),
+		Vector2(1690.0, 780.0),
 		"home_tower",
 		"from_coast",
 		"前往：守巢者塔 · 迁徙门广场",
@@ -146,13 +157,13 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(540.0, 620.0)
+		return Vector2(495.0, 565.0)
 	if not p_state.is_flag_true("ch14_p1_forest"):
-		return Vector2(540.0, 620.0)
+		return Vector2(495.0, 565.0)
 	if not p_state.is_flag_true("ch14_p1_stele"):
-		return Vector2(820.0, 585.0)
+		return Vector2(1060.0, 480.0)
 	if not p_state.is_flag_true("ch14_p1_linyan"):
-		return Vector2(1070.0, 650.0)
+		return Vector2(885.0, 495.0)
 	if not p_state.is_flag_true("ch14_p1_miao"):
-		return Vector2(1320.0, 635.0)
-	return Vector2(1675.0, 595.0)
+		return Vector2(1255.0, 505.0)
+	return Vector2(1690.0, 780.0)

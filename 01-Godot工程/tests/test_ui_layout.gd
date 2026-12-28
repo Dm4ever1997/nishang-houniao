@@ -519,15 +519,15 @@ func _check_all_battle_opening_tips() -> void:
 			var panel: PanelContainer = main_node._battle_hint_panel
 			var lbl: Label = main_node._battle_hint_lbl
 			var r: Rect2 = panel.get_global_rect()
-			if r.position.x < 40.0 or r.end.x > 1280.0 - 40.0:
-				overflow_hints.append("%s(x=%.1f..%.1f)" % [hid, r.position.x, r.end.x])
+			if r.position.x < 40.0 or r.end.x > 1280.0 - 40.0 or r.size.x > 880.5:
+				overflow_hints.append("%s(x=%.1f..%.1f w=%.1f)" % [hid, r.position.x, r.end.x, r.size.x])
 			if _has_leading_kinsoku_punct(lbl.text):
 				bad_kinsoku_hints.append("%s(%s)" % [hid, lbl.text.replace("\n", "\\n")])
 			if _has_split_percent_token(htxt, lbl.text):
 				split_pct_hints.append("%s(%s)" % [hid, lbl.text.replace("\n", "\\n")])
 
-	assert_true(total_hints >= 30, "P1-1: audited all %d CH00-CH11 battle opening tips" % total_hints)
-	assert_eq(overflow_hints.size(), 0, "P1-1: 0 right/left overflow across all %d battle opening tips (overflow=%s)" % [total_hints, ", ".join(overflow_hints)])
+	assert_true(total_hints >= 30, "P1-1: audited all %d CH00-CH14 battle opening tips" % total_hints)
+	assert_eq(overflow_hints.size(), 0, "P1-1: 0 right/left/width(>880px) overflow across all %d battle opening tips (overflow=%s)" % [total_hints, ", ".join(overflow_hints)])
 	assert_eq(bad_kinsoku_hints.size(), 0, "P1-1: 0 leading punctuation across all battle opening tips (bad=%s)" % ", ".join(bad_kinsoku_hints))
 	assert_eq(split_pct_hints.size(), 0, "P1-1: 0 split NN%% tokens across all battle opening tips (split=%s)" % ", ".join(split_pct_hints))
 
@@ -591,6 +591,23 @@ func _check_batch3_puzzle_wrapping() -> void:
 	assert_eq(k442._status_lbl.get_line_count(), k442._status_lbl.text.split("\n").size(), "CH11: K442 failure text has 0 secondary Label re-wraps")
 	k442.queue_free()
 
+	# CH12 k452_well_puzzle rule bar & failure text
+	var k452p: K452WellPuzzleUI = K452WellPuzzleUI.new()
+	vp.add_child(k452p)
+	k452p.open_puzzle(null)
+	k452p.confirm_harmonics()
+	await process_frame
+	await process_frame
+	var k452_clue: Label = k452p.find_child("RuleClueLabel", true, false) as Label
+	assert_true(k452_clue != null, "CH12: K452WellPuzzleUI RuleClueLabel exists")
+	if k452_clue != null:
+		assert_eq(_has_leading_kinsoku_punct(k452_clue.text), false, "CH12: K452 rule bar has 0 leading punctuation")
+		assert_eq(k452_clue.get_line_count(), k452_clue.text.split("\n").size(), "CH12: K452 rule bar has 0 secondary Label re-wraps")
+	assert_true(k452p._status_lbl.text.contains("第1次") and not k452p._status_lbl.text.contains("第 1"), "CH12: K452 failure text keeps atomic 第1次 intact")
+	assert_eq(_has_leading_kinsoku_punct(k452p._status_lbl.text), false, "CH12: K452 failure text has 0 leading punctuation")
+	assert_eq(k452p._status_lbl.get_line_count(), k452p._status_lbl.text.split("\n").size(), "CH12: K452 failure text has 0 secondary Label re-wraps")
+	k452p.queue_free()
+
 	# CH13 earth_receiver_puzzle rule bar & failure text
 	var e13p: EarthReceiverPuzzleUI = EarthReceiverPuzzleUI.new()
 	vp.add_child(e13p)
@@ -603,10 +620,27 @@ func _check_batch3_puzzle_wrapping() -> void:
 	if e13_clue != null:
 		assert_eq(_has_leading_kinsoku_punct(e13_clue.text), false, "CH13: E13 rule bar has 0 leading punctuation")
 		assert_eq(e13_clue.get_line_count(), e13_clue.text.split("\n").size(), "CH13: E13 rule bar has 0 secondary Label re-wraps")
-	assert_true(e13p._status_lbl.text.contains("第1次"), "CH13: E13 failure text keeps 第1次 intact")
+	assert_true(e13p._status_lbl.text.contains("第1次") and not e13p._status_lbl.text.contains("第 1"), "CH13: E13 failure text keeps atomic 第1次 intact")
 	assert_eq(_has_leading_kinsoku_punct(e13p._status_lbl.text), false, "CH13: E13 failure text has 0 leading punctuation")
 	assert_eq(e13p._status_lbl.get_line_count(), e13p._status_lbl.text.split("\n").size(), "CH13: E13 failure text has 0 secondary Label re-wraps")
 	e13p.queue_free()
+
+	# CH14 home_beacon_puzzle rule bar & failure text
+	var h14p: HomeBeaconPuzzleUI = HomeBeaconPuzzleUI.new()
+	vp.add_child(h14p)
+	h14p.open_puzzle(null)
+	h14p.confirm_beacon()
+	await process_frame
+	await process_frame
+	var h14_clue: Label = h14p.find_child("RuleClueLabel", true, false) as Label
+	assert_true(h14_clue != null, "CH14: HomeBeaconPuzzleUI RuleClueLabel exists")
+	if h14_clue != null:
+		assert_eq(_has_leading_kinsoku_punct(h14_clue.text), false, "CH14: H14 rule bar has 0 leading punctuation")
+		assert_eq(h14_clue.get_line_count(), h14_clue.text.split("\n").size(), "CH14: H14 rule bar has 0 secondary Label re-wraps")
+	assert_true(h14p._status_lbl.text.contains("第1次") and not h14p._status_lbl.text.contains("第 1"), "CH14: H14 failure text keeps atomic 第1次 intact")
+	assert_eq(_has_leading_kinsoku_punct(h14p._status_lbl.text), false, "CH14: H14 failure text has 0 leading punctuation")
+	assert_eq(h14p._status_lbl.get_line_count(), h14p._status_lbl.text.split("\n").size(), "CH14: H14 failure text has 0 secondary Label re-wraps")
+	h14p.queue_free()
 
 	vp.queue_free()
 	await process_frame

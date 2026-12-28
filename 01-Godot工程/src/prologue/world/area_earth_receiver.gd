@@ -11,34 +11,39 @@ extends PrologueAreaBase
 func _configure_area_meta() -> void:
 	area_id = "earth_receiver"
 	bg_path = "map/earth_receiver/background.png"
-	bg_fallback_path = "map/p6_launch/background.png"
-	bg_fallback_tint = Color(1.04, 0.96, 0.88, 1.0)
 	primary_light_pos = Vector2(1380.0, 380.0)
 	primary_light_color = Color(0.98, 0.80, 0.46, 0.30)
 	primary_light_radius = 760.0
 	particle_mode = "warm_dust"
 
-	register_spawn("from_tower", Vector2(360.0, 600.0))
-	register_spawn("start", Vector2(360.0, 600.0))
+	register_spawn("from_tower", Vector2(535.0, 525.0))
+	register_spawn("start", Vector2(535.0, 525.0))
 	register_s4_spawn(Vector2(1335.0, 645.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧寂光穹顶外钢格栅边缘与三座节点塔基座
+	# 北侧气闸舱壁、三座接收节点塔底座与圆形钢格栅平台东北云海临空沿（严格贴边，零越栏浮空）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 445.0),
-		Vector2(1745.0, 445.0), Vector2(1260.0, 420.0), Vector2(880.0, 425.0),
-		Vector2(560.0, 495.0), Vector2(240.0, 515.0), Vector2(0.0, 535.0),
+		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 615.0),
+		Vector2(1785.0, 595.0), Vector2(1700.0, 515.0), Vector2(1545.0, 465.0),
+		Vector2(1320.0, 445.0), Vector2(1140.0, 455.0), Vector2(930.0, 475.0),
+		Vector2(875.0, 525.0), Vector2(730.0, 535.0), Vector2(615.0, 480.0),
+		Vector2(555.0, 445.0), Vector2(380.0, 425.0), Vector2(0.0, 425.0),
 	]))
-	# 南侧外甲板栏杆护壁
+	# 楼梯东北扶手隔离栏（引导玩家沿 115px 宽阔铁梯下行至下层甲板再转入主台）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 815.0), Vector2(420.0, 855.0), Vector2(980.0, 885.0),
-		Vector2(1540.0, 855.0), Vector2(1760.0, 745.0), Vector2(1920.0, 730.0),
+		Vector2(575.0, 480.0), Vector2(620.0, 470.0), Vector2(790.0, 620.0),
+		Vector2(760.0, 650.0),
+	]))
+	# 西南楼梯外沿深渊、下层甲板栏杆与圆形格栅平台南缘云海落差（严格贴合钢沿）
+	add_wall_polygon(PackedVector2Array([
+		Vector2(0.0, 425.0), Vector2(375.0, 425.0), Vector2(375.0, 525.0),
+		Vector2(455.0, 540.0), Vector2(710.0, 795.0), Vector2(945.0, 810.0),
+		Vector2(1075.0, 755.0), Vector2(1210.0, 795.0), Vector2(1410.0, 810.0),
+		Vector2(1595.0, 790.0), Vector2(1730.0, 730.0), Vector2(1795.0, 650.0),
+		Vector2(1785.0, 595.0), Vector2(1920.0, 615.0),
 		Vector2(1920.0, 1080.0), Vector2(0.0, 1080.0),
 	]))
-	# 左右外钢格栅围栏
-	add_wall_rect(Rect2(0.0, 520.0, 220.0, 305.0))
-	add_wall_rect(Rect2(1710.0, 445.0, 210.0, 295.0))
 
 
 func _build_foreground_occluders() -> void:
@@ -48,12 +53,12 @@ func _build_foreground_occluders() -> void:
 func _build_area_entities() -> void:
 	var back_mark: PrologueMapActor = PrologueMapActor.new()
 	back_mark.setup_marker_only("E13V-00", "exit", "返回：中央塔 · 王座厅")
-	add_actor("E13V-00", Vector2(280.0, 600.0), back_mark)
-	add_portal("E13V-00", Vector2(280.0, 600.0), "earth_tower", "from_receiver", "返回：中央塔 · 王座厅", "left", "", 52.0, 96.0, back_mark)
+	add_actor("E13V-00", Vector2(430.0, 470.0), back_mark)
+	add_portal("E13V-00", Vector2(430.0, 470.0), "earth_tower", "from_receiver", "返回：中央塔 · 王座厅", "left", "", 52.0, 96.0, back_mark)
 
 	register_marker_hotspot(
 		"E13V-01",
-		Vector2(630.0, 675.0),
+		Vector2(835.0, 685.0),
 		"main",
 		"接收层三节点勘测仪",
 		"与林砚读取天幕、名单与光通三节点的物理耦合约束",
@@ -62,7 +67,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"E13V-02",
-		Vector2(860.0, 620.0),
+		Vector2(995.0, 565.0),
 		"main",
 		"接收层三节点释放台",
 		"配平天幕、名单与光通三节点，关闭接收层吸取并暴露井主投影",
@@ -71,7 +76,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"E13V-03",
-		Vector2(1135.0, 590.0),
+		Vector2(1170.0, 575.0),
 		"main",
 		"312 最终留言终端",
 		"播放父亲顾长明留在天幕外壳的最后一段录音",
@@ -82,7 +87,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"E13V-04",
-		Vector2(1560.0, 650.0),
+		Vector2(1605.0, 635.0),
 		"enemy",
 		"天幕·牧者（井主投影）",
 		"天幕·牧者（井主投影）",
@@ -93,7 +98,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"E13V-05",
-		Vector2(1395.0, 615.0),
+		Vector2(1420.0, 615.0),
 		"main",
 		"天幕破晓抉择台",
 		"日出抉择台 · 凡恩命运与启程第 13 颗静区坐标",
@@ -105,7 +110,7 @@ func _build_area_entities() -> void:
 
 	register_npc_hotspot(
 		"E13V-10",
-		Vector2(1110.0, 775.0),
+		Vector2(1225.0, 725.0),
 		"npc_seven.png",
 		"7 · 静区坐标冷库",
 		"查看 7 从崩解接收层抢出的第 13 颗完整坐标",
@@ -139,13 +144,13 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(630.0, 675.0)
+		return Vector2(835.0, 685.0)
 	if not p_state.is_flag_true("ch13_s3_log"):
-		return Vector2(630.0, 675.0)
+		return Vector2(835.0, 685.0)
 	if not p_state.is_flag_true("ch13_receiver_solved"):
-		return Vector2(860.0, 620.0)
+		return Vector2(995.0, 565.0)
 	if not p_state.is_flag_true("ch13_312_final"):
-		return Vector2(1135.0, 590.0)
+		return Vector2(1170.0, 575.0)
 	if not p_state.is_battle_won("E13-BOSS-SHEPHERD"):
-		return Vector2(1560.0, 650.0)
-	return Vector2(1395.0, 615.0)
+		return Vector2(1605.0, 635.0)
+	return Vector2(1420.0, 615.0)

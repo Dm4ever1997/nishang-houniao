@@ -397,18 +397,20 @@ func _infer_portrait_id(speaker: String) -> String:
 	# 第一章：园丁（旧环境控制主机）
 	if speaker == "园丁" or speaker.begins_with("园丁"):
 		return "gardener"
-	# 第十三章：井主 / 天幕·牧者（Stage 3A 合入 portraits/well_master.png 后自动经 ResourceLoader 加载）
+	# 第十三章：井主 / 天幕·牧者（portraits/well_master.png）
 	if speaker == "井主" or speaker.begins_with("井主") or speaker.begins_with("天幕·牧者"):
 		return "well_master"
-	# 第十四章：守巢者（Stage 3A 合入 portraits/keeper.png 后自动经 ResourceLoader 加载）
+	# 第十四章：守巢者（portraits/keeper.png）
 	if speaker == "守巢者" or speaker.begins_with("守巢者"):
 		return "keeper"
 	return ""
 
 
-## 第一章：园丁/旧主机这类“不是人”的说话人，用右侧立绘位显示（而非 417 的左侧）
+## 非人/机关类说话人，用右侧立绘位显示（而非 417 的左侧）
 func _speaker_is_machine(speaker: String) -> bool:
-	return speaker == "园丁" or speaker.begins_with("园丁") or speaker == "守巢者" or speaker.begins_with("守巢者")
+	return speaker == "园丁" or speaker.begins_with("园丁") \
+		or speaker == "井主" or speaker.begins_with("井主") or speaker.begins_with("天幕·牧者") \
+		or speaker == "守巢者" or speaker.begins_with("守巢者")
 
 
 func _refresh_choices_visibility() -> void:

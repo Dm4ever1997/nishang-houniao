@@ -41,6 +41,13 @@
     "height" : 1007,
     "width" : 867
   },
+  "boss_fann" : {
+    "aspect" : 1.1493,
+    "file" : "boss_fann.png",
+    "foot_row_norm" : 0.9876,
+    "height" : 804,
+    "width" : 924
+  },
   "boss_furnace" : {
     "aspect" : 1.2415,
     "file" : "boss_furnace.png",
@@ -54,6 +61,13 @@
     "foot_row_norm" : 0.9872,
     "height" : 779,
     "width" : 1009
+  },
+  "boss_keeper" : {
+    "aspect" : 0.7616,
+    "file" : "boss_keeper.png",
+    "foot_row_norm" : 0.9881,
+    "height" : 839,
+    "width" : 639
   },
   "boss_l1" : {
     "aspect" : 1.4345,
@@ -76,12 +90,26 @@
     "height" : 735,
     "width" : 1080
   },
+  "boss_p12" : {
+    "aspect" : 1.2476,
+    "file" : "boss_p12.png",
+    "foot_row_norm" : 0.9881,
+    "height" : 840,
+    "width" : 1048
+  },
   "boss_phase_hunter" : {
     "aspect" : 0.97699999999999998,
     "file" : "boss_phase_hunter.png",
     "foot_row_norm" : 0.99099999999999999,
     "height" : 1112,
     "width" : 1086
+  },
+  "boss_shepherd" : {
+    "aspect" : 1.3766,
+    "file" : "boss_shepherd.png",
+    "foot_row_norm" : 0.9883,
+    "height" : 770,
+    "width" : 1060
   },
   "boss_smelter" : {
     "aspect" : 1.169,
@@ -103,6 +131,20 @@
     "foot_row_norm" : 0.9882,
     "height" : 848,
     "width" : 899
+  },
+  "earth_guard" : {
+    "aspect" : 0.937,
+    "file" : "earth_guard.png",
+    "foot_row_norm" : 0.9895,
+    "height" : 953,
+    "width" : 893
+  },
+  "earth_reclaimer" : {
+    "aspect" : 0.9755,
+    "file" : "earth_reclaimer.png",
+    "foot_row_norm" : 0.9898,
+    "height" : 980,
+    "width" : 956
   },
   "hound_unit" : {
     "aspect" : 1.8220000000000001,
@@ -152,6 +194,20 @@
     "foot_row_norm" : 0.9892,
     "height" : 925,
     "width" : 907
+  },
+  "k452_guard" : {
+    "aspect" : 0.9938,
+    "file" : "k452_guard.png",
+    "foot_row_norm" : 0.9897,
+    "height" : 973,
+    "width" : 967
+  },
+  "k452_reclaimer" : {
+    "aspect" : 0.9451,
+    "file" : "k452_reclaimer.png",
+    "foot_row_norm" : 0.9898,
+    "height" : 983,
+    "width" : 929
   },
   "lhs_mine_guard" : {
     "aspect" : 0.9936,

@@ -8,8 +8,6 @@
   "scenes": [
     {
       "bg": "res://assets/prologue/comic/k452_truth/panel_01.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_01.png",
-      "bg_fallback_tint": "#ebd8b5",
       "lines": [
         {
           "text": "四百年前，初航队十二人降落在厚云金日的古表平原。十二把铁椅围成一圈，远方如倒扣巨型日晷的相位井缓缓张开。",
@@ -27,8 +25,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/k452_truth/panel_02.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_02.png",
-      "bg_fallback_tint": "#e6d4b2",
       "lines": [
         {
           "text": "深夜，井心亮起冰冷的几何星瞳。凡恩独自走近井口，井主向他开出交易价码——技术、权力与永生换体。",
@@ -46,8 +42,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/k452_truth/panel_03.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_03.png",
-      "bg_fallback_tint": "#dde4f0",
       "lines": [
         {
           "text": "黎明前，蒙在鼓里的十一名队员陆续步入冷白井光，连名字都没能留在这片平原上。",
@@ -65,8 +59,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/k452_truth/panel_04.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_04.png",
-      "bg_fallback_tint": "#ccd6e6",
       "lines": [
         {
           "text": "漆黑的寂光穹顶很快合拢在地球上空，遮断了真正的太阳。人们被赶进霓虹不灭的夜城，新历元年就此开启。",
@@ -84,8 +76,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/k452_truth/panel_05.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_05.png",
-      "bg_fallback_tint": "#d2d8e8",
       "lines": [
         {
           "text": "四百年轮回不止。病榻上的老躯在冷光下通过相位迁移换入新体，一页页迁徙名单与探索队化作送往井口的货款。",
@@ -103,8 +93,6 @@
     },
     {
       "bg": "res://assets/prologue/comic/k452_truth/panel_06.png",
-      "bg_fallback": "res://assets/prologue/comic/kepler442_arrival/panel_06.png",
-      "bg_fallback_tint": "#f0dec0",
       "lines": [
         {
           "text": "影像熄灭，风再次吹过空荡荡的十二把铁椅。井边只剩下四一七与四一八并肩的影子，右臂琥珀核心灼亮如火。",

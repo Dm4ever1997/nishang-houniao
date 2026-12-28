@@ -1,6 +1,8 @@
 # 从这里开始（接力者 5 分钟导览）
 
-> **[2026-12-28 Batch 3 完结 · 最新进度接力入口]** Batch 3（**CH09 K2-18b《深蓝》[正式解封第七元素生化 + `bio_reactor` EP 6→7] + CH10 Kepler-186f《寒岸》+ CH11 Kepler-442b《长庚》[全作首次合法揭示「井」]** + 53 张真美术合图与 PIL 像素级贴边校准 + 零回退永久门禁硬化 + `v0.17.0` 双端导出）已全部完工并过 **34/34 套 27,388 断言**全量无头门禁（`PENDING_STAGE3_ART` 与 `PENDING_STAGE3_ENEMIES` 全空，全 13 颗解锁星球星图 0 遮挡）；星图已实装真球体并解锁至 **Kepler-452b（第十二站）**。请先读 [`HANDOVER-CH11-TO-CH12.md`](HANDOVER-CH11-TO-CH12.md) 再启动 **Batch 4（CH12 Kepler-452b《古表》→ CH13 地球《逆潮》[凡恩与井主] → CH14 终章《归巢》）**（[`02-CHAPTERS/CH12-KEPLER-452B.md`](02-CHAPTERS/CH12-KEPLER-452B.md)）。
+> **[2026-12-28 `v1.0.0` 全作完结 · 终版交付总览]** 《逆熵：候鸟》**全 15 章（CH00 序章《断光》→ CH14 终章《候鸟》）**已全面完工！Batch 4（**CH12 Kepler-452b《古表》[`phase_sink` EP 7→8 + 井主/换体真相] + CH13 地球重返《逆潮》[凡恩·王 & 天幕·牧者双 Boss + 井主独占音色 `voc_hbnv799kc7bz` (13/20)] + CH14 归巢《候鸟》[守巢者试炼 + 真结局与 8 人船员完整尾声含林砚 / E-04]** + 48 张收官真美术合图与 PIL 贴边校准 + 全 14 颗解锁星球星图 0 遮挡 + 零回退永久门禁硬化 + `v1.0.0` 双端导出）已通过 **37/37 套 33,908 断言**全量无头门禁（`PENDING_STAGE3_ART = []`、`PENDING_STAGE3_ENEMIES = []`、`152/152` 脚本编译 0 broken、`check_godot_project.py` 0 errors / 0 warnings）。请先读终版总控交付文档 [`HANDOVER-V1-0-COMPLETE.md`](HANDOVER-V1-0-COMPLETE.md)。
+
+> **[2026-12-28 Batch 3 历史接力入口]** Batch 3（**CH09 K2-18b《深蓝》[正式解封第七元素生化 + `bio_reactor` EP 6→7] + CH10 Kepler-186f《寒岸》+ CH11 Kepler-442b《长庚》[全作首次合法揭示「井」]** + 53 张真美术合图与 PIL 像素级贴边校准 + 零回退永久门禁硬化 + `v0.17.0` 双端导出）已全部完工并过 **34/34 套 27,388 断言**全量无头门禁；交接记录见 [`HANDOVER-CH11-TO-CH12.md`](HANDOVER-CH11-TO-CH12.md)。
 
 > **[2026-12-27 Batch 2 历史接力入口]** Batch 2（Phase 0-B 8 名核心配角肖像对齐音色重构 + **CH06 TRAPPIST-1e《磁暴》+ CH07 LHS 1140 b《高重》+ CH08 TOI-700 d《长夜》** + 48 张真美术合图与 PIL 像素级坐标校准 + 零回退永久门禁硬化 + `v0.16.0` 双端导出）交接记录见 [`HANDOVER-CH08-TO-CH09.md`](HANDOVER-CH08-TO-CH09.md)。
 

@@ -60,13 +60,13 @@ const BG_GRID: Dictionary = {
 	"bg_k186_station_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
 	# 第十一章《长庚》Kepler-442b 环形引力观测台石钢甲板战斗底图（PIL 校准：甲板后沿在 y=0.502，网格贴合 y=0.515..0.700）
 	"bg_k442_observatory_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第十二章《古表》Kepler-452b 相位井外环古铜玄武岩日晷甲板战斗底图（Stage 3A 合图后 PIL 复核微调；初值落于 y=0.515..0.700）
-	"bg_k452_well_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第十三章《逆潮》地球中央塔王座厅 & 天幕之上接收层战斗底图（Stage 3A 合图后 PIL 复核微调；初值落于 y=0.515..0.700）
+	# 第十二章《古表》Kepler-452b 相位井外环古铜玄武岩日晷甲板战斗底图（PIL 校准：甲板后沿 y=0.502，避开左右立柱管线）
+	"bg_k452_well_2d": { "tl": Vector2(0.11, 0.515), "tr": Vector2(0.89, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第十三章《逆潮》地球中央塔王座厅 & 天幕之上接收层战斗底图（PIL 校准：平直石钢甲板后沿 y=0.502）
 	"bg_earth_tower_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
-	"bg_earth_receiver_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第十四章《候鸟》第 13 颗「归巢」守巢者塔白石广场战斗底图（Stage 3A 合图后 PIL 复核微调；初值落于 y=0.515..0.700）
-	"bg_home_tower_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
+	"bg_earth_receiver_2d": { "tl": Vector2(0.11, 0.515), "tr": Vector2(0.89, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
+	# 第十四章《候鸟》第 13 颗「归巢」守巢者塔白石广场战斗底图（PIL 校准：石栏杆底座线 y=0.514，网格贴合 y=0.525..0.705）
+	"bg_home_tower_2d": { "tl": Vector2(0.10, 0.525), "tr": Vector2(0.90, 0.525), "bl": Vector2(0.03, 0.705), "br": Vector2(0.97, 0.705), "v": [0.0, 0.30, 0.63, 1.0] },
 }
 const BG_GRID_DEFAULT: Dictionary = { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] }
 
@@ -123,9 +123,9 @@ const UNIT_HEIGHT_SCALE: Dictionary = {
 	"boss_p12": 1.28,
 	"earth_guard": 0.92,
 	"earth_reclaimer": 0.95,
-	"boss_fann": 1.22,
-	"boss_shepherd": 1.32,
-	"boss_keeper": 1.32,
+	"boss_fann": 1.26,
+	"boss_shepherd": 1.30,
+	"boss_keeper": 1.28,
 }
 
 var _state: BattleState = null

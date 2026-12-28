@@ -85,7 +85,7 @@ func _run_all() -> void:
 	await _test_play_all_data()
 	await _test_stop_and_replay()
 	_test_skip_current()
-	_test_all_ch00_ch11_comics_advance_and_finish()
+	_test_all_ch00_ch14_comics_advance_and_finish()
 	_test_audio_bus_untouched(bus_count_before, bus_names_before, master_volume_before)
 	await _test_all_comic_presets_route_to_target_scenes()
 
@@ -264,7 +264,7 @@ func _test_skip_current() -> void:
 	_asset_eq(_player.get_node("ContinueHint").visible, false, "continue hint hidden after finish")
 
 
-const ALL_CH00_CH11_COMICS: Array[String] = [
+const ALL_CH00_CH14_COMICS: Array[String] = [
 	"res://data/prologue/comics/opening.json",
 	"res://data/prologue/comics/departure.json",
 	"res://data/prologue/comics/mars_prelude.json",
@@ -300,27 +300,32 @@ const COMIC_PRESET_TARGETS: Array[Dictionary] = [
 ]
 
 
-func _test_all_ch00_ch11_comics_advance_and_finish() -> void:
-	for path: String in ALL_CH00_CH11_COMICS:
+func _test_all_ch00_ch14_comics_advance_and_finish() -> void:
+	_asset_eq(ALL_CH00_CH14_COMICS.size(), 16, "ALL_CH00_CH14_COMICS covers all 16 comics across CH00-CH14")
+	for path: String in ALL_CH00_CH14_COMICS:
 		var data: Dictionary = _read_json(path)
-		_asset_true(not data.is_empty(), "CH00-CH11 comic JSON readable: %s" % path)
+		_asset_true(not data.is_empty(), "CH00-CH14 comic JSON readable: %s" % path)
 		if data.is_empty():
 			continue
 		var total_lines: int = 0
 		for sc_v: Variant in (data.get("scenes", []) as Array):
 			if sc_v is Dictionary:
-				total_lines += ((sc_v as Dictionary).get("lines", []) as Array).size()
-		_asset_true(total_lines >= 1, "CH00-CH11 comic has lines (%d): %s" % [total_lines, path])
+				var sc_d: Dictionary = sc_v as Dictionary
+				var bg_p: String = str(sc_d.get("bg", ""))
+				_asset_true(bg_p != "" and ResourceLoader.exists(bg_p), "CH00-CH14 comic panel real art exists: %s" % bg_p)
+				_asset_eq(sc_d.has("bg_fallback"), false, "CH00-CH14 comic panel has zero bg_fallback: %s" % bg_p)
+				total_lines += (sc_d.get("lines", []) as Array).size()
+		_asset_true(total_lines >= 1, "CH00-CH14 comic has lines (%d): %s" % [total_lines, path])
 		var before: int = _finished_count
 		_player.play_data(path)
-		_asset_true(_player.is_playing(), "CH00-CH11 comic starts playing: %s" % path)
+		_asset_true(_player.is_playing(), "CH00-CH14 comic starts playing: %s" % path)
 		var steps: int = 0
 		while _player.is_playing() and steps < total_lines + 8:
 			_player.skip_current()
 			steps += 1
-		_asset_eq(steps, total_lines, "CH00-CH11 comic advances exactly %d lines to finish: %s" % [total_lines, path])
-		_asset_eq(_player.is_playing(), false, "CH00-CH11 comic stops playing on final panel click: %s" % path)
-		_asset_eq(_finished_count, before + 1, "CH00-CH11 comic emits finished exactly once: %s" % path)
+		_asset_eq(steps, total_lines, "CH00-CH14 comic advances exactly %d lines to finish: %s" % [total_lines, path])
+		_asset_eq(_player.is_playing(), false, "CH00-CH14 comic stops playing on final panel click: %s" % path)
+		_asset_eq(_finished_count, before + 1, "CH00-CH14 comic emits finished exactly once: %s" % path)
 
 
 func _test_all_comic_presets_route_to_target_scenes() -> void:

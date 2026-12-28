@@ -10,67 +10,9 @@ const CH00_P3_DIALOGUES: Array[String] = [
 	"d_p3_scope",
 ]
 
-## Batch 4 Stage 1A + 1B + 1C: 15 CH12 + 18 CH13 + 15 CH14 = 48 Blueprint-reserved art assets & 8 enemies pending Stage 3A art merge (auto-loaded via ResourceLoader.exists!)
-const PENDING_STAGE3_ART: Array[String] = [
-	"res://assets/prologue/map/k452_plain/background.png",
-	"res://assets/prologue/map/k452_well/background.png",
-	"res://assets/art/backgrounds/bg_k452_well_2d.png",
-	"res://assets/art/units/k452_guard.png",
-	"res://assets/art/units/k452_reclaimer.png",
-	"res://assets/art/units/boss_p12.png",
-	"res://assets/art/cards/phase_anchor.jpg",
-	"res://assets/art/cards/ancient_sun.jpg",
-	"res://assets/art/cards/quiet_star.jpg",
-	"res://assets/prologue/comic/k452_truth/panel_01.png",
-	"res://assets/prologue/comic/k452_truth/panel_02.png",
-	"res://assets/prologue/comic/k452_truth/panel_03.png",
-	"res://assets/prologue/comic/k452_truth/panel_04.png",
-	"res://assets/prologue/comic/k452_truth/panel_05.png",
-	"res://assets/prologue/comic/k452_truth/panel_06.png",
-	"res://assets/prologue/map/earth_return/background.png",
-	"res://assets/prologue/map/earth_tower/background.png",
-	"res://assets/prologue/map/earth_receiver/background.png",
-	"res://assets/art/backgrounds/bg_earth_tower_2d.png",
-	"res://assets/art/backgrounds/bg_earth_receiver_2d.png",
-	"res://assets/art/units/earth_guard.png",
-	"res://assets/art/units/earth_reclaimer.png",
-	"res://assets/art/units/boss_fann.png",
-	"res://assets/art/units/boss_shepherd.png",
-	"res://assets/art/cards/inverse_entropy.jpg",
-	"res://assets/art/cards/sunrise.jpg",
-	"res://assets/prologue/comic/earth_tide/panel_01.png",
-	"res://assets/prologue/comic/earth_tide/panel_02.png",
-	"res://assets/prologue/comic/earth_tide/panel_03.png",
-	"res://assets/prologue/comic/earth_tide/panel_04.png",
-	"res://assets/prologue/comic/earth_tide/panel_05.png",
-	"res://assets/prologue/comic/earth_tide/panel_06.png",
-	"res://assets/prologue/portraits/well_master.png",
-	"res://assets/prologue/star/guichao.png",
-	"res://assets/prologue/map/home_coast/background.png",
-	"res://assets/prologue/map/home_tower/background.png",
-	"res://assets/art/backgrounds/bg_home_tower_2d.png",
-	"res://assets/art/units/boss_keeper.png",
-	"res://assets/prologue/portraits/keeper.png",
-	"res://assets/art/cards/all_hands.jpg",
-	"res://assets/art/cards/homecoming.jpg",
-	"res://assets/art/cards/nest.jpg",
-	"res://assets/prologue/comic/homecoming_migrant/panel_01.png",
-	"res://assets/prologue/comic/homecoming_migrant/panel_02.png",
-	"res://assets/prologue/comic/homecoming_migrant/panel_03.png",
-	"res://assets/prologue/comic/homecoming_migrant/panel_04.png",
-	"res://assets/prologue/comic/homecoming_migrant/panel_05.png",
-	"res://assets/prologue/comic/homecoming_migrant/panel_06.png",
-]
-const PENDING_STAGE3_ENEMIES: Array[String] = [
-	"k452_guard",
-	"k452_reclaimer",
-	"boss_p12",
-	"earth_guard",
-	"earth_reclaimer",
-	"boss_fann",
-	"boss_shepherd",
-	"boss_keeper",
-]
+## v1.0.0: All 48 CH12-CH14 art assets & 8 enemies integrated — zero pending placeholders!
+const PENDING_STAGE3_ART: Array[String] = []
+const PENDING_STAGE3_ENEMIES: Array[String] = []
 
 
 func _initialize() -> void:
@@ -722,9 +664,9 @@ func test_07_chapter_templates_and_real_art_resolution() -> bool:
 
 	assert_true(total_art_checked >= 80, "verified >= 80 required art paths on disk (%d)" % total_art_checked)
 
-	# All 14 Star Map worlds (earth .. guichao) registered; CH12 (15) + CH13 (18) + CH14 (15) = 48 art & 8 enemies tracked for Stage 3A merge
-	assert_eq(PENDING_STAGE3_ART.size(), 48, "PENDING_STAGE3_ART tracks exact Blueprint 48 art paths (CH12 15 + CH13 18 + CH14 15) for Stage 3A")
-	assert_eq(PENDING_STAGE3_ENEMIES.size(), 8, "PENDING_STAGE3_ENEMIES tracks CH12(3)+CH13(4)+CH14(1)=8 enemies for Stage 3A")
+	# All 14 Star Map worlds (earth .. guichao) registered; 0 pending art or enemies in v1.0.0!
+	assert_eq(PENDING_STAGE3_ART.size(), 0, "PENDING_STAGE3_ART is empty (all 48 CH12-CH14 real art assets integrated)")
+	assert_eq(PENDING_STAGE3_ENEMIES.size(), 0, "PENDING_STAGE3_ENEMIES is empty (all 8 CH12-CH14 real enemy sprites integrated)")
 	for wid: String in ["earth", "mars", "venus", "proxima_b", "tau_ceti_e", "teegarden_b", "trappist_1e", "lhs_1140_b", "toi_700_d", "k2_18b", "kepler_186f", "kepler_442b", "kepler_452b", "guichao"]:
 		assert_true(worlds_by_id.has(wid), "star_worlds.json contains %s" % wid)
 		if worlds_by_id.has(wid):

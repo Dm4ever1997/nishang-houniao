@@ -11,33 +11,36 @@ extends PrologueAreaBase
 func _configure_area_meta() -> void:
 	area_id = "earth_return"
 	bg_path = "map/earth_return/background.png"
-	bg_fallback_path = "map/p2_homes/background.png"
-	bg_fallback_tint = Color(0.86, 0.94, 1.06, 1.0)
 	primary_light_pos = Vector2(1460.0, 440.0)
 	primary_light_color = Color(0.42, 0.78, 0.96, 0.28)
 	primary_light_radius = 700.0
 	particle_mode = "dust"
 
-	register_spawn("start", Vector2(260.0, 650.0))
-	register_spawn("from_tower", Vector2(1505.0, 565.0))
+	register_spawn("start", Vector2(250.0, 650.0))
+	register_spawn("from_tower", Vector2(1430.0, 695.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧夜城下层管廊与高墙边界
+	# 北侧夜城管廊混凝土墙基、广播操控台本体（贴边包绕不踩控制台）与右侧防爆大门门槛
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 425.0),
-		Vector2(1620.0, 425.0), Vector2(1340.0, 395.0), Vector2(920.0, 390.0),
-		Vector2(500.0, 415.0), Vector2(140.0, 455.0), Vector2(0.0, 465.0),
+		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 695.0),
+		Vector2(1665.0, 695.0), Vector2(1410.0, 600.0), Vector2(1345.0, 625.0),
+		Vector2(1215.0, 585.0), Vector2(1000.0, 575.0), Vector2(975.0, 415.0),
+		Vector2(695.0, 410.0), Vector2(440.0, 440.0), Vector2(240.0, 495.0),
+		Vector2(0.0, 555.0),
 	]))
-	# 南侧货运迫降坪护栏与暗街栏墙
+	# 左侧钢平台北侧系泊桩柱（小尺寸贴边）
+	add_wall_rect(Rect2(305.0, 515.0, 45.0, 42.0))
+	# 南侧金属平台护栏、下沉竖井铁栏与暗街边缘（严格贴合扶手，绝不越栏浮空）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 825.0), Vector2(360.0, 855.0), Vector2(960.0, 880.0),
-		Vector2(1480.0, 840.0), Vector2(1680.0, 745.0), Vector2(1920.0, 725.0),
+		Vector2(0.0, 765.0), Vector2(420.0, 845.0), Vector2(755.0, 815.0),
+		Vector2(825.0, 770.0), Vector2(1035.0, 880.0), Vector2(1280.0, 855.0),
+		Vector2(1655.0, 760.0), Vector2(1920.0, 755.0),
 		Vector2(1920.0, 1080.0), Vector2(0.0, 1080.0),
 	]))
 	# 左右封壁
-	add_wall_rect(Rect2(0.0, 460.0, 120.0, 370.0))
-	add_wall_rect(Rect2(1640.0, 425.0, 280.0, 310.0))
+	add_wall_rect(Rect2(0.0, 545.0, 115.0, 230.0))
+	add_wall_rect(Rect2(1625.0, 675.0, 295.0, 95.0))
 
 
 func _build_foreground_occluders() -> void:
@@ -47,34 +50,34 @@ func _build_foreground_occluders() -> void:
 func _build_area_entities() -> void:
 	register_marker_hotspot(
 		"E13R-01",
-		Vector2(455.0, 585.0),
+		Vector2(770.0, 465.0),
 		"main",
 		"被拆除的 312 旧门残骸",
 		"停在第九层那扇曾挂着门牌的空门框前",
 		{ "hotspot_id": "E13R-01", "type": "e13_log", "dialogue_id": "d_e13_old_door", "sets_flag": "ch13_p1_door" },
-		100.0
+		105.0
 	)
 	register_marker_hotspot(
 		"E13R-02",
-		Vector2(745.0, 535.0),
+		Vector2(935.0, 540.0),
 		"main",
 		"暗市旧广播塔",
 		"协助 7 截断夜城洗脑播报并向全城广播回航信号",
 		{ "hotspot_id": "E13R-02", "type": "e13_log", "dialogue_id": "d_e13_broadcast", "sets_flag": "ch13_p1_broadcast" },
-		100.0
+		105.0
 	)
 	register_marker_hotspot(
 		"E13R-03",
-		Vector2(1030.0, 530.0),
+		Vector2(1115.0, 645.0),
 		"main",
 		"名单核对终端",
 		"与托马砸开中央塔前厅的旧名单封锁链",
 		{ "hotspot_id": "E13R-03", "type": "e13_log", "dialogue_id": "d_e13_list_term", "sets_flag": "ch13_p1_list" },
-		100.0
+		105.0
 	)
 	register_marker_hotspot(
 		"E13R-04",
-		Vector2(1385.0, 565.0),
+		Vector2(1365.0, 685.0),
 		"enemy",
 		"夜城禁卫机兵×2",
 		"夜城禁卫机兵×2",
@@ -85,7 +88,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"E13R-05",
-		Vector2(1245.0, 745.0),
+		Vector2(1255.0, 785.0),
 		"enemy",
 		"中央塔回收机（可选）",
 		"拦截：回廊侧巷的中央塔回收机（可选）",
@@ -96,7 +99,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"E13R-06",
-		Vector2(895.0, 760.0),
+		Vector2(965.0, 755.0),
 		"main",
 		"林砚 · 穹顶大气光谱仪",
 		"与林砚、苗岚核验寂光穹顶 12 节点光谱与地表生态账",
@@ -106,7 +109,7 @@ func _build_area_entities() -> void:
 
 	register_npc_hotspot(
 		"E13R-10",
-		Vector2(345.0, 730.0),
+		Vector2(360.0, 745.0),
 		"npc_chen.png",
 		"老陈 · 暗街管廊",
 		"与老陈检视当年第三车间老管线",
@@ -114,7 +117,7 @@ func _build_area_entities() -> void:
 	)
 	register_npc_hotspot(
 		"E13R-11",
-		Vector2(615.0, 755.0),
+		Vector2(625.0, 730.0),
 		"npc_ines.png",
 		"伊内斯 · 旧食堂门前",
 		"与伊内斯看一眼暗街仍在等热汤的人",
@@ -123,10 +126,10 @@ func _build_area_entities() -> void:
 
 	var to_tower: PrologueMapActor = PrologueMapActor.new()
 	to_tower.setup_marker_only("E13R-14", "exit", "进入：中央塔 · 王座厅")
-	add_actor("E13R-14", Vector2(1590.0, 565.0), to_tower)
+	add_actor("E13R-14", Vector2(1535.0, 695.0), to_tower)
 	add_portal(
 		"E13R-14",
-		Vector2(1590.0, 565.0),
+		Vector2(1535.0, 695.0),
 		"earth_tower",
 		"from_return",
 		"进入：中央塔 · 王座厅",
@@ -167,13 +170,13 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(455.0, 585.0)
+		return Vector2(770.0, 465.0)
 	if not p_state.is_flag_true("ch13_p1_door"):
-		return Vector2(455.0, 585.0)
+		return Vector2(770.0, 465.0)
 	if not p_state.is_flag_true("ch13_p1_broadcast"):
-		return Vector2(745.0, 535.0)
+		return Vector2(935.0, 540.0)
 	if not p_state.is_flag_true("ch13_p1_list"):
-		return Vector2(1030.0, 530.0)
+		return Vector2(1115.0, 645.0)
 	if not p_state.is_battle_won("E13-01"):
-		return Vector2(1385.0, 565.0)
-	return Vector2(1590.0, 565.0)
+		return Vector2(1365.0, 685.0)
+	return Vector2(1535.0, 695.0)

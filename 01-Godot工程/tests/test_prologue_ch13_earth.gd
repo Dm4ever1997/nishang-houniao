@@ -112,6 +112,40 @@ func _test_ch13_data_and_epistemic_gate(gd: GameData, pd: PrologueData) -> void:
 	assert_true(BattleStage.BG_GRID.has("bg_earth_tower_2d"), "BattleStage.BG_GRID registers bg_earth_tower_2d")
 	assert_true(BattleStage.BG_GRID.has("bg_earth_receiver_2d"), "BattleStage.BG_GRID registers bg_earth_receiver_2d")
 
+	# Zero-fallback hardening: all 18 CH13 real art files exist + .import + ResourceLoader.exists + 4 units in unit_layout.json + well_master portrait + guichao star
+	var ch13_art: Array[String] = [
+		"res://assets/prologue/map/earth_return/background.png",
+		"res://assets/prologue/map/earth_tower/background.png",
+		"res://assets/prologue/map/earth_receiver/background.png",
+		"res://assets/art/backgrounds/bg_earth_tower_2d.png",
+		"res://assets/art/backgrounds/bg_earth_receiver_2d.png",
+		"res://assets/art/units/earth_guard.png",
+		"res://assets/art/units/earth_reclaimer.png",
+		"res://assets/art/units/boss_fann.png",
+		"res://assets/art/units/boss_shepherd.png",
+		"res://assets/art/cards/inverse_entropy.jpg",
+		"res://assets/art/cards/sunrise.jpg",
+		"res://assets/prologue/comic/earth_tide/panel_01.png",
+		"res://assets/prologue/comic/earth_tide/panel_02.png",
+		"res://assets/prologue/comic/earth_tide/panel_03.png",
+		"res://assets/prologue/comic/earth_tide/panel_04.png",
+		"res://assets/prologue/comic/earth_tide/panel_05.png",
+		"res://assets/prologue/comic/earth_tide/panel_06.png",
+		"res://assets/prologue/portraits/well_master.png",
+		"res://assets/prologue/star/guichao.png",
+	]
+	for ap: String in ch13_art:
+		assert_true(FileAccess.file_exists(ap), "CH13 real art exists: %s" % ap)
+		assert_true(FileAccess.file_exists(ap + ".import"), "CH13 .import exists: %s" % ap)
+		assert_true(ResourceLoader.exists(ap), "CH13 ResourceLoader.exists: %s" % ap)
+	assert_eq(ArtRegistry.UNIT_ART_FALLBACKS.has("earth_guard") or ArtRegistry.UNIT_ART_FALLBACKS.has("earth_reclaimer") or ArtRegistry.UNIT_ART_FALLBACKS.has("boss_fann") or ArtRegistry.UNIT_ART_FALLBACKS.has("boss_shepherd"), false, "CH13 zero unit fallbacks in ArtRegistry")
+	assert_eq(ArtRegistry.CARD_ART_ALIASES.has("inverse_entropy") or ArtRegistry.CARD_ART_ALIASES.has("sunrise"), false, "CH13 zero card aliases in ArtRegistry")
+	var ul_doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/units/unit_layout.json")) as Dictionary
+	for eid_ul: String in ["earth_guard", "earth_reclaimer", "boss_fann", "boss_shepherd"]:
+		assert_true(ul_doc.has(eid_ul), "unit_layout.json registers %s" % eid_ul)
+	var wm_ptex: Texture2D = PrologueTheme.load_portrait("well_master")
+	assert_true(wm_ptex != null and wm_ptex.get_size().x >= 512.0, "well_master portrait loads cleanly via PrologueTheme.load_portrait")
+
 	# Multi-enemy stagger: e13_guards occupies distinct col AND distinct row
 	assert_eq(gd.earth_final_encounters.size(), 4, "4 earth_final encounters")
 	var pair_enemies: Array = gd.get_encounter("e13_guards").get("enemies", []) as Array

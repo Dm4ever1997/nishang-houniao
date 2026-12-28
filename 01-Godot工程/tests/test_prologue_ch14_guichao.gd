@@ -127,6 +127,35 @@ func test_01_ch14_weather_cards_and_boss_mechanics() -> bool:
 	assert_eq(int(keeper.get("shield", 0)), 4000, "boss_keeper shield == 4000")
 	assert_eq(int(keeper.get("weak_rotate_period", 0)), 2, "boss_keeper rotates weakness every 2 turns")
 
+	# Zero-fallback hardening: all 15 CH14 real art files exist + .import + ResourceLoader.exists + boss_keeper in unit_layout.json + keeper portrait + guichao star
+	var ch14_art: Array[String] = [
+		"res://assets/prologue/map/home_coast/background.png",
+		"res://assets/prologue/map/home_tower/background.png",
+		"res://assets/art/backgrounds/bg_home_tower_2d.png",
+		"res://assets/art/units/boss_keeper.png",
+		"res://assets/prologue/portraits/keeper.png",
+		"res://assets/prologue/star/guichao.png",
+		"res://assets/art/cards/all_hands.jpg",
+		"res://assets/art/cards/homecoming.jpg",
+		"res://assets/art/cards/nest.jpg",
+		"res://assets/prologue/comic/homecoming_migrant/panel_01.png",
+		"res://assets/prologue/comic/homecoming_migrant/panel_02.png",
+		"res://assets/prologue/comic/homecoming_migrant/panel_03.png",
+		"res://assets/prologue/comic/homecoming_migrant/panel_04.png",
+		"res://assets/prologue/comic/homecoming_migrant/panel_05.png",
+		"res://assets/prologue/comic/homecoming_migrant/panel_06.png",
+	]
+	for ap: String in ch14_art:
+		assert_true(FileAccess.file_exists(ap), "CH14 real art exists: %s" % ap)
+		assert_true(FileAccess.file_exists(ap + ".import"), "CH14 .import exists: %s" % ap)
+		assert_true(ResourceLoader.exists(ap), "CH14 ResourceLoader.exists: %s" % ap)
+	assert_eq(ArtRegistry.UNIT_ART_FALLBACKS.has("boss_keeper"), false, "CH14 zero unit fallbacks in ArtRegistry")
+	assert_eq(ArtRegistry.CARD_ART_ALIASES.has("all_hands") or ArtRegistry.CARD_ART_ALIASES.has("homecoming") or ArtRegistry.CARD_ART_ALIASES.has("nest"), false, "CH14 zero card aliases in ArtRegistry")
+	var ul_doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/units/unit_layout.json")) as Dictionary
+	assert_true(ul_doc.has("boss_keeper"), "unit_layout.json registers boss_keeper")
+	var kp_ptex: Texture2D = PrologueTheme.load_portrait("keeper")
+	assert_true(kp_ptex != null and kp_ptex.get_size().x >= 512.0, "keeper portrait loads cleanly via PrologueTheme.load_portrait")
+
 	# Test all_hands conditional +1 EP in homecoming weather
 	eng.state.player_hp = 5000
 	eng.state.overload = 5000

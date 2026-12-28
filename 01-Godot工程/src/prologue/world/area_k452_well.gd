@@ -12,46 +12,47 @@ extends PrologueAreaBase
 func _configure_area_meta() -> void:
 	area_id = "k452_well"
 	bg_path = "map/k452_well/background.png"
-	bg_fallback_path = "map/k442_observatory/background.png"
-	bg_fallback_tint = Color(1.02, 0.96, 0.86, 1.0)
 	primary_light_pos = Vector2(1040.0, 490.0)
 	primary_light_color = Color(0.84, 0.88, 0.98, 0.28)
 	primary_light_radius = 680.0
 	particle_mode = "dust"
 
-	register_spawn("from_plain", Vector2(445.0, 565.0))
-	register_spawn("start", Vector2(445.0, 565.0))
-	register_s4_spawn(Vector2(1335.0, 645.0))
+	register_spawn("from_plain", Vector2(465.0, 500.0))
+	register_spawn("start", Vector2(465.0, 500.0))
+	register_s4_spawn(Vector2(1615.0, 485.0))
 
 
 func _build_area_collisions() -> void:
-	# 北侧青铜相位解析环柱与井外岩壁
+	# 北侧四座青铜谐波轮基座与拱门石壁（贴合底座下沿，前方留 145px+ 宽阔圆弧石廊）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 445.0),
-		Vector2(1745.0, 445.0), Vector2(1260.0, 420.0), Vector2(920.0, 425.0),
-		Vector2(700.0, 515.0), Vector2(280.0, 520.0), Vector2(0.0, 540.0),
+		Vector2(0.0, 0.0), Vector2(1920.0, 0.0), Vector2(1920.0, 385.0),
+		Vector2(1700.0, 360.0), Vector2(1505.0, 395.0), Vector2(1330.0, 375.0),
+		Vector2(1110.0, 360.0), Vector2(890.0, 370.0), Vector2(695.0, 400.0),
+		Vector2(540.0, 435.0), Vector2(365.0, 420.0), Vector2(215.0, 485.0),
+		Vector2(0.0, 505.0),
 	]))
-	# 中央倒扣日晷相位井井口贴边栏杆（防止玩家跌入冷白井口，四周留 >= 95px 宽阔环廊）
+	# 中央巨型相位井井口护栏贴边深渊封锁（严格贴合铁栏杆外沿，计入 r=15px 角色碰撞，绝不浮空）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(985.0, 555.0), Vector2(1045.0, 510.0), Vector2(1175.0, 510.0),
-		Vector2(1225.0, 555.0), Vector2(1210.0, 615.0), Vector2(1135.0, 645.0),
-		Vector2(1045.0, 642.0), Vector2(985.0, 605.0),
+		Vector2(640.0, 1080.0), Vector2(645.0, 910.0), Vector2(685.0, 755.0),
+		Vector2(745.0, 650.0), Vector2(845.0, 570.0), Vector2(985.0, 520.0),
+		Vector2(1155.0, 505.0), Vector2(1355.0, 525.0), Vector2(1515.0, 590.0),
+		Vector2(1635.0, 690.0), Vector2(1690.0, 825.0), Vector2(1665.0, 980.0),
+		Vector2(1585.0, 1080.0),
 	]))
-	# 西南古道石阶护栏
+	# 西南下沉台阶外侧围壁（保留西侧圆弧回廊 >= 170px 宽道）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(0.0, 540.0), Vector2(280.0, 595.0), Vector2(455.0, 625.0),
-		Vector2(645.0, 795.0), Vector2(860.0, 815.0), Vector2(860.0, 1080.0),
+		Vector2(0.0, 505.0), Vector2(285.0, 555.0), Vector2(455.0, 650.0),
+		Vector2(455.0, 975.0), Vector2(645.0, 975.0), Vector2(645.0, 1080.0),
 		Vector2(0.0, 1080.0),
 	]))
-	# 右侧日晷岩钢坪外沿围墙
+	# 右侧日晷石钢坪外沿围壁（保留东侧广阔日晷台面）
 	add_wall_polygon(PackedVector2Array([
-		Vector2(1745.0, 445.0), Vector2(1920.0, 445.0),
-		Vector2(1920.0, 1080.0), Vector2(1560.0, 1080.0),
-		Vector2(1755.0, 915.0), Vector2(1785.0, 650.0),
+		Vector2(1870.0, 380.0), Vector2(1920.0, 380.0),
+		Vector2(1920.0, 1080.0), Vector2(1660.0, 1080.0),
+		Vector2(1815.0, 820.0), Vector2(1870.0, 640.0),
 	]))
-	# 底部围栏与左侧入口封壁
-	add_wall_rect(Rect2(860.0, 990.0, 710.0, 90.0))
-	add_wall_rect(Rect2(0.0, 515.0, 300.0, 85.0))
+	# 左侧拱门封壁
+	add_wall_rect(Rect2(0.0, 445.0, 265.0, 115.0))
 
 
 func _build_foreground_occluders() -> void:
@@ -61,12 +62,12 @@ func _build_foreground_occluders() -> void:
 func _build_area_entities() -> void:
 	var back_mark: PrologueMapActor = PrologueMapActor.new()
 	back_mark.setup_marker_only("K12W-00", "exit", "返回：古表平原 · 初航营地")
-	add_actor("K12W-00", Vector2(345.0, 555.0), back_mark)
-	add_portal("K12W-00", Vector2(345.0, 555.0), "k452_plain", "from_well", "返回：古表平原 · 初航营地", "left", "", 52.0, 96.0, back_mark)
+	add_actor("K12W-00", Vector2(355.0, 485.0), back_mark)
+	add_portal("K12W-00", Vector2(355.0, 485.0), "k452_plain", "from_well", "返回：古表平原 · 初航营地", "left", "", 52.0, 96.0, back_mark)
 
 	register_marker_hotspot(
 		"K12W-01",
-		Vector2(720.0, 725.0),
+		Vector2(695.0, 465.0),
 		"main",
 		"井口四通道谐波志",
 		"与林砚核对相位井四通道的耦合约束",
@@ -75,7 +76,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"K12W-02",
-		Vector2(870.0, 695.0),
+		Vector2(965.0, 445.0),
 		"main",
 		"相位井四通道解析台",
 		"调平 A/B/C/D 四通道解封井心原始档案",
@@ -84,7 +85,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"K12W-03",
-		Vector2(1070.0, 725.0),
+		Vector2(1225.0, 445.0),
 		"main",
 		"井心账本交叉核验台",
 		"与 7 和苗岚核对四百年换体与名单货款账本",
@@ -95,7 +96,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"K12W-04",
-		Vector2(1265.0, 600.0),
+		Vector2(1465.0, 470.0),
 		"main",
 		"312 第 11 段录音终端",
 		"播放 312 留在相位井外环的第十一段旧录音",
@@ -106,7 +107,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"K12W-05",
-		Vector2(1595.0, 675.0),
+		Vector2(1745.0, 560.0),
 		"enemy",
 		"初航之锚 P-12",
 		"初航之锚 P-12",
@@ -117,7 +118,7 @@ func _build_area_entities() -> void:
 	)
 	register_marker_hotspot(
 		"K12W-06",
-		Vector2(1395.0, 615.0),
+		Vector2(1695.0, 465.0),
 		"main",
 		"古表航线抉择台",
 		"航线抉择台 · 留下或回航地球",
@@ -129,7 +130,7 @@ func _build_area_entities() -> void:
 
 	register_npc_hotspot(
 		"K12W-11",
-		Vector2(1140.0, 860.0),
+		Vector2(575.0, 740.0),
 		"npc_seven.png",
 		"7 · 账本备份",
 		"与 7、苗岚复核四百年换体账本",
@@ -166,15 +167,15 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 
 func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if p_state == null:
-		return Vector2(720.0, 725.0)
+		return Vector2(695.0, 465.0)
 	if not p_state.is_flag_true("ch12_s2_well_log"):
-		return Vector2(720.0, 725.0)
+		return Vector2(695.0, 465.0)
 	if not p_state.is_flag_true("ch12_well_solved"):
-		return Vector2(870.0, 695.0)
+		return Vector2(965.0, 445.0)
 	if not p_state.is_flag_true("ch12_s2_ledger_done"):
-		return Vector2(1070.0, 725.0)
+		return Vector2(1225.0, 445.0)
 	if not p_state.is_flag_true("ch12_312_seg11"):
-		return Vector2(1265.0, 600.0)
+		return Vector2(1465.0, 470.0)
 	if not p_state.is_battle_won("K12-BOSS"):
-		return Vector2(1595.0, 675.0)
-	return Vector2(1395.0, 615.0)
+		return Vector2(1745.0, 560.0)
+	return Vector2(1695.0, 465.0)

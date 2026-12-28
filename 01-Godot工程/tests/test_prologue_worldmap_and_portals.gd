@@ -448,9 +448,9 @@ func test_star_globe_front_label_pass_and_zero_overlap() -> bool:
 			for j: int in range(i + 1, ids.size()):
 				if (lrects[str(ids[i])] as Rect2).intersects(lrects[str(ids[j])] as Rect2):
 					label_hits += 1
-		assert_eq(oob_hits, 0, "P1-4: all 13 star-map labels inside safe bounds at default camera")
-		assert_eq(sphere_hits, 0, "P1-4: 0 label-vs-sphere occlusions across all 13 unlocked planets")
-		assert_eq(label_hits, 0, "P1-4: 0 label-vs-label overlaps across all 13 unlocked planets")
+		assert_eq(oob_hits, 0, "P1-4: all 14 star-map labels inside safe bounds at default camera")
+		assert_eq(sphere_hits, 0, "P1-4: 0 label-vs-sphere occlusions across all 14 unlocked planets")
+		assert_eq(label_hits, 0, "P1-4: 0 label-vs-label overlaps across all 14 unlocked planets")
 
 	vp.queue_free()
 	await process_frame
