@@ -210,7 +210,7 @@ func test_02_armory_backpack_14mats_192codex_5x30presets() -> bool:
 	# Tab 2: 192-Card Master Codex & Explicit Acquisition Guide for EVERY card
 	armory.set_active_tab("codex")
 	await process_frame
-	assert_eq(armory.get_filtered_codex_card_ids().size(), 192, "Codex unfiltered shows exact 192 cards")
+	assert_eq(armory.get_filtered_codex_card_ids().size(), 224, "Codex unfiltered shows exact 224 cards")
 
 	armory.set_codex_filters("all", "11-14", "all", "all")
 	assert_eq(armory.get_filtered_codex_card_ids().size(), 9, "Codex 11-14 EP filter shows exact 9 Mythic Overcap Ultimates")

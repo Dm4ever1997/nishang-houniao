@@ -36,9 +36,21 @@ static func create_battle(
 	var grid_h: int = int(roundf(float(gd.tile_config.get("grid_height", 1))))
 	st.init_empty_tiles(grid_w, grid_h)
 
-	var base_max_hp: int = int(roundf(float(cfg.get("player_base_hp", 10000))))
-	st.player_max_hp = int(battle_opts.get("player_max_hp", base_max_hp))
-	st.player_hp = clampi(int(battle_opts.get("player_hp", st.player_max_hp)), 1, st.player_max_hp)
+	var base_max_hp: int = int(roundf(float(cfg.get("player_base_hp", 6500))))
+	var raw_max_hp: int = int(battle_opts.get("player_max_hp", base_max_hp))
+	var weak_stacks_opt: int = clampi(int(roundf(float(battle_opts.get("weakness_stacks", 0)))), 0, 3)
+	st.weakness_stacks = weak_stacks_opt
+	if not battle_opts.has("player_max_hp") and weak_stacks_opt > 0:
+		var w_pen_pct: int = mini(50, weak_stacks_opt * 20)
+		raw_max_hp = maxi(1000, int(floor(float(raw_max_hp * (100 - w_pen_pct)) / 100.0)))
+	st.player_max_hp = raw_max_hp
+	if battle_opts.has("player_hp"):
+		st.player_hp = clampi(int(battle_opts.get("player_hp", st.player_max_hp)), 1, st.player_max_hp)
+	elif battle_opts.has("hp_ratio_permille"):
+		var ratio_pm: int = clampi(int(roundf(float(battle_opts.get("hp_ratio_permille", 1000)))), 200, 1000)
+		st.player_hp = clampi(int(floor(float(st.player_max_hp * ratio_pm) / 1000.0)), 500, st.player_max_hp)
+	else:
+		st.player_hp = st.player_max_hp
 	st.ep_max = int(roundf(float(cfg.get("player_base_ep_max", 4))))
 	# 永久模块 EP 上限：统一累加 modules.json 的 ep_max_bonus（熵域扩容环 / 相位电池 / 共振电容 / 生物反应堆 / 相位沉井……）
 	st.ep_max += sum_module_ep_max_bonus(gd, st.modules)
@@ -62,6 +74,17 @@ static func create_battle(
 				break
 	var v2_overcap_on: bool = bool(battle_opts.get("overcap_enabled", false)) or not st.equipped_elements.is_empty() or st.has_skill("overcap_bank_1") or st.has_skill("overcap_bank_2")
 	st.ep_reserve_cap = EpProgression.compute_reserve_cap(st.modules, st.skills, 0, v2_overcap_on)
+
+	# v3.0 自动元素切换、虚弱层数、章节义体成长与战前补给针剂
+	st.auto_element_shift = bool(battle_opts.get("auto_element_shift", GameSettingsV3.auto_element_shift))
+	st.weakness_stacks = clampi(int(roundf(float(battle_opts.get("weakness_stacks", 0)))), 0, 3)
+	st.chapter_tier = clampi(int(roundf(float(battle_opts.get("chapter_tier", maxi(0, st.ep_max - 4))))), 0, 14)
+	var pre_sh: int = maxi(0, int(roundf(float(battle_opts.get("prebattle_shield", 0)))))
+	if pre_sh > 0:
+		st.player_shield += pre_sh
+	var pre_ep: int = maxi(0, int(roundf(float(battle_opts.get("prebattle_stored_ep", 0)))))
+	if pre_ep > 0:
+		st.stored_ep = mini(EpProgression.MAX_RESERVE_CAP, st.stored_ep + pre_ep)
 
 	var core: Dictionary = gd.get_starter_core(starter_core_id)
 	st.current_element = str(core.get("default_element", "kinetic"))
@@ -319,6 +342,9 @@ func start_turn() -> void:
 		return
 
 	# 4. Reset per-turn flags and lift overdrive shield block
+	state.cards_played_this_turn = 0
+	state.prosthetic_strike_used_this_turn = false
+	state.prosthetic_strike_uses_this_turn = 0
 	state.shifted_this_turn = false
 	state.shifts_count_this_turn = 0
 	state.active_phase_bonus = ""
@@ -414,6 +440,8 @@ func start_turn() -> void:
 			state.logs.append("NEXT_TURN_DRAW +%d" % ex_draw)
 		state.player_statuses.erase("next_turn_draw")
 	draw_cards(draw_n)
+	if state.turn == 1:
+		_enforce_opening_hand_anti_brick()
 
 	# 7. Pending overdrive triggered during enemy turn fires now
 	if state.pending_overdrive and not state.in_overdrive:
@@ -550,6 +578,24 @@ func _execute_summons() -> void:
 					_add_status(e_bh.get("statuses", {}) as Dictionary, "corrode", 400, 2, false)
 			_heal_player(150, "bio_hive")
 			state.logs.append("SUMMON bio_hive")
+		elif sid == "auto_turret":
+			var nearest_at: Dictionary = _find_nearest_enemy(alive)
+			deal_direct_damage_to_enemy(int(nearest_at.get("uid", -1)), 300, false, "auto_turret")
+			state.logs.append("SUMMON auto_turret")
+		elif sid == "laser_drone":
+			var nearest_ld: Dictionary = _find_nearest_enemy(alive)
+			var ld_uid: int = int(nearest_ld.get("uid", -1))
+			_deal_card_damage(ld_uid, 250, 50, 0, false, "universal")
+			state.logs.append("SUMMON laser_drone")
+		elif sid == "interceptor_drone":
+			var nearest_id: Dictionary = _find_nearest_enemy(alive)
+			deal_direct_damage_to_enemy(int(nearest_id.get("uid", -1)), 200, false, "interceptor_drone")
+			gain_player_shield(200)
+			state.logs.append("SUMMON interceptor_drone")
+		elif sid == "flak_drone":
+			for e_fd: Dictionary in alive:
+				deal_direct_damage_to_enemy(int(e_fd.get("uid", -1)), 250, false, "flak_drone")
+			state.logs.append("SUMMON flak_drone")
 
 
 func _find_nearest_enemy(alive: Array[Dictionary]) -> Dictionary:
@@ -616,7 +662,7 @@ func can_shift_element(target_element: String, free_override: bool = false) -> D
 	return { "ok": true, "cost": cost }
 
 
-func shift_element(target_element: String, free_override: bool = false, double_bonus: bool = false) -> Dictionary:
+func shift_element(target_element: String, free_override: bool = false, double_bonus: bool = false, is_auto: bool = false) -> Dictionary:
 	var chk: Dictionary = can_shift_element(target_element, free_override)
 	if not bool(chk.get("ok", false)):
 		return chk
@@ -697,16 +743,25 @@ func shift_element(target_element: String, free_override: bool = false, double_b
 	if w_draw_on_shift > 0:
 		draw_cards(w_draw_on_shift)
 
-	state.logs.append("SHIFT %s->%s (cost %d, mult %d)" % [state.previous_element, state.current_element, cost, bonus_mult])
+	state.logs.append("SHIFT %s->%s (cost %d, mult %d, auto=%s)" % [state.previous_element, state.current_element, cost, bonus_mult, str(is_auto)])
 	state.push_visual_event({
 		"type": "shift",
 		"from": state.previous_element,
 		"to": state.current_element,
 		"bonus": state.active_phase_bonus,
 		"tile": state.player_tile,
+		"auto": is_auto,
+	})
+	state.push_visual_event({
+		"type": "element_switched",
+		"from": state.previous_element,
+		"to": state.current_element,
+		"bonus": state.active_phase_bonus,
+		"tile": state.player_tile,
+		"auto": is_auto,
 	})
 	_check_battle_end()
-	return { "ok": true, "cost": cost, "phase_bonus": state.active_phase_bonus }
+	return { "ok": true, "cost": cost, "phase_bonus": state.active_phase_bonus, "auto": is_auto }
 
 
 func drain_visual_events() -> Array[Dictionary]:
@@ -744,8 +799,20 @@ func can_play_card(instance_id: int, target_info: Dictionary = {}) -> Dictionary
 	var cdef: Dictionary = state.gd.get_card(inst.card_id)
 	var scope: String = str(cdef.get("scope", "universal"))
 	var elem: String = str(cdef.get("element", ""))
+	var auto_shift_elem: String = ""
 	if scope == "element" and elem != state.current_element:
-		return { "ok": false, "reason": "wrong_element" }
+		var can_auto: bool = (
+			state.auto_element_shift
+			and not state.equipped_elements.is_empty()
+			and state.equipped_elements.has(elem)
+			and not state.locked_elements.has(elem)
+			and state.element_lock_turns <= 0
+			and not (state.element_locked_turns > 0 and state.element_locked_ids.has(elem))
+		)
+		if can_auto:
+			auto_shift_elem = elem
+		else:
+			return { "ok": false, "reason": "wrong_element" }
 	# 火星沙暴「视距归零」：远程攻击牌失效（近战/环境/护盾牌不受影响；磁选护目镜免疫）
 	if state.sandstorm_active and not state.has_module("magnet_goggles"):
 		if str(cdef.get("category", "")) == "attack" and str(cdef.get("range", "global")) != "close":
@@ -791,7 +858,7 @@ func can_play_card(instance_id: int, target_info: Dictionary = {}) -> Dictionary
 			var mdist: int = GridSystem.manhattan(state, state.player_tile, mtidx)
 			if mdist < 1 or mdist > max_st:
 				return { "ok": false, "reason": "out_of_range" }
-	return { "ok": true, "cost": cost }
+	return { "ok": true, "cost": cost, "auto_shift_element": auto_shift_elem }
 
 
 func play_card(instance_id: int, target_info: Dictionary = {}) -> Dictionary:
@@ -801,11 +868,16 @@ func play_card(instance_id: int, target_info: Dictionary = {}) -> Dictionary:
 	var inst: CardInstance = state.get_card_in_hand(instance_id)
 	var cdef: Dictionary = state.gd.get_card(inst.card_id)
 	var cost: int = int(chk.get("cost", 0))
+	var auto_shift_el: String = str(chk.get("auto_shift_element", ""))
 
 	# Atomic commit: pay cost and move hand -> limbo
 	state.ep -= cost
 	var scope: String = str(cdef.get("scope", "universal"))
 	var elem: String = str(cdef.get("element", ""))
+	if auto_shift_el != "" and auto_shift_el != state.current_element:
+		var sh_res: Dictionary = shift_element(auto_shift_el, true, false, true)
+		if bool(sh_res.get("ok", false)):
+			state.stats_auto_shifts += 1
 	if state.has_module("grav_light_core") and not state.grav_light_used and scope == "element" and elem == "gravity":
 		state.grav_light_used = true
 	if state.next_cost_minus > 0 and _matches_scope_filter(cdef, state.next_cost_scope_filter):
@@ -815,6 +887,7 @@ func play_card(instance_id: int, target_info: Dictionary = {}) -> Dictionary:
 	state.hand.erase(inst)
 	state.limbo.append(inst)
 	state.stats_cards_played += 1
+	state.cards_played_this_turn += 1
 	if cost >= 11:
 		state.stats_overcap_plays += 1
 	var vfx_prof: Dictionary = cdef.get("vfx_profile", {}) as Dictionary
@@ -991,8 +1064,12 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		var per_tile_disp: int = int(roundf(float(op_dict.get("bonus_per_tile_displaced", 0))))
 		if per_tile_disp > 0 and state.tiles_displaced_this_turn > 0:
 			base_dmg += per_tile_disp * mini(12, state.tiles_displaced_this_turn)
+		var per_summon_bonus: int = int(roundf(float(op_dict.get("bonus_per_summon", 0))))
+		if per_summon_bonus > 0 and not state.summons.is_empty():
+			base_dmg += per_summon_bonus * state.summons.size()
 
-		var consume_buff: bool = not bool(ctx.get("attack_consumed_buffs", false))
+		var preserve_buff: bool = bool(op_dict.get("preserve_next_dmg_buff", false))
+		var consume_buff: bool = (not preserve_buff) and (not bool(ctx.get("attack_consumed_buffs", false)))
 		var buff_pct: int = 100
 		if consume_buff and state.next_damage_bonus_pct > 0 and _matches_scope_filter(ctx.get("card_def", {}) as Dictionary, state.next_damage_scope_filter):
 			buff_pct += state.next_damage_bonus_pct
@@ -1812,6 +1889,52 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		_execute_bank_ep(op_dict)
 		return
 
+	# === v3.0 Tactical Traps & Prosthetic Arm Weapon Mods ===
+	if op_name == "counter_trap":
+		var trap_dmg: int = maxi(50, int(roundf(float(op_dict.get("value", 500)))))
+		var trap_turns: int = maxi(1, int(roundf(float(op_dict.get("turns", 2)))))
+		var trap_trigger: String = str(op_dict.get("trigger", "on_hit"))
+		if state.tactical_traps.size() >= 3:
+			state.tactical_traps.pop_front()
+		var trap_entry: Dictionary = {
+			"uid": state.next_entity_uid,
+			"card_id": source_card.card_id if source_card != null else "trap",
+			"damage": trap_dmg,
+			"turns": trap_turns,
+			"charges": maxi(1, int(roundf(float(op_dict.get("charges", 1))))),
+			"trigger": trap_trigger,
+			"push": maxi(0, int(roundf(float(op_dict.get("push", 0))))),
+			"ignore_shield": bool(op_dict.get("ignore_shield", false)),
+			"apply_weaken": bool(op_dict.get("apply_weaken", false)),
+		}
+		state.next_entity_uid += 1
+		state.tactical_traps.append(trap_entry)
+		state.logs.append("COUNTER_TRAP armed (%s, dmg=%d, %dt)" % [trap_trigger, trap_dmg, trap_turns])
+		state.push_visual_event({ "type": "trap_armed", "tile": state.player_tile, "trigger": trap_trigger, "damage": trap_dmg, "turns": trap_turns })
+		return
+
+	if op_name == "prosthetic_mod":
+		var mod_id: String = str(op_dict.get("mod_id", "bonus_dmg"))
+		var mod_val: int = int(roundf(float(op_dict.get("value", 250))))
+		if mod_id == "bonus_dmg":
+			state.prosthetic_mods["bonus_dmg"] = int(state.prosthetic_mods.get("bonus_dmg", 0)) + maxi(50, mod_val)
+		elif mod_id == "cleave":
+			state.prosthetic_mods["cleave"] = maxi(int(state.prosthetic_mods.get("cleave", 0)), clampi(mod_val, 30, 100))
+		elif mod_id == "double_cast":
+			state.prosthetic_mods["double_cast"] = true
+			if state.prosthetic_strike_uses_this_turn < 2:
+				state.prosthetic_strike_used_this_turn = false
+		elif mod_id == "lifesteal_pct":
+			state.prosthetic_mods["lifesteal_pct"] = maxi(int(state.prosthetic_mods.get("lifesteal_pct", 0)), clampi(mod_val, 10, 80))
+		elif mod_id == "overdrive_stun":
+			state.prosthetic_mods["overdrive_stun"] = true
+		if bool(op_dict.get("refresh_strike", false)):
+			state.prosthetic_strike_uses_this_turn = 0
+			state.prosthetic_strike_used_this_turn = false
+		state.logs.append("PROSTHETIC_MOD %s=%d" % [mod_id, mod_val])
+		state.push_visual_event({ "type": "prosthetic_mod", "tile": state.player_tile, "mod_id": mod_id, "value": mod_val })
+		return
+
 
 func rewrite_weather(weather_id: String, slot_offset: int, turns: int, from_player: bool = true) -> void:
 	if from_player and state.starter_core_id == "furnace" and (weather_id == "heatwave" or weather_id == "rich_oxygen"):
@@ -2577,6 +2700,7 @@ func _execute_enemy_single_action(e: Dictionary, od_in_pct: int) -> bool:
 				}
 				pmv_ev.merge(_make_enemy_step_snapshot(e), true)
 				state.push_visual_event(pmv_ev)
+				_try_trigger_tactical_traps(e, "on_move")
 			if p_shield > 0 and bool(e.get("alive", false)):
 				e["shield"] = int(e.get("shield", 0)) + p_shield
 				var psh_ev: Dictionary = {
@@ -2670,6 +2794,8 @@ func _execute_enemy_single_action(e: Dictionary, od_in_pct: int) -> bool:
 				dodged = evaded_by_dodge
 				if hit_player and not retaliate_triggered:
 					retaliate_triggered = _try_trigger_push_retaliate(e)
+				if hit_player or evaded_by_dodge:
+					_try_trigger_tactical_traps(e, "on_hit")
 			elif str(act.get("range_pattern", "self")) != "self":
 				state.stats_red_box_dodged += 1
 				dodged = true
@@ -2732,6 +2858,7 @@ func _execute_enemy_single_action(e: Dictionary, od_in_pct: int) -> bool:
 				}
 				mv_ev.merge(_make_enemy_step_snapshot(e), true)
 				state.push_visual_event(mv_ev)
+				_try_trigger_tactical_traps(e, "on_move")
 		if act.has("push_player") and intent_tiles.has(state.player_tile):
 			# Negative = knock the player away from the attacker, positive = yank toward it.
 			var pp: int = int(roundf(float(act.get("push_player", -1))))
@@ -3176,6 +3303,13 @@ func _settle_end_of_turn() -> void:
 			kept_summons.append(s)
 	state.summons = kept_summons
 
+	var kept_traps: Array[Dictionary] = []
+	for tr: Dictionary in state.tactical_traps:
+		tr["turns"] = int(tr.get("turns", 1)) - 1
+		if int(tr.get("turns", 0)) > 0:
+			kept_traps.append(tr)
+	state.tactical_traps = kept_traps
+
 
 func _apply_enemy_attack_to_player(dmg: int, ignore_shield: bool = false) -> void:
 	if dmg <= 0:
@@ -3323,6 +3457,23 @@ func _decay_status_dict(sts: Dictionary) -> void:
 func _resolve_enemy_targets(target_mode: String, target_euid: int) -> Array[Dictionary]:
 	if target_mode == "all_enemies":
 		return state.get_alive_enemies()
+	if target_mode == "nearest_enemy":
+		var alive_n: Array[Dictionary] = state.get_alive_enemies()
+		if alive_n.is_empty():
+			return []
+		return [_find_nearest_enemy(alive_n)]
+	if target_mode == "furthest_enemy":
+		var alive_f: Array[Dictionary] = state.get_alive_enemies()
+		if alive_f.is_empty():
+			return []
+		var best_f: Dictionary = alive_f[0]
+		var best_fd: int = -1
+		for ef: Dictionary in alive_f:
+			var df: int = GridSystem.enemy_distance_to_tile(state, ef, state.player_tile)
+			if df > best_fd:
+				best_fd = df
+				best_f = ef
+		return [best_f]
 	if target_mode == "adjacent_enemies":
 		# 与玩家正交相邻（曼哈顿距离 1）的敌人，例如风壁把相邻敌人推远
 		var adj: Array[Dictionary] = []
@@ -4342,3 +4493,243 @@ func _check_battle_end(after_eot: bool = false) -> void:
 	if state.get_alive_enemies().is_empty():
 		state.result = "victory"
 		state.phase = "victory"
+
+
+# ---------------------------------------------------------------------------
+# v3.0 Anti-Brick Opening Hand, Turn-1 Mulligan, Prosthetic Arm Strike & Traps
+# ---------------------------------------------------------------------------
+
+func _is_attack_capable_card(ci: CardInstance) -> bool:
+	if ci == null or state.gd == null:
+		return false
+	var cdef: Dictionary = state.gd.get_card(ci.card_id)
+	if cdef.is_empty():
+		return false
+	if str(cdef.get("category", "")) == "attack":
+		return true
+	for op_raw: Variant in (cdef.get("ops", []) as Array):
+		var on: String = str((op_raw as Dictionary).get("op", ""))
+		if on in ["damage", "thermal_shock", "mass_crush", "vacuum_strip", "singularity_collapse", "swap_pos", "detonate_burn", "summon", "counter_trap", "prosthetic_mod"]:
+			return true
+		if on == "vent_overload" and str((op_raw as Dictionary).get("mode", "")) == "damage":
+			return true
+	return false
+
+
+## Turn-1 Opening-Hand Anti-Brick Guarantee:
+## Guarantees >= 2 attack-capable cards AND >= 2 low-cost (<= 2 EP) cards in the opening hand
+## via deterministic seeded swaps with draw_pile (preserving exact zone invariant).
+func _enforce_opening_hand_anti_brick() -> void:
+	if state.hand.is_empty() or state.draw_pile.is_empty():
+		return
+	var count_attacks: Callable = func() -> int:
+		var c: int = 0
+		for ci: CardInstance in state.hand:
+			if _is_attack_capable_card(ci):
+				c += 1
+		return c
+	var count_low_cost: Callable = func() -> int:
+		var c: int = 0
+		for ci: CardInstance in state.hand:
+			if get_effective_card_cost(ci) <= 2:
+				c += 1
+		return c
+
+	# 1. Guarantee >= 2 attack-capable cards
+	var guard1: int = 0
+	while count_attacks.call() < 2 and guard1 < 5:
+		guard1 += 1
+		var swap_out_idx: int = -1
+		var highest_cost: int = -1
+		for hi: int in range(state.hand.size()):
+			var hci: CardInstance = state.hand[hi]
+			if not _is_attack_capable_card(hci):
+				var hc: int = get_effective_card_cost(hci)
+				if hc > highest_cost:
+					highest_cost = hc
+					swap_out_idx = hi
+		if swap_out_idx < 0:
+			break
+		var swap_in_idx: int = -1
+		for di: int in range(state.draw_pile.size() - 1, -1, -1):
+			var dci: CardInstance = state.draw_pile[di]
+			if _is_attack_capable_card(dci):
+				if get_effective_card_cost(dci) <= 2:
+					swap_in_idx = di
+					break
+				elif swap_in_idx < 0:
+					swap_in_idx = di
+		if swap_in_idx < 0:
+			break
+		var out_card: CardInstance = state.hand[swap_out_idx]
+		var in_card: CardInstance = state.draw_pile[swap_in_idx]
+		state.hand[swap_out_idx] = in_card
+		state.draw_pile[swap_in_idx] = out_card
+
+	# 2. Guarantee >= 2 low-cost (<= 2 EP) cards without breaking attack_count >= 2
+	var guard2: int = 0
+	while count_low_cost.call() < 2 and guard2 < 5:
+		guard2 += 1
+		var swap_out_idx2: int = -1
+		# Prefer swapping out a high-cost non-attack card first; fall back to high-cost attack card
+		for hi2: int in range(state.hand.size()):
+			var hci2: CardInstance = state.hand[hi2]
+			if get_effective_card_cost(hci2) > 2:
+				if not _is_attack_capable_card(hci2):
+					swap_out_idx2 = hi2
+					break
+				elif swap_out_idx2 < 0:
+					swap_out_idx2 = hi2
+		if swap_out_idx2 < 0:
+			break
+		var need_attack: bool = _is_attack_capable_card(state.hand[swap_out_idx2]) and (count_attacks.call() <= 2)
+		var swap_in_idx2: int = -1
+		for di2: int in range(state.draw_pile.size() - 1, -1, -1):
+			var dci2: CardInstance = state.draw_pile[di2]
+			if get_effective_card_cost(dci2) <= 2:
+				if not need_attack or _is_attack_capable_card(dci2):
+					swap_in_idx2 = di2
+					break
+		if swap_in_idx2 < 0:
+			break
+		var out_card2: CardInstance = state.hand[swap_out_idx2]
+		var in_card2: CardInstance = state.draw_pile[swap_in_idx2]
+		state.hand[swap_out_idx2] = in_card2
+		state.draw_pile[swap_in_idx2] = out_card2
+
+
+func can_mulligan() -> Dictionary:
+	if state.result != "ongoing" or state.phase != "player":
+		return { "ok": false, "reason": "not_player_phase" }
+	if state.turn != 1:
+		return { "ok": false, "reason": "only_turn_1" }
+	if state.mulligan_used:
+		return { "ok": false, "reason": "mulligan_already_used" }
+	if state.cards_played_this_turn > 0:
+		return { "ok": false, "reason": "already_played_card" }
+	return { "ok": true, "max_cards": 3 }
+
+
+## Optional Turn-1 Pre-Combat Mulligan: redraw up to 3 opening-hand cards once before playing any card.
+func mulligan_cards(card_instance_ids: Array) -> Dictionary:
+	var chk: Dictionary = can_mulligan()
+	if not bool(chk.get("ok", false)):
+		return chk
+	if card_instance_ids.size() > 3:
+		return { "ok": false, "reason": "too_many_mulligan_cards" }
+	var seen: Dictionary[int, bool] = {}
+	var to_redraw: Array[CardInstance] = []
+	for raw_id: Variant in card_instance_ids:
+		var cid_i: int = int(raw_id)
+		if seen.has(cid_i):
+			return { "ok": false, "reason": "duplicate_mulligan_id" }
+		var inst: CardInstance = state.get_card_in_hand(cid_i)
+		if inst == null:
+			return { "ok": false, "reason": "card_not_in_hand" }
+		seen[cid_i] = true
+		to_redraw.append(inst)
+
+	state.mulligan_used = true
+	if to_redraw.is_empty():
+		return { "ok": true, "redrawn": 0 }
+
+	# Hold removed cards aside while drawing replacements so the player gets fresh cards first
+	for ci_rm: CardInstance in to_redraw:
+		state.hand.erase(ci_rm)
+	var needed: int = to_redraw.size()
+	var drawn_now: int = 0
+	for _i: int in range(needed):
+		if state.draw_pile.is_empty():
+			break
+		state.hand.append(state.draw_pile.pop_back() as CardInstance)
+		drawn_now += 1
+	for ci_ret: CardInstance in to_redraw:
+		state.draw_pile.append(ci_ret)
+	state.rng.shuffle_array(state.draw_pile)
+	while drawn_now < needed and not state.draw_pile.is_empty():
+		state.hand.append(state.draw_pile.pop_back() as CardInstance)
+		drawn_now += 1
+
+	state.logs.append("MULLIGAN redrawn=%d" % drawn_now)
+	state.push_visual_event({ "type": "mulligan", "redrawn": drawn_now })
+	return { "ok": true, "redrawn": drawn_now }
+
+
+func has_any_playable_card() -> bool:
+	if state.result != "ongoing" or state.phase != "player":
+		return false
+	var alive: Array[Dictionary] = state.get_alive_enemies()
+	for ci: CardInstance in state.hand:
+		var cdef: Dictionary = state.gd.get_card(ci.card_id)
+		if not bool(cdef.get("needs_target", false)):
+			if bool(can_play_card(ci.instance_id, {}).get("ok", false)):
+				return true
+			continue
+		var tk: String = _infer_card_target_kind(cdef)
+		if tk == "enemy":
+			for ae: Dictionary in alive:
+				if bool(can_play_card(ci.instance_id, { "enemy_uid": int(ae.get("uid", -1)) }).get("ok", false)):
+					return true
+		else:
+			for t: int in range(state.grid_size):
+				if bool(can_play_card(ci.instance_id, { "tile": t }).get("ok", false)):
+					return true
+	return false
+
+
+func can_use_prosthetic_strike(target_idx: int = 0) -> Dictionary:
+	return ProstheticArmSystem.can_use_strike(self, target_idx)
+
+
+func use_prosthetic_strike(target_idx: int = 0) -> Dictionary:
+	return ProstheticArmSystem.execute_strike(self, target_idx)
+
+
+func get_prosthetic_strike_preview(target_idx: int = 0) -> Dictionary:
+	var is_od: bool = not has_any_playable_card()
+	var spec: Dictionary = ProstheticArmSystem.get_strike_spec(state.current_element, state, is_od)
+	var chk: Dictionary = ProstheticArmSystem.can_use_strike(self, target_idx)
+	spec["can_use"] = bool(chk.get("ok", false))
+	spec["reason"] = str(chk.get("reason", ""))
+	spec["uses_remaining"] = int(chk.get("uses_remaining", 0))
+	return spec
+
+
+func _try_trigger_tactical_traps(attacker: Dictionary, trigger_kind: String) -> void:
+	if attacker.is_empty() or not bool(attacker.get("alive", false)) or state.player_hp <= 0:
+		return
+	if state.tactical_traps.is_empty():
+		return
+	var euid: int = int(attacker.get("uid", -1))
+	var remaining_traps: Array[Dictionary] = []
+	for tr: Dictionary in state.tactical_traps:
+		var tk: String = str(tr.get("trigger", "on_hit"))
+		if (tk != "any" and tk != trigger_kind) or not bool(attacker.get("alive", false)):
+			remaining_traps.append(tr)
+			continue
+		var dmg: int = maxi(50, int(tr.get("damage", 400)))
+		var ig_sh: bool = bool(tr.get("ignore_shield", false))
+		state.stats_trap_triggers += 1
+		state.logs.append("TRAP_TRIGGER %s -> enemy:%d dmg=%d" % [trigger_kind, euid, dmg])
+		state.push_visual_event({
+			"type": "trap_trigger",
+			"trigger": trigger_kind,
+			"uid": euid,
+			"tile": int(attacker.get("tile", 0)),
+			"damage": dmg,
+		})
+		deal_direct_damage_to_enemy(euid, dmg, ig_sh, "tactical_trap")
+		if bool(attacker.get("alive", false)):
+			if bool(tr.get("apply_weaken", false)):
+				_add_status(attacker.get("statuses", {}) as Dictionary, "weaken", 1, 1, false)
+			var push_v: int = int(tr.get("push", 0))
+			if push_v > 0:
+				var near_t: int = GridSystem.enemy_closest_tile(state, attacker, state.player_tile)
+				var away_dir: Vector2i = GridSystem.direction_away(state, state.player_tile, near_t)
+				if away_dir != GridSystem.DIR_NONE:
+					GridSystem.displace_unit_dir(state, "enemy", euid, away_dir, push_v, self)
+		var rem_ch: int = int(tr.get("charges", 1)) - 1
+		if rem_ch > 0:
+			tr["charges"] = rem_ch
+			remaining_traps.append(tr)
+	state.tactical_traps = remaining_traps

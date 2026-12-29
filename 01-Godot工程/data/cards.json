@@ -47,7 +47,9 @@
     "overclock_charge",
     "vacuum_strip",
     "fission_double",
-    "bank_ep"
+    "bank_ep",
+    "counter_trap",
+    "prosthetic_mod"
   ],
   "cards": [
     {
@@ -878,6 +880,11 @@
           "op": "pull",
           "value": 2,
           "target": "enemy"
+        },
+        {
+          "op": "damage",
+          "value": 250,
+          "target": "enemy"
         }
       ],
       "by_element": {
@@ -962,7 +969,7 @@
           "note": "腐蚀(易伤+20%)2T"
         }
       },
-      "desc": "拉近目标 2 格；按主元素追伤/铺火/铺井。",
+      "desc": "拉近目标 2 格造成 250 伤；按主元素追伤、铺火或铺井。",
       "tags": [
         "adaptive_form",
         "displacement",
@@ -1365,9 +1372,14 @@
         {
           "op": "move_self",
           "delta": -1
+        },
+        {
+          "op": "damage",
+          "value": 250,
+          "target": "nearest_enemy"
         }
       ],
-      "desc": "通用：闪避下一次攻击，并后退 1 格（不会因撞击受伤）。",
+      "desc": "通用：闪避下次攻击并后退 1 格，残影斩击最近敌 250 伤。",
       "tags": [
         "universal",
         "sustain",
@@ -1418,11 +1430,17 @@
           "forward_bonus_dmg_pct": 25
         },
         {
+          "op": "damage",
+          "value": 250,
+          "target": "nearest_enemy",
+          "preserve_next_dmg_buff": true
+        },
+        {
           "op": "shield",
           "value": 450
         }
       ],
-      "desc": "通用：选曼哈顿距离 1~2 内任意空位移动并获 450 盾；若向敌前压，本回合下张攻击牌 +25% 伤。",
+      "desc": "通用：移至 2 格空位并速射最近敌 250 伤，获 450 盾；前压下击 +25%。",
       "tags": [
         "universal",
         "displacement",
@@ -2310,6 +2328,11 @@
           "turns": 2
         },
         {
+          "op": "damage",
+          "value": 350,
+          "target": "all_enemies"
+        },
+        {
           "op": "add_overload",
           "value": 1500
         },
@@ -2318,7 +2341,7 @@
           "value": 1
         }
       ],
-      "desc": "热能：将当前星象改写为热涌（同象超频为恒星风暴），过载 +15%，抽 1。",
+      "desc": "热能：改写热浪星象，灼击全体 350 伤，+15% 过载并抽 1 牌。",
       "tags": [
         "thermal",
         "weather_control",
@@ -2493,9 +2516,14 @@
         {
           "op": "shield",
           "value": 400
+        },
+        {
+          "op": "damage",
+          "value": 250,
+          "target": "nearest_enemy"
         }
       ],
-      "desc": "通用：在空格生成力场壁障（2 回合，可挡攻击/撞击），获 400 盾。",
+      "desc": "通用：空格建力场壁障 2 回合，获 400 盾并冲击最近敌 250 伤。",
       "tags": [
         "universal",
         "tile_debris",
@@ -2668,11 +2696,16 @@
           "target": "tile"
         },
         {
+          "op": "damage",
+          "value": 300,
+          "target": "nearest_enemy"
+        },
+        {
           "op": "draw",
           "value": 1
         }
       ],
-      "desc": "动能：铺设加速轨（3 回合，同格叠加升为超导弹射轨），抽 1。",
+      "desc": "动能：铺加速轨 3 回合，射伤最近敌 300 并抽 1 牌。",
       "tags": [
         "kinetic",
         "displacement",
@@ -2790,11 +2823,16 @@
           "turns": 2
         },
         {
+          "op": "damage",
+          "value": 350,
+          "target": "all_enemies"
+        },
+        {
           "op": "draw",
           "value": 1
         }
       ],
-      "desc": "动能：将当前星象改写为狂风（同象超频为雷暴飓风），抽 1。",
+      "desc": "动能：改写强风星象，风刃扫击全体 350 伤并抽 1 牌。",
       "tags": [
         "kinetic",
         "weather_control",
@@ -2904,9 +2942,14 @@
           "radius": 1,
           "steps": 1,
           "target": "all_enemies"
+        },
+        {
+          "op": "damage",
+          "value": 250,
+          "target": "nearest_enemy"
         }
       ],
-      "desc": "重力：在目标格铺设重力井（叠放升为奇点井），并把井周围 1 格内的敌人向井心拖拽 1 格。",
+      "desc": "重力：铺重力井 2 回合并向中心聚拢，震击最近敌 250 伤。",
       "tags": [
         "gravity",
         "tile_gravity",
@@ -2955,15 +2998,20 @@
       "ops": [
         {
           "op": "pull",
-          "value": 2,
+          "value": 1,
+          "target": "enemy"
+        },
+        {
+          "op": "damage",
+          "value": 300,
           "target": "enemy"
         },
         {
           "op": "shield",
-          "value": 600
+          "value": 550
         }
       ],
-      "desc": "重力：将目标拉近 2 格，获 600 护盾。",
+      "desc": "重力：拉近目标 1 格造成 300 伤，获得 550 护盾。",
       "tags": [
         "gravity",
         "displacement",
@@ -3074,9 +3122,14 @@
           "value": 1,
           "turns": 2,
           "target": "player"
+        },
+        {
+          "op": "damage",
+          "value": 350,
+          "target": "all_enemies"
         }
       ],
-      "desc": "重力：将当前星象改写为超重带（同象超频为视界坍缩）；自身 2 回合免疫位移。",
+      "desc": "重力：改写重压星象并锚定自身 2 回合，压击全体 350 伤。",
       "tags": [
         "gravity",
         "weather_control",
@@ -3933,6 +3986,11 @@
           "target": "enemy"
         },
         {
+          "op": "damage",
+          "value": 300,
+          "target": "enemy"
+        },
+        {
           "op": "apply_status",
           "status": "weaken",
           "value": 1,
@@ -3940,7 +3998,7 @@
           "target": "enemy"
         }
       ],
-      "desc": "重力：将目标拉近 2 格并虚弱 1 回合（其攻击 -30%）。",
+      "desc": "重力：拉近目标 2 格造成 300 伤，并施加虚弱 1 回合。",
       "tags": [
         "gravity",
         "displacement",
@@ -5920,6 +5978,11 @@
           "max_steps": 2
         },
         {
+          "op": "damage",
+          "value": 300,
+          "target": "nearest_enemy"
+        },
+        {
           "op": "draw",
           "value": 1
         },
@@ -5927,7 +5990,7 @@
           "op": "free_shift"
         }
       ],
-      "desc": "动能：位移至 2 格内空格，抽 1 张；本回合下次切态 0 熵。",
+      "desc": "动能：移至 2 格空位并斩击最近敌 300 伤，抽 1 牌且下次切态 0 费。",
       "tags": [
         "kinetic",
         "displacement",
@@ -6829,6 +6892,12 @@
       "rarity": "rare",
       "ops": [
         {
+          "op": "damage",
+          "value": 400,
+          "ignore_shield": true,
+          "target": "enemy"
+        },
+        {
           "op": "long_gate",
           "tile_id": "gravity_well",
           "turns": 3,
@@ -6837,7 +6906,7 @@
           "target": "enemy"
         }
       ],
-      "desc": "重力：目标格铺重力井 3 回合，拉近 2 格（单格邻井换位砸井）并叠 1 坍缩。",
+      "desc": "重力：穿盾造成 400 伤，目标铺井换位或拉近 2 格并叠 1 层坍缩。",
       "tags": [
         "gravity",
         "tile_gravity",
@@ -7577,6 +7646,11 @@
           "max_steps": 2
         },
         {
+          "op": "damage",
+          "value": 450,
+          "target": "all_enemies"
+        },
+        {
           "op": "shield",
           "value": 950
         },
@@ -7588,7 +7662,7 @@
           "op": "cleanse_player"
         }
       ],
-      "desc": "通用：移至 2 格内空位，获 950 盾与 1 次闪避并净化减益。",
+      "desc": "通用：移至 2 格空位并扫射全体 450 伤，获 950 盾、闪避并净化。",
       "tags": [
         "universal",
         "displacement",
@@ -11046,9 +11120,14 @@
           "op": "push",
           "value": 2,
           "target": "adjacent_enemies"
+        },
+        {
+          "op": "damage",
+          "value": 350,
+          "target": "all_enemies"
         }
       ],
-      "desc": "气压：获 1050 盾与 2 回合增压，推开相邻敌人 2 格。",
+      "desc": "气压：获 1050 盾与 2 回合增压，震击全体 350 伤并推远相邻敌。",
       "tags": [
         "pressure",
         "shield",
@@ -13192,6 +13271,1793 @@
         "shake": 1.46,
         "particle_motif": "biochemical_eclipse_rings",
         "sfx_cue": "sfx_mythic_biochemical_ult"
+      }
+    },
+    {
+      "id": "uni_rapid_burst",
+      "name": "连发点射",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 1,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 250,
+          "hits": 2,
+          "target": "enemy"
+        }
+      ],
+      "desc": "通用：对目标进行 2 连点射，每发造成 250 伤。",
+      "tags": [
+        "universal"
+      ],
+      "synergy_tags": [
+        "universal"
+      ],
+      "art_path": "res://assets/art/cards/static_needle.jpg",
+      "unlock_chapter": 0,
+      "acquire_ways": [
+        "starter",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_rapid_burst",
+        "style": "rail_pierce_streak",
+        "trajectory": "hypersonic_rail_bolt",
+        "impact_pattern": "kinetic_cross_flash",
+        "palette": [
+          "#38C8FF",
+          "#E2F4FF"
+        ],
+        "intensity": 0.58,
+        "hitstop_ms": 32,
+        "shake": 0.26,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_twin_blades",
+      "name": "双刃突刺",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 1,
+      "range": "mid",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "move_self",
+          "delta": 1
+        },
+        {
+          "op": "damage",
+          "value": 250,
+          "hits": 2,
+          "target": "enemy"
+        }
+      ],
+      "desc": "通用：前压 1 格并双刃突刺目标 2 次，每击 250 伤。",
+      "tags": [
+        "universal",
+        "displacement"
+      ],
+      "synergy_tags": [
+        "universal",
+        "displacement"
+      ],
+      "art_path": "res://assets/art/cards/point_blank.jpg",
+      "unlock_chapter": 0,
+      "acquire_ways": [
+        "starter",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_twin_blades",
+        "style": "adaptive_prism_slash",
+        "trajectory": "chromatic_beam_sweep",
+        "impact_pattern": "kinetic_cross_flash",
+        "palette": [
+          "#58A6FF",
+          "#FFD166"
+        ],
+        "intensity": 0.58,
+        "hitstop_ms": 32,
+        "shake": 0.26,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_triple_barrage",
+      "name": "三连压制",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 250,
+          "hits": 3,
+          "target": "enemy"
+        }
+      ],
+      "desc": "通用：倾泻 3 连火力弹幕，每发对目标造成 250 伤。",
+      "tags": [
+        "universal"
+      ],
+      "synergy_tags": [
+        "universal"
+      ],
+      "art_path": "res://assets/art/cards/gale_combo.jpg",
+      "unlock_chapter": 0,
+      "acquire_ways": [
+        "starter",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_triple_barrage",
+        "style": "rail_pierce_streak",
+        "trajectory": "hypersonic_rail_bolt",
+        "impact_pattern": "kinetic_shock_cone",
+        "palette": [
+          "#38C8FF",
+          "#FFB830"
+        ],
+        "intensity": 0.66,
+        "hitstop_ms": 32,
+        "shake": 0.26,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_flurry_combo",
+      "name": "疾风四连",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 3,
+      "range": "mid",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 250,
+          "hits": 4,
+          "extra_hits_per_self_move": 1,
+          "max_extra_hits": 2,
+          "target": "enemy"
+        }
+      ],
+      "desc": "通用：4 连高速突袭，每击 250 伤；本回合每位移 +1 段。",
+      "tags": [
+        "universal",
+        "displacement"
+      ],
+      "synergy_tags": [
+        "universal",
+        "displacement"
+      ],
+      "art_path": "res://assets/art/cards/wind_shear.jpg",
+      "unlock_chapter": 1,
+      "acquire_ways": [
+        "wild_merchant",
+        "puzzle_vault"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_flurry_combo",
+        "style": "phase_swap_afterimage",
+        "trajectory": "twin_blink_ribbon",
+        "impact_pattern": "kinetic_cross_flash",
+        "palette": [
+          "#4DABF7",
+          "#FFD166"
+        ],
+        "intensity": 0.74,
+        "hitstop_ms": 44,
+        "shake": 0.34,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_ricochet_salvo",
+      "name": "跳弹齐射",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 250,
+          "hits": 2,
+          "chain_count": 2,
+          "chain_dmg": 200,
+          "target": "enemy"
+        }
+      ],
+      "desc": "通用：2 连射每发 250 伤，并随机跳弹 2 次各造成 200 伤。",
+      "tags": [
+        "universal",
+        "aoe"
+      ],
+      "synergy_tags": [
+        "universal",
+        "aoe"
+      ],
+      "art_path": "res://assets/art/cards/ion_storm.jpg",
+      "unlock_chapter": 0,
+      "acquire_ways": [
+        "starter",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_ricochet_salvo",
+        "style": "arc_chain_overclock",
+        "trajectory": "jagged_lightning_chain",
+        "impact_pattern": "emp_static_burst",
+        "palette": [
+          "#00E5FF",
+          "#FFE066"
+        ],
+        "intensity": 0.66,
+        "hitstop_ms": 38,
+        "shake": 0.3,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_momentum_volley",
+      "name": "动量连击",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 3,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 300,
+          "hits": 3,
+          "bonus_per_tile_displaced": 100,
+          "target": "enemy"
+        }
+      ],
+      "desc": "通用：3 连重击每发 300 伤；本回合每位移 1 格每发 +100 伤。",
+      "tags": [
+        "universal",
+        "displacement",
+        "collision"
+      ],
+      "synergy_tags": [
+        "universal",
+        "displacement",
+        "collision"
+      ],
+      "art_path": "res://assets/art/cards/momentum_rush.jpg",
+      "unlock_chapter": 2,
+      "acquire_ways": [
+        "puzzle_vault",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_momentum_volley",
+        "style": "pneumatic_jet_surge",
+        "trajectory": "row_airfoil_sweep",
+        "impact_pattern": "kinetic_shock_cone",
+        "palette": [
+          "#38C8FF",
+          "#FF922B"
+        ],
+        "intensity": 0.74,
+        "hitstop_ms": 46,
+        "shake": 0.38,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_gatling_sweep",
+      "name": "转管扫射",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 4,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 300,
+          "hits": 3,
+          "target": "all_enemies"
+        }
+      ],
+      "desc": "通用：旋转机炮扫射全场 3 次，每轮对全体造成 300 伤。",
+      "tags": [
+        "universal",
+        "aoe"
+      ],
+      "synergy_tags": [
+        "universal",
+        "aoe"
+      ],
+      "art_path": "res://assets/art/cards/spread.jpg",
+      "unlock_chapter": 3,
+      "acquire_ways": [
+        "wild_merchant",
+        "boss_trophy"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_gatling_sweep",
+        "style": "radial_shockwave_scatter",
+        "trajectory": "outward_ring_pulse",
+        "impact_pattern": "kinetic_shock_cone",
+        "palette": [
+          "#FF8C42",
+          "#FFE066"
+        ],
+        "intensity": 0.82,
+        "hitstop_ms": 52,
+        "shake": 0.42,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_pierce_shot",
+      "name": "穿甲狙击",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 1,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 450,
+          "pierce_pct": 50,
+          "target": "enemy"
+        }
+      ],
+      "desc": "通用：全图精准狙击，造成 450 伤并无视目标 50% 护盾。",
+      "tags": [
+        "universal",
+        "shield_break"
+      ],
+      "synergy_tags": [
+        "universal",
+        "shield_break"
+      ],
+      "art_path": "res://assets/art/cards/penetrating_beam.jpg",
+      "unlock_chapter": 0,
+      "acquire_ways": [
+        "starter",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_pierce_shot",
+        "style": "rail_pierce_streak",
+        "trajectory": "hypersonic_rail_bolt",
+        "impact_pattern": "clean_vector_flash",
+        "palette": [
+          "#00E5FF",
+          "#FFFFFF"
+        ],
+        "intensity": 0.58,
+        "hitstop_ms": 32,
+        "shake": 0.26,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_rail_snipe",
+      "name": "磁轨狙杀",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 650,
+          "ignore_shield": true,
+          "target": "enemy"
+        }
+      ],
+      "desc": "通用：电磁导轨直穿甲层，造成 650 无视护盾伤害。",
+      "tags": [
+        "universal",
+        "shield_break"
+      ],
+      "synergy_tags": [
+        "universal",
+        "shield_break"
+      ],
+      "art_path": "res://assets/art/cards/arc_lance.jpg",
+      "unlock_chapter": 0,
+      "acquire_ways": [
+        "starter",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_rail_snipe",
+        "style": "rail_pierce_streak",
+        "trajectory": "hypersonic_rail_bolt",
+        "impact_pattern": "brittle_cross_shatter",
+        "palette": [
+          "#38C8FF",
+          "#C75CFF"
+        ],
+        "intensity": 0.66,
+        "hitstop_ms": 42,
+        "shake": 0.34,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_weakpoint_lock",
+      "name": "弱点锁定",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 1,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 300,
+          "target": "enemy"
+        },
+        {
+          "op": "apply_status",
+          "status": "vulnerable",
+          "value": 25,
+          "turns": 2,
+          "target": "enemy"
+        },
+        {
+          "op": "draw",
+          "value": 1
+        }
+      ],
+      "desc": "通用：瞄准弱点造成 300 伤，施加 25% 易伤 2 回合并抽 1 牌。",
+      "tags": [
+        "universal",
+        "vulnerable",
+        "draw"
+      ],
+      "synergy_tags": [
+        "universal",
+        "vulnerable",
+        "draw"
+      ],
+      "art_path": "res://assets/art/cards/focus.jpg",
+      "unlock_chapter": 0,
+      "acquire_ways": [
+        "starter",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_weakpoint_lock",
+        "style": "negentropy_pulse_wave",
+        "trajectory": "focused_beam_lock",
+        "impact_pattern": "clean_vector_flash",
+        "palette": [
+          "#FFB830",
+          "#00E5FF"
+        ],
+        "intensity": 0.58,
+        "hitstop_ms": 32,
+        "shake": 0.26,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_shatter_round",
+      "name": "破盾穿甲弹",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 2,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "strip_shield",
+          "value": 600
+        },
+        {
+          "op": "damage",
+          "value": 550,
+          "target": "enemy"
+        }
+      ],
+      "desc": "通用：先剥除目标 600 护盾，再造成 550 穿甲伤。",
+      "tags": [
+        "universal",
+        "shield_break"
+      ],
+      "synergy_tags": [
+        "universal",
+        "shield_break"
+      ],
+      "art_path": "res://assets/art/cards/mass_driver.jpg",
+      "unlock_chapter": 1,
+      "acquire_ways": [
+        "wild_merchant",
+        "puzzle_vault"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_shatter_round",
+        "style": "hyperbaric_vacuum_tear",
+        "trajectory": "hypersonic_rail_bolt",
+        "impact_pattern": "brittle_cross_shatter",
+        "palette": [
+          "#FF6B6B",
+          "#FFE066"
+        ],
+        "intensity": 0.66,
+        "hitstop_ms": 44,
+        "shake": 0.36,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_orbital_beam",
+      "name": "轨道穿甲束",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 3,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 850,
+          "ignore_shield": true,
+          "target": "enemy"
+        },
+        {
+          "op": "add_overload",
+          "value": 1000
+        }
+      ],
+      "desc": "通用：呼唤轨道射线造成 850 无视护盾伤，+10% 过载。",
+      "tags": [
+        "universal",
+        "shield_break",
+        "overload_build"
+      ],
+      "synergy_tags": [
+        "universal",
+        "shield_break",
+        "overload_build"
+      ],
+      "art_path": "res://assets/art/cards/ray.jpg",
+      "unlock_chapter": 2,
+      "acquire_ways": [
+        "wild_merchant",
+        "puzzle_vault"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_orbital_beam",
+        "style": "gamma_halflife_pulse",
+        "trajectory": "orbital_pillar_drop",
+        "impact_pattern": "cross_blast_pillar",
+        "palette": [
+          "#00E5FF",
+          "#FFB830"
+        ],
+        "intensity": 0.74,
+        "hitstop_ms": 48,
+        "shake": 0.4,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_longrange_laser",
+      "name": "超视距激光",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 3,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 750,
+          "pierce_pct": 50,
+          "target": "enemy"
+        },
+        {
+          "op": "damage",
+          "value": 350,
+          "pierce_pct": 50,
+          "target": "all_enemies"
+        }
+      ],
+      "desc": "通用：主目标 750 伤再横扫全体 350 伤，均无视 50% 护盾。",
+      "tags": [
+        "universal",
+        "shield_break",
+        "aoe"
+      ],
+      "synergy_tags": [
+        "universal",
+        "shield_break",
+        "aoe"
+      ],
+      "art_path": "res://assets/art/cards/solar_mirror.jpg",
+      "unlock_chapter": 3,
+      "acquire_ways": [
+        "puzzle_vault",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_longrange_laser",
+        "style": "rail_pierce_streak",
+        "trajectory": "row_laser_sweep",
+        "impact_pattern": "brittle_cross_shatter",
+        "palette": [
+          "#FFD43B",
+          "#00E5FF"
+        ],
+        "intensity": 0.74,
+        "hitstop_ms": 50,
+        "shake": 0.4,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_execution_rail",
+      "name": "处决轨道炮",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 5,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 1350,
+          "ignore_shield": true,
+          "bonus_if_vulnerable_pct": 30,
+          "target": "enemy"
+        }
+      ],
+      "desc": "通用：1350 无视护盾重炮处决；目标带易伤时伤害 +30%。",
+      "tags": [
+        "universal",
+        "shield_break",
+        "vulnerable"
+      ],
+      "synergy_tags": [
+        "universal",
+        "shield_break",
+        "vulnerable"
+      ],
+      "art_path": "res://assets/art/cards/final_directive.jpg",
+      "unlock_chapter": 4,
+      "acquire_ways": [
+        "boss_trophy",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_execution_rail",
+        "style": "orbital_mass_crush",
+        "trajectory": "orbital_pillar_drop",
+        "impact_pattern": "overcap_supernova",
+        "palette": [
+          "#FF466E",
+          "#FFB830"
+        ],
+        "intensity": 0.9,
+        "hitstop_ms": 65,
+        "shake": 0.55,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_overwatch_stance",
+      "name": "警戒反击架势",
+      "category": "defense",
+      "scope": "universal",
+      "element": "",
+      "cost": 1,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "shield",
+          "value": 400
+        },
+        {
+          "op": "counter_trap",
+          "value": 400,
+          "turns": 2,
+          "charges": 1,
+          "trigger": "on_hit",
+          "push": 1
+        }
+      ],
+      "desc": "通用：获 400 盾并立反击架势，下次受击反打 400 伤并击退 1。",
+      "tags": [
+        "universal",
+        "shield",
+        "collision"
+      ],
+      "synergy_tags": [
+        "universal",
+        "shield",
+        "collision"
+      ],
+      "art_path": "res://assets/art/cards/impact_plate.jpg",
+      "unlock_chapter": 0,
+      "acquire_ways": [
+        "starter",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_overwatch_stance",
+        "style": "hex_aegis_projection",
+        "trajectory": "self_barrier_bloom",
+        "impact_pattern": "concentric_wall_slam",
+        "palette": [
+          "#38C8FF",
+          "#FFB830"
+        ],
+        "intensity": 0.58,
+        "hitstop_ms": 32,
+        "shake": 0.26,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_claymore_mine",
+      "name": "定向破片雷",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 1,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 300,
+          "target": "nearest_enemy"
+        },
+        {
+          "op": "counter_trap",
+          "value": 450,
+          "turns": 2,
+          "charges": 1,
+          "trigger": "on_move"
+        }
+      ],
+      "desc": "通用：速炸最近敌 300 伤，埋雷 2 回合：敌移触发 450 爆伤。",
+      "tags": [
+        "universal",
+        "displacement"
+      ],
+      "synergy_tags": [
+        "universal",
+        "displacement"
+      ],
+      "art_path": "res://assets/art/cards/debris_sling.jpg",
+      "unlock_chapter": 0,
+      "acquire_ways": [
+        "starter",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_claymore_mine",
+        "style": "thermobaric_detonation",
+        "trajectory": "ground_mine_trigger",
+        "impact_pattern": "ignition_ring_burst",
+        "palette": [
+          "#FF8C42",
+          "#FFD43B"
+        ],
+        "intensity": 0.58,
+        "hitstop_ms": 32,
+        "shake": 0.26,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_counter_parry",
+      "name": "格挡反斩",
+      "category": "defense",
+      "scope": "universal",
+      "element": "",
+      "cost": 2,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "shield",
+          "value": 650
+        },
+        {
+          "op": "counter_trap",
+          "value": 600,
+          "turns": 2,
+          "charges": 1,
+          "trigger": "on_hit",
+          "ignore_shield": true
+        }
+      ],
+      "desc": "通用：获 650 盾并设反斩架势，下次受击反斩 600 穿盾伤。",
+      "tags": [
+        "universal",
+        "shield",
+        "shield_break"
+      ],
+      "synergy_tags": [
+        "universal",
+        "shield",
+        "shield_break"
+      ],
+      "art_path": "res://assets/art/cards/shock_sweep.jpg",
+      "unlock_chapter": 0,
+      "acquire_ways": [
+        "starter",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_counter_parry",
+        "style": "adaptive_prism_slash",
+        "trajectory": "self_barrier_bloom",
+        "impact_pattern": "kinetic_cross_flash",
+        "palette": [
+          "#00E5FF",
+          "#FFFFFF"
+        ],
+        "intensity": 0.66,
+        "hitstop_ms": 42,
+        "shake": 0.34,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_tripwire_snare",
+      "name": "激光绊索阵",
+      "category": "special",
+      "scope": "universal",
+      "element": "",
+      "cost": 2,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 350,
+          "target": "all_enemies"
+        },
+        {
+          "op": "counter_trap",
+          "value": 500,
+          "turns": 2,
+          "charges": 1,
+          "trigger": "any",
+          "apply_weaken": true
+        }
+      ],
+      "desc": "通用：扫伤全体 350 并布绊索：敌动或攻触发 500 伤并虚弱。",
+      "tags": [
+        "universal",
+        "aoe",
+        "weaken"
+      ],
+      "synergy_tags": [
+        "universal",
+        "aoe",
+        "weaken"
+      ],
+      "art_path": "res://assets/art/cards/gravity_lash.jpg",
+      "unlock_chapter": 1,
+      "acquire_ways": [
+        "wild_merchant",
+        "puzzle_vault"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_tripwire_snare",
+        "style": "magnetic_vortex_gather",
+        "trajectory": "tripwire_grid_lock",
+        "impact_pattern": "emp_static_burst",
+        "palette": [
+          "#C75CFF",
+          "#00E5FF"
+        ],
+        "intensity": 0.66,
+        "hitstop_ms": 40,
+        "shake": 0.32,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_reactive_armor",
+      "name": "反应装甲阵",
+      "category": "defense",
+      "scope": "universal",
+      "element": "",
+      "cost": 3,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "shield",
+          "value": 900
+        },
+        {
+          "op": "counter_trap",
+          "value": 750,
+          "turns": 3,
+          "charges": 2,
+          "trigger": "on_hit",
+          "push": 1
+        }
+      ],
+      "desc": "通用：获 900 盾并装反应甲 2 次，受击反爆 750 伤且击退 1。",
+      "tags": [
+        "universal",
+        "shield",
+        "collision"
+      ],
+      "synergy_tags": [
+        "universal",
+        "shield",
+        "collision"
+      ],
+      "art_path": "res://assets/art/cards/bio_armor.jpg",
+      "unlock_chapter": 2,
+      "acquire_ways": [
+        "puzzle_vault",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_reactive_armor",
+        "style": "graviton_aegis_dome",
+        "trajectory": "self_barrier_bloom",
+        "impact_pattern": "concentric_wall_slam",
+        "palette": [
+          "#FFB830",
+          "#FF6B35"
+        ],
+        "intensity": 0.74,
+        "hitstop_ms": 48,
+        "shake": 0.42,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_killzone_grid",
+      "name": "绝杀火力网",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 4,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 650,
+          "target": "all_enemies"
+        },
+        {
+          "op": "counter_trap",
+          "value": 700,
+          "turns": 2,
+          "charges": 2,
+          "trigger": "any",
+          "ignore_shield": true
+        }
+      ],
+      "desc": "通用：轰击全体 650 伤并张火力网 2 次：敌动或攻吃 700 穿盾伤。",
+      "tags": [
+        "universal",
+        "aoe",
+        "shield_break"
+      ],
+      "synergy_tags": [
+        "universal",
+        "aoe",
+        "shield_break"
+      ],
+      "art_path": "res://assets/art/cards/ember_storm.jpg",
+      "unlock_chapter": 4,
+      "acquire_ways": [
+        "wild_merchant",
+        "boss_trophy"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_killzone_grid",
+        "style": "thermobaric_shock_fracture",
+        "trajectory": "orbital_grid_lock",
+        "impact_pattern": "cross_blast_pillar",
+        "palette": [
+          "#FF466E",
+          "#00E5FF"
+        ],
+        "intensity": 0.82,
+        "hitstop_ms": 56,
+        "shake": 0.48,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_arm_blade_mod",
+      "name": "义体振金刃模组",
+      "category": "buff",
+      "scope": "universal",
+      "element": "",
+      "cost": 1,
+      "range": "mid",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 350,
+          "target": "enemy"
+        },
+        {
+          "op": "prosthetic_mod",
+          "mod_id": "bonus_dmg",
+          "value": 150
+        }
+      ],
+      "desc": "通用：右臂斩击 350 伤；本场机械臂普攻伤害永久 +150。",
+      "tags": [
+        "universal"
+      ],
+      "synergy_tags": [
+        "universal"
+      ],
+      "art_path": "res://assets/art/cards/hot_edge.jpg",
+      "unlock_chapter": 0,
+      "acquire_ways": [
+        "starter",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_arm_blade_mod",
+        "style": "adaptive_prism_slash",
+        "trajectory": "melee_arc_slash",
+        "impact_pattern": "kinetic_cross_flash",
+        "palette": [
+          "#FFB830",
+          "#38C8FF"
+        ],
+        "intensity": 0.58,
+        "hitstop_ms": 32,
+        "shake": 0.26,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_arm_cleave_mod",
+      "name": "义体弧光横扫模组",
+      "category": "buff",
+      "scope": "universal",
+      "element": "",
+      "cost": 2,
+      "range": "mid",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 450,
+          "target": "enemy"
+        },
+        {
+          "op": "prosthetic_mod",
+          "mod_id": "cleave",
+          "value": 55
+        }
+      ],
+      "desc": "通用：右臂横斩 450 伤；本场机械臂普攻永久附加横扫溅射。",
+      "tags": [
+        "universal",
+        "aoe"
+      ],
+      "synergy_tags": [
+        "universal",
+        "aoe"
+      ],
+      "art_path": "res://assets/art/cards/vault_strike.jpg",
+      "unlock_chapter": 0,
+      "acquire_ways": [
+        "starter",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_arm_cleave_mod",
+        "style": "radial_shockwave_scatter",
+        "trajectory": "melee_arc_slash",
+        "impact_pattern": "prism_refract_burst",
+        "palette": [
+          "#00E5FF",
+          "#C75CFF"
+        ],
+        "intensity": 0.66,
+        "hitstop_ms": 42,
+        "shake": 0.34,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_arm_twin_actuator",
+      "name": "义体双联驱动",
+      "category": "buff",
+      "scope": "universal",
+      "element": "",
+      "cost": 2,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "shield",
+          "value": 450
+        },
+        {
+          "op": "damage",
+          "value": 350,
+          "target": "nearest_enemy"
+        },
+        {
+          "op": "prosthetic_mod",
+          "mod_id": "double_cast",
+          "value": 1
+        }
+      ],
+      "desc": "通用：获 450 盾并击最近敌 350 伤；本场机械臂普攻每回合可出 2 次。",
+      "tags": [
+        "universal",
+        "shield"
+      ],
+      "synergy_tags": [
+        "universal",
+        "shield"
+      ],
+      "art_path": "res://assets/art/cards/surge_coil.jpg",
+      "unlock_chapter": 1,
+      "acquire_ways": [
+        "wild_merchant",
+        "tech_crew_bond"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_arm_twin_actuator",
+        "style": "entropy_capacitor_charge",
+        "trajectory": "self_power_surge",
+        "impact_pattern": "harmonic_halo_pulse",
+        "palette": [
+          "#00E5FF",
+          "#FFB830"
+        ],
+        "intensity": 0.66,
+        "hitstop_ms": 40,
+        "shake": 0.32,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_arm_siphon_mod",
+      "name": "义体虹吸爪模组",
+      "category": "buff",
+      "scope": "universal",
+      "element": "",
+      "cost": 2,
+      "range": "mid",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 450,
+          "target": "enemy"
+        },
+        {
+          "op": "prosthetic_mod",
+          "mod_id": "lifesteal_pct",
+          "value": 35
+        }
+      ],
+      "desc": "通用：利爪撕裂 450 伤；本场机械臂普攻永久附加 35% 吸血。",
+      "tags": [
+        "universal",
+        "sustain"
+      ],
+      "synergy_tags": [
+        "universal",
+        "sustain"
+      ],
+      "art_path": "res://assets/art/cards/parasite.jpg",
+      "unlock_chapter": 2,
+      "acquire_ways": [
+        "wild_merchant",
+        "puzzle_vault"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_arm_siphon_mod",
+        "style": "parasitic_siphon_tendril",
+        "trajectory": "siphon_tendril_arc",
+        "impact_pattern": "mycelium_bloom_ring",
+        "palette": [
+          "#2BFFB3",
+          "#EE5FD2"
+        ],
+        "intensity": 0.66,
+        "hitstop_ms": 40,
+        "shake": 0.3,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_arm_shock_knuckle",
+      "name": "义体电震指节",
+      "category": "buff",
+      "scope": "universal",
+      "element": "",
+      "cost": 2,
+      "range": "mid",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 500,
+          "target": "enemy"
+        },
+        {
+          "op": "prosthetic_mod",
+          "mod_id": "overdrive_stun",
+          "value": 1
+        }
+      ],
+      "desc": "通用：电拳轰击 500 伤；本场机械臂超载普攻可眩晕并虚弱目标。",
+      "tags": [
+        "universal",
+        "stun",
+        "weaken"
+      ],
+      "synergy_tags": [
+        "universal",
+        "stun",
+        "weaken"
+      ],
+      "art_path": "res://assets/art/cards/arc_stun.jpg",
+      "unlock_chapter": 3,
+      "acquire_ways": [
+        "puzzle_vault",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_arm_shock_knuckle",
+        "style": "arc_chain_overclock",
+        "trajectory": "melee_arc_slash",
+        "impact_pattern": "emp_static_burst",
+        "palette": [
+          "#00E5FF",
+          "#FFE066"
+        ],
+        "intensity": 0.66,
+        "hitstop_ms": 46,
+        "shake": 0.38,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_arm_overdrive_core",
+      "name": "义体核心超频",
+      "category": "buff",
+      "scope": "universal",
+      "element": "",
+      "cost": 3,
+      "range": "mid",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 600,
+          "target": "enemy"
+        },
+        {
+          "op": "prosthetic_mod",
+          "mod_id": "bonus_dmg",
+          "value": 250,
+          "refresh_strike": true
+        }
+      ],
+      "desc": "通用：重拳 600 伤，机械臂普攻永久 +250 伤并刷新本回合使用次数。",
+      "tags": [
+        "universal",
+        "overload_build"
+      ],
+      "synergy_tags": [
+        "universal",
+        "overload_build"
+      ],
+      "art_path": "res://assets/art/cards/overload_coil.jpg",
+      "unlock_chapter": 4,
+      "acquire_ways": [
+        "tech_crew_bond",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_arm_overdrive_core",
+        "style": "plasma_ember_flare",
+        "trajectory": "self_power_surge",
+        "impact_pattern": "ignition_ring_burst",
+        "palette": [
+          "#FF6B35",
+          "#FFB830"
+        ],
+        "intensity": 0.74,
+        "hitstop_ms": 52,
+        "shake": 0.44,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_gun_drone",
+      "name": "机炮无人机",
+      "category": "summon",
+      "scope": "universal",
+      "element": "",
+      "cost": 2,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "summon",
+          "summon_id": "auto_turret",
+          "turns": 3
+        },
+        {
+          "op": "damage",
+          "value": 250,
+          "target": "nearest_enemy"
+        }
+      ],
+      "desc": "通用：部署机炮无人机 3 回合（每回合 300 伤），立刻速射 250 伤。",
+      "tags": [
+        "universal",
+        "summon"
+      ],
+      "synergy_tags": [
+        "universal",
+        "summon"
+      ],
+      "art_path": "res://assets/art/cards/sentry_drone_card.jpg",
+      "unlock_chapter": 0,
+      "acquire_ways": [
+        "starter",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_gun_drone",
+        "style": "autonomous_deploy_drop",
+        "trajectory": "orbital_drop_pod",
+        "impact_pattern": "deploy_anchor_flash",
+        "palette": [
+          "#38C8FF",
+          "#DCE6F2"
+        ],
+        "intensity": 0.66,
+        "hitstop_ms": 32,
+        "shake": 0.26,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_laser_drone",
+      "name": "激光穿甲无人机",
+      "category": "summon",
+      "scope": "universal",
+      "element": "",
+      "cost": 2,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "summon",
+          "summon_id": "laser_drone",
+          "turns": 3
+        },
+        {
+          "op": "damage",
+          "value": 300,
+          "pierce_pct": 50,
+          "target": "nearest_enemy"
+        }
+      ],
+      "desc": "通用：部署激光无人机 3 回合（每回合 250 穿盾），立刻狙击 300 伤。",
+      "tags": [
+        "universal",
+        "summon",
+        "shield_break"
+      ],
+      "synergy_tags": [
+        "universal",
+        "summon",
+        "shield_break"
+      ],
+      "art_path": "res://assets/art/cards/emp_cannon.jpg",
+      "unlock_chapter": 1,
+      "acquire_ways": [
+        "wild_merchant",
+        "puzzle_vault"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_laser_drone",
+        "style": "autonomous_deploy_drop",
+        "trajectory": "orbital_drop_pod",
+        "impact_pattern": "clean_vector_flash",
+        "palette": [
+          "#00E5FF",
+          "#FFB830"
+        ],
+        "intensity": 0.66,
+        "hitstop_ms": 38,
+        "shake": 0.3,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_shield_drone",
+      "name": "近防协同无人机",
+      "category": "summon",
+      "scope": "universal",
+      "element": "",
+      "cost": 2,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "uncommon",
+      "ops": [
+        {
+          "op": "summon",
+          "summon_id": "interceptor_drone",
+          "turns": 3
+        },
+        {
+          "op": "shield",
+          "value": 350
+        }
+      ],
+      "desc": "通用：部署近防无人机 3 回合（每回合 200 伤+200 盾），立刻获 350 盾。",
+      "tags": [
+        "universal",
+        "summon",
+        "shield"
+      ],
+      "synergy_tags": [
+        "universal",
+        "summon",
+        "shield"
+      ],
+      "art_path": "res://assets/art/cards/gravity_beacon_card.jpg",
+      "unlock_chapter": 0,
+      "acquire_ways": [
+        "starter",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_shield_drone",
+        "style": "autonomous_deploy_drop",
+        "trajectory": "orbital_drop_pod",
+        "impact_pattern": "shield_hex_lock",
+        "palette": [
+          "#2BFFB3",
+          "#38C8FF"
+        ],
+        "intensity": 0.66,
+        "hitstop_ms": 32,
+        "shake": 0.26,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_flak_drone",
+      "name": "霰弹清场无人机",
+      "category": "summon",
+      "scope": "universal",
+      "element": "",
+      "cost": 3,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "summon",
+          "summon_id": "flak_drone",
+          "turns": 3
+        },
+        {
+          "op": "damage",
+          "value": 350,
+          "target": "all_enemies"
+        }
+      ],
+      "desc": "通用：部署霰弹无人机 3 回合（每回合全体 250），立刻齐射全体 350 伤。",
+      "tags": [
+        "universal",
+        "summon",
+        "aoe"
+      ],
+      "synergy_tags": [
+        "universal",
+        "summon",
+        "aoe"
+      ],
+      "art_path": "res://assets/art/cards/ember_furnace_card.jpg",
+      "unlock_chapter": 2,
+      "acquire_ways": [
+        "wild_merchant",
+        "puzzle_vault"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_flak_drone",
+        "style": "autonomous_deploy_drop",
+        "trajectory": "orbital_drop_pod",
+        "impact_pattern": "cross_blast_pillar",
+        "palette": [
+          "#FF8C42",
+          "#FFE066"
+        ],
+        "intensity": 0.74,
+        "hitstop_ms": 44,
+        "shake": 0.36,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_drone_salvo",
+      "name": "蜂群齐射指令",
+      "category": "attack",
+      "scope": "universal",
+      "element": "",
+      "cost": 1,
+      "range": "global",
+      "needs_target": true,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "common",
+      "ops": [
+        {
+          "op": "damage",
+          "value": 400,
+          "bonus_per_summon": 250,
+          "target": "enemy"
+        },
+        {
+          "op": "draw",
+          "value": 1
+        }
+      ],
+      "desc": "通用：指令火力造成 400 伤，每有 1 架召唤物 +250 伤并抽 1 牌。",
+      "tags": [
+        "universal",
+        "summon",
+        "draw"
+      ],
+      "synergy_tags": [
+        "universal",
+        "summon",
+        "draw"
+      ],
+      "art_path": "res://assets/art/cards/resonance.jpg",
+      "unlock_chapter": 0,
+      "acquire_ways": [
+        "starter",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_drone_salvo",
+        "style": "negentropy_pulse_wave",
+        "trajectory": "focused_beam_lock",
+        "impact_pattern": "harmonic_halo_pulse",
+        "palette": [
+          "#38C8FF",
+          "#FFB830"
+        ],
+        "intensity": 0.58,
+        "hitstop_ms": 32,
+        "shake": 0.26,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
+      }
+    },
+    {
+      "id": "uni_swarm_command",
+      "name": "自律集群协议",
+      "category": "summon",
+      "scope": "universal",
+      "element": "",
+      "cost": 4,
+      "range": "global",
+      "needs_target": false,
+      "exhaust": false,
+      "uncollectible": false,
+      "rarity": "rare",
+      "ops": [
+        {
+          "op": "summon",
+          "summon_id": "auto_turret",
+          "turns": 3
+        },
+        {
+          "op": "summon",
+          "summon_id": "flak_drone",
+          "turns": 3
+        },
+        {
+          "op": "damage",
+          "value": 450,
+          "target": "all_enemies"
+        }
+      ],
+      "desc": "通用：同时部署机炮与霰弹无人机 3 回合，并立刻齐射全体 450 伤。",
+      "tags": [
+        "universal",
+        "summon",
+        "aoe"
+      ],
+      "synergy_tags": [
+        "universal",
+        "summon",
+        "aoe"
+      ],
+      "art_path": "res://assets/art/cards/skyfall.jpg",
+      "unlock_chapter": 5,
+      "acquire_ways": [
+        "puzzle_vault",
+        "wild_merchant"
+      ],
+      "vfx_profile": {
+        "vfx_id": "vfx_uni_swarm_command",
+        "style": "autonomous_deploy_drop",
+        "trajectory": "orbital_drop_pod",
+        "impact_pattern": "overcap_supernova",
+        "palette": [
+          "#00E5FF",
+          "#C75CFF"
+        ],
+        "intensity": 0.82,
+        "hitstop_ms": 56,
+        "shake": 0.46,
+        "particle_motif": "cobalt_vector_streaks",
+        "sfx_cue": "sfx_rail_shot"
       }
     }
   ]

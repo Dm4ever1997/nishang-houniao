@@ -31,38 +31,48 @@ static func copy_limit_for_card(cdef: Dictionary) -> int:
 	return 3
 
 
-## Grants a rich starter collection (>= 48 legal card copies) so a fresh save immediately
-## forms a legal 30-card starter deck with room for pre-battle customization.
+## Grants a rich, offensive, universal-heavy starter collection (~78 legal card copies)
+## so a fresh save immediately forms 5 varied 30-card starter decks (~70-75% Universal+Form,
+## >=19 offensive/hybrid cards) with zero early-game bricking.
 static func build_starter_collection(gd: GameData) -> Dictionary:
 	var col: Dictionary = {}
 	var starter_grants: Dictionary = {
-		# Universal staples (15 copies)
-		"hard_shell": 3,
-		"phase_blink": 3,
+		# Universal offensive, tactical, trap, prosthetic-mod & drone staples (40 copies)
 		"tactical_dash": 3,
+		"phase_blink": 3,
+		"hard_shell": 2,
 		"insulation_tape": 2,
 		"backup_battery": 2,
-		"overload_coil": 2,
-		# Form staples (15 copies)
+		"uni_rapid_burst": 3,
+		"uni_twin_blades": 3,
+		"uni_triple_barrage": 2,
+		"uni_pierce_shot": 3,
+		"uni_rail_snipe": 2,
+		"uni_weakpoint_lock": 3,
+		"uni_overwatch_stance": 2,
+		"uni_claymore_mine": 2,
+		"uni_arm_blade_mod": 2,
+		"uni_arm_cleave_mod": 2,
+		"uni_gun_drone": 2,
+		"uni_drone_salvo": 2,
+		# Form staples (16 copies)
 		"pulse": 3,
 		"backdraft": 3,
 		"forward_lunge": 3,
 		"focus": 2,
 		"spread": 2,
-		"phase_relay_form": 2,
-		# Thermal starter pool (10 copies)
+		"pull_tether": 3,
+		# Thermal starter pool (8 copies)
 		"igniter_fuse": 3,
 		"ember_spark": 3,
-		"tinder_boost": 2,
 		"thermal_cryo_lance": 2,
-		# Kinetic starter pool (10 copies)
+		# Kinetic starter pool (8 copies)
 		"rocket_punch": 3,
 		"momentum_rush": 3,
 		"kinetic_gather_hook": 2,
-		"force_wall_card": 2,
-		# Gravity starter pool (8 copies)
-		"micro_well": 3,
-		"gravity_siphon": 3,
+		# Gravity starter pool (6 copies)
+		"micro_well": 2,
+		"gravity_siphon": 2,
 		"crushing_drop": 2,
 	}
 	for cid_var: Variant in starter_grants.keys():
@@ -70,6 +80,20 @@ static func build_starter_collection(gd: GameData) -> Dictionary:
 		if gd == null or gd.cards.has(cid):
 			col[cid] = int(starter_grants[cid_var])
 	return col
+
+
+static func is_offensive_or_hybrid_card(cdef: Dictionary) -> bool:
+	if cdef.is_empty():
+		return false
+	if str(cdef.get("category", "")) == "attack":
+		return true
+	for op_raw: Variant in (cdef.get("ops", []) as Array):
+		var on: String = str((op_raw as Dictionary).get("op", ""))
+		if on in ["damage", "thermal_shock", "mass_crush", "vacuum_strip", "singularity_collapse", "swap_pos", "detonate_burn", "summon", "counter_trap", "prosthetic_mod"]:
+			return true
+		if on == "vent_overload" and str((op_raw as Dictionary).get("mode", "")) == "damage":
+			return true
+	return false
 
 
 static func count_total_copies(collection: Dictionary) -> int:
@@ -170,7 +194,15 @@ static func build_default_presets(
 	unlocked_elements: Array[String]
 ) -> Array[Dictionary]:
 	var elems: Array[String] = _normalize_equipped_elements(gd, unlocked_elements, DEFAULT_STARTER_ELEMENTS)
-	var base_deck: Array[String] = _assemble_30_card_deck(gd, elems, collection, [], "")
+	var is_early_pool: bool = count_total_copies(collection) <= 120
+	var base_deck: Array[String] = _assemble_30_card_deck(gd, elems, collection, ["universal"], "", is_early_pool)
+	var preset_tag_flavors: Array[Array] = [
+		["universal", "shield_break"],
+		["universal", "summon", "displacement"],
+		["universal", "shield", "collision"],
+		["universal", "vulnerable", "draw"],
+		["universal", "aoe", "displacement"],
+	]
 	var presets: Array[Dictionary] = []
 	for idx: int in range(PRESET_SLOTS):
 		var slot_elems: Array[String] = elems.duplicate()
@@ -180,7 +212,11 @@ static func build_default_presets(
 				slot_elems.append(elems[2])
 		elif idx == 2 and elems.size() >= 3:
 			slot_elems = [elems[2], elems[0], elems[1]]
-		var slot_cards: Array[String] = _assemble_30_card_deck(gd, slot_elems, collection, [slot_elems[0]], "")
+		var tags_slot: Array[String] = [slot_elems[0]]
+		if idx < preset_tag_flavors.size():
+			for tf_v: Variant in preset_tag_flavors[idx]:
+				tags_slot.append(str(tf_v))
+		var slot_cards: Array[String] = _assemble_30_card_deck(gd, slot_elems, collection, tags_slot, "", is_early_pool)
 		if slot_cards.size() < DECK_SIZE:
 			slot_cards = base_deck.duplicate()
 		presets.append({
@@ -386,7 +422,8 @@ static func _assemble_30_card_deck(
 	equipped_elements: Array[String],
 	collection: Dictionary,
 	preferred_tags: Array[String],
-	avoid_elem: String
+	avoid_elem: String,
+	early_universal_heavy: bool = false
 ) -> Array[String]:
 	var working_col: Dictionary = collection.duplicate(true)
 	if count_total_copies(working_col) < DECK_SIZE:
@@ -421,10 +458,17 @@ static func _assemble_30_card_deck(
 		var cat: String = str(cdef.get("category", ""))
 		var rar: String = str(cdef.get("rarity", "common"))
 		var score: int = 20
-		if scope == "element" and equipped_elements.has(elem):
-			score += 10
+		if early_universal_heavy:
+			if scope == "universal":
+				score += 24
+			elif scope == "form":
+				score += 18
+			if is_offensive_or_hybrid_card(cdef):
+				score += 12
+		elif scope == "element" and equipped_elements.has(elem):
+			score += 14
 			if not equipped_elements.is_empty() and elem == equipped_elements[0]:
-				score += 6
+				score += 8
 		if elem != "" and elem == avoid_elem:
 			score -= 14
 		if cid == "inverse_entropy" and preferred_tags.has("channel_interrupt"):
@@ -433,9 +477,13 @@ static func _assemble_30_card_deck(
 			score += 78
 		elif cid in ["insulation_tape", "all_hands", "hard_shell", "coolant_shield"]:
 			score += 32
+		elif early_universal_heavy and cid in ["uni_overwatch_stance", "uni_counter_parry"]:
+			score += 32
 		elif cid in ["gravity_mass_barrier", "phase_anchor", "bio_mycelium_carapace"]:
 			score += 14
 		if cid in ["orbital_supply_drop", "capacitor_array_v2", "overcap_surge_cell", "backup_battery", "quiet_star", "warm_core", "entropy_nexus_overclock"]:
+			score += 24
+		elif early_universal_heavy and cid in ["uni_gun_drone", "uni_arm_blade_mod", "uni_arm_cleave_mod"]:
 			score += 24
 		# Reward cards with built-in card draw so 7-12 EP decks maintain crisp hand flow
 		for op_r: Variant in (cdef.get("ops", []) as Array):
@@ -474,7 +522,9 @@ static func _assemble_30_card_deck(
 	var deck: Array[String] = []
 	var used: Dictionary = {}
 	var elem_used: Dictionary = {}
-	var max_per_elem: int = 12 if equipped_elements.size() >= 3 else 16
+	var total_elem_used: Array[int] = [0]
+	var max_per_elem: int = 4 if early_universal_heavy else (12 if equipped_elements.size() >= 3 else 16)
+	var max_total_elem: int = 8 if early_universal_heavy else DECK_SIZE
 
 	var add_from_bucket: Callable = func(bucket: Array[Dictionary], quota: int, max_per_card: int) -> void:
 		var added: int = 0
@@ -486,27 +536,28 @@ static func _assemble_30_card_deck(
 			var el_b: String = str(cdef_b.get("element", "")) if str(cdef_b.get("scope", "")) == "element" else ""
 			var cur: int = int(used.get(cid, 0))
 			var cap_c: int = mini(int(item["max_copies"]), max_per_card)
-			var el_rem: int = (max_per_elem - int(elem_used.get(el_b, 0))) if el_b != "" else DECK_SIZE
+			var el_rem: int = mini(max_per_elem - int(elem_used.get(el_b, 0)), max_total_elem - total_elem_used[0]) if el_b != "" else DECK_SIZE
 			var take: int = mini(maxi(0, cap_c - cur), mini(maxi(0, el_rem), mini(quota - added, DECK_SIZE - deck.size())))
 			for _i: int in range(take):
 				deck.append(cid)
 				used[cid] = int(used.get(cid, 0)) + 1
 				if el_b != "":
 					elem_used[el_b] = int(elem_used.get(el_b, 0)) + 1
+					total_elem_used[0] += 1
 				added += 1
 
 	# Balanced TCG deck skeleton with real card draw & mid/high curve for 5->12 EP:
-	# - 6 defense/mobility (universal dodge/draw-shields preferred), 5 draw/capacitor/utility,
+	# - 6 defense/mobility (universal dodge/counter/dash-shot preferred), 5 draw/drone/mod/utility,
 	# - up to 2 Mythic Overcap Ultimates,
-	# - 8 midrange attacks (3-5 EP), 4 heavy finishers (6-9 EP), 5 low-curve attacks (0-2 EP)
+	# - 8 midrange attacks (3-5 EP), 4 heavy finishers (6-9 EP), 6 low-curve attacks (0-2 EP)
 	add_from_bucket.call(def_pool, 6, 2)
 	add_from_bucket.call(util_pool, 5, 2)
 	add_from_bucket.call(mythic_pool, 2, 1)
 	add_from_bucket.call(atk_mid_pool, 8, 2)
 	add_from_bucket.call(atk_hi_pool, 4, 2)
-	add_from_bucket.call(atk_low_pool, 5, 2)
+	add_from_bucket.call(atk_low_pool, 7, 2)
 
-	# Fill remaining slots cleanly from non-mythic pools (preferring smooth curve & tri-element spread)
+	# Fill remaining slots cleanly from non-mythic pools (preferring smooth curve & universal/tri-element balance)
 	if deck.size() < DECK_SIZE:
 		for item: Dictionary in all_pool:
 			if deck.size() >= DECK_SIZE:
@@ -517,13 +568,14 @@ static func _assemble_30_card_deck(
 			var cdef_f: Dictionary = gd.get_card(cid)
 			var el_f: String = str(cdef_f.get("element", "")) if str(cdef_f.get("scope", "")) == "element" else ""
 			var rem: int = int(item["max_copies"]) - int(used.get(cid, 0))
-			var el_rem2: int = (max_per_elem - int(elem_used.get(el_f, 0))) if el_f != "" else DECK_SIZE
+			var el_rem2: int = mini(max_per_elem - int(elem_used.get(el_f, 0)), max_total_elem - total_elem_used[0]) if el_f != "" else DECK_SIZE
 			var take2: int = mini(rem, mini(maxi(0, el_rem2), mini(2, DECK_SIZE - deck.size())))
 			for _j: int in range(take2):
 				deck.append(cid)
 				used[cid] = int(used.get(cid, 0)) + 1
 				if el_f != "":
 					elem_used[el_f] = int(elem_used.get(el_f, 0)) + 1
+					total_elem_used[0] += 1
 
 	# Second overflow pass without element cap if collection is small (e.g. starter collection)
 	if deck.size() < DECK_SIZE:

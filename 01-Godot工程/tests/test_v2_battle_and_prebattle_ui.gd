@@ -55,7 +55,7 @@ func _run_all() -> void:
 	if not bool(loaded.get("ok", false)):
 		return
 	var gd: GameData = loaded["data"] as GameData
-	assert_eq(gd.cards.size(), 192, "192 cards loaded")
+	assert_eq(gd.cards.size(), 224, "224 cards loaded")
 
 	await _test_v21_cyber_typography_and_plates()
 	await _test_prebattle_loadout_ui(gd)
@@ -338,7 +338,7 @@ func _test_vfx_director_all_192_cards_and_26_styles(gd: GameData) -> void:
 			assert_true(dir.get_active_effect_count() >= 2, "mythic card %s spawned both finisher effect + overcap callout banner" % cid)
 
 	assert_eq(seen_styles.size(), 26, "all 26 distinct VFX style families exercised")
-	assert_eq(seen_vfx_ids.size(), 192, "all 192 unique card vfx_ids exercised")
+	assert_eq(seen_vfx_ids.size(), 224, "all 224 unique card vfx_ids exercised")
 	assert_eq(mythic_triggered, 9, "all 9 Mythic Overcap Ultimates triggered mythic spectacle")
 
 	# Wave 4B P0-1 regression: validate safe polygon triangulation across ALL 192 cards at multiple phase slices (0 invalid polygons!)

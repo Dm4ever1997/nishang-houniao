@@ -559,8 +559,8 @@ func _test_pillar3_mechanics_and_192_card_sweep(gd: GameData) -> void:
 	var pol_after: int = int(((ef["statuses"] as Dictionary).get("pollution", {}) as Dictionary).get("value", 0))
 	assert_true(pol_after > 0 and pol_after <= 8, "P3C: fission_double safely capped at <= 8 across 25 casts (got %d)" % pol_after)
 
-	# 3C.6 Full 192-card execution sanity sweep
-	assert_eq(gd.cards.size(), 192, "P3C: 192 cards present for full sweep")
+	# 3C.6 Full 224-card execution sanity sweep
+	assert_eq(gd.cards.size(), 224, "P3C: 224 cards present for full sweep")
 	var swept: int = 0
 	var sweep_failed: int = 0
 	for cid_v: Variant in gd.cards.keys():
@@ -608,8 +608,8 @@ func _test_pillar3_mechanics_and_192_card_sweep(gd: GameData) -> void:
 			push_error("192-card sweep failed on %s: %s" % [cid, str(res)])
 		_assert_grid_invariants(be.state, "P3C sweep %s" % cid)
 		swept += 1
-	assert_eq(swept, 192, "P3C: swept all 192 cards")
-	assert_eq(sweep_failed, 0, "P3C: 0/192 cards failed play_card execution")
+	assert_eq(swept, 224, "P3C: swept all 224 cards")
+	assert_eq(sweep_failed, 0, "P3C: 0/224 cards failed play_card execution")
 
 
 # ============================================================================

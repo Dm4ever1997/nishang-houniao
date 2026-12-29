@@ -39,6 +39,16 @@ var element_locked_ids: Array[String] = []
 var element_locked_turns: int = 0
 # v2.0 战前挂载元素槽（至多 3 种；为空时兼容旧测试自由切换）
 var equipped_elements: Array[String] = []
+# v3.0 自动元素共鸣切换、开局换牌（Mulligan）、机械臂普攻与战术反击陷阱
+var auto_element_shift: bool = true
+var mulligan_used: bool = false
+var cards_played_this_turn: int = 0
+var chapter_tier: int = 0
+var weakness_stacks: int = 0
+var prosthetic_strike_used_this_turn: bool = false
+var prosthetic_strike_uses_this_turn: int = 0
+var prosthetic_mods: Dictionary = {}
+var tactical_traps: Array[Dictionary] = []
 # 第一章元素树：已学技能（由 PrologueStateManager.skills 经 battle_opts 传入）
 var skills: Array[String] = []
 
@@ -158,6 +168,9 @@ var stats_enemy_actions: int = 0
 var stats_overcap_plays: int = 0
 var stats_thermal_shocks: int = 0
 var stats_corrode_melts: int = 0
+var stats_prosthetic_strikes: int = 0
+var stats_auto_shifts: int = 0
+var stats_trap_triggers: int = 0
 var logs: Array[String] = []
 var visual_events: Array[Dictionary] = []
 
@@ -385,6 +398,9 @@ func compute_state_hash() -> String:
 		"enemies": enemies_canon,
 		"obstacles": obs_canon,
 		"summons": summons,
+		"prosthetic_uses": prosthetic_strike_uses_this_turn,
+		"prosthetic_mods": prosthetic_mods,
+		"tactical_traps": tactical_traps,
 		"draw": _canon_zone(draw_pile),
 		"hand": _canon_zone(hand),
 		"limbo": _canon_zone(limbo),

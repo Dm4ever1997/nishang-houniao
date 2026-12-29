@@ -12,11 +12,14 @@ signal synth_completed(synth_id: String)
 signal event_resolved(anchor_id: String, variant_id: String)
 signal battle_recorded(battle_id: String, outcome: String)
 signal skills_changed()
+signal weakness_changed(weakness_stacks: int, hp_ratio_permille: int)
+signal consumables_changed()
 signal save_completed(ok: bool, path: String)
 signal busy_changed(is_busy: bool)
 
 const DEFAULT_SAVE_PATH: String = "user://prologue_save.json"
-const SAVE_VERSION: int = 2
+const SAVE_VERSION: int = 3
+const MANUAL_SAVE_SLOTS: int = 3
 const DEFAULT_VARIATION_SEED: int = 398202612
 
 var save_path: String = DEFAULT_SAVE_PATH
@@ -72,6 +75,15 @@ var seen_hints: Array[String] = []
 var pending_battle: String = ""
 var variation_seed: int = DEFAULT_VARIATION_SEED
 var playtime_seconds: float = 0.0
+
+# v3.0 撤退【熵蚀虚弱】惩罚、持久化生命比例与医疗/战前补给消耗品
+var weakness_stacks: int = 0
+var current_hp_ratio_permille: int = 1000
+var total_retreats: int = 0
+var consumable_inventory: Dictionary = {}
+var active_prebattle_stimulants: Dictionary = { "stored_ep": 0, "starting_shield": 0, "items": [] }
+var last_saved_slot_label: String = ""
+var last_saved_timestamp: String = ""
 
 
 func _ready() -> void:
@@ -171,6 +183,13 @@ func new_game(seed_override: int = 0) -> void:
 	seen_hints = []
 	pending_battle = ""
 	playtime_seconds = 0.0
+	weakness_stacks = 0
+	current_hp_ratio_permille = 1000
+	total_retreats = 0
+	consumable_inventory = {}
+	active_prebattle_stimulants = { "stored_ep": 0, "starting_shield": 0, "items": [] }
+	last_saved_slot_label = ""
+	last_saved_timestamp = ""
 	busy = false
 
 	variation_seed = seed_override if seed_override > 0 else DEFAULT_VARIATION_SEED
@@ -1844,6 +1863,118 @@ func mark_hint_seen(hint_id: String) -> void:
 		seen_hints.append(hint_id)
 
 
+# ---------------------------------------------------------------------------
+# v3.0 Tactical Retreat Entropic Weakness, Recovery Potions & Pre-Battle Stims
+# ---------------------------------------------------------------------------
+
+func get_weakness_max_hp_penalty_pct() -> int:
+	return mini(50, clampi(weakness_stacks, 0, 3) * 20)
+
+
+func get_effective_battle_hp_params(base_max_hp: int = 6500) -> Dictionary:
+	var penalty_pct: int = get_weakness_max_hp_penalty_pct()
+	var eff_max_hp: int = maxi(1000, int(floor(float(base_max_hp * (100 - penalty_pct)) / 100.0)))
+	var clamped_ratio: int = clampi(current_hp_ratio_permille, 200, 1000)
+	var eff_start_hp: int = clampi(int(floor(float(eff_max_hp * clamped_ratio) / 1000.0)), 500, eff_max_hp)
+	return {
+		"player_max_hp": eff_max_hp,
+		"player_hp": eff_start_hp,
+		"weakness_stacks": weakness_stacks,
+		"max_hp_penalty_pct": penalty_pct,
+		"current_hp_ratio_permille": clamped_ratio,
+	}
+
+
+func apply_tactical_retreat_penalty() -> Dictionary:
+	weakness_stacks = mini(3, weakness_stacks + 1)
+	current_hp_ratio_permille = maxi(400, current_hp_ratio_permille - 200)
+	total_retreats += 1
+	pending_battle = ""
+	set_busy(false)
+	weakness_changed.emit(weakness_stacks, current_hp_ratio_permille)
+	var pen_pct: int = get_weakness_max_hp_penalty_pct()
+	return {
+		"ok": true,
+		"weakness_stacks": weakness_stacks,
+		"max_hp_penalty_pct": pen_pct,
+		"current_hp_ratio_permille": current_hp_ratio_permille,
+		"total_retreats": total_retreats,
+		"message": "紧急撤退成功：遭受 1 层【熵蚀虚弱】（出战生命上限 -%d%%），可前往星际商人购买【逆熵活性修复剂】解除。" % pen_pct,
+	}
+
+
+func add_consumable(item_id: String, qty: int = 1) -> void:
+	if item_id == "" or qty <= 0:
+		return
+	consumable_inventory[item_id] = int(consumable_inventory.get(item_id, 0)) + qty
+	consumables_changed.emit()
+
+
+func get_consumable_qty(item_id: String) -> int:
+	return maxi(0, int(consumable_inventory.get(item_id, 0)))
+
+
+func buy_medical_supply(item_id: String, gd: GameData = null, planet_id: String = "") -> Dictionary:
+	var wallet: Dictionary = get_v2_wallet()
+	var res: Dictionary = EconomyEngine.execute_medical_purchase(gd, item_id, wallet, consumable_inventory, 0, planet_id)
+	if not bool(res.get("ok", false)):
+		return res
+	apply_v2_wallet(wallet)
+	consumables_changed.emit()
+	return res
+
+
+func use_consumable(item_id: String) -> Dictionary:
+	var owned: int = get_consumable_qty(item_id)
+	if owned <= 0:
+		return { "ok": false, "reason": "not_owned" }
+	var item: Dictionary = EconomyEngine.get_medical_supply_item(item_id)
+	if item.is_empty():
+		return { "ok": false, "reason": "unknown_consumable" }
+	var eff: Dictionary = item.get("effect", {}) as Dictionary
+	var kind: String = str(item.get("kind", ""))
+	if kind == "consumable_medical":
+		if weakness_stacks <= 0 and current_hp_ratio_permille >= 1000:
+			return { "ok": false, "reason": "already_healthy" }
+		var cure_w: int = int(roundf(float(eff.get("cure_weakness", 0))))
+		var rest_hp: int = int(roundf(float(eff.get("restore_hp_permille", 0))))
+		weakness_stacks = maxi(0, weakness_stacks - cure_w)
+		current_hp_ratio_permille = mini(1000, current_hp_ratio_permille + rest_hp)
+		consumable_inventory[item_id] = maxi(0, owned - 1)
+		weakness_changed.emit(weakness_stacks, current_hp_ratio_permille)
+		consumables_changed.emit()
+		return {
+			"ok": true,
+			"item_id": item_id,
+			"weakness_stacks": weakness_stacks,
+			"current_hp_ratio_permille": current_hp_ratio_permille,
+			"remaining_qty": int(consumable_inventory[item_id]),
+		}
+	elif kind == "consumable_stimulant":
+		var add_ep: int = int(roundf(float(eff.get("battle_stored_ep", 0))))
+		var add_sh: int = int(roundf(float(eff.get("battle_starting_shield", 0))))
+		active_prebattle_stimulants["stored_ep"] = mini(6, int(active_prebattle_stimulants.get("stored_ep", 0)) + add_ep)
+		active_prebattle_stimulants["starting_shield"] = mini(3600, int(active_prebattle_stimulants.get("starting_shield", 0)) + add_sh)
+		var items_arr: Array = active_prebattle_stimulants.get("items", []) as Array
+		items_arr.append(item_id)
+		active_prebattle_stimulants["items"] = items_arr
+		consumable_inventory[item_id] = maxi(0, owned - 1)
+		consumables_changed.emit()
+		return {
+			"ok": true,
+			"item_id": item_id,
+			"active_prebattle_stimulants": active_prebattle_stimulants.duplicate(true),
+			"remaining_qty": int(consumable_inventory[item_id]),
+		}
+	return { "ok": false, "reason": "unsupported_consumable_kind" }
+
+
+func consume_prebattle_stimulants() -> Dictionary:
+	var out: Dictionary = active_prebattle_stimulants.duplicate(true)
+	active_prebattle_stimulants = { "stored_ep": 0, "starting_shield": 0, "items": [] }
+	return out
+
+
 func to_save_dict() -> Dictionary:
 	var deck_out: Array = []
 	for entry: Dictionary in deck_entries:
@@ -1903,6 +2034,13 @@ func to_save_dict() -> Dictionary:
 		"pending_battle": pending_battle,
 		"variation_seed": variation_seed,
 		"playtime_seconds": playtime_seconds,
+		"weakness_stacks": weakness_stacks,
+		"current_hp_ratio_permille": current_hp_ratio_permille,
+		"total_retreats": total_retreats,
+		"consumable_inventory": consumable_inventory.duplicate(true),
+		"active_prebattle_stimulants": active_prebattle_stimulants.duplicate(true),
+		"slot_label": last_saved_slot_label,
+		"saved_at": last_saved_timestamp,
 	}
 
 
@@ -2034,6 +2172,28 @@ func apply_save_dict(raw: Dictionary) -> bool:
 		variation_seed = DEFAULT_VARIATION_SEED
 	playtime_seconds = float(raw.get("playtime_seconds", 0.0))
 
+	# v3.0 migration-safe fields (v1/v2 saves cleanly default to healthy state)
+	weakness_stacks = clampi(int(roundf(float(raw.get("weakness_stacks", 0)))), 0, 3)
+	current_hp_ratio_permille = clampi(int(roundf(float(raw.get("current_hp_ratio_permille", 1000)))), 200, 1000)
+	total_retreats = maxi(0, int(roundf(float(raw.get("total_retreats", 0)))))
+	consumable_inventory = {}
+	var ci_in: Variant = raw.get("consumable_inventory", {})
+	if typeof(ci_in) == TYPE_DICTIONARY:
+		for cik_var: Variant in (ci_in as Dictionary).keys():
+			var cik: String = str(cik_var)
+			var qty_v: int = maxi(0, int(roundf(float((ci_in as Dictionary)[cik_var]))))
+			if qty_v > 0:
+				consumable_inventory[cik] = qty_v
+	active_prebattle_stimulants = { "stored_ep": 0, "starting_shield": 0, "items": [] }
+	var stim_in: Variant = raw.get("active_prebattle_stimulants", {})
+	if typeof(stim_in) == TYPE_DICTIONARY:
+		var sd: Dictionary = stim_in as Dictionary
+		active_prebattle_stimulants["stored_ep"] = clampi(int(roundf(float(sd.get("stored_ep", 0)))), 0, 6)
+		active_prebattle_stimulants["starting_shield"] = clampi(int(roundf(float(sd.get("starting_shield", 0)))), 0, 3600)
+		active_prebattle_stimulants["items"] = _to_string_array(sd.get("items", []))
+	last_saved_slot_label = str(raw.get("slot_label", ""))
+	last_saved_timestamp = str(raw.get("saved_at", ""))
+
 	event_anchors = {}
 	var ea_raw: Variant = raw.get("event_anchors", {})
 	if typeof(ea_raw) == TYPE_DICTIONARY:
@@ -2056,39 +2216,48 @@ func apply_save_dict(raw: Dictionary) -> bool:
 
 
 func save_game() -> Error:
-	var tmp_path: String = save_path + ".tmp"
-	var bak_path: String = save_path + ".bak"
-	var abs_save: String = ProjectSettings.globalize_path(save_path)
+	return _save_to_path(save_path)
+
+
+func _save_to_path(target_path: String) -> Error:
+	var tmp_path: String = target_path + ".tmp"
+	var bak_path: String = target_path + ".bak"
+	var abs_save: String = ProjectSettings.globalize_path(target_path)
 	var abs_tmp: String = ProjectSettings.globalize_path(tmp_path)
 	var abs_bak: String = ProjectSettings.globalize_path(bak_path)
 	var parent_dir: String = abs_save.get_base_dir()
 	if parent_dir != "":
 		DirAccess.make_dir_recursive_absolute(parent_dir)
 
+	last_saved_timestamp = Time.get_datetime_string_from_system()
 	var f: FileAccess = FileAccess.open(tmp_path, FileAccess.WRITE)
 	if f == null:
 		var err: Error = FileAccess.get_open_error()
-		save_completed.emit(false, save_path)
+		save_completed.emit(false, target_path)
 		return err
 	var json_str: String = JSON.stringify(to_save_dict(), "  ")
 	if not f.store_string(json_str):
 		f.close()
-		save_completed.emit(false, save_path)
+		save_completed.emit(false, target_path)
 		return ERR_FILE_CANT_WRITE
 	f.flush()
 	f.close()
 
-	if FileAccess.file_exists(save_path):
+	if FileAccess.file_exists(target_path):
 		var bak_err: Error = DirAccess.rename_absolute(abs_save, abs_bak)
 		if bak_err != OK:
 			push_warning("PrologueState backup rename returned %d" % int(bak_err))
 	var ren_err: Error = DirAccess.rename_absolute(abs_tmp, abs_save)
-	save_completed.emit(ren_err == OK, save_path)
+	save_completed.emit(ren_err == OK, target_path)
 	return ren_err
 
 
 func load_game() -> bool:
-	var candidates: Array[String] = [save_path, save_path + ".bak"]
+	return _load_from_path(save_path)
+
+
+func _load_from_path(target_path: String) -> bool:
+	var candidates: Array[String] = [target_path, target_path + ".bak"]
 	for cand: String in candidates:
 		if not FileAccess.file_exists(cand):
 			continue
@@ -2109,9 +2278,99 @@ func has_save() -> bool:
 
 
 func delete_save() -> void:
-	for p: String in [save_path, save_path + ".bak", save_path + ".tmp"]:
+	_delete_path(save_path)
+
+
+func _delete_path(target_path: String) -> void:
+	for p: String in [target_path, target_path + ".bak", target_path + ".tmp"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+## 3 Manual Save Slots (1..3) + Autosave (0) with atomic temp-file rename safety.
+func get_slot_path(slot_idx: int) -> String:
+	var clamped: int = clampi(slot_idx, 0, MANUAL_SAVE_SLOTS)
+	if clamped == 0:
+		return save_path
+	var base: String = save_path
+	if base.ends_with(".json"):
+		return base.substr(0, base.length() - 5) + ("_slot_%d.json" % clamped)
+	return "%s_slot_%d.json" % [base, clamped]
+
+
+func save_to_slot(slot_idx: int, slot_label: String = "") -> Error:
+	if slot_idx < 0 or slot_idx > MANUAL_SAVE_SLOTS:
+		return ERR_INVALID_PARAMETER
+	var prev_label: String = last_saved_slot_label
+	last_saved_slot_label = slot_label.strip_edges() if slot_label.strip_edges() != "" else ("自动存档" if slot_idx == 0 else ("手动档位 %d" % slot_idx))
+	var err: Error = _save_to_path(get_slot_path(slot_idx))
+	if err != OK:
+		last_saved_slot_label = prev_label
+	return err
+
+
+func load_from_slot(slot_idx: int) -> bool:
+	if slot_idx < 0 or slot_idx > MANUAL_SAVE_SLOTS:
+		return false
+	return _load_from_path(get_slot_path(slot_idx))
+
+
+func delete_slot(slot_idx: int) -> void:
+	if slot_idx < 0 or slot_idx > MANUAL_SAVE_SLOTS:
+		return
+	_delete_path(get_slot_path(slot_idx))
+
+
+func get_slot_summary(slot_idx: int) -> Dictionary:
+	var clamped: int = clampi(slot_idx, 0, MANUAL_SAVE_SLOTS)
+	var p: String = get_slot_path(clamped)
+	var empty_sum: Dictionary = {
+		"slot_idx": clamped,
+		"is_autosave": clamped == 0,
+		"exists": false,
+		"path": p,
+		"label": "自动存档" if clamped == 0 else ("手动档位 %d" % clamped),
+		"hero_name": "",
+		"current_area": "",
+		"playtime_seconds": 0.0,
+		"saved_at": "",
+		"weakness_stacks": 0,
+		"shards": 0,
+		"battles_won_count": 0,
+		"version": 0,
+	}
+	for cand: String in [p, p + ".bak"]:
+		if not FileAccess.file_exists(cand):
+			continue
+		var txt: String = FileAccess.get_file_as_string(cand)
+		var parser: JSON = JSON.new()
+		if parser.parse(txt) != OK or typeof(parser.data) != TYPE_DICTIONARY:
+			continue
+		var d: Dictionary = parser.data as Dictionary
+		var bw: Dictionary = d.get("battles_won", {}) as Dictionary if typeof(d.get("battles_won", {})) == TYPE_DICTIONARY else {}
+		return {
+			"slot_idx": clamped,
+			"is_autosave": clamped == 0,
+			"exists": true,
+			"path": p,
+			"label": str(d.get("slot_label", empty_sum["label"])),
+			"hero_name": str(d.get("hero_name", "")),
+			"current_area": str(d.get("current_area", "")),
+			"playtime_seconds": float(d.get("playtime_seconds", 0.0)),
+			"saved_at": str(d.get("saved_at", "")),
+			"weakness_stacks": clampi(int(roundf(float(d.get("weakness_stacks", 0)))), 0, 3),
+			"shards": maxi(0, int(roundf(float(d.get("shards", 0))))),
+			"battles_won_count": bw.size(),
+			"version": int(roundf(float(d.get("version", 0)))),
+		}
+	return empty_sum
+
+
+func get_all_slot_summaries() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i: int in range(MANUAL_SAVE_SLOTS + 1):
+		out.append(get_slot_summary(i))
+	return out
 
 
 static func _to_string_array(raw: Variant) -> Array[String]:

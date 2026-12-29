@@ -53,7 +53,7 @@ func _cleanup_save() -> void:
 
 
 func test_01_192_cards_matrix_cost_curve_vfx_and_art() -> bool:
-	assert_eq(gd.cards.size(), 192, "exact 192 cards in data/cards.json")
+	assert_eq(gd.cards.size(), 224, "exact 224 cards in data/cards.json")
 	var by_scope: Dictionary = { "universal": 0, "form": 0, "element": 0 }
 	var by_elem: Dictionary = {}
 	var by_cost: Dictionary = { "0-1": 0, "2-3": 0, "4-6": 0, "7-10": 0, "11-14": 0 }
@@ -101,7 +101,7 @@ func test_01_192_cards_matrix_cost_curve_vfx_and_art() -> bool:
 		for t_raw: Variant in (c.get("tags", []) as Array):
 			assert_true(vocab.has(str(t_raw)), "card %s tag '%s' in ontology" % [cid, str(t_raw)])
 
-	assert_eq(int(by_scope["universal"]), 32, "32 universal cards")
+	assert_eq(int(by_scope["universal"]), 64, "64 universal cards")
 	assert_eq(int(by_scope["form"]), 20, "20 form cards")
 	assert_eq(int(by_scope["element"]), 140, "140 element-exclusive cards")
 	for el: String in ["kinetic", "thermal", "gravity", "electromagnetic", "pressure", "radiation", "biochemical"]:
@@ -112,7 +112,7 @@ func test_01_192_cards_matrix_cost_curve_vfx_and_art() -> bool:
 	assert_true(int(by_cost["2-3"]) >= 55, "2-3 EP band populated (%d)" % int(by_cost["2-3"]))
 	assert_true(int(by_cost["4-6"]) >= 30, "4-6 EP band populated (%d)" % int(by_cost["4-6"]))
 	assert_true(int(by_cost["7-10"]) >= 14, "7-10 EP band populated (%d)" % int(by_cost["7-10"]))
-	assert_eq(vfx_ids.size(), 192, "192 unique card VFX IDs")
+	assert_eq(vfx_ids.size(), 224, "224 unique card VFX IDs")
 	assert_true(vfx_styles.size() >= 18, "rich VFX style diversity (%d styles)" % vfx_styles.size())
 	return true
 

@@ -34,6 +34,28 @@ func play_turn(engine: BattleEngine) -> void:
 			break
 		want_bank_ep = _desired_bank_ep_for_hand(engine)
 
+	# 2.5 Fire right-arm mechanical prosthetic strike when out of playable cards (Emergency Overdrive!)
+	# or as a free tactical finisher when holding <= 1 EP / facing low-HP target.
+	var p_guard: int = 0
+	while engine.state.result == "ongoing" and engine.state.phase == "player" and p_guard < 2:
+		p_guard += 1
+		var p_chk: Dictionary = engine.can_use_prosthetic_strike(0)
+		if not bool(p_chk.get("ok", false)):
+			break
+		if not bool(p_chk.get("overdrive", false)) and engine.state.ep > 2 and engine.state.prosthetic_mods.is_empty():
+			break
+		var alive_p: Array[Dictionary] = engine.state.get_alive_enemies()
+		var best_tidx: int = 0
+		var best_hp: int = 999999
+		for ai_p: int in range(alive_p.size()):
+			var hp_p: int = int(alive_p[ai_p].get("hp", 999999))
+			if hp_p < best_hp:
+				best_hp = hp_p
+				best_tidx = ai_p
+		var p_res: Dictionary = engine.use_prosthetic_strike(best_tidx)
+		if not bool(p_res.get("ok", false)):
+			break
+
 	# 3. Smart end-of-turn manual discard (0..2 cards)
 	if engine.state.result == "ongoing" and engine.state.phase == "player":
 		var disc: Array[int] = _pick_discards(engine)
@@ -42,6 +64,8 @@ func play_turn(engine: BattleEngine) -> void:
 
 ## Naive baseline player (random legal plays, no strategic element switching or overcap banking).
 func play_battle_naive(engine: BattleEngine, seed_val: int = 7771) -> void:
+	var prev_auto: bool = engine.state.auto_element_shift
+	engine.state.auto_element_shift = false
 	var rng: BattleRng = BattleRng.new()
 	rng.init_seed(seed_val)
 	while engine.state.result == "ongoing" and engine.state.turn <= MAX_TURNS:
@@ -69,6 +93,7 @@ func play_battle_naive(engine: BattleEngine, seed_val: int = 7771) -> void:
 				break
 		if engine.state.result == "ongoing" and engine.state.phase == "player":
 			engine.end_turn([])
+	engine.state.auto_element_shift = prev_auto
 
 
 func _desired_bank_ep_for_hand(engine: BattleEngine) -> int:
@@ -199,8 +224,11 @@ func _pick_best_play(engine: BattleEngine, want_bank_ep: int = 0) -> Dictionary:
 			continue
 
 		var scope: String = str(cdef.get("scope", "universal"))
-		if scope == "element" and str(cdef.get("element", "")) != st.current_element:
-			continue
+		var card_el: String = str(cdef.get("element", ""))
+		if scope == "element" and card_el != st.current_element:
+			var auto_ok: bool = st.auto_element_shift and not st.equipped_elements.is_empty() and st.equipped_elements.has(card_el)
+			if not auto_ok:
+				continue
 		var cost: int = engine.get_effective_card_cost(ci)
 		if cost > st.ep:
 			continue
@@ -325,6 +353,10 @@ func _score_card_play(engine: BattleEngine, ci: CardInstance, cdef: Dictionary, 
 		score += 58 if st.overload >= 3500 else 14
 	elif cat == "summon":
 		score += 50 if st.summons.size() < 2 else -10
+	elif _has_op(cdef, "prosthetic_mod"):
+		score += 46
+	elif _has_op(cdef, "counter_trap"):
+		score += 44 if in_danger else 28
 
 	if _has_op(cdef, "move_to_tile"):
 		var mt: int = int(tgt.get("tile", -1))
