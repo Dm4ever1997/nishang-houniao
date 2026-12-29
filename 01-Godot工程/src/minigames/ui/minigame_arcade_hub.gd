@@ -148,7 +148,7 @@ func _build_ui() -> void:
 	_bg_tex_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_bg_tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bg_tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_bg_tex_rect.modulate = Color(1.0, 1.0, 1.0, 0.38)
+	_bg_tex_rect.modulate = Color(1.0, 1.0, 1.0, 0.72)
 	_bg_tex_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if ResourceLoader.exists(LOUNGE_BG_PATH):
 		_bg_tex_rect.texture = ResourceLoader.load(LOUNGE_BG_PATH) as Texture2D
@@ -175,7 +175,7 @@ func _build_ui() -> void:
 	var top_bar: PanelContainer = PanelContainer.new()
 	top_bar.add_theme_stylebox_override(
 		"panel",
-		PrologueTheme.make_panel(Color(0.030, 0.066, 0.088, 0.92), Color("#D4A853"), 2, 12, 22, 14)
+		PrologueTheme.make_panel(Color(0.030, 0.066, 0.088, 0.84), Color("#D4A853"), 2, 12, 22, 14)
 	)
 	hub_vb.add_child(top_bar)
 
@@ -250,7 +250,7 @@ func _build_ui() -> void:
 	var foot_panel: PanelContainer = PanelContainer.new()
 	foot_panel.add_theme_stylebox_override(
 		"panel",
-		PrologueTheme.make_panel(Color(0.025, 0.056, 0.075, 0.90), Color("#3E8F86"), 1, 10, 18, 10)
+		PrologueTheme.make_panel(Color(0.025, 0.056, 0.075, 0.82), Color("#3E8F86"), 1, 10, 18, 10)
 	)
 	hub_vb.add_child(foot_panel)
 
@@ -302,7 +302,7 @@ func _build_game_card(meta: Dictionary) -> PanelContainer:
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	card.add_theme_stylebox_override(
 		"panel",
-		PrologueTheme.make_panel(Color(0.028, 0.062, 0.086, 0.94), acc, 2, 14, 18, 16)
+		PrologueTheme.make_panel(Color(0.028, 0.062, 0.086, 0.85), acc, 2, 14, 18, 16)
 	)
 
 	var vb: VBoxContainer = VBoxContainer.new()

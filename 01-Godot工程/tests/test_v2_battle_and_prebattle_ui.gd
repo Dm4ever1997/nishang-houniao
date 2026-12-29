@@ -110,6 +110,17 @@ func _test_prebattle_loadout_ui(gd: GameData) -> void:
 	assert_true((br.get("enemies", []) as Array).size() >= 1, "briefing enemy roster populated")
 	assert_eq(pre._enemy_list_vb.get_child_count(), (br.get("enemies", []) as Array).size(), "enemy dossier cards match briefing enemy count")
 
+	# Wave 4B P1-3 regression: L-bracket inner padding >= 22x14 & weather box smart wrap with 0 truncation
+	for pname_panel: String in ["PreBattleHeader", "OpponentDossierPanel", "ElementLoadoutRack", "PresetWorkbenchPanel", "ActiveDeckPanel"]:
+		var pnode: PanelContainer = pre.find_child(pname_panel, true, false) as PanelContainer
+		assert_true(pnode != null, "PreBattle panel exists: %s" % pname_panel)
+		if pnode != null:
+			var sb: StyleBoxFlat = pnode.get_theme_stylebox("panel") as StyleBoxFlat
+			assert_true(sb != null and sb.content_margin_left >= 22.0 and sb.content_margin_top >= 14.0, "P1-3 %s L-bracket safe padding >= 22x14" % pname_panel)
+	assert_eq(pre._weather_desc_lbl.clip_text, false, "P1-3 weather forecast label disables clip_text")
+	assert_eq(pre._weather_desc_lbl.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART, "P1-3 weather forecast label enables smart wrap")
+	assert_true(pre._weather_desc_lbl.custom_minimum_size.x >= 360.0, "P1-3 weather forecast label wide enough for full TOI-700d text")
+
 	# 3-element selection limit enforcement
 	assert_eq(pre.get_equipped_elements().size(), 3, "initial preset equips 3 elements")
 	assert_eq(pre.toggle_element("radiation"), false, "locked element radiation cannot be selected")
@@ -228,6 +239,8 @@ func _test_cardview_v2_all_192_cards(gd: GameData) -> void:
 	assert_eq(missing_frame, 0, "CardView v2: 0 missing frame textures across all 192 cards")
 	assert_eq(clipped, 0, "CardView v2: 0 clipped descriptions across all 192 cards")
 	assert_eq(overcap_count, 9, "CardView v2: all 9 Mythic 11-14 EP Overcap Ultimates flagged")
+	assert_true(cv._using_v2_frame, "P1-1 CardView uses painted v2 frames")
+	assert_true(cv._desc_vb.offset_left >= 7.0 and cv._desc_vb.offset_right <= -7.0 and cv._desc_vb.offset_bottom <= -3.0, "P1-1 CardView v2 desc safe inset >= 7px horiz / 3px bottom")
 
 	cv.queue_free()
 	vp.queue_free()
@@ -285,6 +298,29 @@ func _test_vfx_director_all_192_cards_and_26_styles(gd: GameData) -> void:
 	assert_eq(seen_vfx_ids.size(), 192, "all 192 unique card vfx_ids exercised")
 	assert_eq(mythic_triggered, 9, "all 9 Mythic Overcap Ultimates triggered mythic spectacle")
 
+	# Wave 4B P0-1 regression: validate safe polygon triangulation across ALL 192 cards at multiple phase slices (0 invalid polygons!)
+	dir.reset_invalid_polygon_count()
+	assert_eq(CardVfxDirector.is_valid_triangulable_polygon(PackedVector2Array([Vector2(0, 0), Vector2(0, 0), Vector2(1, 0)])), false, "P0-1 degenerate polygon rejected by guard")
+	assert_eq(CardVfxDirector.is_valid_triangulable_polygon(PackedVector2Array([Vector2(0, 0), Vector2(40, 0), Vector2(40, 30), Vector2(0, 30)])), true, "P0-1 valid quad accepted by guard")
+	for cid_v2: Variant in gd.cards.keys():
+		var cid2: String = str(cid_v2)
+		var cdef2: Dictionary = gd.get_card(cid2)
+		dir.clear_transient()
+		dir.play_card_vfx({
+			"type": "card_vfx",
+			"card_id": cid2,
+			"element": str(cdef2.get("element", "universal")),
+			"vfx_profile": cdef2.get("vfx_profile", {}) as Dictionary,
+		}, Vector2(360.0, 380.0), Vector2(860.0, 360.0), enemies_pos, null, null, str(cdef2.get("name", cid2)))
+		for u_slice: float in [0.05, 0.45, 0.92]:
+			for fx_d: Dictionary in dir._effects:
+				fx_d["t"] = float(fx_d["dur"]) * u_slice
+			if not dir._mythic_banner.is_empty():
+				dir._mythic_banner["t"] = float(dir._mythic_banner["dur"]) * u_slice
+			dir.queue_redraw()
+	await process_frame
+	assert_eq(dir.get_invalid_polygon_count(), 0, "P0-1 CardVfxDirector: 0 invalid/un-triangulable polygons across all 192 cards")
+
 	vp.queue_free()
 	await process_frame
 
@@ -314,6 +350,8 @@ func _test_ep_breakthrough_ceremony_all_milestones() -> void:
 		assert_true(cer._overcap_lbl.text.contains("%d EP" % EpProgression.compute_overcap_limit(expected_new_ep)), "overcap ceiling displayed for %s" % ch_id)
 		assert_true(cer._title_lbl.text.length() >= 4, "ceremony title non-empty for %s" % ch_id)
 		assert_true(cer._quote_lbl.text.length() >= 10, "ceremony quote non-empty for %s" % ch_id)
+		assert_eq(cer._note_lbl.text.contains("->"), false, "P2-2 ceremony note uses Unicode → (0 ASCII '->') for %s" % ch_id)
+		assert_true(cer._core_crest != null and cer._core_crest.visible and cer._core_crest.texture != null, "P2-2 ceremony crest displays ep_breakthrough_core.png for %s" % ch_id)
 		_check_bounds(cer, Vector2i(1280, 720), "ceremony_%s" % ch_id)
 		cer.complete_immediately()
 		assert_eq(cer.is_ceremony_active(), false, "ceremony hides on complete for %s" % ch_id)
@@ -389,6 +427,28 @@ func _test_battle_screen_v2_integration_and_audit(gd: GameData) -> void:
 	var last_vfx: Dictionary = bs.vfx_director.get_last_played_info()
 	assert_eq(str(last_vfx.get("card_id", "")), "ult_uni_entropy_reversal", "playing Mythic card dispatches card_vfx to CardVfxDirector")
 	assert_eq(bool(last_vfx.get("is_mythic", false)), true, "Mythic Overcap Ultimate triggers mythic spectacle in live battle")
+
+	# Wave 4B P0-1B regression: Overcap banner rect strictly clear of Left Player HUD & Right Enemy HUD, and suppresses simultaneous boss intro!
+	bs.vfx._intro_active = true
+	assert_eq(bs.vfx._intro_active, true, "boss intro active before Overcap callout")
+	bs.vfx_director.play_card_vfx({
+		"card_id": "ult_thermal_supernova",
+		"element": "thermal",
+		"vfx_profile": gd.get_card("ult_thermal_supernova").get("vfx_profile", {}) as Dictionary,
+	}, Vector2(360.0, 380.0), Vector2(860.0, 360.0), [Vector2(860.0, 360.0)], null, null, "双极超新星")
+	assert_eq(bs.vfx._intro_active, false, "P0-1B Overcap callout suppresses simultaneous boss intro banner")
+	for check_sz: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		vp.size = check_sz
+		await process_frame
+		await process_frame
+		var ob_r: Rect2 = bs.vfx_director.get_mythic_banner_rect()
+		var pl_r: Rect2 = bs._ui_player_panel.get_global_rect()
+		var en_r: Rect2 = bs._ui_enemy_panel.get_global_rect()
+		assert_eq(ob_r.intersects(pl_r), false, "P0-1B Overcap banner %s does not intersect Left Player HUD %s at %s" % [str(ob_r), str(pl_r), str(check_sz)])
+		assert_eq(ob_r.intersects(en_r), false, "P0-1B Overcap banner %s does not intersect Right Enemy HUD %s at %s" % [str(ob_r), str(en_r), str(check_sz)])
+		assert_true(ob_r.size.x <= 680.5, "P0-1B Overcap banner width <= 680px at %s (got %.1f)" % [str(check_sz), ob_r.size.x])
+	vp.size = Vector2i(1280, 720)
+	await process_frame
 
 	# 4. Ceremony trigger via BattleScreen
 	assert_eq(bs.show_ep_breakthrough_ceremony("ch06"), true, "BattleScreen triggers EpBreakthroughCeremonyUI")

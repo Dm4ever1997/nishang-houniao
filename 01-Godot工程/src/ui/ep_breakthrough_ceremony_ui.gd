@@ -19,6 +19,7 @@ var _particles: Array[Dictionary] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 var _core_tex: Texture2D = null
+var _core_crest: TextureRect = null
 var _chord_player: AudioStreamPlayer = null
 
 var _header_badge: Label = null
@@ -49,14 +50,14 @@ func _build_ui() -> void:
 
 	var frame: PanelContainer = PanelContainer.new()
 	frame.name = "CeremonyFrame"
-	frame.custom_minimum_size = Vector2(720.0, 480.0)
-	frame.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_OVERCAP_GOLD, 0.86, 12, 32, 24))
-	CommercialUiTheme.attach_beveled_chrome(frame, CommercialUiTheme.COL_OVERCAP_GOLD, 14.0, true)
+	frame.custom_minimum_size = Vector2(720.0, 500.0)
+	frame.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_OVERCAP_GOLD, 0.80, 12, 32, 22))
+	CommercialUiTheme.attach_beveled_chrome(frame, CommercialUiTheme.COL_OVERCAP_GOLD, 12.0, true)
 	center.add_child(frame)
 
 	var vb: VBoxContainer = VBoxContainer.new()
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_theme_constant_override("separation", 12)
+	vb.add_theme_constant_override("separation", 10)
 	frame.add_child(vb)
 
 	_header_badge = Label.new()
@@ -67,20 +68,33 @@ func _build_ui() -> void:
 	_header_badge.add_theme_color_override("font_color", CommercialUiTheme.COL_CYAN_BRIGHT)
 	vb.add_child(_header_badge)
 
+	# Prominent painted golden-violet Reverse-Entropy Core emblem crest (132x132)
+	var crest_wrap: CenterContainer = CenterContainer.new()
+	crest_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(crest_wrap)
+
+	_core_crest = TextureRect.new()
+	_core_crest.name = "CoreCrestEmblem"
+	_core_crest.custom_minimum_size = Vector2(132.0, 132.0)
+	_core_crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_core_crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_core_crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	crest_wrap.add_child(_core_crest)
+
 	_title_lbl = Label.new()
 	_title_lbl.name = "CeremonyTitle"
 	_title_lbl.text = "离港初鸣 · 熵能扩容"
 	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_title_lbl.add_theme_font_size_override("font_size", 30)
+	_title_lbl.add_theme_font_size_override("font_size", 28)
 	_title_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_GOLD_BRIGHT)
 	_title_lbl.add_theme_color_override("font_outline_color", Color("#05070B"))
 	_title_lbl.add_theme_constant_override("outline_size", 5)
 	vb.add_child(_title_lbl)
 
-	# Central spacer where the glowing animated Reverse-Entropy Core & morphing numeral appear
+	# Central morphing numeral readout
 	var core_spacer: Control = Control.new()
-	core_spacer.custom_minimum_size = Vector2(0.0, 152.0)
+	core_spacer.custom_minimum_size = Vector2(0.0, 88.0)
 	core_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(core_spacer)
 
@@ -166,6 +180,9 @@ func play_ceremony(chapter_id_or_dict: Variant, sfx: SfxSynth = null) -> bool:
 
 	_ceremony_data = data
 	_core_tex = CommercialUiTheme.load_v2_texture_safe("ui/ep_breakthrough_core.png")
+	if _core_crest != null:
+		_core_crest.texture = _core_tex
+		_core_crest.visible = (_core_tex != null)
 	_active = true
 	_anim_t = 0.0
 	_morph_t = 0.0
@@ -177,7 +194,7 @@ func play_ceremony(chapter_id_or_dict: Variant, sfx: SfxSynth = null) -> bool:
 	var title: String = str(data.get("ceremony_title", "熵能共鸣突破"))
 	var speaker: String = str(data.get("speaker_id", "417"))
 	var quote: String = str(data.get("ceremony_text", ""))
-	var note: String = str(data.get("reactor_note", ""))
+	var note: String = str(data.get("reactor_note", "")).replace("->", "→")
 
 	_title_lbl.text = title
 	_numeral_lbl.text = "%d EP  →  %d EP" % [prev_ep, new_ep]

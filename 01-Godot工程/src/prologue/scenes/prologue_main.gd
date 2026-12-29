@@ -5549,9 +5549,14 @@ func _refresh_hud() -> void:
 	if p_state.is_flag_true("guide_named"):
 		hud.set_comm_speaker_name(p_state.display_speaker_name("418"))
 	if current_area != null:
-		var floor_tag: String = "野外勘探区" if not wild_sec.is_empty() else str(area_def.get("floor", ""))
-		var short_nm: String = str(wild_sec.get("name", area_title)) if not wild_sec.is_empty() else str(area_def.get("short_name", area_title))
-		var mini_title: String = ("%s · %s" % [floor_tag, short_nm]) if floor_tag != "" else area_title
+		var mini_title: String = area_title
+		if not wild_sec.is_empty():
+			var w_short: String = str(wild_sec.get("name", area_title)).replace("外围 · ", "· ").replace(" 外围 · ", " · ")
+			mini_title = w_short
+		else:
+			var floor_tag: String = str(area_def.get("floor", ""))
+			var short_nm: String = str(area_def.get("short_name", area_title))
+			mini_title = ("%s · %s" % [floor_tag, short_nm]) if floor_tag != "" else area_title
 		hud.sync_minimap_snapshot(current_area.get_minimap_snapshot(p_state), mini_title)
 		if player != null:
 			hud.update_minimap_player(player.position, player.facing)

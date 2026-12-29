@@ -30,7 +30,7 @@ var _alert_pills_vb: VBoxContainer = null
 var _wild_btn: Button = null
 var _action_btn: Button = null
 var _back_btn: Button = null
-var _bridge_bar: HBoxContainer = null
+var _bridge_bar: BoxContainer = null
 var _info_panel: PanelContainer = null
 var _p_state: PrologueStateManager = null
 var _gd: GameData = null
@@ -173,24 +173,25 @@ func _build_ui() -> void:
 	_back_btn.pressed.connect(close_map)
 	vb.add_child(_back_btn)
 
-	# Bottom-left Ship Bridge Quick-Access Bar (clear of 14 planet spheres & right info card)
-	_bridge_bar = HBoxContainer.new()
+	# Upper-left Ship Bridge Quick-Access Rack directly beneath title/subtitle (strictly outside globe & 14 planet labels!)
+	_bridge_bar = VBoxContainer.new()
 	_bridge_bar.name = "ShipBridgeQuickBar"
 	_bridge_bar.z_index = 250
 	_bridge_bar.anchor_left = 0.0
-	_bridge_bar.anchor_top = 1.0
-	_bridge_bar.anchor_bottom = 1.0
-	_bridge_bar.offset_left = 32.0
-	_bridge_bar.offset_right = 470.0
-	_bridge_bar.offset_top = -62.0
-	_bridge_bar.offset_bottom = -20.0
-	_bridge_bar.add_theme_constant_override("separation", 10)
+	_bridge_bar.anchor_top = 0.0
+	_bridge_bar.anchor_right = 0.0
+	_bridge_bar.anchor_bottom = 0.0
+	_bridge_bar.offset_left = 36.0
+	_bridge_bar.offset_right = 178.0
+	_bridge_bar.offset_top = 112.0
+	_bridge_bar.offset_bottom = 242.0
+	_bridge_bar.add_theme_constant_override("separation", 8)
 	add_child(_bridge_bar)
 
 	var btn_merch: Button = Button.new()
 	btn_merch.name = "BridgeMerchantButton"
 	btn_merch.text = "◆ 行商军需"
-	btn_merch.custom_minimum_size = Vector2(126.0, 38.0)
+	btn_merch.custom_minimum_size = Vector2(138.0, 36.0)
 	PrologueTheme.style_primary_button(btn_merch)
 	btn_merch.pressed.connect(func() -> void:
 		var pid: String = _selected_id if _selected_id != "" else "earth"
@@ -203,7 +204,7 @@ func _build_ui() -> void:
 	var btn_comm: Button = Button.new()
 	btn_comm.name = "BridgeCommissionButton"
 	btn_comm.text = "★ 舰内委托"
-	btn_comm.custom_minimum_size = Vector2(126.0, 38.0)
+	btn_comm.custom_minimum_size = Vector2(138.0, 36.0)
 	PrologueTheme.style_primary_button(btn_comm)
 	btn_comm.pressed.connect(func() -> void:
 		var pid: String = _selected_id if _selected_id != "" else "earth"
@@ -216,7 +217,7 @@ func _build_ui() -> void:
 	var btn_arc: Button = Button.new()
 	btn_arc.name = "BridgeArcadeButton"
 	btn_arc.text = "◆ 娱乐舱"
-	btn_arc.custom_minimum_size = Vector2(118.0, 38.0)
+	btn_arc.custom_minimum_size = Vector2(138.0, 36.0)
 	PrologueTheme.style_primary_button(btn_arc)
 	btn_arc.pressed.connect(func() -> void:
 		var pid: String = _selected_id if _selected_id != "" else "toi_700_d"
@@ -225,12 +226,38 @@ func _build_ui() -> void:
 		arcade_requested.emit(pid)
 	)
 	_bridge_bar.add_child(btn_arc)
+	_sync_globe_exclusions()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and _globe != null:
+		_sync_globe_exclusions()
+
+
+func _sync_globe_exclusions() -> void:
+	if _globe == null or _bridge_bar == null:
+		return
+	var r: Rect2 = Rect2(
+		_bridge_bar.offset_left,
+		_bridge_bar.offset_top,
+		maxf(142.0, _bridge_bar.offset_right - _bridge_bar.offset_left),
+		maxf(130.0, _bridge_bar.offset_bottom - _bridge_bar.offset_top)
+	)
+	var rects: Array[Rect2] = [r]
+	_globe.call("set_exclusion_rects", rects)
+
+
+func get_bridge_quick_bar_rect() -> Rect2:
+	if _bridge_bar != null and is_instance_valid(_bridge_bar):
+		return _bridge_bar.get_global_rect()
+	return Rect2()
 
 
 func open_map() -> void:
 	visible = true
 	_selected_id = ""
 	if _globe != null:
+		_sync_globe_exclusions()
 		_globe.call("reset_view")
 	_refresh_panel()
 	if _back_btn != null and _back_btn.is_inside_tree():
@@ -277,7 +304,9 @@ func focus_planet_by_id(planet_id: String) -> void:
 		return
 	_selected_id = planet_id
 	if _globe != null:
+		_sync_globe_exclusions()
 		_globe.call("focus_world", w)
+		_globe.call("snap_to_target")
 	_refresh_panel()
 
 

@@ -33,6 +33,7 @@ var _elem_badge: TextureRect = null
 var _name_lbl: Label = null
 var _desc_bg: Panel = null
 var _desc_holder: Control = null
+var _desc_vb: VBoxContainer = null
 var _stat_lbl: Label = null
 var _desc_lbl: Label = null
 var _branch_lbl: Label = null
@@ -101,7 +102,7 @@ func _build_ui() -> void:
 			Vector2(r.size.x, r.size.y - c), Vector2(r.size.x - c, r.size.y),
 			Vector2(c, r.size.y), Vector2(0.0, r.size.y - c), Vector2(0.0, c),
 		])
-		_shadow_ctrl.draw_colored_polygon(poly, Color(0.0, 0.0, 0.0, 0.46))
+		CommercialUiTheme.safe_draw_polygon(_shadow_ctrl, poly, Color(0.0, 0.0, 0.0, 0.46))
 	)
 	_root_ctrl.add_child(_shadow_ctrl)
 
@@ -197,22 +198,22 @@ func _build_ui() -> void:
 	_desc_holder.clip_contents = true
 	_root_ctrl.add_child(_desc_holder)
 
-	var desc_vb: VBoxContainer = VBoxContainer.new()
-	desc_vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	desc_vb.add_theme_constant_override("separation", 0)
-	desc_vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	desc_vb.offset_left = 2.0
-	desc_vb.offset_right = -2.0
-	desc_vb.offset_top = 0.0
-	desc_vb.offset_bottom = 0.0
-	_desc_holder.add_child(desc_vb)
+	_desc_vb = VBoxContainer.new()
+	_desc_vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_desc_vb.add_theme_constant_override("separation", 0)
+	_desc_vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_desc_vb.offset_left = 7.0
+	_desc_vb.offset_right = -7.0
+	_desc_vb.offset_top = 2.0
+	_desc_vb.offset_bottom = -5.0
+	_desc_holder.add_child(_desc_vb)
 
 	_stat_lbl = _make_label("", 9, UiTheme.COL_GOLD)
 	_stat_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stat_lbl.clip_text = true
 	_stat_lbl.add_theme_color_override("font_outline_color", Color("#05070A"))
 	_stat_lbl.add_theme_constant_override("outline_size", 3)
-	desc_vb.add_child(_stat_lbl)
+	_desc_vb.add_child(_stat_lbl)
 
 	_desc_lbl = _make_label("", 9, Color("#F5EFE0"))
 	_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -222,27 +223,27 @@ func _build_ui() -> void:
 	_desc_lbl.add_theme_constant_override("line_spacing", -2)
 	_desc_lbl.add_theme_color_override("font_outline_color", Color("#04060A"))
 	_desc_lbl.add_theme_constant_override("outline_size", 2)
-	desc_vb.add_child(_desc_lbl)
+	_desc_vb.add_child(_desc_lbl)
 
 	_branch_lbl = _make_label("", 8, UiTheme.COL_GOLD)
 	_branch_lbl.clip_text = true
 	_branch_lbl.add_theme_color_override("font_outline_color", Color("#04060A"))
 	_branch_lbl.add_theme_constant_override("outline_size", 2)
-	desc_vb.add_child(_branch_lbl)
+	_desc_vb.add_child(_branch_lbl)
 
 	_mut_lbl = _make_label("", 8, Color("#FDE68A"))
 	_mut_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_mut_lbl.clip_text = true
 	_mut_lbl.add_theme_color_override("font_outline_color", Color("#04060A"))
 	_mut_lbl.add_theme_constant_override("outline_size", 2)
-	desc_vb.add_child(_mut_lbl)
+	_desc_vb.add_child(_mut_lbl)
 
 	_status_lbl = _make_label("", 8, UiTheme.COL_MUTED)
 	_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status_lbl.clip_text = true
 	_status_lbl.add_theme_color_override("font_outline_color", Color("#04060A"))
 	_status_lbl.add_theme_constant_override("outline_size", 3)
-	desc_vb.add_child(_status_lbl)
+	_desc_vb.add_child(_status_lbl)
 
 	# Layer 4: Selection / discard frame highlight
 	_select_border = ReferenceRect.new()
@@ -290,6 +291,13 @@ func _apply_sockets(frame_type: String, custom_sockets: Dictionary = {}) -> void
 	var dr: Rect2 = sockets["desc"] as Rect2
 	_apply_norm_rect(_desc_holder, dr)
 	_apply_norm_rect(_desc_bg, dr)
+	if _desc_vb != null:
+		var pad_h: float = 7.0 if _using_v2_frame else 4.0
+		var pad_b: float = 3.0 if _using_v2_frame else 2.0
+		_desc_vb.offset_left = pad_h
+		_desc_vb.offset_right = -pad_h
+		_desc_vb.offset_top = 1.0
+		_desc_vb.offset_bottom = -pad_b
 	if _elem_badge != null:
 		if _using_v2_frame:
 			var cav: Rect2 = sockets["cavity"] as Rect2
@@ -449,9 +457,11 @@ func _fit_desc_font(frame_type: String, crowded_footer: bool, raw_desc: String =
 	var sockets: Dictionary = _active_sockets if not _active_sockets.is_empty() else ArtRegistry.get_frame_sockets(frame_type)
 	var dr: Rect2 = sockets["desc"] as Rect2
 	var card_sz: Vector2 = size if (size.x > 10.0 and size.y > 10.0) else custom_minimum_size
-	var inner_w: float = maxf(40.0, dr.size.x * card_sz.x - 4.0)
-	var wrap_w: float = maxf(40.0, inner_w - 3.0)
-	var inner_h: float = maxf(24.0, dr.size.y * card_sz.y)
+	var h_inset: float = 14.0 if _using_v2_frame else 8.0
+	var v_inset: float = 4.0 if _using_v2_frame else 3.0
+	var inner_w: float = maxf(40.0, dr.size.x * card_sz.x - h_inset)
+	var wrap_w: float = maxf(40.0, inner_w - 4.0)
+	var inner_h: float = maxf(24.0, dr.size.y * card_sz.y - v_inset)
 	var font: Font = _desc_lbl.get_theme_font("font")
 	if font == null:
 		font = UiTheme.get_ui_font()
@@ -466,11 +476,14 @@ func _fit_desc_font(frame_type: String, crowded_footer: bool, raw_desc: String =
 		used_h += ceilf(font.get_height(8)) + 1.0
 	var avail_h: float = maxf(16.0, inner_h - used_h)
 	var chosen_sz: int = 6
-	var chosen_ls: int = -2
+	var chosen_ls: int = -3
 	var chosen_text: String = UiTheme.wrap_cjk_kinsoku(base_desc, font, 6, wrap_w)
-	var candidates: Array[Vector2i] = [Vector2i(9, -2), Vector2i(8, -2), Vector2i(8, -3), Vector2i(7, -2), Vector2i(7, -3), Vector2i(6, -2)]
-	if crowded_footer:
-		candidates = [Vector2i(8, -2), Vector2i(8, -3), Vector2i(7, -2), Vector2i(7, -3), Vector2i(6, -2)]
+	var is_long_or_mythic: bool = (base_desc.length() > 30 or _is_overcap)
+	var candidates: Array[Vector2i] = [Vector2i(9, -2), Vector2i(8, -2), Vector2i(8, -3), Vector2i(7, -2), Vector2i(7, -3), Vector2i(6, -2), Vector2i(6, -3)]
+	if is_long_or_mythic and base_desc.length() > 42:
+		candidates = [Vector2i(7, -2), Vector2i(7, -3), Vector2i(6, -2), Vector2i(6, -3)]
+	elif crowded_footer or is_long_or_mythic:
+		candidates = [Vector2i(8, -2), Vector2i(8, -3), Vector2i(7, -2), Vector2i(7, -3), Vector2i(6, -2), Vector2i(6, -3)]
 	var flags: int = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND
 	for cand: Vector2i in candidates:
 		var fsz: int = cand.x
@@ -480,7 +493,7 @@ func _fit_desc_font(frame_type: String, crowded_footer: bool, raw_desc: String =
 		var line_h: float = font.get_height(fsz)
 		var est_lines: int = maxi(wrapped.split("\n").size(), int(roundf(msz.y / maxf(1.0, line_h))))
 		var req_h: float = float(est_lines) * ceilf(line_h) + float(maxi(0, est_lines - 1)) * float(ls)
-		if req_h <= avail_h - 1.0:
+		if req_h <= avail_h - 1.5:
 			chosen_sz = fsz
 			chosen_ls = ls
 			chosen_text = wrapped

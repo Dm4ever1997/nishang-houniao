@@ -63,7 +63,7 @@ func _build_ui() -> void:
 	_frame.offset_right = -22.0
 	_frame.offset_top = 18.0
 	_frame.offset_bottom = -18.0
-	_frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.066, 0.076, 0.94), PrologueTheme.COL_GOLD, 2, 12, 16, 12))
+	_frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.066, 0.076, 0.58), PrologueTheme.COL_GOLD, 2, 12, 16, 12))
 	add_child(_frame)
 
 	var root_vb: VBoxContainer = VBoxContainer.new()
@@ -127,12 +127,18 @@ func _build_ui() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root_vb.add_child(scroll)
 
+	var g_margin: MarginContainer = MarginContainer.new()
+	g_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g_margin.add_theme_constant_override("margin_right", 6)
+	g_margin.add_theme_constant_override("margin_bottom", 18)
+	scroll.add_child(g_margin)
+
 	_grid = GridContainer.new()
 	_grid.columns = 2
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_grid.add_theme_constant_override("h_separation", 10)
 	_grid.add_theme_constant_override("v_separation", 10)
-	scroll.add_child(_grid)
+	g_margin.add_child(_grid)
 
 
 func set_embedded_mode(embedded: bool) -> void:
@@ -153,7 +159,7 @@ func set_embedded_mode(embedded: bool) -> void:
 			_frame.offset_right = -22.0
 			_frame.offset_top = 18.0
 			_frame.offset_bottom = -18.0
-			_frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.066, 0.076, 0.94), PrologueTheme.COL_GOLD, 2, 12, 16, 12))
+			_frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.066, 0.076, 0.58), PrologueTheme.COL_GOLD, 2, 12, 16, 12))
 
 
 func open_commissions(p_state: PrologueStateManager, gd: GameData = null, chapter_override: int = -1) -> void:
@@ -254,7 +260,7 @@ func _make_commission_card(
 	ch_now: int
 ) -> PanelContainer:
 	var border_col: Color = PrologueTheme.COL_GREEN if done else (PrologueTheme.COL_GOLD_BRIGHT if bool(chk.get("ok", false)) else PrologueTheme.COL_GOLD_DIM)
-	var bg_col: Color = Color(0.026, 0.105, 0.095, 0.95) if done else (Color(0.028, 0.102, 0.114, 0.96) if unlocked else Color(0.018, 0.052, 0.062, 0.88))
+	var bg_col: Color = Color(0.026, 0.105, 0.095, 0.86) if done else (Color(0.028, 0.102, 0.114, 0.86) if unlocked else Color(0.018, 0.052, 0.062, 0.82))
 	var pc: PanelContainer = PanelContainer.new()
 	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pc.add_theme_stylebox_override("panel", PrologueTheme.make_panel(bg_col, border_col, 1, 10, 12, 10))

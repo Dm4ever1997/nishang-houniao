@@ -94,6 +94,101 @@ const ACQUIRE_WAY_LABELS: Dictionary = {
 	"status_generated": "战斗中由特定状态动态生成（不可编入构筑）",
 }
 
+const VFX_STYLE_NAMES_CN: Dictionary = {
+	"acid_enzyme_dissolve": "酸酶溶蚀射线",
+	"adaptive_prism_slash": "棱镜自适应光斩",
+	"arc_chain_overclock": "链式电弧超频",
+	"autonomous_deploy_drop": "自主空投部署",
+	"bioluminescent_hive_bloom": "荧光孢巢绽放",
+	"celestial_astrolabe_shift": "天球星象偏转",
+	"cryo_crystal_shatter": "极寒冰晶碎裂",
+	"cryo_frost_spear": "霜冻冰枪穿刺",
+	"entropy_capacitor_charge": "逆熵电容蓄能",
+	"event_horizon_implosion": "事件视界坍缩",
+	"gamma_halflife_pulse": "伽马半衰脉冲",
+	"graviton_aegis_dome": "引力子穹盾",
+	"hex_aegis_projection": "六角力场投影",
+	"hyperbaric_vacuum_tear": "超压真空撕裂",
+	"magnetic_vortex_gather": "磁暴涡旋聚拢",
+	"mythic_timestop_burst": "超限星穹时停终结",
+	"negentropy_pulse_wave": "逆熵相位冲击波",
+	"orbital_mass_crush": "轨道质量天降碾压",
+	"parasitic_siphon_tendril": "共生虹吸触须",
+	"phase_swap_afterimage": "相位瞬移残影",
+	"plasma_ember_flare": "等离子余烬耀斑",
+	"pneumatic_jet_surge": "高压气动喷流",
+	"radial_shockwave_scatter": "径向震荡波扩散",
+	"rail_pierce_streak": "电磁导轨贯冲",
+	"thermobaric_detonation": "温压爆燃引爆",
+	"thermobaric_shock_fracture": "双温热震碎裂",
+}
+
+const VFX_IMPACT_NAMES_CN: Dictionary = {
+	"acid_splash_melt": "酸蚀溅射融解",
+	"aurora_curtain_drop": "极光天幕垂落",
+	"brittle_cross_shatter": "脆性十字爆裂",
+	"clean_vector_flash": "矢量精密切闪",
+	"concentric_wall_slam": "同心壁垒重撞",
+	"contagion_hex_ripple": "六角裂变扩散",
+	"crater_gravity_ripple": "引力坑涟漪",
+	"cross_blast_pillar": "十字爆燃光柱",
+	"crystalline_freeze_ring": "寒晶冻结环",
+	"deploy_anchor_flash": "空投锚定闪光",
+	"emp_static_burst": "电磁静电爆涌",
+	"harmonic_halo_pulse": "谐振光环脉动",
+	"ignition_ring_burst": "烈焰引燃环爆",
+	"kinetic_cross_flash": "动能十字锋闪",
+	"kinetic_shock_cone": "超音速马赫锥",
+	"mycelium_bloom_ring": "菌丝光环蔓延",
+	"overcap_supernova": "超容超新星爆发",
+	"prism_refract_burst": "多维棱镜折射",
+	"shield_hex_lock": "蜂巢护盾锁定",
+	"singularity_snap_implode": "奇点骤缩内爆",
+	"vacuum_implosion_ring": "真空内爆塌缩",
+}
+
+const SYNERGY_TAG_NAMES_CN: Dictionary = {
+	"adaptive_form": "自适应形态",
+	"aoe": "范围群攻",
+	"biochemical": "生化系",
+	"burn": "灼烧体系",
+	"charge": "电荷叠层",
+	"collision": "碰撞追伤",
+	"corrode": "酸蚀破甲",
+	"deflagration": "富氧爆燃",
+	"displacement": "位移操控",
+	"draw": "过牌循环",
+	"electromagnetic": "电磁系",
+	"ep_economy": "熵能续航",
+	"frostburn": "霜灼低温",
+	"gather_scatter": "聚散控场",
+	"gravity": "重力系",
+	"kinetic": "动能系",
+	"overcap": "超限蓄容",
+	"overload_build": "过载升温",
+	"overload_vent": "过载散热",
+	"phase_shift": "切态相变",
+	"pollution": "辐射污染",
+	"pressure": "气压系",
+	"radiation": "辐射系",
+	"shield": "护盾防御",
+	"shield_break": "破盾压制",
+	"stun": "瘫痪打断",
+	"summon": "自律召唤",
+	"sustain": "生命续航",
+	"thermal": "热能系",
+	"thermal_shock": "冷热双温震",
+	"tile_bio": "菌毯地形",
+	"tile_debris": "碎石地形",
+	"tile_fire": "烈焰地形",
+	"tile_gravity": "重力井地形",
+	"tile_radiation": "辐射场地形",
+	"universal": "通用战术",
+	"vulnerable": "易伤增幅",
+	"weaken": "虚弱压制",
+	"weather_control": "星象调控",
+}
+
 
 class TitaniumAstrolabeBackdrop:
 	extends Control
@@ -126,8 +221,8 @@ class TitaniumAstrolabeBackdrop:
 			return
 		var rect: Rect2 = Rect2(Vector2.ZERO, sz)
 		if _tex != null:
-			draw_texture_rect(_tex, rect, false, Color(1.0, 1.0, 1.0, 0.92))
-			draw_rect(rect, Color(0.015, 0.042, 0.050, 0.56))
+			draw_texture_rect(_tex, rect, false, Color.WHITE)
+			draw_rect(rect, Color(0.012, 0.036, 0.046, 0.42))
 		else:
 			# Multi-layered dark brushed titanium base
 			draw_rect(rect, Color(0.022, 0.052, 0.062, 0.97))
@@ -281,6 +376,18 @@ static func get_rarity_name(rarity: String) -> String:
 
 static func get_rarity_color(rarity: String) -> Color:
 	return RARITY_COLORS.get(rarity, PrologueTheme.COL_TEXT) as Color
+
+
+static func format_vfx_style_cn(style_id: String) -> String:
+	return str(VFX_STYLE_NAMES_CN.get(style_id, "逆熵矢量特效"))
+
+
+static func format_impact_pattern_cn(impact_id: String) -> String:
+	return str(VFX_IMPACT_NAMES_CN.get(impact_id, "能量冲击波"))
+
+
+static func format_synergy_tag_cn(tag_id: String) -> String:
+	return str(SYNERGY_TAG_NAMES_CN.get(tag_id, "战术协同"))
 
 
 static func infer_chapter_num(p_state: PrologueStateManager) -> int:

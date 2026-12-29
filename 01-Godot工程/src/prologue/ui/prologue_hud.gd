@@ -54,15 +54,15 @@ func _ready() -> void:
 
 
 func _build_hud() -> void:
-	# Top-left: Area name + current objective tracker
+	# Top-left: Area name + current objective tracker (smart-wrapped so long wild objectives never truncate)
 	var tl_panel: PanelContainer = PanelContainer.new()
 	_tl_panel = tl_panel
 	tl_panel.anchor_left = 0.0
 	tl_panel.anchor_top = 0.0
 	tl_panel.offset_left = 18.0
 	tl_panel.offset_top = 16.0
-	tl_panel.offset_right = 382.0
-	tl_panel.offset_bottom = 96.0
+	tl_panel.offset_right = 436.0
+	tl_panel.offset_bottom = 116.0
 	tl_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tl_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.030, 0.105, 0.115, 0.92), PrologueTheme.COL_GOLD, 1, 8, 14, 10))
 	add_child(tl_panel)
@@ -81,9 +81,10 @@ func _build_hud() -> void:
 
 	_obj_lbl = Label.new()
 	_obj_lbl.text = "目标：修补管廊漏点（0/3）"
-	_obj_lbl.add_theme_font_size_override("font_size", 14)
+	_obj_lbl.add_theme_font_size_override("font_size", 13)
 	_obj_lbl.add_theme_color_override("font_color", PrologueTheme.COL_TEXT)
-	_obj_lbl.clip_text = true
+	_obj_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_obj_lbl.clip_text = false
 	tl_vb.add_child(_obj_lbl)
 
 	# 418 Communication Bubble (below top-left objective box, completely clear of top-right minimap!)
@@ -91,9 +92,9 @@ func _build_hud() -> void:
 	_comm_panel.anchor_left = 0.0
 	_comm_panel.anchor_top = 0.0
 	_comm_panel.offset_left = 18.0
-	_comm_panel.offset_right = 382.0
-	_comm_panel.offset_top = 104.0
-	_comm_panel.offset_bottom = 188.0
+	_comm_panel.offset_right = 436.0
+	_comm_panel.offset_top = 124.0
+	_comm_panel.offset_bottom = 208.0
 	_comm_panel.visible = false
 	_comm_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_comm_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.032, 0.120, 0.130, 0.95), PrologueTheme.COL_CYAN, 1, 8, 10, 8))
@@ -173,24 +174,26 @@ func _build_hud() -> void:
 	minimap.world_map_requested.connect(func() -> void: world_map_requested.emit())
 	add_child(minimap)
 
-	# Bottom-center: Contextual [E] interact prompt
+	# Bottom-center: Contextual [E] interact prompt floated cleanly ABOVE bottom HUD button bar (0 overlap!)
 	_interact_pill = PanelContainer.new()
+	_interact_pill.name = "InteractPromptPill"
 	_interact_pill.anchor_left = 0.5
 	_interact_pill.anchor_right = 0.5
 	_interact_pill.anchor_top = 1.0
 	_interact_pill.anchor_bottom = 1.0
-	_interact_pill.offset_left = -220.0
-	_interact_pill.offset_right = 220.0
-	_interact_pill.offset_top = -62.0
-	_interact_pill.offset_bottom = -20.0
+	_interact_pill.offset_left = -280.0
+	_interact_pill.offset_right = 280.0
+	_interact_pill.offset_top = -114.0
+	_interact_pill.offset_bottom = -72.0
 	_interact_pill.visible = false
 	_interact_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_interact_pill.add_theme_stylebox_override("panel", PrologueTheme.make_pill(Color(0.032, 0.115, 0.125, 0.95), PrologueTheme.COL_GOLD_BRIGHT, 16, 8))
+	_interact_pill.add_theme_stylebox_override("panel", PrologueTheme.make_pill(Color(0.032, 0.115, 0.125, 0.95), PrologueTheme.COL_GOLD_BRIGHT, 18, 8))
 	add_child(_interact_pill)
 
 	_interact_lbl = Label.new()
 	_interact_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_interact_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_interact_lbl.clip_text = false
 	_interact_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
 	_interact_lbl.add_theme_font_size_override("font_size", 15)
 	_interact_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)

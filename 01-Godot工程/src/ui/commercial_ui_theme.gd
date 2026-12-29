@@ -270,6 +270,67 @@ static func apply_specular_bar_styles(bar: ProgressBar, fill_col: Color, border_
 	bar.add_theme_stylebox_override("fill", fill_sb)
 
 
+## Safely draws a filled polygon with deduplication, area validation, and triangulation guard
+## so Metal/Vulkan never logs "Invalid polygon data, triangulation failed.".
+static func safe_draw_polygon(
+	canvas: CanvasItem,
+	pts: PackedVector2Array,
+	color: Color
+) -> bool:
+	return safe_draw_polygon_colors(canvas, pts, PackedColorArray([color]))
+
+
+static func safe_draw_polygon_colors(
+	canvas: CanvasItem,
+	pts: PackedVector2Array,
+	colors: PackedColorArray
+) -> bool:
+	if canvas == null or pts.size() < 3 or colors.is_empty():
+		return false
+	var clean: PackedVector2Array = PackedVector2Array()
+	for pt: Vector2 in pts:
+		if not is_finite(pt.x) or not is_finite(pt.y):
+			continue
+		if clean.is_empty() or clean[clean.size() - 1].distance_squared_to(pt) >= 0.25:
+			clean.append(pt)
+	while clean.size() >= 2 and clean[0].distance_squared_to(clean[clean.size() - 1]) < 0.25:
+		clean.remove_at(clean.size() - 1)
+	if clean.size() < 3:
+		return false
+	var area2: float = 0.0
+	for i: int in range(clean.size()):
+		var a: Vector2 = clean[i]
+		var b: Vector2 = clean[(i + 1) % clean.size()]
+		area2 += a.x * b.y - b.x * a.y
+	if absf(area2) < 2.0:
+		return false
+	var base_col: Color = colors[0]
+	var tris: PackedInt32Array = Geometry2D.triangulate_polygon(clean)
+	if not tris.is_empty():
+		if colors.size() == clean.size():
+			canvas.draw_polygon(clean, colors)
+		else:
+			canvas.draw_colored_polygon(clean, base_col)
+		return true
+	# Fallback for self-intersecting polygons: triangle fan from centroid, then polyline
+	var centroid: Vector2 = Vector2.ZERO
+	for p: Vector2 in clean:
+		centroid += p
+	centroid /= float(clean.size())
+	var drew_fan: bool = false
+	for i: int in range(clean.size()):
+		var tri: PackedVector2Array = PackedVector2Array([centroid, clean[i], clean[(i + 1) % clean.size()]])
+		var ta2: float = (tri[1].x - tri[0].x) * (tri[2].y - tri[0].y) - (tri[2].x - tri[0].x) * (tri[1].y - tri[0].y)
+		if absf(ta2) >= 2.0 and not Geometry2D.triangulate_polygon(tri).is_empty():
+			canvas.draw_colored_polygon(tri, base_col)
+			drew_fan = true
+	if not drew_fan:
+		var closed: PackedVector2Array = clean.duplicate()
+		closed.append(clean[0])
+		canvas.draw_polyline(closed, base_col, 2.0, true)
+	return drew_fan
+
+
 ## Draws an octagonal chamfered obsidian-titanium holographic frame with corner L-brackets,
 ## brass micro-rivets, top specular hairline, and optional subtle scanlines.
 static func draw_chamfered_frame(
@@ -282,6 +343,8 @@ static func draw_chamfered_frame(
 	show_scanlines: bool = false,
 	anim_t: float = 0.0
 ) -> void:
+	if rect.size.x < 6.0 or rect.size.y < 6.0:
+		return
 	var c: float = minf(chamfer, minf(rect.size.x, rect.size.y) * 0.25)
 	var x0: float = rect.position.x
 	var y0: float = rect.position.y
@@ -301,22 +364,23 @@ static func draw_chamfered_frame(
 	var shadow_poly: PackedVector2Array = PackedVector2Array()
 	for pt: Vector2 in poly:
 		shadow_poly.append(pt + Vector2(0.0, 3.0))
-	canvas.draw_colored_polygon(shadow_poly, Color(0.0, 0.0, 0.0, 0.45))
+	safe_draw_polygon(canvas, shadow_poly, Color(0.0, 0.0, 0.0, 0.45))
 
 	# Main obsidian-titanium body
-	canvas.draw_colored_polygon(poly, bg)
+	safe_draw_polygon(canvas, poly, bg)
 
 	# Upper metallic catchlight strip
 	var top_band_h: float = clampf(rect.size.y * 0.20, 6.0, 26.0)
-	var sheen_poly: PackedVector2Array = PackedVector2Array([
-		Vector2(x0 + c, y0 + 1.0),
-		Vector2(x1 - c, y0 + 1.0),
-		Vector2(x1 - 1.0, y0 + c),
-		Vector2(x1 - 1.0, y0 + top_band_h),
-		Vector2(x0 + 1.0, y0 + top_band_h),
-		Vector2(x0 + 1.0, y0 + c),
-	])
-	canvas.draw_colored_polygon(sheen_poly, Color(accent.r * 0.32 + 0.14, accent.g * 0.34 + 0.18, accent.b * 0.36 + 0.20, 0.10))
+	if top_band_h > c + 1.5:
+		var sheen_poly: PackedVector2Array = PackedVector2Array([
+			Vector2(x0 + c, y0 + 1.0),
+			Vector2(x1 - c, y0 + 1.0),
+			Vector2(x1 - 1.0, y0 + c),
+			Vector2(x1 - 1.0, y0 + top_band_h),
+			Vector2(x0 + 1.0, y0 + top_band_h),
+			Vector2(x0 + 1.0, y0 + c),
+		])
+		safe_draw_polygon(canvas, sheen_poly, Color(accent.r * 0.32 + 0.14, accent.g * 0.34 + 0.18, accent.b * 0.36 + 0.20, 0.10))
 
 	# Optional subtle holographic scanlines
 	if show_scanlines and rect.size.y >= 32.0:
@@ -455,10 +519,10 @@ static func draw_cost_orb(
 		var pulse: float = 0.65 + 0.35 * sin(anim_t * 5.4)
 		canvas.draw_circle(center, radius * (1.38 + 0.10 * pulse), Color(COL_OVERCAP_VIOLET.r, COL_OVERCAP_VIOLET.g, COL_OVERCAP_VIOLET.b, 0.30 * pulse))
 		canvas.draw_arc(center, radius * 1.24, anim_t * 1.8, anim_t * 1.8 + PI * 1.35, 24, Color(COL_OVERCAP_GOLD.r, COL_OVERCAP_GOLD.g, COL_OVERCAP_GOLD.b, 0.85 * pulse), 2.0, true)
-		canvas.draw_colored_polygon(pts, Color(0.20, 0.07, 0.34, 0.96))
+		safe_draw_polygon(canvas, pts, Color(0.20, 0.07, 0.34, 0.96))
 	else:
 		var fill: Color = Color(0.06, 0.16, 0.20, 0.95) if can_afford else Color(0.18, 0.07, 0.09, 0.95)
-		canvas.draw_colored_polygon(pts, fill)
+		safe_draw_polygon(canvas, pts, fill)
 	var rim: Color = COL_OVERCAP_GOLD if is_overcap else (COL_EMERALD if discounted else (COL_GOLD_CORE if can_afford else COL_CRIMSON))
 	var closed: PackedVector2Array = pts.duplicate()
 	closed.append(pts[0])
@@ -521,7 +585,7 @@ static func attach_beveled_chrome(
 		var ac: Color = ov.get_meta("accent", COL_GOLD_CORE) as Color
 		var ch: float = float(ov.get_meta("chamfer", 9.0))
 		var rv: bool = bool(ov.get_meta("rivets", true))
-		var b_len: float = clampf(ch * 1.5, 6.0, 16.0)
+		var b_len: float = clampf(ch * 1.20, 6.0, 12.0)
 		var hi: Color = ac.lerp(Color.WHITE, 0.30)
 		# Top specular hairline
 		ov.draw_line(Vector2(ch, 1.0), Vector2(r.size.x - ch, 1.0), Color(hi.r, hi.g, hi.b, 0.45), 1.4, true)
@@ -536,10 +600,10 @@ static func attach_beveled_chrome(
 		ov.draw_line(Vector2(r.size.x - 1.0, r.size.y - b_len), Vector2(r.size.x - 1.0, r.size.y - 1.0), hi, 2.0)
 		if rv and r.size.x >= 44.0 and r.size.y >= 24.0:
 			var rc: Color = Color(COL_GOLD_BRIGHT.r, COL_GOLD_BRIGHT.g, COL_GOLD_BRIGHT.b, 0.72)
-			ov.draw_circle(Vector2(7.0, 7.0), 1.3, rc)
-			ov.draw_circle(Vector2(r.size.x - 7.0, 7.0), 1.3, rc)
-			ov.draw_circle(Vector2(7.0, r.size.y - 7.0), 1.3, rc)
-			ov.draw_circle(Vector2(r.size.x - 7.0, r.size.y - 7.0), 1.3, rc)
+			ov.draw_circle(Vector2(5.5, 5.5), 1.2, rc)
+			ov.draw_circle(Vector2(r.size.x - 5.5, 5.5), 1.2, rc)
+			ov.draw_circle(Vector2(5.5, r.size.y - 5.5), 1.2, rc)
+			ov.draw_circle(Vector2(r.size.x - 5.5, r.size.y - 5.5), 1.2, rc)
 	)
 	host.add_child(ov)
 	return ov

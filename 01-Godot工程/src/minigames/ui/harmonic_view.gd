@@ -26,6 +26,7 @@ var _hit_rings: Array[Dictionary] = []
 var _last_judge_text: String = ""
 var _last_judge_color: Color = Color("#67E8F9")
 var _last_judge_timer: float = 0.0
+var _has_player_input: bool = false
 var _emitted_completion: bool = false
 
 
@@ -45,6 +46,7 @@ func _start_round() -> void:
 	_hit_rings.clear()
 	_last_judge_text = ""
 	_last_judge_timer = 0.0
+	_has_player_input = false
 	_emitted_completion = false
 	if _result_overlay != null:
 		_result_overlay.visible = false
@@ -292,6 +294,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _trigger_lane(lane: int) -> void:
+	_has_player_input = true
 	core.trigger_pulse(lane)
 	_process_events()
 	_refresh_hud()
@@ -344,11 +347,12 @@ func _process_events() -> void:
 				_last_judge_timer = 0.72
 				_hit_rings.append({ "lane": int(ev.get("lane", 0)), "color": col, "life": 0.45 })
 			"miss":
-				if sfx != null:
-					sfx.play("harmonic_miss")
-				_last_judge_text = "MISS"
-				_last_judge_color = Color("#FF6B6B")
-				_last_judge_timer = 0.65
+				if _has_player_input:
+					if sfx != null:
+						sfx.play("harmonic_miss")
+					_last_judge_text = "MISS"
+					_last_judge_color = Color("#FF6B6B")
+					_last_judge_timer = 0.65
 			"round_end":
 				_show_result()
 
@@ -455,12 +459,13 @@ class _HarmonicCanvas extends Control:
 		draw_circle(astro_c, max_r * 0.16, Color(0.06, 0.14, 0.22, 0.94))
 		draw_arc(astro_c, max_r * 0.16, 0.0, TAU, 32, Color("#F0C975"), 2.4, true)
 		var f_bold: Font = UiTheme.get_ui_font_bold()
-		if owner_view._last_judge_timer > 0.0:
+		if owner_view._has_player_input and owner_view._last_judge_timer > 0.0:
 			var jc: Color = owner_view._last_judge_color
 			var ja: float = clampf(owner_view._last_judge_timer * 2.0, 0.0, 1.0)
 			draw_string(f_bold, astro_c + Vector2(-90.0, 6.0), owner_view._last_judge_text, HORIZONTAL_ALIGNMENT_CENTER, 180.0, 18, Color(jc.r, jc.g, jc.b, ja))
 		else:
-			draw_string(f_bold, astro_c + Vector2(-60.0, 6.0), "炉心谐振", HORIZONTAL_ALIGNMENT_CENTER, 120.0, 15, Color("#CBD5E1"))
+			draw_string(f_bold, astro_c + Vector2(-60.0, 1.0), "待调律", HORIZONTAL_ALIGNMENT_CENTER, 120.0, 15, Color("#67E8F9"))
+			draw_string(f_bold, astro_c + Vector2(-60.0, 17.0), "READY", HORIZONTAL_ALIGNMENT_CENTER, 120.0, 11, Color("#F0C975"))
 
 		# Right-Side Dual-Oscillator Phase Interference Oscilloscope
 		var scope: Rect2 = Rect2(w * 0.62, h * 0.12, w * 0.34, h * 0.76)

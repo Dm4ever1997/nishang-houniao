@@ -714,7 +714,7 @@ func _build_ui() -> void:
 	frame.offset_right = -20.0
 	frame.offset_top = 16.0
 	frame.offset_bottom = -16.0
-	frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.018, 0.062, 0.072, 0.90), PrologueTheme.COL_GOLD, 2, 12, 16, 12))
+	frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.018, 0.062, 0.072, 0.58), PrologueTheme.COL_GOLD, 2, 12, 16, 12))
 	add_child(frame)
 
 	var root_vb: VBoxContainer = VBoxContainer.new()
@@ -799,7 +799,7 @@ func _build_ui() -> void:
 	canvas_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	canvas_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	canvas_frame.size_flags_stretch_ratio = 1.85
-	canvas_frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.014, 0.045, 0.055, 0.92), PrologueTheme.COL_GOLD_DIM, 1, 10, 6, 6))
+	canvas_frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.014, 0.045, 0.055, 0.64), PrologueTheme.COL_GOLD_DIM, 1, 10, 6, 6))
 	body_hb.add_child(canvas_frame)
 
 	_canvas = ConstellationMatrixCanvas.new()
@@ -814,7 +814,7 @@ func _build_ui() -> void:
 	insp_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	insp_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	insp_panel.size_flags_stretch_ratio = 1.0
-	insp_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.025, 0.088, 0.098, 0.96), PrologueTheme.COL_GOLD, 1, 10, 14, 12))
+	insp_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.025, 0.088, 0.098, 0.85), PrologueTheme.COL_GOLD, 1, 10, 14, 12))
 	body_hb.add_child(insp_panel)
 
 	var insp_vb: VBoxContainer = VBoxContainer.new()

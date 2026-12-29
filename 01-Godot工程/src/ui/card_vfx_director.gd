@@ -6,6 +6,8 @@ extends Control
 ## per-card variations (vfx_id hash -> projectile count, curvature, rune vertices, spin,
 ## palette tint) and full theatrical spectacles for all 9 Mythic 11-14 EP Overcap Ultimates.
 
+signal mythic_callout_started
+
 const SUPPORTED_STYLES: Array[String] = [
 	"acid_enzyme_dissolve",
 	"adaptive_prism_slash",
@@ -45,6 +47,71 @@ var _anim_t: float = 0.0
 var _last_usec: int = 0
 var _v2_sfx_player: AudioStreamPlayer = null
 var _v2_sfx_cache: Dictionary[String, AudioStream] = {}
+var _invalid_polygon_count: int = 0
+
+
+static func safe_draw_polygon(canvas: CanvasItem, pts: PackedVector2Array, colors: PackedColorArray) -> bool:
+	return CommercialUiTheme.safe_draw_polygon_colors(canvas, pts, colors)
+
+
+static func is_valid_triangulable_polygon(pts: PackedVector2Array) -> bool:
+	if pts.size() < 3:
+		return false
+	var clean: PackedVector2Array = PackedVector2Array()
+	for pt: Vector2 in pts:
+		if not is_finite(pt.x) or not is_finite(pt.y):
+			return false
+		if clean.is_empty() or clean[clean.size() - 1].distance_squared_to(pt) >= 0.25:
+			clean.append(pt)
+	while clean.size() >= 2 and clean[0].distance_squared_to(clean[clean.size() - 1]) < 0.25:
+		clean.remove_at(clean.size() - 1)
+	if clean.size() < 3:
+		return false
+	var area2: float = 0.0
+	for i: int in range(clean.size()):
+		var a: Vector2 = clean[i]
+		var b: Vector2 = clean[(i + 1) % clean.size()]
+		area2 += a.x * b.y - b.x * a.y
+	if absf(area2) < 2.0:
+		return false
+	return not Geometry2D.triangulate_polygon(clean).is_empty()
+
+
+func _safe_poly(pts: PackedVector2Array, color: Color) -> void:
+	if not safe_draw_polygon(self, pts, PackedColorArray([color])):
+		# Degenerate/microscopic fades (< 1px) are skipped cleanly; only count if large & non-triangulable
+		if pts.size() >= 3:
+			var bb: Rect2 = Rect2(pts[0], Vector2.ZERO)
+			for p: Vector2 in pts:
+				bb = bb.expand(p)
+			if bb.size.x >= 4.0 and bb.size.y >= 4.0:
+				_invalid_polygon_count += 1
+
+
+func get_invalid_polygon_count() -> int:
+	return _invalid_polygon_count
+
+
+func reset_invalid_polygon_count() -> void:
+	_invalid_polygon_count = 0
+
+
+func is_mythic_banner_active() -> bool:
+	return not _mythic_banner.is_empty()
+
+
+## Computes the sleek centered chamfered Overcap callout rect strictly inside the clear sky
+## corridor BETWEEN Left Player HUD (x <= 382 at 720p / 570 at 1080p) and Right Enemy HUD.
+func get_mythic_banner_rect() -> Rect2:
+	var w: float = size.x if size.x > 100.0 else 1280.0
+	var h: float = size.y if size.y > 100.0 else 720.0
+	var side_guard: float = maxf(392.0, w * 0.308)
+	var corridor_w: float = maxf(260.0, w - side_guard * 2.0)
+	var banner_w: float = minf(680.0, corridor_w - 16.0)
+	var banner_x: float = (w - banner_w) * 0.5
+	var banner_h: float = clampf(h * 0.070, 50.0, 76.0)
+	var banner_y: float = clampf(h * 0.137, 94.0, 148.0)
+	return Rect2(banner_x, banner_y, banner_w, banner_h)
 
 
 func _init() -> void:
@@ -157,6 +224,7 @@ func play_card_vfx(
 			"t": 0.0,
 			"dur": 1.05,
 		}
+		mythic_callout_started.emit()
 
 	# Camera trauma + hit-stop (15..70ms cap) + cue SFX
 	if juice != null:
@@ -309,24 +377,37 @@ func _draw_mythic_overlay(mb: Dictionary) -> void:
 	draw_arc(c, r_ast, u * 4.0, u * 4.0 + TAU * 0.78, 56, Color(CommercialUiTheme.COL_OVERCAP_GOLD.r, CommercialUiTheme.COL_OVERCAP_GOLD.g, CommercialUiTheme.COL_OVERCAP_GOLD.b, 0.75 * dim_env), 3.0, true)
 	draw_arc(c, r_ast * 0.76, -u * 5.2, -u * 5.2 + TAU * 0.66, 48, Color(col_a.r * 1.4, col_a.g * 1.4, col_a.b * 1.4, 0.80 * dim_env), 2.4, true)
 
-	# Dramatic golden-violet callout banner
+	# Sleek centered chamfered golden-violet callout plaque (strictly between Left Player HUD & Right Enemy HUD)
 	var rib_a: float = smoothstep(0.0, 0.14, u) * (1.0 - smoothstep(0.72, 1.0, u))
 	if rib_a > 0.02:
-		var band_y: float = h * 0.24
-		var band_h: float = 68.0
+		var br: Rect2 = get_mythic_banner_rect()
+		var ch: float = 12.0
+		var x0: float = br.position.x
+		var y0: float = br.position.y
+		var x1: float = br.end.x
+		var y1: float = br.end.y
 		var band: PackedVector2Array = PackedVector2Array([
-			Vector2(0.0, band_y - band_h * 0.5),
-			Vector2(w, band_y - band_h * 0.5 - 8.0),
-			Vector2(w, band_y + band_h * 0.5 - 8.0),
-			Vector2(0.0, band_y + band_h * 0.5),
+			Vector2(x0 + ch, y0),
+			Vector2(x1 - ch, y0),
+			Vector2(x1, y0 + ch),
+			Vector2(x1, y1 - ch),
+			Vector2(x1 - ch, y1),
+			Vector2(x0 + ch, y1),
+			Vector2(x0, y1 - ch),
+			Vector2(x0, y0 + ch),
 		])
-		draw_colored_polygon(band, Color(0.06, 0.02, 0.14, 0.90 * rib_a))
-		draw_line(band[0], band[1], Color(CommercialUiTheme.COL_OVERCAP_GOLD.r, CommercialUiTheme.COL_OVERCAP_GOLD.g, CommercialUiTheme.COL_OVERCAP_GOLD.b, rib_a), 3.0, true)
-		draw_line(band[3], band[2], Color(col_b.r, col_b.g, col_b.b, rib_a), 2.4, true)
+		_safe_poly(band, Color(0.06, 0.02, 0.14, 0.90 * rib_a))
+		var rim_closed: PackedVector2Array = band.duplicate()
+		rim_closed.append(band[0])
+		draw_polyline(rim_closed, Color(CommercialUiTheme.COL_OVERCAP_GOLD.r, CommercialUiTheme.COL_OVERCAP_GOLD.g, CommercialUiTheme.COL_OVERCAP_GOLD.b, 0.92 * rib_a), 2.2, true)
+		draw_line(Vector2(x0 + ch, y0), Vector2(x1 - ch, y0), Color(CommercialUiTheme.COL_OVERCAP_GOLD.r, CommercialUiTheme.COL_OVERCAP_GOLD.g, CommercialUiTheme.COL_OVERCAP_GOLD.b, rib_a), 2.8, true)
+		draw_line(Vector2(x0 + ch, y1), Vector2(x1 - ch, y1), Color(col_b.r, col_b.g, col_b.b, rib_a), 2.0, true)
 		var font: Font = UiTheme.get_ui_font_bold()
 		if font != null:
-			draw_string(font, Vector2(0.0, band_y - 6.0), str(mb["callout"]), HORIZONTAL_ALIGNMENT_CENTER, w, 13, Color(CommercialUiTheme.COL_OVERCAP_GOLD.r, CommercialUiTheme.COL_OVERCAP_GOLD.g, CommercialUiTheme.COL_OVERCAP_GOLD.b, rib_a))
-			draw_string(font, Vector2(0.0, band_y + 22.0), str(mb["title"]), HORIZONTAL_ALIGNMENT_CENTER, w, 26, Color(1.0, 0.97, 0.90, rib_a))
+			var callout_fs: int = clampi(int(roundf(br.size.y * 0.21)), 10, 14)
+			var title_fs: int = clampi(int(roundf(br.size.y * 0.42)), 19, 26)
+			draw_string(font, Vector2(x0, y0 + br.size.y * 0.34), str(mb["callout"]), HORIZONTAL_ALIGNMENT_CENTER, br.size.x, callout_fs, Color(CommercialUiTheme.COL_OVERCAP_GOLD.r, CommercialUiTheme.COL_OVERCAP_GOLD.g, CommercialUiTheme.COL_OVERCAP_GOLD.b, rib_a))
+			draw_string(font, Vector2(x0, y0 + br.size.y * 0.80), str(mb["title"]), HORIZONTAL_ALIGNMENT_CENTER, br.size.x, title_fs, Color(1.0, 0.97, 0.90, rib_a))
 
 
 func _draw_effect(fx: Dictionary) -> void:
@@ -504,14 +585,14 @@ func _draw_cryo_spear(a: Vector2, b: Vector2, ca: Color, cb: Color, u: float, al
 		tip - dir * 88.0,
 		tip - dir * 68.0 - perp * 11.0,
 	])
-	draw_colored_polygon(lance, Color(ca.r * 1.3, ca.g * 1.4, ca.b * 1.5, alpha * 0.86))
+	_safe_poly(lance, Color(ca.r * 1.3, ca.g * 1.4, ca.b * 1.5, alpha * 0.86))
 	# Jagged hexagonal frost spikes around impact
 	for i: int in range(cnt + 3):
 		var ang: float = float(i) * TAU / float(cnt + 3) + 0.2
 		var dv: Vector2 = Vector2(cos(ang), sin(ang))
 		var pv: Vector2 = Vector2(-dv.y, dv.x)
 		var l_sp: float = (34.0 + u * 54.0) * inten
-		draw_colored_polygon(PackedVector2Array([
+		_safe_poly(PackedVector2Array([
 			b + dv * 10.0 + pv * 4.5,
 			b + dv * l_sp,
 			b + dv * 10.0 - pv * 4.5,
@@ -568,7 +649,7 @@ func _draw_hex_dome(center: Vector2, ca: Color, cb: Color, u: float, alpha: floa
 	for i: int in range(sides):
 		var a: float = float(i) * TAU / float(sides) + u * spin
 		poly.append(center + Vector2(cos(a) * r_base, sin(a) * r_base * 0.92))
-	draw_colored_polygon(poly, Color(ca.r, ca.g, ca.b, alpha * 0.16))
+	_safe_poly(poly, Color(ca.r, ca.g, ca.b, alpha * 0.16))
 	var closed: PackedVector2Array = poly.duplicate()
 	closed.append(poly[0])
 	draw_polyline(closed, Color(ca.r * 1.35, ca.g * 1.35, ca.b * 1.35, alpha * 0.92), 2.8, true)
@@ -751,12 +832,14 @@ func _draw_star_flash(pos: Vector2, arm: float, col: Color, alpha: float) -> voi
 
 
 func _draw_diamond(pos: Vector2, rad: float, rot: float, col: Color, alpha: float) -> void:
+	if rad < 1.5 or alpha < 0.02:
+		return
 	var pts: PackedVector2Array = PackedVector2Array()
 	for i: int in range(4):
 		var a: float = rot + float(i) * PI * 0.5
 		var s: float = 1.0 if (i % 2 == 0) else 0.52
 		pts.append(pos + Vector2(cos(a) * rad * s, sin(a) * rad * s))
-	draw_colored_polygon(pts, Color(col.r, col.g, col.b, alpha * 0.88))
+	_safe_poly(pts, Color(col.r, col.g, col.b, alpha * 0.88))
 
 
 func _bezier_samples(p0: Vector2, p1: Vector2, p2: Vector2, steps: int) -> PackedVector2Array:

@@ -137,7 +137,7 @@ func _layout_cards(animate: bool, prev_known: Dictionary[int, bool]) -> void:
 		return
 	var w: float = maxf(size.x, CARD_W + 20.0)
 	var h: float = maxf(size.y, CARD_H + 12.0)
-	var avail_w: float = maxf(10.0, w - CARD_W - 12.0)
+	var avail_w: float = maxf(10.0, w - CARD_W - (4.0 if n >= 7 else 12.0))
 	var ideal_step: float = CARD_W + 10.0
 	var step: float = minf(ideal_step, avail_w / float(n - 1)) if n > 1 else 0.0
 	var span_w: float = step * float(n - 1) + CARD_W
@@ -162,9 +162,10 @@ func _layout_cards(animate: bool, prev_known: Dictionary[int, bool]) -> void:
 		target_x = clampf(target_x, 4.0, maxf(4.0, w - CARD_W - 4.0))
 
 		# Baseline lifted by 12px so even rightmost angled card's bottom gold text stays cleanly inside 720p!
-		var arc_y: float = norm * norm * 8.0
+		var arc_y: float = norm * norm * (6.0 if n >= 7 else 8.0)
 		var target_y: float = (h - CARD_H - 14.0) + arc_y
-		var target_rot: float = clampf(norm * 4.5, -4.8, 4.8)
+		var max_rot: float = 3.6 if n >= 7 else 4.8
+		var target_rot: float = clampf(norm * (3.4 if n >= 7 else 4.5), -max_rot, max_rot)
 		var target_scale: Vector2 = Vector2.ONE
 		var target_z: int = i
 

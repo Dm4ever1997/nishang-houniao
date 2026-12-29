@@ -213,6 +213,10 @@ func _ready() -> void:
 	vfx_director = CardVfxDirector.new()
 	vfx_director.z_index = Z_VFX
 	vfx_director.theme = theme
+	vfx_director.mythic_callout_started.connect(func() -> void:
+		if vfx != null:
+			vfx.clear_intro_overlay()
+	)
 	add_child(vfx_director)
 	if _stage != null:
 		_stage.vfx_director = vfx_director
@@ -442,7 +446,7 @@ func _build_player_strip() -> HBoxContainer:
 				sc + Vector2(0.0, -11.0), sc + Vector2(9.5, -7.0), sc + Vector2(8.0, 3.5),
 				sc + Vector2(0.0, 11.5), sc + Vector2(-8.0, 3.5), sc + Vector2(-9.5, -7.0),
 			])
-			_shield_chip.draw_colored_polygon(pts, Color("#1D4E89"))
+			CommercialUiTheme.safe_draw_polygon(_shield_chip, pts, Color("#1D4E89"))
 	)
 	_shield_num_lbl = _make_hud_lbl("0", 9, Color("#FFFFFF"))
 	_shield_num_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())

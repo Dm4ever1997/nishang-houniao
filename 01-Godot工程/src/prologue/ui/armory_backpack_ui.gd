@@ -284,7 +284,7 @@ func _build_ui() -> void:
 	frame.offset_right = -18.0
 	frame.offset_top = 14.0
 	frame.offset_bottom = -14.0
-	frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.018, 0.060, 0.070, 0.92), PrologueTheme.COL_GOLD, 2, 12, 14, 10))
+	frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.018, 0.060, 0.070, 0.58), PrologueTheme.COL_GOLD, 2, 12, 14, 10))
 	add_child(frame)
 
 	var root_vb: VBoxContainer = VBoxContainer.new()
@@ -405,12 +405,18 @@ func _build_materials_tab(parent: Control) -> Control:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	hb.add_child(scroll)
 
+	var mat_margin: MarginContainer = MarginContainer.new()
+	mat_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mat_margin.add_theme_constant_override("margin_right", 6)
+	mat_margin.add_theme_constant_override("margin_bottom", 18)
+	scroll.add_child(mat_margin)
+
 	_mat_grid = GridContainer.new()
 	_mat_grid.columns = 2
 	_mat_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mat_grid.add_theme_constant_override("h_separation", 8)
 	_mat_grid.add_theme_constant_override("v_separation", 8)
-	scroll.add_child(_mat_grid)
+	mat_margin.add_child(_mat_grid)
 
 	# Right-side material dossier
 	var det_panel: PanelContainer = PanelContainer.new()
@@ -418,7 +424,7 @@ func _build_materials_tab(parent: Control) -> Control:
 	det_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	det_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	det_panel.size_flags_stretch_ratio = 1.0
-	det_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.025, 0.088, 0.100, 0.96), PrologueTheme.COL_GOLD, 1, 10, 14, 12))
+	det_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.025, 0.088, 0.100, 0.85), PrologueTheme.COL_GOLD, 1, 10, 14, 12))
 	hb.add_child(det_panel)
 
 	var dvb: VBoxContainer = VBoxContainer.new()
@@ -546,19 +552,25 @@ func _build_codex_tab(parent: Control) -> Control:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(scroll)
 
+	var codex_margin: MarginContainer = MarginContainer.new()
+	codex_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	codex_margin.add_theme_constant_override("margin_right", 6)
+	codex_margin.add_theme_constant_override("margin_bottom", 18)
+	scroll.add_child(codex_margin)
+
 	_codex_grid = GridContainer.new()
 	_codex_grid.columns = 4
 	_codex_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_codex_grid.add_theme_constant_override("h_separation", 6)
 	_codex_grid.add_theme_constant_override("v_separation", 6)
-	scroll.add_child(_codex_grid)
+	codex_margin.add_child(_codex_grid)
 
 	var dossier: PanelContainer = PanelContainer.new()
 	dossier.custom_minimum_size = Vector2(360.0, 0.0)
 	dossier.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dossier.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	dossier.size_flags_stretch_ratio = 1.0
-	dossier.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.024, 0.086, 0.098, 0.96), PrologueTheme.COL_GOLD, 1, 10, 14, 12))
+	dossier.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.024, 0.086, 0.098, 0.85), PrologueTheme.COL_GOLD, 1, 10, 14, 12))
 	body.add_child(dossier)
 
 	var dscroll: ScrollContainer = ScrollContainer.new()
@@ -1315,12 +1327,16 @@ func _refresh_card_dossier() -> void:
 	_card_det_title.text = "%s（%d EP）" % [str(cdef.get("name", _selected_card_id)), cost]
 	_card_det_meta.text = "归属：%s · 稀有度：%s · 持有：%d（构筑上限 %d 张）" % [el_label, V2MetaUiChrome.get_rarity_name(rar), owned, lim]
 	var vp: Dictionary = cdef.get("vfx_profile", {}) as Dictionary
-	_card_det_vfx.text = "专属特效：%s [%s · %s]" % [str(vp.get("vfx_id", "")), str(vp.get("style", "")), str(vp.get("impact_pattern", ""))]
+	var style_cn: String = V2MetaUiChrome.format_vfx_style_cn(str(vp.get("style", "")))
+	var impact_cn: String = V2MetaUiChrome.format_impact_pattern_cn(str(vp.get("impact_pattern", "")))
+	_card_det_vfx.text = "演出特效：%s · %s" % [style_cn, impact_cn]
 	_card_det_desc.text = str(cdef.get("desc", ""))
 	var tags_arr: Array[String] = []
 	for t_raw: Variant in (cdef.get("tags", []) as Array):
-		tags_arr.append("#" + str(t_raw))
-	_card_det_tags.text = "协同标签：" + (" ".join(tags_arr) if not tags_arr.is_empty() else "通用战术")
+		var t_cn: String = V2MetaUiChrome.format_synergy_tag_cn(str(t_raw))
+		if not tags_arr.has(t_cn):
+			tags_arr.append(t_cn)
+	_card_det_tags.text = "协同流派：" + (" · ".join(tags_arr) if not tags_arr.is_empty() else "通用战术")
 
 	_clear_children(_card_det_acquire_vb)
 	var lines: Array[String] = get_card_acquisition_summary(_selected_card_id)

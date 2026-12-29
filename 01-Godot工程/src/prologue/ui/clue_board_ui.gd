@@ -259,7 +259,7 @@ func _build_ui() -> void:
 	frame.offset_right = -24.0
 	frame.offset_top = 18.0
 	frame.offset_bottom = -18.0
-	frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.068, 0.078, 0.94), PrologueTheme.COL_GOLD, 2, 12, 16, 12))
+	frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.068, 0.078, 0.60), PrologueTheme.COL_GOLD, 2, 12, 16, 12))
 	add_child(frame)
 
 	var root_vb: VBoxContainer = VBoxContainer.new()
@@ -372,7 +372,7 @@ func _build_ui() -> void:
 func _build_board(parent: VBoxContainer) -> void:
 	var board_frame: PanelContainer = PanelContainer.new()
 	board_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	board_frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.058, 0.068, 0.96), PrologueTheme.COL_GOLD, 1, 10, 6, 6))
+	board_frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.058, 0.068, 0.78), PrologueTheme.COL_GOLD, 1, 10, 6, 6))
 	parent.add_child(board_frame)
 
 	var board_stack: Control = Control.new()
@@ -409,7 +409,7 @@ func _build_board(parent: VBoxContainer) -> void:
 	board_margin.add_theme_constant_override("margin_left", 8)
 	board_margin.add_theme_constant_override("margin_right", 10)
 	board_margin.add_theme_constant_override("margin_top", 8)
-	board_margin.add_theme_constant_override("margin_bottom", 8)
+	board_margin.add_theme_constant_override("margin_bottom", 20)
 	_clue_scroll.add_child(board_margin)
 
 	_clue_grid = GridContainer.new()
@@ -532,7 +532,7 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 	var detail_panel: PanelContainer = PanelContainer.new()
 	detail_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	detail_panel.size_flags_stretch_ratio = 1.0
-	detail_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.026, 0.096, 0.108, 0.96), PrologueTheme.COL_GOLD_DIM, 1, 8, 12, 10))
+	detail_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.026, 0.096, 0.108, 0.86), PrologueTheme.COL_GOLD_DIM, 1, 8, 12, 10))
 	right_vb.add_child(detail_panel)
 
 	var det_vb: VBoxContainer = VBoxContainer.new()
@@ -595,7 +595,7 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 
 	# Current Epistemic Synthesis Panel (阶段推演结论)
 	var syn_panel: PanelContainer = PanelContainer.new()
-	syn_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.032, 0.118, 0.130, 0.96), PrologueTheme.COL_CYAN, 1, 8, 12, 8))
+	syn_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.032, 0.118, 0.130, 0.86), PrologueTheme.COL_CYAN, 1, 8, 12, 8))
 	right_vb.add_child(syn_panel)
 
 	var syn_vb: VBoxContainer = VBoxContainer.new()
@@ -619,7 +619,7 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 	var cq_panel: PanelContainer = PanelContainer.new()
 	cq_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cq_panel.size_flags_stretch_ratio = 0.92
-	cq_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.025, 0.092, 0.104, 0.96), PrologueTheme.COL_GOLD_DIM, 1, 8, 12, 8))
+	cq_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.025, 0.092, 0.104, 0.86), PrologueTheme.COL_GOLD_DIM, 1, 8, 12, 8))
 	right_vb.add_child(cq_panel)
 
 	var cq_scroll: ScrollContainer = ScrollContainer.new()
@@ -798,6 +798,13 @@ func open_board(p_state: PrologueStateManager, p_data: PrologueData, tutorial_mo
 	_reset_clue_detail()
 	hide_clue_hover()
 	refresh_view()
+	# Auto-select first available unlocked clue (C01 preferred) so archival reading pane & causal threads populate immediately!
+	var avail_ids: Array[String] = _collect_visible_clue_ids()
+	if not avail_ids.is_empty():
+		_selected_clue_id = "C01" if avail_ids.has("C01") else avail_ids[0]
+		_show_clue_detail(_selected_clue_id)
+		_rebuild_clue_cards()
+		_refresh_causal_threads()
 	visible = true
 	if _close_btn != null:
 		_close_btn.grab_focus()

@@ -71,7 +71,7 @@ func _build_ui() -> void:
 	frame.offset_right = -18.0
 	frame.offset_top = 14.0
 	frame.offset_bottom = -14.0
-	frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.064, 0.074, 0.93), PrologueTheme.COL_GOLD, 2, 12, 14, 10))
+	frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.064, 0.074, 0.58), PrologueTheme.COL_GOLD, 2, 12, 14, 10))
 	add_child(frame)
 
 	var root_vb: VBoxContainer = VBoxContainer.new()
@@ -185,12 +185,18 @@ func _build_singles_page(parent: Control) -> Control:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	parent.add_child(scroll)
 
+	var s_margin: MarginContainer = MarginContainer.new()
+	s_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s_margin.add_theme_constant_override("margin_right", 6)
+	s_margin.add_theme_constant_override("margin_bottom", 18)
+	scroll.add_child(s_margin)
+
 	_singles_grid = GridContainer.new()
 	_singles_grid.columns = 2
 	_singles_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_singles_grid.add_theme_constant_override("h_separation", 10)
 	_singles_grid.add_theme_constant_override("v_separation", 8)
-	scroll.add_child(_singles_grid)
+	s_margin.add_child(_singles_grid)
 	return scroll
 
 
@@ -240,12 +246,18 @@ func _build_mythic_page(parent: Control) -> Control:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	parent.add_child(scroll)
 
+	var m_margin: MarginContainer = MarginContainer.new()
+	m_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	m_margin.add_theme_constant_override("margin_right", 6)
+	m_margin.add_theme_constant_override("margin_bottom", 18)
+	scroll.add_child(m_margin)
+
 	_mythic_grid = GridContainer.new()
 	_mythic_grid.columns = 2
 	_mythic_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_mythic_grid.add_theme_constant_override("h_separation", 10)
 	_mythic_grid.add_theme_constant_override("v_separation", 10)
-	scroll.add_child(_mythic_grid)
+	m_margin.add_child(_mythic_grid)
 	return scroll
 
 
@@ -458,7 +470,7 @@ func _make_catalog_card(item_id: String, item: Dictionary, wallet: Dictionary, c
 	var owned: int = int(_p_state.card_collection.get(cid, 0))
 
 	var border: Color = Color("#F5C35A") if is_mythic else (PrologueTheme.COL_GOLD_BRIGHT if bool(chk.get("ok", false)) else PrologueTheme.COL_GOLD_DIM)
-	var bg: Color = Color(0.080, 0.055, 0.022, 0.96) if is_mythic else Color(0.026, 0.094, 0.106, 0.95)
+	var bg: Color = Color(0.080, 0.055, 0.022, 0.86) if is_mythic else Color(0.026, 0.094, 0.106, 0.85)
 	var pc: PanelContainer = PanelContainer.new()
 	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pc.add_theme_stylebox_override("panel", PrologueTheme.make_panel(bg, border, 2 if is_mythic else 1, 10, 10, 8))

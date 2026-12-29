@@ -221,13 +221,21 @@ func test_02_armory_backpack_14mats_192codex_5x30presets() -> bool:
 	assert_true(armory.get_filtered_codex_card_ids().size() >= 20, "Codex owned filter shows starter collection cards")
 	armory.set_codex_filters("all", "all", "all", "all")
 
-	# Verify ALL 192 cards have explicit non-empty Chinese acquisition pathways!
+	# Verify ALL 192 cards have explicit non-empty Chinese acquisition pathways & ZERO raw snake_case VFX/tag programmer IDs!
 	var missing_acq: int = 0
+	var raw_codex_ids: int = 0
 	for cid: String in gd.card_order:
 		var acq_lines: Array[String] = armory.get_card_acquisition_summary(cid)
 		if acq_lines.is_empty():
 			missing_acq += 1
+		armory.select_codex_card(cid)
+		var vtxt: String = armory._card_det_vfx.text
+		var ttxt: String = armory._card_det_tags.text
+		if vtxt.contains("vfx_") or vtxt.contains("_") or ttxt.contains("#") or ttxt.contains("_"):
+			raw_codex_ids += 1
+			push_error("RAW CODEX ID on %s: vfx='%s' tags='%s'" % [cid, vtxt, ttxt])
 	assert_eq(missing_acq, 0, "ALL 192/192 cards have explicit non-empty acquisition guide lines")
+	assert_eq(raw_codex_ids, 0, "P2-3 Codex: 0 raw snake_case vfx_ / # programmer IDs across all 192 cards")
 
 	# Spot-check a merchant card & crew commission card dossier
 	armory.select_codex_card("ult_thermal_supernova")
@@ -282,6 +290,7 @@ func test_03_clue_board_causal_graph_and_epistemic_gates() -> bool:
 	await process_frame
 
 	assert_eq(board.get_visible_clue_ids().size(), 12, "All 12 clues displayed on constellation deduction board")
+	assert_true(board.get_detail_text().length() >= 10, "P2-4 ClueBoardUI auto-selects first unlocked clue on open")
 	var all_edges: Array[Dictionary] = board.get_visible_causal_edges()
 	assert_true(all_edges.size() >= 12, "Causal deduction graph connects clues with >= 12 edges (got %d)" % all_edges.size())
 
@@ -489,18 +498,43 @@ func test_05_star_map_dynamic_alerts_and_14_sphere_regression() -> bool:
 	assert_eq(label_overlaps, 0, "StarMap regression: 0 label-vs-label overlaps")
 	assert_eq(sphere_occlusions, 0, "StarMap regression: 0 label-vs-sphere occlusions")
 
-	# Check 1920x1080 clearance >= +39px!
+	# Check 1920x1080 clearance >= +36px & center_dist >= 95px & 0 ShipBridgeQuickBar overlaps at BOTH default AND toi_700_d focused views!
 	vp.size = Vector2i(1920, 1080)
 	await process_frame
-	globe.recompute_layout_now()
-	var diag_1080: Array[Dictionary] = globe.get_drawn_sphere_diagnostics()
-	var min_gap_1080: float = 999.0
-	for i: int in range(diag_1080.size()):
-		for j: int in range(i + 1, diag_1080.size()):
-			var pi2: Vector2 = diag_1080[i]["pos"] as Vector2
-			var pj2: Vector2 = diag_1080[j]["pos"] as Vector2
-			min_gap_1080 = minf(min_gap_1080, pi2.distance_to(pj2) - (float(diag_1080[i]["radius"]) + float(diag_1080[j]["radius"])))
-	assert_true(min_gap_1080 >= 39.0, "StarMap 1080p regression: all 14 spheres >= +39px clearance (got +%.1fpx)" % min_gap_1080)
+	for view_tag: String in ["default", "toi_700_d"]:
+		if view_tag == "default":
+			sm.open_map()
+		else:
+			sm.focus_planet_by_id("toi_700_d")
+		await process_frame
+		globe.recompute_layout_now()
+		var diag_1080: Array[Dictionary] = globe.get_drawn_sphere_diagnostics()
+		assert_eq(diag_1080.size(), 14, "P1-2 StarMap 1080p (%s): all 14 spheres drawn" % view_tag)
+		var min_gap_1080: float = 999.0
+		var min_cdist_1080: float = 999.0
+		for i: int in range(diag_1080.size()):
+			for j: int in range(i + 1, diag_1080.size()):
+				var pi2: Vector2 = diag_1080[i]["pos"] as Vector2
+				var pj2: Vector2 = diag_1080[j]["pos"] as Vector2
+				var cdist: float = pi2.distance_to(pj2)
+				min_cdist_1080 = minf(min_cdist_1080, cdist)
+				min_gap_1080 = minf(min_gap_1080, cdist - (float(diag_1080[i]["radius"]) + float(diag_1080[j]["radius"])))
+		assert_true(min_gap_1080 >= 39.0, "P1-2 StarMap 1080p (%s): all 91 sphere pairs >= +39px clearance (got +%.1fpx)" % [view_tag, min_gap_1080])
+		assert_true(min_cdist_1080 >= 95.0, "P1-2 StarMap 1080p (%s): all 91 sphere pairs center_dist >= 95px (got %.1fpx)" % [view_tag, min_cdist_1080])
+		var bar_r: Rect2 = sm.get_bridge_quick_bar_rect()
+		var bar_hits: int = 0
+		for d_s: Dictionary in diag_1080:
+			var sp_p: Vector2 = d_s["pos"] as Vector2
+			var sp_r: float = float(d_s["radius"])
+			var nx_b: float = clampf(sp_p.x, bar_r.position.x, bar_r.end.x)
+			var ny_b: float = clampf(sp_p.y, bar_r.position.y, bar_r.end.y)
+			if sp_p.distance_to(Vector2(nx_b, ny_b)) < sp_r + 2.0:
+				bar_hits += 1
+		var lrects_1080: Dictionary = globe.get_planet_label_rects()
+		for lr_v: Variant in lrects_1080.values():
+			if bar_r.intersects(lr_v as Rect2):
+				bar_hits += 1
+		assert_eq(bar_hits, 0, "P1-2 StarMap 1080p (%s): 0 intersections between quick-access bar and all 14 spheres + 14 labels" % view_tag)
 
 	# Test 1-click focus_planet_by_id
 	sm.focus_planet_by_id("kepler_442b")

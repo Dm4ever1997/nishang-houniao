@@ -604,6 +604,7 @@ func get_minimap_snapshot(p_state: PrologueStateManager) -> Dictionary:
 
 	return {
 		"area_id": area_id,
+		"bg_path": bg_path,
 		"size": Vector2(map_width, map_height),
 		"walls": get_wall_polygons(),
 		"portals": portal_list,

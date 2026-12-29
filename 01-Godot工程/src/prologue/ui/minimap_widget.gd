@@ -3,11 +3,11 @@ extends PanelContainer
 
 signal world_map_requested
 
-const EXPANDED_W: float = 212.0
-const EXPANDED_H: float = 152.0
+const EXPANDED_W: float = 238.0
+const EXPANDED_H: float = 156.0
 const COLLAPSED_H: float = 32.0
-const CANVAS_W: float = 196.0
-const CANVAS_H: float = 110.0
+const CANVAS_W: float = 222.0
+const CANVAS_H: float = 114.0
 
 var _title_lbl: Label = null
 var _toggle_btn: Button = null
@@ -15,6 +15,7 @@ var _canvas: Control = null
 var _collapsed: bool = false
 
 var _area_id: String = "p1_pipe"
+var _bg_path: String = ""
 var _area_size: Vector2 = Vector2(1920.0, 1080.0)
 var _walls: Array[PackedVector2Array] = []
 var _portals: Array[Dictionary] = []
@@ -114,6 +115,7 @@ func _apply_size() -> void:
 
 func set_area_snapshot(snapshot: Dictionary, short_title: String) -> void:
 	_area_id = str(snapshot.get("area_id", _area_id))
+	_bg_path = str(snapshot.get("bg_path", ""))
 	var sz_var: Variant = snapshot.get("size", Vector2(1920.0, 1080.0))
 	if sz_var is Vector2:
 		_area_size = sz_var as Vector2
@@ -154,6 +156,23 @@ func get_portal_count() -> int:
 	return _portals.size()
 
 
+func get_title_text() -> String:
+	return _title_lbl.text if _title_lbl != null else ""
+
+
+func get_resolved_minimap_bg_path() -> String:
+	if _bg_path != "" and ResourceLoader.exists(_bg_path):
+		return _bg_path
+	if _area_id == "toi700_night" and ResourceLoader.exists(WorldExpansionRegistry.PINK_PLANET_EXPLORE_MAIN_PATH):
+		return WorldExpansionRegistry.PINK_PLANET_EXPLORE_MAIN_PATH
+	if _area_id == "toi700_wild" and ResourceLoader.exists(WorldExpansionRegistry.PINK_PLANET_EXPLORE_WILD_PATH):
+		return WorldExpansionRegistry.PINK_PLANET_EXPLORE_WILD_PATH
+	var fallback: String = "res://assets/prologue/map/%s/background.png" % _area_id
+	if ResourceLoader.exists(fallback):
+		return fallback
+	return ""
+
+
 func _process(delta: float) -> void:
 	if not visible or _collapsed:
 		return
@@ -190,10 +209,12 @@ func _draw_minimap() -> void:
 	if r.size.x < 10.0 or r.size.y < 10.0:
 		return
 
-	# 1. Actual area art as the base layer (v0.5 teal/brass maps) instead of a flat rectangle.
-	var area_tex: Texture2D = PrologueTheme.load_tex_optional("map/%s/background.png" % _area_id)
+	# 1. Actual area art as the base layer (resolves v2 pink-planet / wild maps before legacy map/<id>/background.png).
+	var resolved_bg: String = get_resolved_minimap_bg_path()
+	var area_tex: Texture2D = PrologueTheme.load_tex_optional(resolved_bg) if resolved_bg != "" else null
 	if area_tex != null:
-		_canvas.draw_texture_rect(area_tex, r, false, Color(0.62, 0.78, 0.82, 1.0))
+		var tint: Color = Color(0.92, 0.88, 0.96, 1.0) if resolved_bg.contains("pink_planet") else Color(0.62, 0.78, 0.82, 1.0)
+		_canvas.draw_texture_rect(area_tex, r, false, tint)
 	else:
 		_canvas.draw_rect(r, Color("#0E3440"))
 

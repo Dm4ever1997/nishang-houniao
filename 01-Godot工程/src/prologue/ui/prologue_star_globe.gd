@@ -46,6 +46,7 @@ var unlocked_fn: Callable   # 父节点给的判断：func(world) -> bool
 var name_fn: Callable       # 可选动态星球显示名：func(world) -> String（供第 13 颗防剧透）
 var planet_alerts: Dictionary = {}  # id -> { "star_tide_surge": bool, "elite_bounty": bool, "vein_ready": bool }
 var planet_nodes: Dictionary = {}   # id -> Sprite2D（星球贴图用节点画，_draw 里画贴图会变白）
+var _exclusion_rects: Array[Rect2] = []
 var _label_layer: Control = null
 var _shade_tex: GradientTexture2D = null
 
@@ -140,6 +141,11 @@ func setup(ws: Array, unlocked_check: Callable, name_resolver: Callable = Callab
 func set_planet_alerts(alerts_map: Dictionary) -> void:
 	planet_alerts = alerts_map.duplicate(true)
 	queue_redraw()
+
+
+func set_exclusion_rects(rects: Array[Rect2]) -> void:
+	_exclusion_rects = rects.duplicate()
+	recompute_layout_now()
 
 
 func get_planet_alerts() -> Dictionary:
@@ -557,6 +563,10 @@ func _compute_planet_label_layouts() -> void:
 				var ov_l: float = _rect_overlap_area(cand_r, prev_r)
 				if ov_l > 0.0:
 					score += 15000.0 + ov_l * 40.0
+			for ex_r: Rect2 in _exclusion_rects:
+				var ov_ex: float = _rect_overlap_area(cand_r, ex_r.grow(10.0))
+				if ov_ex > 0.0:
+					score += 25000.0 + ov_ex * 60.0
 			if score < best_score:
 				best_score = score
 				best_rect = cand_r
@@ -620,6 +630,17 @@ func _compute_planet_label_layouts() -> void:
 					else:
 						var sgn_y: float = -1.0 if ci.y < cj.y else 1.0
 						push.y += sgn_y * (inter.size.y * 0.55 + 1.5)
+			# Repel from UI exclusion rects (e.g. ShipBridgeQuickBar)
+			for ex_r: Rect2 in _exclusion_rects:
+				var ex_pad: Rect2 = ex_r.grow(10.0)
+				if ri.intersects(ex_pad):
+					var inter_ex: Rect2 = ri.intersection(ex_pad)
+					var ci_ex: Vector2 = ri.get_center()
+					var ce_ex: Vector2 = ex_pad.get_center()
+					if inter_ex.size.x < inter_ex.size.y:
+						push.x += (-1.0 if ci_ex.x < ce_ex.x else 1.0) * (inter_ex.size.x + 4.0)
+					else:
+						push.y += (-1.0 if ci_ex.y < ce_ex.y else 1.0) * (inter_ex.size.y + 4.0)
 			if push.length_squared() > 0.01:
 				var new_pos: Vector2 = Vector2(
 					clampf(ri.position.x + push.x, safe.position.x, safe.end.x - ri.size.x),

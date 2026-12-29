@@ -91,8 +91,8 @@ func _build_ui() -> void:
 	# --- TOP HEADER BAR ---
 	var hdr_panel: PanelContainer = PanelContainer.new()
 	hdr_panel.name = "PreBattleHeader"
-	hdr_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.92, 8, 16, 8))
-	CommercialUiTheme.attach_beveled_chrome(hdr_panel, CommercialUiTheme.COL_GOLD_CORE, 10.0, true)
+	hdr_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.85, 8, 22, 14))
+	CommercialUiTheme.attach_beveled_chrome(hdr_panel, CommercialUiTheme.COL_GOLD_CORE, 9.0, true)
 	root_vb.add_child(hdr_panel)
 
 	var hdr_hb: HBoxContainer = HBoxContainer.new()
@@ -117,21 +117,25 @@ func _build_ui() -> void:
 	_title_lbl = _make_lbl("未知战区", 20, CommercialUiTheme.COL_GOLD_BRIGHT, true)
 	title_vb.add_child(_title_lbl)
 
-	# Weather / Star-Sign forecast pill
+	# Weather / Star-Sign forecast pill (wide + smart 2-line wrap so ZERO characters truncate)
 	var w_panel: PanelContainer = PanelContainer.new()
-	w_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_CYAN_HOLO, CommercialUiTheme.COL_TITANIUM, 0.90, 6, 12, 5))
+	w_panel.name = "WeatherForecastPanel"
+	w_panel.custom_minimum_size = Vector2(410.0, 0.0)
+	w_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_CYAN_HOLO, CommercialUiTheme.COL_TITANIUM, 0.86, 6, 14, 7))
 	hdr_hb.add_child(w_panel)
 
 	var w_vb: VBoxContainer = VBoxContainer.new()
-	w_vb.add_theme_constant_override("separation", 1)
+	w_vb.add_theme_constant_override("separation", 2)
 	w_panel.add_child(w_vb)
 
 	_weather_lbl = _make_lbl("星象预报 · 静谧", 12, CommercialUiTheme.COL_CYAN_BRIGHT, true)
 	w_vb.add_child(_weather_lbl)
 
 	_weather_desc_lbl = _make_lbl("常规星象环境", 10, CommercialUiTheme.COL_TEXT_SECONDARY, false)
-	_weather_desc_lbl.custom_minimum_size = Vector2(210.0, 0.0)
-	_weather_desc_lbl.clip_text = true
+	_weather_desc_lbl.custom_minimum_size = Vector2(382.0, 0.0)
+	_weather_desc_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_weather_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_weather_desc_lbl.clip_text = false
 	w_vb.add_child(_weather_desc_lbl)
 
 	_back_btn = Button.new()
@@ -153,7 +157,7 @@ func _build_ui() -> void:
 	left_panel.name = "OpponentDossierPanel"
 	left_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_panel.size_flags_stretch_ratio = 1.05
-	left_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CRIMSON.lerp(CommercialUiTheme.COL_GOLD_CORE, 0.35), 0.90, 8, 12, 10))
+	left_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CRIMSON.lerp(CommercialUiTheme.COL_GOLD_CORE, 0.35), 0.85, 8, 22, 14))
 	CommercialUiTheme.attach_beveled_chrome(left_panel, CommercialUiTheme.COL_GOLD_CORE, 9.0, true)
 	body_hb.add_child(left_panel)
 
@@ -191,7 +195,7 @@ func _build_ui() -> void:
 	# Center-Top: 3-Element Tactical Loadout Rack
 	var elem_panel: PanelContainer = PanelContainer.new()
 	elem_panel.name = "ElementLoadoutRack"
-	elem_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYAN_HOLO, 0.90, 8, 12, 10))
+	elem_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYAN_HOLO, 0.85, 8, 22, 14))
 	CommercialUiTheme.attach_beveled_chrome(elem_panel, CommercialUiTheme.COL_CYAN_HOLO, 9.0, true)
 	center_vb.add_child(elem_panel)
 
@@ -235,7 +239,7 @@ func _build_ui() -> void:
 	var preset_panel: PanelContainer = PanelContainer.new()
 	preset_panel.name = "PresetWorkbenchPanel"
 	preset_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	preset_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.90, 8, 12, 10))
+	preset_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.85, 8, 22, 14))
 	CommercialUiTheme.attach_beveled_chrome(preset_panel, CommercialUiTheme.COL_GOLD_CORE, 9.0, true)
 	center_vb.add_child(preset_panel)
 
@@ -334,7 +338,7 @@ func _build_ui() -> void:
 	right_panel.name = "ActiveDeckPanel"
 	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_panel.size_flags_stretch_ratio = 1.05
-	right_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.90, 8, 12, 10))
+	right_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.85, 8, 22, 14))
 	CommercialUiTheme.attach_beveled_chrome(right_panel, CommercialUiTheme.COL_GOLD_CORE, 9.0, true)
 	body_hb.add_child(right_panel)
 
@@ -1031,6 +1035,6 @@ func _draw() -> void:
 	var rect: Rect2 = Rect2(Vector2.ZERO, size)
 	if _bg_tex != null:
 		draw_texture_rect(_bg_tex, rect, false)
-		draw_rect(rect, Color(0.02, 0.05, 0.08, 0.52))
+		draw_rect(rect, Color(0.02, 0.05, 0.08, 0.56))
 	else:
 		CommercialUiTheme.draw_holo_astrolabe_bg(self, rect, CommercialUiTheme.COL_GOLD_CORE, _anim_t)

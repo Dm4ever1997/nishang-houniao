@@ -22,7 +22,7 @@ const MILESTONES: Array[Dictionary] = [
 		"ceremony_title": "离港初鸣 · 熵能扩容",
 		"speaker_id": "老陈",
 		"ceremony_text": "K-7 货坞焊点闭合，右臂逆熵核心摆脱夜城配额锁。单回合稳态熵上限跃升至 5 EP。",
-		"reactor_note": "熵上限 4 -> 5 EP，解锁基础余熵蓄容。",
+		"reactor_note": "熵上限 4 → 5 EP，解锁基础余熵蓄容。",
 	},
 	{
 		"id": "ch02",
@@ -35,7 +35,7 @@ const MILESTONES: Array[Dictionary] = [
 		"ceremony_title": "硫酸云压共鸣",
 		"speaker_id": "418",
 		"ceremony_text": "穿越金星 50 km 高压硫酸云层，旧锚 A-1 的稳压回路校核完成，核心稳态上限提升至 6 EP。",
-		"reactor_note": "熵上限 5 -> 6 EP，高压电容耐受度提升。",
+		"reactor_note": "熵上限 5 → 6 EP，高压电容耐受度提升。",
 	},
 	{
 		"id": "ch04",
@@ -48,7 +48,7 @@ const MILESTONES: Array[Dictionary] = [
 		"ceremony_title": "碎环动量耦合",
 		"speaker_id": "托马",
 		"ceremony_text": "天仓五旧轨道弹射站的动量谐振回灌核心，右臂相位电池扩容至 7 EP。",
-		"reactor_note": "熵上限 6 -> 7 EP，中高费战术卡组全面展开。",
+		"reactor_note": "熵上限 6 → 7 EP，中高费战术卡组全面展开。",
 	},
 	{
 		"id": "ch06",
@@ -61,7 +61,7 @@ const MILESTONES: Array[Dictionary] = [
 		"ceremony_title": "磁层超导谐振",
 		"speaker_id": "7",
 		"ceremony_text": "TRAPPIST-1e 三组超导天线同相解锁，共振电容将单回合熵上限推升至 8 EP。",
-		"reactor_note": "熵上限 7 -> 8 EP，蓄容 1 回合即可驱动 11-12 EP 终极卡。",
+		"reactor_note": "熵上限 7 → 8 EP，蓄容 1 回合即可驱动 11-12 EP 终极卡。",
 	},
 	{
 		"id": "ch08",
@@ -74,7 +74,7 @@ const MILESTONES: Array[Dictionary] = [
 		"ceremony_title": "极夜极光超导",
 		"speaker_id": "林砚",
 		"ceremony_text": "TOI-700 d 极夜风塔冷存回路低阻导通，核心热损耗大幅下降，上限跃至 9 EP。",
-		"reactor_note": "熵上限 8 -> 9 EP，双高费连招流畅衔接。",
+		"reactor_note": "熵上限 8 → 9 EP，双高费连招流畅衔接。",
 	},
 	{
 		"id": "ch10",
@@ -87,7 +87,7 @@ const MILESTONES: Array[Dictionary] = [
 		"ceremony_title": "寒岸地热回流",
 		"speaker_id": "苗岚",
 		"ceremony_text": "Kepler-186f 热泉四阀与生物回路耦合稳定，417 义体右臂同步率迈入 10 EP 两位数区间。",
-		"reactor_note": "熵上限 9 -> 10 EP，重型火力与蓄容爆发齐驱。",
+		"reactor_note": "熵上限 9 → 10 EP，重型火力与蓄容爆发齐驱。",
 	},
 	{
 		"id": "ch12",
@@ -100,7 +100,7 @@ const MILESTONES: Array[Dictionary] = [
 		"ceremony_title": "古表相位沉井",
 		"speaker_id": "418",
 		"ceremony_text": "装配古表相位沉井后，逆熵核心输出跃升至 11 EP，已具备正面冲击终极防线的算力。",
-		"reactor_note": "熵上限 10 -> 11 EP，可直接驱动部分神话终极卡。",
+		"reactor_note": "熵上限 10 → 11 EP，可直接驱动部分神话终极卡。",
 	},
 	{
 		"id": "ch13_capstone",
@@ -113,7 +113,7 @@ const MILESTONES: Array[Dictionary] = [
 		"ceremony_title": "逆潮满载觉醒",
 		"speaker_id": "417",
 		"ceremony_text": "击碎寂光天幕枷锁并点亮科技树终阶电容，逆熵核心抵达 12 EP 满载形态（超容上限 18 EP）。",
-		"reactor_note": "熵上限 11 -> 12 EP，终极满载形态完全解锁。",
+		"reactor_note": "熵上限 11 → 12 EP，终极满载形态完全解锁。",
 	},
 ]
 

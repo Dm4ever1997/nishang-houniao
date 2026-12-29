@@ -178,6 +178,9 @@ func open_menu(p_state: PrologueStateManager, gd: GameData, in_game: bool) -> vo
 	if _close_btn != null:
 		_close_btn.text = "继续 [Esc]" if in_game else "返回 [Esc]"
 	if in_game and p_state != null:
+		var core_name: String = _resolve_core_cn_name(p_state.core_id, gd)
+		var ch_now: int = V2MetaUiChrome.infer_chapter_num(p_state)
+		var ep_max_now: int = EpProgression.compute_ep_max("ch%02d" % ch_now, p_state.flags, p_state.modules, p_state.skills, gd)
 		var mods_str: String = "无"
 		if not p_state.modules.is_empty():
 			var mod_names: Array[String] = []
@@ -185,24 +188,76 @@ func open_menu(p_state: PrologueStateManager, gd: GameData, in_game: bool) -> vo
 				var mdef: Dictionary = gd.get_module(mid) if gd != null else {}
 				mod_names.append(str(mdef.get("name", mid)))
 			mods_str = "、".join(mod_names)
-		_core_lbl.text = "核心：%s · 模块：%s\n主角：%s · 同伴：%s" % [p_state.core_id, mods_str, p_state.hero_name, p_state.guide_name]
-		_supplies_lbl.text = "光铸点：%d | 氧气罐：%d/2 | 燃料棒：%d/4 | 生物材料：%d/1" % [
+		_core_lbl.text = "核心：%s · 熵值上限：%d EP\n模块：%s\n主角：%s · 同伴：%s" % [core_name, ep_max_now, mods_str, p_state.hero_name, p_state.guide_name]
+
+		# v2.0 3-Tier Resources + Active 3 Equipped Elements
+		var preset: Dictionary = p_state.get_active_preset(gd) if gd != null else {}
+		var eq_elems: Array = preset.get("elements", []) as Array
+		if eq_elems.is_empty():
+			eq_elems = p_state.get_unlocked_elements().slice(0, 3)
+		var el_cn_list: Array[String] = []
+		for ev: Variant in eq_elems:
+			el_cn_list.append(V2MetaUiChrome.get_element_name(str(ev)))
+		var res_line: String = "星际信用点：%d ｜ 逆熵晶尘：%d ｜ 奇点母核：%d" % [
 			p_state.shards,
-			int(p_state.supplies.get("oxygen", 0)),
-			int(p_state.supplies.get("fuel", 0)),
-			int(p_state.supplies.get("biomaterial", 0)),
+			p_state.entropy_dust,
+			p_state.singularity_cores,
 		]
+		var elem_line: String = "已挂载三元素：%s" % (" / ".join(el_cn_list) if not el_cn_list.is_empty() else "动能 / 热能 / 重力")
+		_supplies_lbl.text = "%s\n%s" % [res_line, elem_line]
+
+		# v2.0 Active 30-Card Tactical Preset & 192-Card Codex Progress
+		var preset_cards: Array = preset.get("cards", []) as Array
+		var preset_name: String = str(preset.get("name", "战术预设 I"))
+		var owned_unique: int = 0
+		var total_codex: int = gd.cards.size() if gd != null else 192
+		if gd != null:
+			for cid_k: String in gd.card_order:
+				if int(p_state.card_collection.get(cid_k, 0)) > 0:
+					owned_unique += 1
 		var counts: Dictionary[String, int] = {}
-		for entry: Dictionary in p_state.deck_entries:
-			var cid: String = str(entry.get("card_id", ""))
-			counts[cid] = int(counts.get(cid, 0)) + 1
-		var lines: Array[String] = ["当前持久牌组（共 %d 张）：" % p_state.deck_entries.size()]
-		for cid: String in counts.keys():
-			var cdef: Dictionary = gd.get_card(cid) if gd != null else {}
-			lines.append(" · %s ×%d" % [str(cdef.get("name", cid)), int(counts[cid])])
+		var lines: Array[String] = []
+		if not preset_cards.is_empty():
+			for cv: Variant in preset_cards:
+				var cid: String = str(cv)
+				counts[cid] = int(counts.get(cid, 0)) + 1
+			lines.append("当前战术预设「%s」（%d/30 张 · 图鉴收集 %d/%d）：" % [preset_name, preset_cards.size(), owned_unique, total_codex])
+		else:
+			for entry: Dictionary in p_state.deck_entries:
+				var cid2: String = str(entry.get("card_id", ""))
+				counts[cid2] = int(counts.get(cid2, 0)) + 1
+			lines.append("当前战术牌组（共 %d 张 · 图鉴收集 %d/%d）：" % [p_state.deck_entries.size(), owned_unique, total_codex])
+		var sorted_cids: Array[String] = []
+		for ck: String in counts.keys():
+			sorted_cids.append(ck)
+		sorted_cids.sort_custom(func(a: String, b: String) -> bool:
+			var ca: int = int(roundf(float(gd.get_card(a).get("cost", 0)))) if gd != null else 0
+			var cb: int = int(roundf(float(gd.get_card(b).get("cost", 0)))) if gd != null else 0
+			return ca < cb if ca != cb else a < b
+		)
+		for cid3: String in sorted_cids:
+			var cdef: Dictionary = gd.get_card(cid3) if gd != null else {}
+			lines.append(" · %s ×%d" % [str(cdef.get("name", cid3)), int(counts[cid3])])
 		_deck_lbl.text = "\n".join(lines)
 	sync_from_settings()
 	visible = true
+
+
+static func _resolve_core_cn_name(core_id: String, gd: GameData) -> String:
+	if gd != null:
+		var cdef: Dictionary = gd.get_starter_core(core_id)
+		var nm: String = str(cdef.get("name", ""))
+		if nm != "":
+			return "逆熵" + nm if not nm.begins_with("逆熵") else nm
+	match core_id:
+		"furnace":
+			return "逆熵熔炉核心"
+		"capacitor":
+			return "逆熵蓄容核心"
+		"prism":
+			return "逆熵棱镜核心"
+		_:
+			return "逆熵熔炉核心"
 
 
 func _close() -> void:

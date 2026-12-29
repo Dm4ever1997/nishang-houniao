@@ -468,4 +468,48 @@ func _test_03_signals_audio_art_and_lore_gates() -> void:
 	var main_src: String = FileAccess.get_file_as_string("res://src/prologue/scenes/prologue_main.gd")
 	assert_eq(main_src.contains("待续"), false, "prologue_main.gd has 0 legacy 待续 placeholders")
 
+	# 6. Wave 4B P1-4 & P2-5 & P2-6 Championship Polish Regressions
+	# 6a) Exploration [E] prompt non-intersection with bottom-right HUD bar & Minimap pink-planet texture + wild objective wrap
+	main._enter_gameplay_area("toi700_night", "start")
+	await process_frame
+	main.hud.set_interact_prompt("与伊内斯交谈（永夜盐冰与 20% 宜居度）")
+	await process_frame
+	var ip_r: Rect2 = main.hud._interact_pill.get_global_rect()
+	var br_r: Rect2 = main.hud._bottom_right_bar.get_global_rect()
+	assert_eq(ip_r.intersects(br_r), false, "P1-4 [E] prompt %s does not intersect bottom-right HUD bar %s" % [str(ip_r), str(br_r)])
+	assert_eq(main.hud.minimap.get_resolved_minimap_bg_path(), WorldExpansionRegistry.PINK_PLANET_EXPLORE_MAIN_PATH, "P1-4 toi700_night minimap resolves pink_planet_explore_main.png")
+
+	main._enter_gameplay_area("toi700_wild", "from_hub")
+	await process_frame
+	assert_eq(main.hud.minimap.get_resolved_minimap_bg_path(), WorldExpansionRegistry.PINK_PLANET_EXPLORE_WILD_PATH, "P1-4 toi700_wild minimap resolves pink_planet_explore_wild.png")
+	assert_eq(main.hud.minimap.get_title_text(), "TOI-700 d · 粉紫暮光晶峡", "P1-4 toi700_wild minimap title clean concise 'TOI-700 d · 粉紫暮光晶峡'")
+	assert_eq(main.hud._obj_lbl.clip_text, false, "P1-4 top-left objective box disables clip_text")
+	assert_eq(main.hud._obj_lbl.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART, "P1-4 top-left objective box enables smart word wrap")
+
+	# 6b) PauseSettingsModal v2.0 Chinese progression stats (0 raw 'furnace' / legacy v1 strings)
+	main._open_pause_settings(true)
+	await process_frame
+	var pcore: String = main.pause_settings._core_lbl.text
+	var psup: String = main.pause_settings._supplies_lbl.text
+	var pdeck: String = main.pause_settings._deck_lbl.text
+	assert_eq(pcore.contains("furnace"), false, "P2-5 PauseSettings has 0 raw 'furnace' ID")
+	assert_true(pcore.contains("逆熵") and pcore.contains("EP"), "P2-5 PauseSettings displays localized core name & EP Max")
+	assert_true(psup.contains("星际信用点") and psup.contains("逆熵晶尘") and psup.contains("奇点母核") and psup.contains("已挂载三元素"), "P2-5 PauseSettings displays v2 3-tier economy & 3 equipped elements")
+	assert_true(pdeck.contains("30/30") and pdeck.contains("图鉴收集"), "P2-5 PauseSettings displays active 30/30 tactical preset & codex progress")
+	main.pause_settings._close()
+	await process_frame
+
+	# 6c) CoreHarmonicCalibration initial center ring stays ready (never red MISS before player input!)
+	main.open_arcade_hub("toi_700_d")
+	main.arcade_hub.launch_game(MinigameRewards.GAME_HARMONIC)
+	await process_frame
+	var hv: HarmonicCoreView = main.arcade_hub._harmonic_view
+	for _s: int in range(60):
+		hv.core.step(0.04, 0.0)
+	hv._process_events()
+	assert_eq(hv._has_player_input, false, "P2-6 HarmonicCoreView tracks no player input yet")
+	assert_eq(hv._last_judge_text, "", "P2-6 HarmonicCoreView does not show red MISS before first player input")
+	main.arcade_hub.close_hub()
+	await process_frame
+
 	await _free_main(main)
