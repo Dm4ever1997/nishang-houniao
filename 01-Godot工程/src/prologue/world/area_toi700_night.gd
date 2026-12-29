@@ -11,14 +11,15 @@ extends PrologueAreaBase
 
 func _configure_area_meta() -> void:
 	area_id = "toi700_night"
-	bg_path = "map/toi700_night/background.png"
+	bg_path = resolve_guarded_bg_path(WorldExpansionRegistry.PINK_PLANET_EXPLORE_MAIN_PATH, "map/toi700_night/background.png")
 	primary_light_pos = Vector2(1060.0, 360.0)
-	primary_light_color = Color(0.42, 0.94, 0.78, 0.24)
-	primary_light_radius = 680.0
-	particle_mode = "wind"
+	primary_light_color = Color(0.88, 0.44, 0.94, 0.28)
+	primary_light_radius = 700.0
+	particle_mode = "pink_crystal_spores"
 
 	register_spawn("start", Vector2(300.0, 650.0))
 	register_spawn("from_tower", Vector2(1475.0, 470.0))
+	register_spawn("from_wild", Vector2(300.0, 650.0))
 
 
 func _build_area_collisions() -> void:
@@ -139,6 +140,7 @@ func _build_area_entities() -> void:
 		96.0,
 		to_tower
 	)
+	mount_hub_wild_portal("toi_700_d", true)
 
 
 func refresh_visual_state(p_state: PrologueStateManager) -> void:

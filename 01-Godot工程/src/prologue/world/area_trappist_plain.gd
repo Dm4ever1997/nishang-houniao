@@ -151,6 +151,7 @@ func _build_area_entities() -> void:
 		96.0,
 		to_relay
 	)
+	mount_hub_wild_portal("trappist_1e", true)
 
 
 func refresh_visual_state(p_state: PrologueStateManager) -> void:

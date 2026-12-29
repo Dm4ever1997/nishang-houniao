@@ -13,6 +13,7 @@ const FOOT_OFFSET: Vector2 = Vector2(0.0, -54.0)
 
 @export var move_speed: float = 225.0
 
+var map_bounds: Vector2 = Vector2(1920.0, 1080.0)
 var facing: String = "down"
 var input_locked: bool = false
 var mouse_walk_enabled: bool = true
@@ -235,6 +236,10 @@ func compute_move_direction(kb_dir: Vector2) -> Vector2:
 	return Vector2.ZERO
 
 
+func set_map_bounds(bounds: Vector2) -> void:
+	map_bounds = Vector2(maxf(640.0, bounds.x), maxf(480.0, bounds.y))
+
+
 func set_facing(dir_name: String) -> void:
 	if ROW_NAMES.has(dir_name):
 		facing = dir_name
@@ -258,8 +263,8 @@ func low_gravity_jump() -> void:
 	_jump_cd = 0.5
 	# 低重力：跳得比地球远一些；碰到碰撞停住（不会穿墙）
 	move_and_collide(dir * 96.0)
-	position.x = clampf(position.x, 28.0, 1892.0)
-	position.y = clampf(position.y, 48.0, 1052.0)
+	position.x = clampf(position.x, 28.0, map_bounds.x - 28.0)
+	position.y = clampf(position.y, 48.0, map_bounds.y - 28.0)
 	_spawn_foot_dust(dir)
 	if sprite != null:
 		if _jump_tw != null and _jump_tw.is_valid():
@@ -318,8 +323,8 @@ func _physics_process(delta: float) -> void:
 		else:
 			facing = "down" if dir.y > 0.0 else "up"
 		move_and_slide()
-		position.x = clampf(position.x, 28.0, 1892.0)
-		position.y = clampf(position.y, 48.0, 1052.0)
+		position.x = clampf(position.x, 28.0, map_bounds.x - 28.0)
+		position.y = clampf(position.y, 48.0, map_bounds.y - 28.0)
 		_play_anim(true)
 		_dust_accum += delta
 		if _dust_accum >= 0.11:
