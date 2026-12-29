@@ -137,6 +137,7 @@ var _front_fx_overlay: Control = null
 var _front_atmo: Control = null
 var _summon_holder: Control = null
 var _tokens: Dictionary[String, UnitToken] = {}
+var vfx_director: CardVfxDirector = null
 var _legal_tiles: Array[int] = []
 var _is_targeting: bool = false
 var _hover_tile: int = -1
@@ -976,7 +977,7 @@ func play_visual_events(events: Array[Dictionary], vfx: VfxLayer, juice: ArenaJu
 					_dispatch_single_event(ev_copy, vfx, juice, sfx, step_snap)
 			)
 		var t: String = str(ev.get("type", ""))
-		if t in ["damage", "collision", "barrel_explode", "reaction", "overdrive", "enemy_attack", "shift", "dodge", "enemy_dead"]:
+		if t in ["card_vfx", "damage", "collision", "barrel_explode", "reaction", "overdrive", "enemy_attack", "shift", "dodge", "enemy_dead"]:
 			beat += 1
 		if t in ["damage", "collision", "barrel_explode", "reaction", "enemy_dead"]:
 			_combo_step += 1
@@ -984,6 +985,25 @@ func play_visual_events(events: Array[Dictionary], vfx: VfxLayer, juice: ArenaJu
 
 func _dispatch_single_event(ev: Dictionary, vfx: VfxLayer, juice: ArenaJuice, sfx: SfxSynth, combo_step: int = 0) -> void:
 	var t: String = str(ev.get("type", ""))
+	if t == "card_vfx":
+		if vfx_director != null and is_instance_valid(vfx_director):
+			var caster_t: int = _state.player_tile if _state != null else 7
+			var caster_g: Vector2 = get_tile_center_global(caster_t)
+			var tgt_t: int = int(ev.get("target_tile", -1))
+			var tgt_uid: int = int(ev.get("target_enemy_uid", -1))
+			if tgt_t < 0 and tgt_uid >= 0 and _state != null:
+				var te_e: Dictionary = _state.get_enemy_by_uid(tgt_uid)
+				if not te_e.is_empty():
+					tgt_t = int(te_e.get("tile", -1))
+			var all_en_g: Array[Vector2] = []
+			if _state != null:
+				for ae_v: Dictionary in _state.get_alive_enemies():
+					all_en_g.append(get_tile_center_global(int(ae_v.get("tile", 9))))
+			var target_g: Vector2 = get_tile_center_global(tgt_t) if tgt_t >= 0 else (all_en_g[0] if not all_en_g.is_empty() else caster_g + Vector2(220.0, 0.0))
+			var card_id_s: String = str(ev.get("card_id", ""))
+			var card_nm: String = str(_state.gd.get_card(card_id_s).get("name", card_id_s)) if (_state != null and _state.gd != null) else card_id_s
+			vfx_director.play_card_vfx(ev, caster_g, target_g, all_en_g, juice, sfx, card_nm)
+		return
 	if t == "shift":
 		var to_el: String = str(ev.get("to", "kinetic"))
 		var ppos: Vector2 = get_tile_center_global(int(ev.get("tile", 1)))
@@ -1537,8 +1557,16 @@ func _draw_stage_overlay() -> void:
 				side_tint = Color(0.96, 0.28, 0.18, 0.14) if in_day else Color(0.18, 0.44, 0.94, 0.14)
 			_stage_overlay.draw_colored_polygon(q, side_tint)
 			if is_hover:
-				_stage_overlay.draw_colored_polygon(q, Color(1.0, 0.86, 0.50, 0.10))
-			_stage_overlay.draw_polyline(outline, Color(0.86, 0.70, 0.44, 0.26 if not is_hover else 0.70), 1.0 if not is_hover else 1.8, true)
+				_stage_overlay.draw_colored_polygon(q, Color(1.0, 0.86, 0.50, 0.12))
+			var edge_col: Color = Color(0.95, 0.82, 0.52, 0.78) if is_hover else Color(0.56, 0.78, 0.84, 0.24)
+			_stage_overlay.draw_polyline(outline, edge_col, 1.8 if is_hover else 1.0, true)
+			# Subtle holographic corner chevrons replacing flat tile corners
+			var ch_t: float = 0.14
+			var ch_col: Color = Color(CommercialUiTheme.COL_GOLD_BRIGHT.r, CommercialUiTheme.COL_GOLD_BRIGHT.g, CommercialUiTheme.COL_GOLD_BRIGHT.b, 0.72 if is_hover else 0.28)
+			_stage_overlay.draw_line(q[3], q[3].lerp(q[2], ch_t), ch_col, 1.8 if is_hover else 1.1)
+			_stage_overlay.draw_line(q[2], q[2].lerp(q[3], ch_t), ch_col, 1.8 if is_hover else 1.1)
+			_stage_overlay.draw_line(q[0], q[0].lerp(q[1], ch_t), ch_col, 1.4 if is_hover else 0.9)
+			_stage_overlay.draw_line(q[1], q[1].lerp(q[0], ch_t), ch_col, 1.4 if is_hover else 0.9)
 
 	# Brass centre seam between the two 3x3 halves (glowing terminator split when day_night_zones active)
 	var seam_col: Color = Color(0.98, 0.78, 0.36, 0.78) if (_state != null and _state.day_night_zones) else Color(0.95, 0.76, 0.42, 0.42)
@@ -1554,8 +1582,7 @@ func _draw_stage_overlay() -> void:
 			if lx < 4.0:
 				lx = lp_pt.x + 4.0
 			var lr: Rect2 = Rect2(lx, lp_pt.y - 8.0, lw, 16.0)
-			_stage_overlay.draw_rect(lr, Color(0.04, 0.05, 0.08, 0.80))
-			_stage_overlay.draw_rect(lr, Color(0.82, 0.64, 0.38, 0.70), false, 1.0)
+			CommercialUiTheme.draw_chamfered_frame(_stage_overlay, lr, Color(0.84, 0.66, 0.38, 0.85), Color(0.035, 0.075, 0.105, 0.86), 4.0, false, false, _anim_t)
 			_stage_overlay.draw_string(font, Vector2(lr.position.x, lr.position.y + 12.0), ROW_LABELS[ry], HORIZONTAL_ALIGNMENT_CENTER, lw, 10, Color(0.98, 0.88, 0.68, 0.95))
 
 
@@ -1635,8 +1662,7 @@ func _draw_front_terrain_fx() -> void:
 				var by: float = maxf(172.0, hr_act.position.y - bh - 8.0)
 				var br: Rect2 = Rect2(bx, by, bw, bh)
 				var b_accent: Color = UiTheme.COL_GOLD if _active_is_pursuit else UiTheme.COL_DANGER
-				_front_fx_overlay.draw_rect(br, Color(0.03, 0.08, 0.09, 0.92))
-				_front_fx_overlay.draw_rect(br, b_accent, false, 2.0)
+				CommercialUiTheme.draw_chamfered_frame(_front_fx_overlay, br, b_accent, Color(0.03, 0.08, 0.10, 0.94), 6.0, false, false, _anim_t)
 				_front_fx_overlay.draw_string(font, Vector2(bx, by + 16.5), _active_action_bubble, HORIZONTAL_ALIGNMENT_CENTER, bw, 12, Color("#FFF8EB"))
 
 	# Planned melee pursuit arrows (shows exact 2D pursuit destination instead of fake empty red boxes)
@@ -1793,6 +1819,9 @@ func _draw_ground_fx_on(canvas: Control, tile_idx: int, te: Dictionary, font: Fo
 			canvas.draw_texture_rect(_fx_glow_tex, glow_rect, false, Color(0.56, 0.26, 1.35, 0.44 * g_pulse))
 		canvas.draw_set_transform(c, 0.0, Vector2(1.0, th / tw * 1.22))
 		var rad: float = tw * 0.32 + sin(_anim_t * 4.4) * 3.5 * rs
+		var warp_r: float = rad * (1.18 - fmod(_anim_t * 0.65 + float(tile_idx) * 0.2, 0.65))
+		canvas.draw_circle(Vector2.ZERO, rad * 0.42, Color(0.04, 0.01, 0.10, 0.65))
+		canvas.draw_arc(Vector2.ZERO, warp_r, 0.0, TAU, 28, Color(0.66, 0.32, 1.55, 0.46), 1.8, true)
 		canvas.draw_arc(Vector2.ZERO, rad, _anim_t * 1.4, _anim_t * 1.4 + PI * 1.45, 28, Color(1.15, 0.62, 1.92, 0.82), 3.4, true)
 		canvas.draw_arc(Vector2.ZERO, rad * 0.70, -_anim_t * 2.3, -_anim_t * 2.3 + PI * 1.35, 24, Color(1.68, 1.24, 2.0, 0.88), 2.4, true)
 		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -1801,9 +1830,12 @@ func _draw_ground_fx_on(canvas: Control, tile_idx: int, te: Dictionary, font: Fo
 			var gsz: float = clampf(26.0 * rs, 18.0, 28.0)
 			canvas.draw_texture_rect(gw_tex, Rect2(c - Vector2(gsz * 0.5, gsz * 0.55), Vector2(gsz, gsz)), false, Color(1.0, 1.0, 1.0, 0.86))
 	if kind == "oxygen":
-		# Soft cyan mist + gently rising translucent bubbles with specular highlights + tile_oxygen icon
+		# Soft cyan pressurized mist swirl + gently rising translucent bubbles with specular highlights + tile_oxygen icon
 		if _fx_glow_tex != null:
 			canvas.draw_texture_rect(_fx_glow_tex, glow_rect, false, Color(0.26, 0.84, 1.15, 0.34))
+		canvas.draw_set_transform(c, 0.0, Vector2(1.0, th / tw * 1.15))
+		canvas.draw_arc(Vector2.ZERO, tw * 0.28, _anim_t * 2.1, _anim_t * 2.1 + PI * 1.3, 24, Color(0.45, 1.32, 1.65, 0.52), 2.0, true)
+		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		for b_i: int in range(7):
 			var b_phase: float = fmod(_anim_t * 0.62 + float(b_i) * 0.19 + float(tile_idx) * 0.11, 1.0)
 			var by: float = base_y - b_phase * 58.0 * rs

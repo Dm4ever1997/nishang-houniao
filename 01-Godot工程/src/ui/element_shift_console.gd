@@ -26,11 +26,13 @@ func _init() -> void:
 
 
 func setup_order(order: Array[String]) -> void:
-	if order.size() < 3:
+	if order.is_empty():
 		return
 	var trimmed: Array[String] = []
 	for i: int in range(mini(order.size(), MAX_SLOTS)):
 		trimmed.append(order[i])
+	if trimmed == _order:
+		return
 	_build(trimmed)
 
 
@@ -73,10 +75,13 @@ func _layout() -> void:
 	var w: float = size.x if size.x > 1.0 else 114.0
 	var h: float = size.y if size.y > 1.0 else 128.0
 	if not _compact:
+		var row_h: float = LIST_ROW_H
+		if n <= 3 and h >= 92.0:
+			row_h = floorf((h - LIST_SEP * float(maxi(0, n - 1))) / float(n))
 		for i: int in range(n):
 			var sw: _ElementSwitch = _switches[_order[i]]
-			sw.position = Vector2(0.0, float(i) * (LIST_ROW_H + LIST_SEP))
-			sw.size = Vector2(w, LIST_ROW_H)
+			sw.position = Vector2(0.0, float(i) * (row_h + LIST_SEP))
+			sw.size = Vector2(w, row_h)
 		return
 	var cols: int = ROW_SPLIT
 	var rows: int = ceili(float(n) / float(cols))
@@ -264,10 +269,7 @@ class _ElementSwitch extends Control:
 		var r: Rect2 = Rect2(1.0, 1.0 + press_y, w - 2.0, h - 3.0)
 		var col: Color = UiTheme.element_color(_elem)
 		var cols: Array[Color] = _plate_colors(col)
-		draw_rect(Rect2(r.position.x, r.position.y + 2.0, r.size.x, r.size.y), Color(0.0, 0.0, 0.0, 0.55))
-		draw_rect(r, cols[0])
-		draw_line(r.position + Vector2(1, 1), Vector2(r.end.x - 1, r.position.y + 1), Color(1.0, 0.94, 0.82, 0.14), 1.0)
-		draw_rect(r, cols[1], false, 2.0 if _is_active else 1.1)
+		CommercialUiTheme.draw_chamfered_frame(self, r, cols[1], cols[0], 5.0, false, false, _anim_t)
 		# Bottom plasma strip (element colour)
 		var strip_a: float = 0.92 if _is_active else (0.55 if (_hovered and _can_shift and not _locked) else (0.08 if _locked else 0.18))
 		if _is_active:
@@ -297,11 +299,7 @@ class _ElementSwitch extends Control:
 		var col: Color = UiTheme.element_color(_elem)
 		var cols: Array[Color] = _plate_colors(col)
 
-		draw_rect(Rect2(r.position.x, r.position.y + 2.0, r.size.x, r.size.y), Color(0.0, 0.0, 0.0, 0.55))
-		draw_rect(r, cols[0])
-		# Metallic top catchlight & recessed bottom edge
-		draw_line(r.position + Vector2(1, 1), Vector2(r.end.x - 1, r.position.y + 1), Color(1.0, 0.94, 0.82, 0.16), 1.0)
-		draw_rect(r, cols[1], false, 2.0 if _is_active else 1.2)
+		CommercialUiTheme.draw_chamfered_frame(self, r, cols[1], cols[0], 6.0, false, false, _anim_t)
 
 		# Backlit plasma indicator strip on left edge
 		var strip_a: float = 0.92 if _is_active else (0.55 if (_hovered and _can_shift) else 0.16)

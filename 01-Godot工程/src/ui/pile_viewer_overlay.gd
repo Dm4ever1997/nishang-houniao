@@ -23,7 +23,8 @@ func _init() -> void:
 
 func _build_ui() -> void:
 	var box: PanelContainer = PanelContainer.new()
-	box.add_theme_stylebox_override("panel", UiTheme.make_forge_panel(0.96, UiTheme.COL_BORDER, 10, 18, 14))
+	box.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.96, 10, 18, 14))
+	CommercialUiTheme.attach_beveled_chrome(box, CommercialUiTheme.COL_GOLD_CORE, 12.0, true)
 	add_child(box)
 
 	var vb: VBoxContainer = VBoxContainer.new()
@@ -127,9 +128,9 @@ func _build_mini_card(card_id: String, muts: Array[String], payload: Dictionary,
 	rc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(rc)
 
-	var bg: ColorRect = ColorRect.new()
-	bg.color = Color("#0B0E14")
+	var bg: Panel = Panel.new()
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_GOLD_DIM, CommercialUiTheme.COL_OBSIDIAN_DEEP, 0.96, 5, 0, 0))
 	_apply_norm_rect(bg, Rect2(0.065, 0.065, 0.870, 0.870))
 	rc.add_child(bg)
 
@@ -151,7 +152,7 @@ func _build_mini_card(card_id: String, muts: Array[String], payload: Dictionary,
 	fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	fr.stretch_mode = TextureRect.STRETCH_SCALE
-	fr.texture = ArtRegistry.get_card_frame_texture(ft)
+	fr.texture = ArtRegistry.get_v2_card_frame_texture(cdef)
 	fr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	rc.add_child(fr)
 

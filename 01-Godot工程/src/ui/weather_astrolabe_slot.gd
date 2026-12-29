@@ -56,10 +56,9 @@ func _draw() -> void:
 	var mc: Vector2 = Vector2(medal_r + 4.0, h * 0.5) if _is_current else Vector2(w * 0.5, h * 0.5 - 2.0)
 
 	if _is_current:
-		# Sleek dark brass-trimmed backing capsule behind active astrolabe dial + tiny name/mult
+		# Sleek chamfered titanium-gold backing capsule behind active astrolabe dial + tiny name/mult
 		var cap: Rect2 = Rect2(medal_r + 2.0, h * 0.5 - 15.0, maxf(60.0, w - medal_r - 6.0), 30.0)
-		draw_rect(cap, Color(0.032, 0.105, 0.115, 0.88))
-		draw_rect(cap, col if _is_overclock else Color(0.58, 0.44, 0.28, 0.72), false, 1.5 if _is_overclock else 1.1)
+		CommercialUiTheme.draw_chamfered_frame(self, cap, col if _is_overclock else CommercialUiTheme.COL_GOLD_DIM, Color(0.032, 0.095, 0.125, 0.90), 5.0, false, false, _anim_t)
 		if _is_overclock:
 			var p: float = 0.65 + 0.35 * sin(_anim_t * 5.2)
 			draw_circle(mc, medal_r + 6.0, Color(col.r * 1.4, col.g * 1.4, col.b * 1.4, 0.22 * p))

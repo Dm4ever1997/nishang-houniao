@@ -61,7 +61,8 @@ func _build_ui() -> void:
 
 	var box: PanelContainer = PanelContainer.new()
 	box.custom_minimum_size = Vector2(640.0, 500.0)
-	box.add_theme_stylebox_override("panel", UiTheme.make_forge_panel(0.96, UiTheme.COL_GOLD, 10, 22, 18))
+	box.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.96, 10, 22, 18))
+	CommercialUiTheme.attach_beveled_chrome(box, CommercialUiTheme.COL_GOLD_CORE, 12.0, true)
 	center.add_child(box)
 
 	var vb: VBoxContainer = VBoxContainer.new()

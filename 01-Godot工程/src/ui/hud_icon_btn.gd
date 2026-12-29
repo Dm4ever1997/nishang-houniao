@@ -39,15 +39,9 @@ func _gui_input(event: InputEvent) -> void:
 func _draw() -> void:
 	var c: Vector2 = size * 0.5
 	var r: Rect2 = Rect2(1.0, 1.0, size.x - 2.0, size.y - 2.0)
-	var bg: Color = Color(0.18, 0.14, 0.09, 0.96) if _hovered else Color(0.04, 0.12, 0.13, 0.90)
-	var bd: Color = UiTheme.COL_GOLD if _hovered else Color(0.55, 0.43, 0.27, 0.80)
-	draw_rect(r, bg)
-	draw_rect(r, bd, false, 1.8 if _hovered else 1.2)
-	# Corner micro-rivets
-	draw_circle(r.position + Vector2(3.5, 3.5), 1.1, Color(0.75, 0.60, 0.36, 0.7))
-	draw_circle(Vector2(r.end.x - 3.5, r.position.y + 3.5), 1.1, Color(0.75, 0.60, 0.36, 0.7))
-	draw_circle(Vector2(r.position.x + 3.5, r.end.y - 3.5), 1.1, Color(0.75, 0.60, 0.36, 0.7))
-	draw_circle(r.end - Vector2(3.5, 3.5), 1.1, Color(0.75, 0.60, 0.36, 0.7))
+	var bg: Color = Color(0.16, 0.19, 0.24, 0.96) if _hovered else Color(0.04, 0.10, 0.14, 0.92)
+	var bd: Color = CommercialUiTheme.COL_GOLD_BRIGHT if _hovered else CommercialUiTheme.COL_GOLD_DIM
+	CommercialUiTheme.draw_chamfered_frame(self, r, bd, bg, 5.0, true, false, 0.0)
 
 	var fg: Color = Color("#FFF4D6") if _hovered else Color("#D8C7A6")
 	match _icon_kind:
