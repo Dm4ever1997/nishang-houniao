@@ -5944,7 +5944,7 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 				p_state.set_busy(true)
 				dialogue_box.start_dialogue("camp_ch%02d_stage_a_debrief" % ch_n, deb_a, [])
 			if hud != null:
-				hud.show_toast("前线封锁突破完成！守卫禁区（深层禁区）通道已开启！", 4.6)
+				hud.show_toast("前线封锁突破完成！守卫禁区 · 核心区通道已开启！", 4.6)
 		elif hud != null:
 			hud.show_toast("纵深遭遇战胜利！已推进战区封锁进度。", 3.2)
 		return
@@ -6673,7 +6673,7 @@ func _compute_objective_text() -> String:
 		var dir: ChapterCampaignDirector = p_state.get_campaign_director()
 		if sk == "a":
 			if dir.is_stage_b_unlocked(ch_n):
-				return "纵深战区：前线封锁已突破，前往右侧通道进入守卫禁区（深层禁区）"
+				return "纵深战区：前线封锁已突破，前往右侧通道进入守卫禁区 · 核心区"
 			return "纵深战区：击溃三道前线封锁编队并处理硬科幻抉择终端"
 		else:
 			if dir.is_stage_b_cleared(ch_n):

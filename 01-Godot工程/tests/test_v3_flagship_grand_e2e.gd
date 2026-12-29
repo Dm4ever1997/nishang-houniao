@@ -47,6 +47,7 @@ func _run_all() -> void:
 	await _test_05_all_22_v3_qa_stages()
 	_test_06_export_presets_v3_coverage()
 	await _test_07_wave4b_9_surgical_regressions()
+	await _test_08_wave4d_zero_defect_layout_assertions()
 
 	ArtRegistry.clear_cache()
 	FlipbookVfxPlayer.clear_fallback_cache()
@@ -517,4 +518,125 @@ func _test_07_wave4b_9_surgical_regressions() -> void:
 	hud_test.set_dialogue_focus(false)
 	_assert(hud_test._toast_pill.visible and hud_test._save_pill.visible, "P2-7: Toast & autosave pills restored after DialogueUI closes")
 	hud_test.queue_free()
+	await process_frame
+
+
+# ---------------------------------------------------------------------------
+# 8. Wave 4D Zero-Defect Layout Assertions (P2-A PreBattle, P2-B Row Badges, P2-C Portal Wording)
+# ---------------------------------------------------------------------------
+
+func _test_08_wave4d_zero_defect_layout_assertions() -> void:
+	print("[8/8] Verifying Wave 4D P2-A (PreBattleLoadoutUI bounds), P2-B (Row Badges vs Hazard/Prosthetic) & P2-C (Portal wording)...")
+	var gd: GameData = DataLoader.load_all("res://data").get("data") as GameData
+	ChapterCampaignDirector.inject_v3_content_into_game_data(gd)
+	var col: Dictionary = DeckBuilder.build_starter_collection(gd)
+	var pst: PrologueStateManager = PrologueStateManager.new()
+	pst.save_path = "user://v3_wave4d_layout_tmp.json"
+	pst.new_game(41709)
+	pst.unlocked_prosthetic_cores.clear()
+	pst.equipped_prosthetic_cores.clear()
+	for cid_core: String in [
+		"core_ch01_mars_ram",
+		"core_ch02_venus_valve",
+		"core_ch08_toi700_prism",
+		"core_ch12_k452_chronos",
+		"core_ch13_earth_aegis",
+	]:
+		pst.unlock_prosthetic_core(cid_core, pst.equipped_prosthetic_cores.size() < 3)
+
+	# P2-A: PreBattleLoadoutUI at BOTH 1920x1080 and 1280x720 (actual canvas_items logical resolution scaled 1.5x to 1080p)
+	for vp_sz: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+		var max_y: float = float(vp_sz.y) - 12.0 # 1068 at 1080p, 708 at 720p (margin_bottom=16 -> target <= vp_sz.y - 16)
+		var vp: SubViewport = SubViewport.new()
+		vp.size = vp_sz
+		root.add_child(vp)
+		var pb: PreBattleLoadoutUI = PreBattleLoadoutUI.new()
+		pb.theme = UiTheme.build_theme()
+		vp.add_child(pb)
+		pb.open_briefing(
+			gd,
+			"v3_ch08_subboss",
+			["kinetic", "thermal", "gravity", "electromagnetic", "pressure", "radiation", "biochemical"],
+			col,
+			[],
+			0,
+			{ "start_weather": "calm" },
+			null,
+			pst
+		)
+		await process_frame
+		await process_frame
+
+		var col1: Control = pb.find_child("OpponentDossierPanel", true, false) as Control
+		var col2: Control = pb.find_child("CenterLoadoutColumn", true, false) as Control
+		var ai_box: Control = pb.find_child("AiTacticalHintBox", true, false) as Control
+		var cores_panel: Control = pb.find_child("ProstheticCoresPanel", true, false) as Control
+		var engage_btn: Button = pb._engage_btn
+		_assert(col1 != null and col2 != null and ai_box != null and cores_panel != null and engage_btn != null, "P2-A (%s): all layout nodes found" % str(vp_sz))
+		if col1 != null and col2 != null and ai_box != null and cores_panel != null and engage_btn != null:
+			var col1_rect: Rect2 = col1.get_global_rect()
+			var col2_rect: Rect2 = col2.get_global_rect()
+			var ai_rect: Rect2 = ai_box.get_global_rect()
+			var cores_rect: Rect2 = cores_panel.get_global_rect()
+			var eng_rect: Rect2 = engage_btn.get_global_rect()
+			_assert(col1_rect.end.y <= max_y, "P2-A (%s): col1_rect.end.y (%.1f) <= %.1f" % [str(vp_sz), col1_rect.end.y, max_y])
+			_assert(col2_rect.end.y <= max_y, "P2-A (%s): col2_rect.end.y (%.1f) <= %.1f" % [str(vp_sz), col2_rect.end.y, max_y])
+			_assert(eng_rect.end.y <= max_y, "P2-A (%s): engage_btn.end.y (%.1f) <= %.1f" % [str(vp_sz), eng_rect.end.y, max_y])
+			_assert(ai_rect.end.y <= col1_rect.end.y - 4.0, "P2-A (%s): ai_advice_box.end.y (%.1f) <= col1_rect.end.y - 4 (%.1f)" % [str(vp_sz), ai_rect.end.y, col1_rect.end.y - 4.0])
+			_assert(cores_rect.end.y <= col2_rect.end.y - 4.0, "P2-A (%s): prosthetic_cores.end.y (%.1f) <= col2_rect.end.y - 4 (%.1f)" % [str(vp_sz), cores_rect.end.y, col2_rect.end.y - 4.0])
+		vp.queue_free()
+		await process_frame
+
+	for si: int in range(4):
+		pst.delete_slot(si)
+	pst.free()
+
+	# P2-B: All 3 row badges (后排/中排/前排) NEVER intersect ProstheticArmHudWidget OR ANY of the 18 grid cells' 危 hazard pills
+	var bs_packed: PackedScene = load("res://src/ui/battle_screen.tscn") as PackedScene
+	for vp_sz2: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		for deck_case: Dictionary in [
+			{ "enc": "v3_ch01_subboss", "bg": ArtRegistry.V3_BATTLE_DECK_REACTOR, "tag": "v3_01_reactor" },
+			{ "enc": "v3_ch08_subboss", "bg": ArtRegistry.V3_BATTLE_DECK_PINK_ABYSS, "tag": "v3_17_pink_abyss" },
+		]:
+			var vp2: SubViewport = SubViewport.new()
+			vp2.size = vp_sz2
+			root.add_child(vp2)
+			var bs2: BattleScreen = bs_packed.instantiate() as BattleScreen
+			vp2.add_child(bs2)
+			await process_frame
+			var p_cards: Array[String] = DeckBuilder.build_default_presets(gd, col, ["thermal", "kinetic", "gravity"])[0].get("cards", []) as Array[String]
+			var eng2: BattleEngine = BattleEngine.create_battle(gd, str(deck_case["enc"]), "calm", 41702, p_cards, [], {
+				"equipped_elements": ["thermal", "kinetic", "gravity"],
+				"backdrop_override": str(deck_case["bg"]),
+			})
+			bs2.start_external_battle(eng2, { "node_label": str(deck_case["tag"]) })
+			await process_frame
+			await process_frame
+
+			var stg: BattleStage = bs2._stage
+			var prosth_global: Rect2 = bs2._prosthetic_widget.get_global_rect()
+			var prosth_local: Rect2 = Rect2(prosth_global.position - stg.global_position, prosth_global.size)
+			for ry: int in range(BattleStage.GRID_H):
+				var br: Rect2 = stg.get_row_badge_rect(ry)
+				_assert(br.position.x >= 0.0 and br.end.x <= stg.size.x and br.position.y >= 0.0 and br.end.y <= stg.size.y,
+					"P2-B (%s %s row %d): badge %s inside stage bounds %s" % [str(deck_case["tag"]), str(vp_sz2), ry, str(br), str(stg.size)])
+				_assert(not br.intersects(prosth_local),
+					"P2-B (%s %s row %d): badge %s does not intersect ProstheticArmHudWidget %s" % [str(deck_case["tag"]), str(vp_sz2), ry, str(br), str(prosth_local)])
+				for tile_i: int in range(BattleStage.GRID_SIZE):
+					var hp_r: Rect2 = stg.get_tile_hazard_pill_rect(tile_i)
+					_assert(not br.intersects(hp_r),
+						"P2-B (%s %s row %d): badge %s does not intersect tile %d hazard pill %s" % [str(deck_case["tag"]), str(vp_sz2), ry, str(br), tile_i, str(hp_r)])
+			vp2.queue_free()
+			await process_frame
+
+	# P2-C: Portal labels never duplicate 禁区 or 前线
+	for did2: String in ["deep_ch01_a", "deep_ch01_b"]:
+		var da2: DeepCampaignSectorArea = DeepCampaignSectorArea.create_by_id(did2)
+		root.add_child(da2)
+		da2.build_area()
+		for p_dict2: Dictionary in da2.portals:
+			var plbl2: String = str(p_dict2.get("label", ""))
+			_assert(plbl2.count("禁区") <= 1, "P2-C: Portal label on %s does not duplicate 禁区 (%s)" % [did2, plbl2])
+			_assert(plbl2.count("前线") <= 1, "P2-C: Portal label on %s does not duplicate 前线 (%s)" % [did2, plbl2])
+		da2.queue_free()
 	await process_frame

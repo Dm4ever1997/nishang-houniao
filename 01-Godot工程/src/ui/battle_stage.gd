@@ -284,6 +284,57 @@ func get_row_label_texts() -> Array[String]:
 	return ROW_LABELS.duplicate()
 
 
+## Guard rect covering BattleScreen's bottom-left ProstheticArmHudWidget (x=10..236, y=size.y-314..size.y-240) with >= 6px margin.
+func get_prosthetic_guard_rect() -> Rect2:
+	return Rect2(4.0, maxf(0.0, size.y - 320.0), 238.0, 86.0)
+
+
+## Exact stage-local rect of the top-right "危 N" hazard pill for any of the 18 battlefield tiles.
+func get_tile_hazard_pill_rect(tile_idx: int) -> Rect2:
+	var q: PackedVector2Array = get_tile_quad(tile_idx)
+	var dp_w: float = 48.0
+	var dp_h: float = 15.0
+	var dp_x: float = clampf(q[1].x - dp_w - 3.0, q[0].x + 2.0, q[1].x - dp_w)
+	var dp_y: float = q[1].y + 2.0
+	return Rect2(dp_x, dp_y, dp_w, dp_h)
+
+
+## Exact stage-local rect of row badge ry (0=后排, 1=中排, 2=前排), guaranteed outside all 18 tile hazard pills
+## and strictly clear of ProstheticArmHudWidget on every backdrop & aspect ratio.
+func get_row_badge_rect(ry: int) -> Rect2:
+	var vb: Array[float] = _row_bounds()
+	var row_i: int = clampi(ry, 0, GRID_H - 1)
+	var v_top: float = vb[row_i]
+	var v_bot: float = vb[row_i + 1]
+	var v_mid: float = (v_top + v_bot) * 0.5
+	var lw: float = 34.0
+	var lh: float = 16.0
+	var prosthetic_guard: Rect2 = get_prosthetic_guard_rect()
+
+	# Prefer left outer margin outside the slanted grid edge:
+	# - Row 0 (后排): centered vertically on row 0 left edge
+	# - Row 1 (中排): upper-half of row 1 left edge (strictly left of cell (0,1) and above ProstheticArmHudWidget)
+	# - Row 2 (前排): sits cleanly on the right outer edge (away from bottom-left ProstheticArmHudWidget & cell (0,2))
+	if row_i < GRID_H - 1:
+		var v_left: float = lerpf(v_top, v_bot, 0.28) if row_i == 1 else v_mid
+		var lp_pt: Vector2 = grid_point(0.0, v_left)
+		var left_r: Rect2 = Rect2(lp_pt.x - lw - 6.0, lp_pt.y - lh * 0.5, lw, lh)
+		if left_r.position.x >= 4.0 and not left_r.intersects(prosthetic_guard):
+			var left_pill: Rect2 = get_tile_hazard_pill_rect(row_i * GRID_W)
+			if not left_r.intersects(left_pill):
+				return left_r
+
+	# Clean right outer margin outside cell (5, ry)'s slanted edge (0 overlap with ProstheticArmHudWidget or any tile 危 pill)
+	var rp_pt: Vector2 = grid_point(1.0, v_mid)
+	var right_pill: Rect2 = get_tile_hazard_pill_rect(row_i * GRID_W + (GRID_W - 1))
+	var rx: float = maxf(rp_pt.x + 6.0, right_pill.end.x + 6.0)
+	rx = minf(size.x - lw - 4.0, rx)
+	var right_r: Rect2 = Rect2(rx, rp_pt.y - lh * 0.5, lw, lh)
+	if right_r.intersects(right_pill):
+		right_r.position.y = maxf(right_r.position.y, right_pill.end.y + 3.0)
+	return right_r
+
+
 # ---------------------------------------------------------------------------
 # Perspective grid geometry (per-backdrop BG_GRID mapped through the cover-fit backdrop)
 # ---------------------------------------------------------------------------
@@ -1561,11 +1612,7 @@ func _draw_stage_overlay() -> void:
 				_stage_overlay.draw_line(a, b, Color(1.45, 0.42, 0.32, 0.32 * dp), 1.6)
 			if font != null:
 				# Danger damage pill strictly locked to TOP-RIGHT corner of tile (clear of unit feet & bottom-left terrain badge!)
-				var dp_w: float = 48.0
-				var dp_h: float = 15.0
-				var dp_x: float = clampf(q[1].x - dp_w - 3.0, q[0].x + 2.0, q[1].x - dp_w)
-				var dp_y: float = q[1].y + 2.0
-				var dp_r: Rect2 = Rect2(dp_x, dp_y, dp_w, dp_h)
+				var dp_r: Rect2 = get_tile_hazard_pill_rect(i)
 				var dp_sb: StyleBoxFlat = UiTheme.make_box(Color(0.18, 0.03, 0.05, 0.90), Color(0.98, 0.34, 0.30, 0.92), 1, 4, 0, 0)
 				_stage_overlay.draw_style_box(dp_sb, dp_r)
 				_stage_overlay.draw_string(font, Vector2(dp_r.position.x, dp_r.position.y + 11.0), "危 %d" % int(_danger_dmg_map[i]), HORIZONTAL_ALIGNMENT_CENTER, dp_r.size.x, 9, Color("#FEF2F2"))
@@ -1603,24 +1650,13 @@ func _draw_stage_overlay() -> void:
 	var seam_col: Color = Color(0.98, 0.78, 0.36, 0.78) if (_state != null and _state.day_night_zones) else Color(0.95, 0.76, 0.42, 0.42)
 	_stage_overlay.draw_line(grid_point(0.5, 0.0), grid_point(0.5, 1.0), seam_col, 2.8 if (_state != null and _state.day_night_zones) else 2.0, true)
 
-	# Row labels: 后排 / 中排 / 前排 at the left edge of each row
-	# Keep >= 12px clean clearance from bottom-left ProstheticArmHudWidget (x=10..236, y=size.y-314..size.y-240)
+	# Row labels: 后排 / 中排 / 前排 positioned cleanly outside the slanted grid edges
+	# (never intersecting ProstheticArmHudWidget OR any of the 18 grid cells' 危 hazard pills!)
 	if font != null:
-		var vb: Array[float] = _row_bounds()
-		var prosthetic_guard: Rect2 = Rect2(0.0, maxf(0.0, size.y - 328.0), 248.0, 104.0)
 		for ry: int in range(GRID_H):
-			var lp_pt: Vector2 = grid_point(0.0, (vb[ry] + vb[ry + 1]) * 0.5)
-			var lw: float = 34.0
-			var lx: float = lp_pt.x - lw - 6.0
-			var ly: float = lp_pt.y - 8.0
-			if lx < 4.0:
-				lx = lp_pt.x + 4.0
-			var lr: Rect2 = Rect2(lx, ly, lw, 16.0)
-			if lr.intersects(prosthetic_guard) or (ry == GRID_H - 1 and lx < 248.0):
-				lx = maxf(248.0, lp_pt.x + 8.0)
-				lr = Rect2(lx, ly, lw, 16.0)
+			var lr: Rect2 = get_row_badge_rect(ry)
 			CommercialUiTheme.draw_chamfered_frame(_stage_overlay, lr, Color(0.84, 0.66, 0.38, 0.85), Color(0.035, 0.075, 0.105, 0.86), 4.0, false, false, _anim_t)
-			_stage_overlay.draw_string(font, Vector2(lr.position.x, lr.position.y + 12.0), ROW_LABELS[ry], HORIZONTAL_ALIGNMENT_CENTER, lw, 10, Color(0.98, 0.88, 0.68, 0.95))
+			_stage_overlay.draw_string(font, Vector2(lr.position.x, lr.position.y + 12.0), ROW_LABELS[ry], HORIZONTAL_ALIGNMENT_CENTER, lr.size.x, 10, Color(0.98, 0.88, 0.68, 0.95))
 
 
 func _draw_front_terrain_fx() -> void:

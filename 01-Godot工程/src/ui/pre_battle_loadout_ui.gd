@@ -101,11 +101,11 @@ func _build_ui() -> void:
 	margin.add_theme_constant_override("margin_left", 16)
 	margin.add_theme_constant_override("margin_right", 16)
 	margin.add_theme_constant_override("margin_top", 12)
-	margin.add_theme_constant_override("margin_bottom", 12)
+	margin.add_theme_constant_override("margin_bottom", 16)
 	add_child(margin)
 
 	var root_vb: VBoxContainer = VBoxContainer.new()
-	root_vb.add_theme_constant_override("separation", 9)
+	root_vb.add_theme_constant_override("separation", 7)
 	margin.add_child(root_vb)
 
 	# =========================================================================
@@ -201,7 +201,7 @@ func _build_ui() -> void:
 	body_hb.add_child(left_panel)
 
 	var left_vb: VBoxContainer = VBoxContainer.new()
-	left_vb.add_theme_constant_override("separation", 4)
+	left_vb.add_theme_constant_override("separation", 2)
 	left_panel.add_child(left_vb)
 
 	var left_hdr: HBoxContainer = HBoxContainer.new()
@@ -213,10 +213,10 @@ func _build_ui() -> void:
 	var scan_tag: Label = _make_cyber_lbl("LOCK-ON", 10, CommercialUiTheme.COL_CYBER_MAGENTA, "telemetry")
 	left_hdr.add_child(scan_tag)
 
-	# Heroic Holographic Target Projection Stage (trimmed by ~32px so AI tactical advice never clips!)
+	# Heroic Holographic Target Projection Stage (trimmed by 30px so AI tactical advice sits with >= 12px spare room!)
 	_holo_stage_ctrl = Control.new()
 	_holo_stage_ctrl.name = "HoloTargetProjectionStage"
-	_holo_stage_ctrl.custom_minimum_size = Vector2(0.0, 156.0)
+	_holo_stage_ctrl.custom_minimum_size = Vector2(0.0, 126.0)
 	_holo_stage_ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_holo_stage_ctrl.size_flags_stretch_ratio = 1.25
 	_holo_stage_ctrl.clip_contents = true
@@ -295,9 +295,10 @@ func _build_ui() -> void:
 	# CENTER BAY: Interlocking Hexagonal Triad Reactor + Cyber-Spectrum Presets
 	# -------------------------------------------------------------------------
 	var center_vb: VBoxContainer = VBoxContainer.new()
+	center_vb.name = "CenterLoadoutColumn"
 	center_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center_vb.size_flags_stretch_ratio = 1.46
-	center_vb.add_theme_constant_override("separation", 9)
+	center_vb.add_theme_constant_override("separation", 7)
 	body_hb.add_child(center_vb)
 
 	# Center-Top: 3-Element Triad Reactor Matrix
@@ -308,7 +309,7 @@ func _build_ui() -> void:
 	center_vb.add_child(elem_panel)
 
 	var elem_vb: VBoxContainer = VBoxContainer.new()
-	elem_vb.add_theme_constant_override("separation", 6)
+	elem_vb.add_theme_constant_override("separation", 4)
 	elem_panel.add_child(elem_vb)
 
 	var elem_hdr: HBoxContainer = HBoxContainer.new()
@@ -322,7 +323,7 @@ func _build_ui() -> void:
 	# 3 Interlocking Sculptural Hexagonal Reactor Cores with Glowing Plasma Conduits
 	_triad_reactor_ctrl = Control.new()
 	_triad_reactor_ctrl.name = "TriadHexReactorMatrix"
-	_triad_reactor_ctrl.custom_minimum_size = Vector2(0.0, 74.0)
+	_triad_reactor_ctrl.custom_minimum_size = Vector2(0.0, 72.0)
 	_triad_reactor_ctrl.mouse_filter = Control.MOUSE_FILTER_STOP
 	_triad_reactor_ctrl.draw.connect(_draw_triad_hex_reactor)
 	_triad_reactor_ctrl.gui_input.connect(_on_triad_reactor_input)
@@ -333,7 +334,7 @@ func _build_ui() -> void:
 	_elem_grid.name = "ElementGrid"
 	_elem_grid.columns = 4
 	_elem_grid.add_theme_constant_override("h_separation", 6)
-	_elem_grid.add_theme_constant_override("v_separation", 5)
+	_elem_grid.add_theme_constant_override("v_separation", 4)
 	elem_vb.add_child(_elem_grid)
 
 	var syn_box: PanelContainer = PanelContainer.new()
@@ -362,7 +363,7 @@ func _build_ui() -> void:
 	center_vb.add_child(preset_panel)
 
 	var pr_vb: VBoxContainer = VBoxContainer.new()
-	pr_vb.add_theme_constant_override("separation", 6)
+	pr_vb.add_theme_constant_override("separation", 4)
 	preset_panel.add_child(pr_vb)
 
 	var pr_hdr: Label = _make_cyber_lbl("// LOADOUT.PRESETS · 战术构筑预设 & 能耗频谱", 11, CommercialUiTheme.COL_GOLD_BRIGHT, "header")
@@ -423,36 +424,44 @@ func _build_ui() -> void:
 	_toggle_drawer_btn.pressed.connect(toggle_collection_drawer)
 	act_hb.add_child(_toggle_drawer_btn)
 
-	# Glowing Neon Cyber-Equalizer Cost-Curve Spectrum
+	# Glowing Neon Cyber-Equalizer Cost-Curve Spectrum (trimmed by 24px so prosthetic cores stay cleanly inside y <= 1064)
 	var curve_box: PanelContainer = PanelContainer.new()
-	curve_box.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_CYAN_DIM, CommercialUiTheme.COL_OBSIDIAN_DEEP, 0.86, 6, 8, 5))
+	curve_box.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_CYAN_DIM, CommercialUiTheme.COL_OBSIDIAN_DEEP, 0.86, 6, 8, 4))
 	pr_vb.add_child(curve_box)
 
 	_curve_chart = Control.new()
 	_curve_chart.name = "CostCurveChart"
-	_curve_chart.custom_minimum_size = Vector2(0.0, 82.0)
+	_curve_chart.custom_minimum_size = Vector2(0.0, 58.0)
 	_curve_chart.draw.connect(_draw_cost_curve)
 	curve_box.add_child(_curve_chart)
 
 	# v3.0 3-Slot Right-Arm Prosthetic Tactical Cores Strip
 	_prosthetic_cores_panel = PanelContainer.new()
 	_prosthetic_cores_panel.name = "ProstheticCoresPanel"
-	_prosthetic_cores_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_ENTROPY_GOLD, CommercialUiTheme.COL_OBSIDIAN_DEEP, 0.88, 6, 8, 5))
+	_prosthetic_cores_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_prosthetic_cores_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_ENTROPY_GOLD, CommercialUiTheme.COL_OBSIDIAN_DEEP, 0.88, 6, 8, 4))
 	pr_vb.add_child(_prosthetic_cores_panel)
 
 	var pc_vb: VBoxContainer = VBoxContainer.new()
-	pc_vb.add_theme_constant_override("separation", 4)
+	pc_vb.add_theme_constant_override("separation", 3)
 	_prosthetic_cores_panel.add_child(pc_vb)
 
 	_prosthetic_cores_lbl = _make_cyber_lbl("【右臂义体核心插槽 (3 槽)】已装备 0/3", 10, CommercialUiTheme.COL_GOLD_BRIGHT, "header")
 	_prosthetic_cores_lbl.name = "ProstheticCoresHeaderLabel"
 	pc_vb.add_child(_prosthetic_cores_lbl)
 
+	var pc_sc: ScrollContainer = ScrollContainer.new()
+	pc_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pc_sc.custom_minimum_size = Vector2(0.0, 52.0)
+	pc_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pc_vb.add_child(pc_sc)
+
 	_prosthetic_cores_hb = HFlowContainer.new()
 	_prosthetic_cores_hb.name = "ProstheticCoresStrip"
+	_prosthetic_cores_hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_prosthetic_cores_hb.add_theme_constant_override("h_separation", 5)
-	_prosthetic_cores_hb.add_theme_constant_override("v_separation", 4)
-	pc_vb.add_child(_prosthetic_cores_hb)
+	_prosthetic_cores_hb.add_theme_constant_override("v_separation", 3)
+	pc_sc.add_child(_prosthetic_cores_hb)
 
 	# Expandable Owned-Collection Swap Drawer
 	_collection_drawer_panel = PanelContainer.new()
@@ -473,6 +482,7 @@ func _build_ui() -> void:
 
 	_status_toast_lbl = _make_cyber_lbl("", 10, CommercialUiTheme.COL_GOLD_BRIGHT, "tactical")
 	_status_toast_lbl.name = "StatusToastLabel"
+	_status_toast_lbl.visible = false
 	pr_vb.add_child(_status_toast_lbl)
 
 	# -------------------------------------------------------------------------
@@ -487,7 +497,7 @@ func _build_ui() -> void:
 	body_hb.add_child(right_panel)
 
 	var right_vb: VBoxContainer = VBoxContainer.new()
-	right_vb.add_theme_constant_override("separation", 6)
+	right_vb.add_theme_constant_override("separation", 5)
 	right_panel.add_child(right_vb)
 
 	var d_hdr: HBoxContainer = HBoxContainer.new()
@@ -504,6 +514,7 @@ func _build_ui() -> void:
 	right_vb.add_child(_validation_lbl)
 
 	var deck_sc: ScrollContainer = ScrollContainer.new()
+	deck_sc.custom_minimum_size = Vector2(0.0, 100.0)
 	deck_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right_vb.add_child(deck_sc)
 
@@ -516,7 +527,8 @@ func _build_ui() -> void:
 	_engage_btn = Button.new()
 	_engage_btn.name = "EngageBattleButton"
 	_engage_btn.text = "ENGAGE // 确认配装·出击"
-	_engage_btn.custom_minimum_size = Vector2(0.0, 50.0)
+	_engage_btn.custom_minimum_size = Vector2(0.0, 48.0)
+	_engage_btn.size_flags_vertical = Control.SIZE_SHRINK_END
 	CommercialUiTheme.style_cyber_engage_button(_engage_btn, CommercialUiTheme.COL_ENTROPY_GOLD)
 	_engage_btn.pressed.connect(confirm_loadout)
 	right_vb.add_child(_engage_btn)
@@ -1058,7 +1070,7 @@ func _rebuild_element_rack() -> void:
 		var btn: Button = Button.new()
 		btn.name = "ElemBtn_%s" % el
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.custom_minimum_size = Vector2(0.0, 48.0)
+		btn.custom_minimum_size = Vector2(0.0, 44.0)
 		btn.disabled = not unlocked
 		var slot_tag: String = " [0%d]" % (equipped_idx + 1) if is_eq else (" [弱点]" if (unlocked and is_counter) else "")
 		var sub_txt: String = CommercialUiTheme.element_short_role(el) if unlocked else ("[锁] CH%02d" % unlock_ch)
@@ -1341,6 +1353,7 @@ func _count_in_deck(card_id: String) -> int:
 func _set_toast(msg: String) -> void:
 	if _status_toast_lbl != null:
 		_status_toast_lbl.text = msg
+		_status_toast_lbl.visible = (msg != "")
 
 
 # ============================================================================
@@ -1497,9 +1510,9 @@ func _draw_cost_curve() -> void:
 		max_v = maxi(max_v, int(curve.get(bk, 0)))
 
 	var pad_x: float = 12.0
-	var top_y: float = 16.0
-	var base_y: float = h - 18.0
-	var avail_h: float = maxf(18.0, base_y - top_y)
+	var top_y: float = 13.0
+	var base_y: float = h - 15.0
+	var avail_h: float = maxf(16.0, base_y - top_y)
 	var col_w: float = (w - pad_x * 2.0) / float(CURVE_BUCKETS.size())
 
 	# Subtle equalizer horizontal gridlines
@@ -1508,8 +1521,8 @@ func _draw_cost_curve() -> void:
 		_curve_chart.draw_line(Vector2(pad_x, gy), Vector2(w - pad_x, gy), Color(CommercialUiTheme.COL_CYBER_CYAN.r, CommercialUiTheme.COL_CYBER_CYAN.g, CommercialUiTheme.COL_CYBER_CYAN.b, 0.14), 1.0)
 	_curve_chart.draw_line(Vector2(pad_x, base_y), Vector2(w - pad_x, base_y), Color(CommercialUiTheme.COL_GUNMETAL_BEVEL.r, CommercialUiTheme.COL_GUNMETAL_BEVEL.g, CommercialUiTheme.COL_GUNMETAL_BEVEL.b, 0.85), 1.5)
 
-	var total_cells: int = 8
-	var cell_gap: float = 2.0
+	var total_cells: int = 6 if avail_h < 38.0 else 8
+	var cell_gap: float = 1.5 if total_cells <= 6 else 2.0
 	var cell_h: float = maxf(2.0, (avail_h - cell_gap * float(total_cells - 1)) / float(total_cells))
 
 	for i: int in range(CURVE_BUCKETS.size()):
