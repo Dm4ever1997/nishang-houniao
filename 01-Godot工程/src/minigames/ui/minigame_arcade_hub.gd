@@ -378,13 +378,19 @@ func _build_game_card(meta: Dictionary) -> PanelContainer:
 
 	var bonus_lbl: Label = Label.new()
 	bonus_lbl.text = "★ 今日行星加成 +25%"
-	bonus_lbl.add_theme_font_override("font", MinigameCyberTheme.get_header_font())
-	bonus_lbl.add_theme_font_size_override("font_size", 11)
-	bonus_lbl.add_theme_color_override("font_color", Color("#090E16"))
-	bonus_lbl.add_theme_stylebox_override(
-		"normal",
-		MinigameCyberTheme.make_cut_stylebox(MinigameCyberTheme.COL_MOLTEN_GOLD, MinigameCyberTheme.COL_GOLD_BRIGHT, 7, 2, 7, 2, 8, 3)
-	)
+	bonus_lbl.add_theme_font_override("font", MinigameCyberTheme.get_body_font())
+	bonus_lbl.add_theme_font_size_override("font_size", 12)
+	bonus_lbl.add_theme_color_override("font_color", Color("#FFE082"))
+	bonus_lbl.add_theme_color_override("font_outline_color", Color("#05070E"))
+	bonus_lbl.add_theme_constant_override("outline_size", 1)
+	var bonus_sb: StyleBoxFlat = MinigameCyberTheme.make_cut_stylebox(Color(0.10, 0.08, 0.03, 0.92), Color("#FFB830"), 7, 2, 7, 2, 9, 3)
+	bonus_sb.border_width_left = 2
+	bonus_sb.border_width_right = 2
+	bonus_sb.border_width_top = 1
+	bonus_sb.border_width_bottom = 2
+	bonus_sb.shadow_color = Color(1.0, 0.72, 0.19, 0.28)
+	bonus_sb.shadow_size = 4
+	bonus_lbl.add_theme_stylebox_override("normal", bonus_sb)
 	code_hb.add_child(bonus_lbl)
 	_bonus_badges[gid] = bonus_lbl
 

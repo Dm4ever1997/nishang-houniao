@@ -137,15 +137,21 @@ func _layout_cards(animate: bool, prev_known: Dictionary[int, bool]) -> void:
 		return
 	var w: float = maxf(size.x, CARD_W + 20.0)
 	var h: float = maxf(size.y, CARD_H + 12.0)
-	# R2-2: Widen total horizontal fan span by +12% for 7-10 card hands so neighbouring card text overlaps less
-	var wide_fan: bool = (n >= 7)
-	var base_avail_w: float = maxf(10.0, w - CARD_W - (4.0 if wide_fan else 12.0))
-	var extra_pad: float = minf(48.0, base_avail_w * 0.06) if wide_fan else 0.0
-	var avail_w: float = base_avail_w + extra_pad * 2.0
+	# P1-4: Enforce hard left clearance so even 8-10 card hands (including tilted top-left corner)
+	# NEVER overlap ElementShiftConsole on the left while staying cleanly clear of EndTurn on the right.
+	var vp_w: float = get_viewport_rect().size.x if is_inside_tree() else 1280.0
+	if vp_w < 320.0:
+		vp_w = 1280.0
+	var min_global_left_x: float = 312.0 * (vp_w / 1920.0) if global_position.x > 100.0 else 0.0
+	var left_safe: float = maxf(16.0, min_global_left_x - global_position.x)
+	var right_safe: float = maxf(left_safe, w - CARD_W - 6.0)
+	var avail_w: float = maxf(0.0, right_safe - left_safe)
 	var ideal_step: float = CARD_W + 10.0
 	var step: float = minf(ideal_step, avail_w / float(n - 1)) if n > 1 else 0.0
 	var span_w: float = step * float(n - 1) + CARD_W
-	var start_x: float = (w - span_w) * 0.5
+	var center_shift: float = 34.0 * (vp_w / 1920.0)
+	var max_start_x: float = maxf(left_safe, right_safe - step * float(n - 1))
+	var start_x: float = clampf(left_safe + (right_safe + CARD_W - left_safe - span_w) * 0.5 + center_shift, left_safe, max_start_x)
 	var center_idx: float = float(n - 1) * 0.5
 
 	var active_idx: int = -1
@@ -163,8 +169,8 @@ func _layout_cards(animate: bool, prev_known: Dictionary[int, bool]) -> void:
 		var target_x: float = start_x + float(i) * step
 		if active_idx != -1 and not is_active:
 			target_x += -26.0 if i < active_idx else 26.0
-		var min_x: float = 4.0 - extra_pad
-		var max_x: float = maxf(min_x, w - CARD_W - 4.0 + extra_pad)
+		var min_x: float = left_safe
+		var max_x: float = right_safe
 		target_x = clampf(target_x, min_x, max_x)
 
 		# Baseline lifted by 12px so even rightmost angled card's bottom gold text stays cleanly inside 720p!

@@ -292,6 +292,19 @@ func test_03_clue_board_causal_graph_and_epistemic_gates() -> bool:
 
 	assert_eq(board.get_visible_clue_ids().size(), 12, "All 12 clues displayed on constellation deduction board")
 	assert_true(board.get_detail_text().length() >= 10, "P2-4 ClueBoardUI auto-selects first unlocked clue on open")
+	# v2.1 R2 P1-3 regression: Evidence Dossier uses ScrollContainer with clip_contents=true and C01 fits cleanly without mid-glyph horizontal slicing
+	assert_true(board._detail_scroll is ScrollContainer, "P1-3 ClueBoardUI Evidence Dossier wraps body in ScrollContainer")
+	assert_true(board._detail_scroll.clip_contents, "P1-3 ClueBoardUI Evidence Dossier ScrollContainer enables clip_contents")
+	assert_eq(board._detail_scroll.horizontal_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED, "P1-3 ClueBoardUI Evidence Dossier disables horizontal scroll")
+	assert_eq(board._detail_body.get_visible_line_count(), board._detail_body.get_line_count(), "P1-3 ClueBoardUI C01 detail body has 0 clipped lines")
+	assert_eq(board._detail_quote_lbl.get_visible_line_count(), board._detail_quote_lbl.get_line_count(), "P1-3 ClueBoardUI C01 voice memo has 0 clipped lines")
+	assert_true(
+		board._detail_inner.get_combined_minimum_size().y <= board._detail_scroll.size.y + 1.0,
+		"P1-3 ClueBoardUI C01 dossier content (%.1fpx) fits cleanly inside ScrollContainer (%.1fpx) without slicing" % [
+			board._detail_inner.get_combined_minimum_size().y,
+			board._detail_scroll.size.y,
+		]
+	)
 	var all_edges: Array[Dictionary] = board.get_visible_causal_edges()
 	assert_true(all_edges.size() >= 12, "Causal deduction graph connects clues with >= 12 edges (got %d)" % all_edges.size())
 
@@ -614,6 +627,24 @@ func test_06_v21_cyber_cosmos_chrome_and_explore_hud() -> bool:
 	hud.show_autosave_badge()
 	await process_frame
 	_check_bounds_inside(hud, Vector2i(1920, 1080), "ExploreHUD_1080p")
+
+	# v2.1 R2 P1-2 regression: MinimapWidget full wild canyon title renders unclipped with >= 10px gap before [M]
+	hud.minimap.set_area_snapshot({ "area_id": "toi700_wild", "size": Vector2(2560.0, 1440.0) }, "TOI-700 d · 粉紫暮光晶峡")
+	await process_frame
+	var mm_title_lbl: Label = hud.minimap._title_lbl
+	var mm_hint_lbl: Label = hud.minimap.find_child("MapHotkeyHint", true, false) as Label
+	var mm_font: Font = mm_title_lbl.get_theme_font("font")
+	var mm_fsz: int = mm_title_lbl.get_theme_font_size("font_size")
+	var mm_text_w: float = mm_font.get_string_size("TOI-700 d · 粉紫暮光晶峡", HORIZONTAL_ALIGNMENT_LEFT, -1, mm_fsz).x
+	assert_true(mm_text_w <= mm_title_lbl.size.x, "P1-2 MinimapWidget wild canyon title fits without clipping (text=%.1fpx <= label=%.1fpx)" % [mm_text_w, mm_title_lbl.size.x])
+	assert_true(mm_hint_lbl != null, "P1-2 MinimapWidget [M] hint label present")
+	if mm_hint_lbl != null:
+		var mm_gap: float = mm_hint_lbl.get_global_rect().position.x - (mm_title_lbl.get_global_rect().position.x + mm_text_w)
+		assert_true(mm_gap >= 10.0, "P1-2 MinimapWidget gap before [M] >= 10px (got %.1fpx)" % mm_gap)
+
+	# v2.1 R2 P2-Shared regression: CyberArmorPanel with telemetry_tag keeps top margin >= 22px clear of top border & micro-tag
+	var tl_sb: StyleBox = hud._tl_panel.get_theme_stylebox("panel")
+	assert_true(tl_sb != null and tl_sb.content_margin_top >= 22.0, "P2-Shared CyberArmorPanel telemetry top margin >= 22px (got %.1f)" % (tl_sb.content_margin_top if tl_sb != null else 0.0))
 
 	pause.open_menu(st, gd, true)
 	await process_frame

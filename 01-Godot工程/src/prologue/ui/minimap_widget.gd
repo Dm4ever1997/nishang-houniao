@@ -3,10 +3,10 @@ extends PanelContainer
 
 signal world_map_requested
 
-const EXPANDED_W: float = 238.0
+const EXPANDED_W: float = 276.0
 const EXPANDED_H: float = 156.0
 const COLLAPSED_H: float = 32.0
-const CANVAS_W: float = 222.0
+const CANVAS_W: float = 260.0
 const CANVAS_H: float = 114.0
 
 var _title_lbl: Label = null
@@ -56,7 +56,7 @@ func _build_ui() -> void:
 	add_child(vb)
 
 	var hdr: HBoxContainer = HBoxContainer.new()
-	hdr.add_theme_constant_override("separation", 6)
+	hdr.add_theme_constant_override("separation", 10)
 	hdr.mouse_filter = Control.MOUSE_FILTER_STOP
 	hdr.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	hdr.tooltip_text = "点击或按 M 打开夜城全地图总览"
@@ -68,10 +68,11 @@ func _build_ui() -> void:
 	_title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title_lbl.clip_text = true
-	V2MetaUiChrome.style_cyber_title(_title_lbl, 12, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
+	V2MetaUiChrome.style_cyber_title(_title_lbl, 11, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	hdr.add_child(_title_lbl)
 
 	var m_hint: Label = Label.new()
+	m_hint.name = "MapHotkeyHint"
 	m_hint.text = "[M]"
 	m_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	V2MetaUiChrome.style_cyber_telemetry(m_hint, 11, V2MetaUiChrome.COL_CYBER_CYAN)

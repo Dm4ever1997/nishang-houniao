@@ -180,9 +180,6 @@ class DeductionThreadOverlay:
 			while gy < sz.y:
 				draw_line(Vector2(0.0, gy), Vector2(sz.x, gy), Color(0.0, 0.90, 1.0, 0.045), 1.0)
 				gy += step_y
-			var mf: Font = V2MetaUiChrome.get_cyber_mono_font()
-			if mf != null:
-				draw_string(mf, Vector2(12.0, 16.0), "RA 18h 36m // DEC +38°47' // MATRIX.LIVE", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.0, 0.90, 1.0, 0.45))
 
 		if edges.is_empty() or not card_lookup.is_valid():
 			return
@@ -269,6 +266,8 @@ var _status_lbl: Label = null
 var _detail_icon: TextureRect = null
 var _detail_title: Label = null
 var _detail_meta: Label = null
+var _detail_scroll: ScrollContainer = null
+var _detail_inner: VBoxContainer = null
 var _detail_body: Label = null
 var _detail_quote_lbl: Label = null
 var _synthesis_lbl: Label = null
@@ -593,7 +592,7 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 	# Selected clue detail + Speaker Memo Quote
 	var detail_panel: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	detail_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	detail_panel.size_flags_stretch_ratio = 1.0
+	detail_panel.size_flags_stretch_ratio = 1.28
 	detail_panel.configure(
 		V2MetaUiChrome.COL_ENTROPY_GOLD,
 		V2MetaUiChrome.COL_CYBER_CYAN,
@@ -603,7 +602,7 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 	right_vb.add_child(detail_panel)
 
 	var det_vb: VBoxContainer = VBoxContainer.new()
-	det_vb.add_theme_constant_override("separation", 6)
+	det_vb.add_theme_constant_override("separation", 4)
 	detail_panel.add_child(det_vb)
 
 	var det_header: HBoxContainer = HBoxContainer.new()
@@ -612,7 +611,7 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 
 	_detail_icon = TextureRect.new()
 	_detail_icon.texture = PrologueTheme.load_tex(FALLBACK_CLUE_ICON)
-	_detail_icon.custom_minimum_size = Vector2(46.0, 46.0)
+	_detail_icon.custom_minimum_size = Vector2(40.0, 40.0)
 	_detail_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_detail_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	det_header.add_child(_detail_icon)
@@ -624,7 +623,7 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 
 	_detail_title = Label.new()
 	_detail_title.text = "悬停或选中一条线索查看原文"
-	V2MetaUiChrome.style_cyber_title(_detail_title, 16, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
+	V2MetaUiChrome.style_cyber_title(_detail_title, 15, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	_detail_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	det_title_vb.add_child(_detail_title)
 
@@ -635,24 +634,33 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 	det_title_vb.add_child(_detail_meta)
 
 	var det_scroll: ScrollContainer = ScrollContainer.new()
+	det_scroll.name = "EvidenceDossierScroll"
+	det_scroll.clip_contents = true
+	det_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	det_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	det_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	det_scroll.custom_minimum_size = Vector2(0.0, 124.0)
 	det_vb.add_child(det_scroll)
+	_detail_scroll = det_scroll
 
 	var det_inner: VBoxContainer = VBoxContainer.new()
 	det_inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	det_inner.add_theme_constant_override("separation", 6)
+	det_inner.add_theme_constant_override("separation", 4)
 	det_scroll.add_child(det_inner)
+	_detail_inner = det_inner
 
 	_detail_body = Label.new()
 	_detail_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	V2MetaUiChrome.style_cyber_label(_detail_body, 13, Color("#EBF5FC"), false)
+	_detail_body.add_theme_constant_override("line_spacing", 1)
 	det_inner.add_child(_detail_body)
 
 	_detail_quote_lbl = Label.new()
 	_detail_quote_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail_quote_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	V2MetaUiChrome.style_cyber_label(_detail_quote_lbl, 12, V2MetaUiChrome.COL_ENTROPY_GOLD, true)
+	_detail_quote_lbl.add_theme_constant_override("line_spacing", 1)
 	det_inner.add_child(_detail_quote_lbl)
 
 	# Current Epistemic Synthesis Panel (阶段推演结论)
@@ -682,7 +690,7 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 	# Conclusions + Unsolved Questions
 	var cq_panel: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	cq_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	cq_panel.size_flags_stretch_ratio = 0.92
+	cq_panel.size_flags_stretch_ratio = 0.80
 	cq_panel.configure(
 		V2MetaUiChrome.COL_COSMIC_VIOLET,
 		V2MetaUiChrome.COL_ENTROPY_GOLD,
@@ -692,6 +700,8 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 	right_vb.add_child(cq_panel)
 
 	var cq_scroll: ScrollContainer = ScrollContainer.new()
+	cq_scroll.clip_contents = true
+	cq_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	cq_panel.add_child(cq_scroll)
 
 	var cq_vb: VBoxContainer = VBoxContainer.new()

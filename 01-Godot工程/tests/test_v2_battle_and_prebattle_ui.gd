@@ -498,6 +498,38 @@ func _test_battle_screen_v2_integration_and_audit(gd: GameData) -> void:
 	assert_true(bs.ep_ceremony_ui.visible, "EpBreakthroughCeremonyUI visible on BattleScreen")
 	bs.ep_ceremony_ui.complete_immediately()
 
+	# 4b. v2.1 R2 P1-4 regression: 8-card (and 10-card) FannedHand leftmost card stays strictly >= ElementShiftConsole.right + 8px
+	while bs.engine.state.hand.size() < 8:
+		bs.engine._create_card_instance("pulse", [], bs.engine.state.hand)
+	for hand_sz: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		vp.size = hand_sz
+		await process_frame
+		bs.refresh_all(false)
+		await process_frame
+		var cvs8: Array[CardView] = bs._hand.get_card_views()
+		assert_true(cvs8.size() >= 8, "P1-4 8-card hand rendered at %s" % str(hand_sz))
+		var first_cv: CardView = cvs8[0]
+		var last_cv: CardView = cvs8[cvs8.size() - 1]
+		var shift_r: Rect2 = bs._shift_console.get_global_rect()
+		var end_btn_r: Rect2 = bs._end_turn_btn.get_global_rect()
+		var card1_left: float = bs._hand.global_position.x + first_cv.position.x
+		var tilt_rad: float = deg_to_rad(absf(first_cv.rotation_degrees))
+		var rot_inset_x: float = FannedHand.CARD_H * 0.88 * sin(tilt_rad)
+		var card1_rot_left: float = card1_left - rot_inset_x
+		var card8_right: float = bs._hand.global_position.x + last_cv.position.x + FannedHand.CARD_W
+		assert_true(
+			card1_left >= shift_r.end.x + 8.0 and card1_rot_left >= shift_r.end.x + 8.0,
+			"P1-4 8-card hand leftmost card (x=%.1f, rotated=%.1f) >= ElementShiftConsole.right + 8px (%.1f) at %s" % [card1_left, card1_rot_left, shift_r.end.x + 8.0, str(hand_sz)]
+		)
+		if hand_sz.x >= 1920:
+			assert_true(card1_left >= 312.0, "P1-4 8-card hand leftmost card >= 312px at 1920x1080 (got %.1f)" % card1_left)
+		assert_true(
+			card8_right <= end_btn_r.position.x - 4.0,
+			"P1-4 8-card hand rightmost card (%.1f) clears EndTurnButton (%.1f) at %s" % [card8_right, end_btn_r.position.x, str(hand_sz)]
+		)
+	vp.size = Vector2i(1280, 720)
+	await process_frame
+
 	# 5. Audit scan: ZERO bare unstyled placeholder ColorRect HUD blocks in BattleScreen!
 	var bare_colorrects: Array[String] = []
 	for node: Node in bs.find_children("*", "ColorRect", true, false):

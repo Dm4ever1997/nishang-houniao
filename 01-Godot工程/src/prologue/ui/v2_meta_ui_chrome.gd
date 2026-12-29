@@ -510,13 +510,13 @@ static func draw_cyber_armor_plate(
 		canvas.draw_polyline(br_pts, Color(secondary.r, secondary.g, secondary.b, 0.32), 5.0, true)
 		canvas.draw_polyline(br_pts, secondary, 2.0, true)
 
-	# 10. Micro telemetry header tag
+	# 10. Micro telemetry header tag (inset +7px below top border & stepped notch for crisp separation)
 	if telemetry_tag != "" and rect.size.x >= 180.0:
 		var mf: Font = get_cyber_mono_font()
 		if mf != null:
-			var tpos: Vector2 = Vector2(rect.position.x + cut_tl + 12.0, rect.position.y + 13.0)
-			canvas.draw_string_outline(mf, tpos, telemetry_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, 3, COL_INK_DEEP)
-			canvas.draw_string(mf, tpos, telemetry_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(accent.r, accent.g, accent.b, 0.85))
+			var tpos: Vector2 = Vector2(rect.position.x + cut_tl + 12.0, rect.position.y + 20.0)
+			canvas.draw_string_outline(mf, tpos, telemetry_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, 2, COL_INK_DEEP)
+			canvas.draw_string(mf, tpos, telemetry_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(accent.r, accent.g, accent.b, 0.88))
 
 
 ## Asymmetric 45° cut-corner Cyber-Cosmos Armor PanelContainer.
@@ -555,7 +555,7 @@ class CyberArmorPanel:
 		var empty_sb: StyleBoxEmpty = StyleBoxEmpty.new()
 		empty_sb.content_margin_left = float(pad_h)
 		empty_sb.content_margin_right = float(pad_h)
-		empty_sb.content_margin_top = float(pad_v + (6 if p_tag != "" else 0))
+		empty_sb.content_margin_top = maxf(float(pad_v + 12), 22.0) if p_tag != "" else float(pad_v)
 		empty_sb.content_margin_bottom = float(pad_v)
 		add_theme_stylebox_override("panel", empty_sb)
 		queue_redraw()
