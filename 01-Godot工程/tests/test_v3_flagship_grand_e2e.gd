@@ -46,6 +46,7 @@ func _run_all() -> void:
 	_test_04_all_1140_voice_streams()
 	await _test_05_all_22_v3_qa_stages()
 	_test_06_export_presets_v3_coverage()
+	await _test_07_wave4b_9_surgical_regressions()
 
 	ArtRegistry.clear_cache()
 	FlipbookVfxPlayer.clear_fallback_cache()
@@ -377,8 +378,11 @@ func _test_05_all_22_v3_qa_stages() -> void:
 				_assert(bool(tel.get("armory_visible", false)) and int(tel.get("total_cards", 0)) == 224, "%s: 224-Card Codex visible" % sid)
 			"v3_18_expedition_mature_dilemma_voiced":
 				_assert(bool(tel.get("dilemma_opened", false)), "%s: ExpeditionDilemmaModal opened" % sid)
+				_assert(bool(tel.get("voice_stream_active", false)) and bool(tel.get("VOICE_STREAM_ACTIVE", false)), "%s: ExpeditionDilemmaModal auto-plays voice on open" % sid)
 			"v3_19_voiced_dialogue_mature_crew":
 				_assert(bool(tel.get("VOICE_STREAM_ACTIVE", false)), "%s: VOICE_STREAM_ACTIVE == true" % sid)
+				if main.hud != null:
+					_assert(not main.hud._toast_pill.visible and not main.hud._save_pill.visible, "%s: bottom-left HUD toast/save pills hidden during dialogue" % sid)
 			"v3_22_interactive_live_probe":
 				_assert(bool(tel.get("V3_INTERACTIVE_PROBE_ALL_PASS", false)), "%s: V3_INTERACTIVE_PROBE_ALL_PASS == true" % sid)
 
@@ -404,3 +408,113 @@ func _test_06_export_presets_v3_coverage() -> void:
 		_assert(txt.contains(ext_pat), "export_presets.cfg includes " + ext_pat)
 	_assert(txt.contains("application/file_version=\"3.0.0.0\""), "Windows export file_version == 3.0.0.0")
 	_assert(txt.contains("application/short_version=\"3.0.0\""), "macOS export short_version == 3.0.0")
+
+
+# ---------------------------------------------------------------------------
+# 7. Wave 4B Surgical Regressions (All 2 P1 + 7 P2 Metal 3.2 GPU Audit Fixes)
+# ---------------------------------------------------------------------------
+
+func _test_07_wave4b_9_surgical_regressions() -> void:
+	print("[7/7] Verifying all 9 Wave 4B surgical regressions (2 P1 + 7 P2)...")
+	var gd: GameData = DataLoader.load_all("res://data").get("data") as GameData
+
+	# P1-1: All 78 area IDs localize to Chinese (0 snake_case/deep_/area_ leaks) & clean autosave slot header
+	var nav_doc: Dictionary = _read_json("res://data/nav_masks.json")
+	var maps: Dictionary = nav_doc.get("maps", {}) as Dictionary
+	for aid_v: Variant in maps.keys():
+		var aid: String = str(aid_v)
+		var loc: String = PrologueStateManager.get_localized_area_title(aid)
+		_assert(loc != "" and not loc.contains("_") and not loc.begins_with("deep"), "P1-1 localized title for %s -> %s" % [aid, loc])
+
+	var pst: PrologueStateManager = PrologueStateManager.new()
+	pst.save_path = "user://v3_wave4b_slot_reg_tmp.json"
+	pst.new_game(12345)
+	pst.enter_area("deep_ch08_a", "start")
+	pst.last_saved_slot_label = ""
+	pst.save_game()
+	pst.save_to_slot(1, "")
+	var sums: Array[Dictionary] = pst.get_all_slot_summaries()
+	_assert(sums.size() == 4, "P1-1: 4 slot summaries returned")
+	var s0: Dictionary = sums[0]
+	var s1: Dictionary = sums[1]
+	_assert(str(s0.get("label", "")).begins_with("自动存档 · "), "P1-1: Slot 0 autosave header has clean 自动存档 prefix (%s)" % str(s0.get("label", "")))
+	_assert(not str(s0.get("label", "")).begins_with("·"), "P1-1: Slot 0 never starts with bare middle dot")
+	_assert(not str(s0.get("area_title", "")).contains("_") and str(s0.get("area_title", "")) != "", "P1-1: Slot 0 area_title localized (%s)" % str(s0.get("area_title", "")))
+	_assert(str(s1.get("label", "")).begins_with("存档槽 1 · ") and not str(s1.get("area_title", "")).contains("_"), "P1-1: Slot 1 default header localized (%s)" % str(s1.get("label", "")))
+	for si: int in range(4):
+		pst.delete_slot(si)
+	pst.free()
+
+	# P1-2: PreBattleLoadoutUI AI tactical advice box >= 56px tall + Preset 1 offensive starter ordering
+	var pb: PreBattleLoadoutUI = PreBattleLoadoutUI.new()
+	root.add_child(pb)
+	await process_frame
+	var hint_box: PanelContainer = pb.find_child("AiTacticalHintBox", true, false) as PanelContainer
+	_assert(hint_box != null and hint_box.custom_minimum_size.y >= 56.0, "P1-2: AiTacticalHintBox min height >= 56px")
+	_assert(pb._hints_lbl != null and pb._hints_lbl.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART, "P1-2: AI hint label uses AUTOWRAP_WORD_SMART")
+	var col: Dictionary = DeckBuilder.build_starter_collection(gd)
+	var presets: Array[Dictionary] = DeckBuilder.build_default_presets(gd, col, ["thermal", "kinetic", "gravity"])
+	var p1_cards: Array = presets[0].get("cards", []) as Array
+	_assert(p1_cards.size() == 30 and not p1_cards.has("insulation_tape"), "P1-2: Preset 1 (熔炉突击队) replaces pure-shield insulation_tape with offensive cards")
+	var p1_val: Dictionary = DeckBuilder.validate_deck(gd, p1_cards, presets[0].get("elements", []) as Array[String], col, false)
+	_assert(bool(p1_val.get("ok", false)), "P1-2: Preset 1 remains 100%% legal 30-card deck")
+	pb.queue_free()
+
+	# P2-1: Keybind defaults match HUD [K] / [Tab] / [Space] & BattleScreen End Turn shows [ Space ]
+	GameSettingsV3.reset_keybinds()
+	_assert(GameSettingsV3.get_keybind("open_tech") == KEY_K, "P2-1: open_tech default == KEY_K")
+	_assert(GameSettingsV3.get_keybind("open_clues") == KEY_TAB, "P2-1: open_clues default == KEY_TAB")
+	_assert(GameSettingsV3.get_keybind("end_turn") == KEY_SPACE, "P2-1: end_turn default == KEY_SPACE")
+	var bs_packed: PackedScene = load("res://src/ui/battle_screen.tscn") as PackedScene
+	var bs: BattleScreen = bs_packed.instantiate() as BattleScreen
+	root.add_child(bs)
+	await process_frame
+	var eng: BattleEngine = BattleEngine.create_battle(gd, "z1_riot_pair", "furnace", 41701, p1_cards, [], { "equipped_elements": ["thermal", "kinetic", "gravity"] })
+	bs.start_external_battle(eng, { "node_label": "Wave4B 回归验证" })
+	await process_frame
+	_assert(bs._end_turn_key_badge() == "[ Space ]", "P2-1: BattleScreen End Turn badge dynamically displays [ Space ] (got %s)" % bs._end_turn_key_badge())
+
+	# P2-2: CardVfxDirector below Top HUD + Overcap VFX size <= 480px & standard <= 400px
+	_assert(bs.vfx_director.z_index < BattleScreen.Z_TOP_HUD, "P2-2: CardVfxDirector z_index (%d) < Z_TOP_HUD (%d)" % [bs.vfx_director.z_index, BattleScreen.Z_TOP_HUD])
+	var ov_info: Dictionary = bs.vfx_director.flipbook_player.play_flipbook_frozen("overcap", Vector2(260, 420), Vector2(880, 420), 2, 2.0, true, 0.42)
+	var st_info: Dictionary = bs.vfx_director.flipbook_player.play_flipbook_frozen("thermal", Vector2(260, 420), Vector2(880, 420), 2, 2.0, true, 0.42)
+	_assert(float(ov_info.get("rendered_size", 999.0)) <= 480.0, "P2-2: Overcap flipbook clamped <= 480px (got %s)" % str(ov_info.get("rendered_size", -1)))
+	_assert(float(st_info.get("rendered_size", 999.0)) <= 400.0, "P2-2: Standard flipbook clamped <= 400px (got %s)" % str(st_info.get("rendered_size", -1)))
+
+	# P2-3: Settings Tab 1 right margin >= 16px
+	var sc_panel: SettingsPanelContent = bs._settings_overlay.settings_content
+	var disp_margin: MarginContainer = sc_panel.find_child("DisplaySettingsPageMargin", true, false) as MarginContainer
+	_assert(disp_margin != null and disp_margin.get_theme_constant("margin_right") >= 16, "P2-3: Settings Display page has >= 16px right scrollbar clearance")
+
+	# P2-4: Enemy HUD HP bar height >= 20px
+	_assert(not bs._ui_enemy_row_refs.is_empty(), "P2-4: Enemy HUD row built")
+	if not bs._ui_enemy_row_refs.is_empty():
+		var ebar: ProgressBar = bs._ui_enemy_row_refs[0]["bar"] as ProgressBar
+		var ewrap: Control = ebar.get_parent() as Control if ebar != null else null
+		_assert(ewrap != null and ewrap.custom_minimum_size.y >= 20.0, "P2-4: Enemy HUD HP bar height >= 20px (got %.1f)" % (ewrap.custom_minimum_size.y if ewrap != null else -1.0))
+
+	bs.queue_free()
+
+	# P2-5: Zero (Stage A) / (Stage B) English tags in DeepCampaignSectorArea portals
+	for did: String in ["deep_ch01_a", "deep_ch01_b"]:
+		var da: DeepCampaignSectorArea = DeepCampaignSectorArea.create_by_id(did)
+		root.add_child(da)
+		da.build_area()
+		for p_dict: Dictionary in da.portals:
+			var plbl: String = str(p_dict.get("label", ""))
+			_assert(not plbl.contains("Stage A") and not plbl.contains("Stage B"), "P2-5: Portal label pure Chinese on %s (%s)" % [did, plbl])
+		da.queue_free()
+
+	# P2-7: PrologueHud hides bottom-left toast/autosave pills when dialogue focus is active and restores on close
+	var hud_test: PrologueHud = PrologueHud.new()
+	root.add_child(hud_test)
+	await process_frame
+	hud_test.show_toast("补充记录：测试条目", 4.0)
+	hud_test.show_autosave_badge()
+	_assert(hud_test._toast_pill.visible and hud_test._save_pill.visible, "P2-7: Toast & autosave pills visible before dialogue")
+	hud_test.set_dialogue_focus(true)
+	_assert(not hud_test._toast_pill.visible and not hud_test._save_pill.visible, "P2-7: Toast & autosave pills hidden during DialogueUI")
+	hud_test.set_dialogue_focus(false)
+	_assert(hud_test._toast_pill.visible and hud_test._save_pill.visible, "P2-7: Toast & autosave pills restored after DialogueUI closes")
+	hud_test.queue_free()
+	await process_frame

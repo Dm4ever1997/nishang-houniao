@@ -5944,7 +5944,7 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 				p_state.set_busy(true)
 				dialogue_box.start_dialogue("camp_ch%02d_stage_a_debrief" % ch_n, deb_a, [])
 			if hud != null:
-				hud.show_toast("前线封锁突破完成！深层守卫禁区 (Stage B) 通道已开启！", 4.6)
+				hud.show_toast("前线封锁突破完成！守卫禁区（深层禁区）通道已开启！", 4.6)
 		elif hud != null:
 			hud.show_toast("纵深遭遇战胜利！已推进战区封锁进度。", 3.2)
 		return
@@ -6673,7 +6673,7 @@ func _compute_objective_text() -> String:
 		var dir: ChapterCampaignDirector = p_state.get_campaign_director()
 		if sk == "a":
 			if dir.is_stage_b_unlocked(ch_n):
-				return "纵深战区：前线封锁已突破，前往右侧通道进入守卫禁区 (Stage B)"
+				return "纵深战区：前线封锁已突破，前往右侧通道进入守卫禁区（深层禁区）"
 			return "纵深战区：击溃三道前线封锁编队并处理硬科幻抉择终端"
 		else:
 			if dir.is_stage_b_cleared(ch_n):
@@ -8726,6 +8726,8 @@ func _emit_v3_qa_ready(stage_id: String, extra: Dictionary = {}) -> void:
 	var voice_active: bool = false
 	if dialogue_box != null and dialogue_box._voice_player != null:
 		voice_active = dialogue_box._voice_player.playing or (dialogue_box._voice_player.stream != null and dialogue_box.visible)
+	if not voice_active and dilemma_modal != null and dilemma_modal.is_voice_stream_active():
+		voice_active = true
 	if not voice_active and audio != null and audio._voice_player != null:
 		voice_active = audio._voice_player.playing
 	var tel: Dictionary = {
@@ -8775,7 +8777,7 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 			var scr: BattleScreen = await _launch_v3_qa_battle(
 				"deep_ch01_a", 1, "v3_ch01_subboss",
 				ArtRegistry.V3_BATTLE_DECK_REACTOR,
-				"【右臂义体炮击】vfx_prosthetic_mecha_cannon", true
+				"【右臂义体炮击】义体等离子巨炮", true
 			)
 			var fb_res: Dictionary = {}
 			if scr != null:
@@ -8788,7 +8790,7 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 			var scr: BattleScreen = await _launch_v3_qa_battle(
 				"deep_ch01_a", 1, "v3_ch01_subboss",
 				ArtRegistry.V3_BATTLE_DECK_REACTOR,
-				"【热能超新星】vfx_thermal_supernova_blast", true
+				"【热能超新星】热能超新星爆裂", true
 			)
 			var fb_res: Dictionary = {}
 			if scr != null:
@@ -9026,9 +9028,12 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 			if dilemma_modal != null and ev_eng != null:
 				p_state.set_busy(true)
 				ev_opened = dilemma_modal.open_dilemma("evt_ch04_shrapnel_hull_choice", ev_eng, p_state, gd, p_state.get_wild_spawner())
+			var dilemma_voice_ok: bool = dilemma_modal != null and dilemma_modal.is_voice_stream_active()
+			print("VOICE_STREAM_ACTIVE=%s" % ("true" if dilemma_voice_ok else "false"))
 			_emit_v3_qa_ready(stage_key, {
 				"dilemma_opened": ev_opened,
 				"event_id": "evt_ch04_shrapnel_hull_choice",
+				"VOICE_STREAM_ACTIVE": dilemma_voice_ok,
 			})
 
 		"v3_19_voiced_dialogue_mature_crew":
@@ -9039,6 +9044,8 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 			var voice_ok: bool = false
 			if dialogue_box != null and not briefing_nodes.is_empty():
 				p_state.set_busy(true)
+				if hud != null:
+					hud.set_dialogue_focus(true)
 				dialogue_box.start_dialogue("camp_ch01_stage_a_briefing", briefing_nodes, [])
 				voice_ok = (dialogue_box.last_resolved_voice_stream != null)
 			print("VOICE_STREAM_ACTIVE=%s" % ("true" if voice_ok else "false"))

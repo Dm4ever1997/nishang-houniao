@@ -278,14 +278,14 @@ func _build_area_entities() -> void:
 		var next_id: String = make_area_id(chapter_num, "b")
 		var fwd_pos: Vector2 = Vector2(1720.0, 640.0)
 		var fwd_act: PrologueMapActor = PrologueMapActor.new()
-		fwd_act.setup_marker_only("DEEP_TO_STAGE_B", "exit", "深入：守卫禁区 (Stage B)")
+		fwd_act.setup_marker_only("DEEP_TO_STAGE_B", "exit", "深入：守卫禁区（深层禁区）")
 		add_actor("DEEP_TO_STAGE_B", fwd_pos, fwd_act)
 		add_portal(
 			"DEEP_TO_STAGE_B",
 			fwd_pos,
 			next_id,
 			"from_stage_a",
-			"深入：守卫禁区 (Stage B)",
+			"深入：守卫禁区（深层禁区）",
 			"right",
 			"需先击溃本区三道前线封锁遭遇",
 			54.0,
@@ -303,9 +303,9 @@ func _build_area_entities() -> void:
 		var prev_id: String = make_area_id(chapter_num, "a")
 		var ret_b_pos: Vector2 = Vector2(165.0, 640.0)
 		var ret_b_act: PrologueMapActor = PrologueMapActor.new()
-		ret_b_act.setup_marker_only("DEEP_RETURN", "exit", "返回：前线突破带 (Stage A)")
+		ret_b_act.setup_marker_only("DEEP_RETURN", "exit", "返回：纵深前线（前线突破带）")
 		add_actor("DEEP_RETURN", ret_b_pos, ret_b_act)
-		add_portal("DEEP_RETURN", ret_b_pos, prev_id, "from_stage_b", "返回：前线突破带 (Stage A)", "left", "", 52.0, 100.0, ret_b_act)
+		add_portal("DEEP_RETURN", ret_b_pos, prev_id, "from_stage_b", "返回：纵深前线（前线突破带）", "left", "", 52.0, 100.0, ret_b_act)
 		set_portal_state("DEEP_RETURN", true)
 
 		# 2. Forward Supply & Medical Merchant Relay (for retreat recovery & pre-boss prep!)

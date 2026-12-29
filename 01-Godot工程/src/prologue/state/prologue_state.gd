@@ -2408,11 +2408,70 @@ func apply_save_dict(raw: Dictionary) -> bool:
 	return true
 
 
+static var _area_title_cache: Dictionary = {}
+
+
+static func _ensure_area_title_cache() -> void:
+	if not _area_title_cache.is_empty():
+		return
+	# 1. All 36 mainline areas from res://data/prologue/areas.json
+	if FileAccess.file_exists("res://data/prologue/areas.json"):
+		var raw_a: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/prologue/areas.json"))
+		if typeof(raw_a) == TYPE_DICTIONARY:
+			for a_var: Variant in ((raw_a as Dictionary).get("areas", []) as Array):
+				if typeof(a_var) != TYPE_DICTIONARY:
+					continue
+				var ad: Dictionary = a_var as Dictionary
+				var aid: String = str(ad.get("id", "")).strip_edges()
+				var atitle: String = str(ad.get("title", ad.get("name", ""))).strip_edges()
+				if aid != "" and atitle != "":
+					_area_title_cache[aid] = atitle
+	# 2. All 14 planetary wild hunting grounds from WorldExpansionRegistry
+	for sec: Dictionary in WorldExpansionRegistry.get_all_sectors():
+		var sid: String = str(sec.get("id", "")).strip_edges()
+		var stitle: String = str(sec.get("title", sec.get("name", ""))).strip_edges()
+		if sid != "" and stitle != "":
+			_area_title_cache[sid] = stitle
+	# 3. All 28 deep-sector maps (deep_ch01_a/b .. deep_ch14_a/b) from ChapterCampaignDirector
+	ChapterCampaignDirector.ensure_loaded()
+	for ch_i: int in range(1, 15):
+		var ch_d: Dictionary = ChapterCampaignDirector.get_chapter(ch_i)
+		var ch_title: String = str(ch_d.get("title", "第%d章纵深战区" % ch_i)).strip_edges()
+		var planet_short: String = ch_title.split("·")[0].strip_edges() if ch_title.contains("·") else ch_title
+		for sk: String in ["a", "b"]:
+			var st_d: Dictionary = ch_d.get("stage_" + sk, {}) as Dictionary
+			var st_full: String = str(st_d.get("title", "")).strip_edges()
+			var st_short: String = st_full.split("·")[-1].strip_edges() if st_full.contains("·") else st_full
+			var suffix: String = "深层禁区" if sk == "b" else "前线突破带"
+			var pretty: String = "%s · %s" % [planet_short, st_short] if st_short != "" else "%s · %s" % [ch_title, suffix]
+			_area_title_cache[DeepCampaignSectorArea.make_area_id(ch_i, sk)] = pretty
+
+
+static func get_localized_area_title(area_id: String) -> String:
+	var aid: String = area_id.strip_edges()
+	if aid == "":
+		return "未知星区"
+	_ensure_area_title_cache()
+	if _area_title_cache.has(aid):
+		return str(_area_title_cache[aid])
+	var parsed: Dictionary = DeepCampaignSectorArea.parse_deep_sector_id(aid)
+	if bool(parsed.get("ok", false)):
+		var ch_n: int = int(parsed.get("chapter_num", 1))
+		var sk: String = str(parsed.get("stage_key", "a"))
+		return "第%d章纵深战区 · %s" % [ch_n, "深层禁区" if sk == "b" else "前线突破带"]
+	if aid.ends_with("_wild"):
+		return "外围荒野狩猎区"
+	# Never expose raw developer snake_case / deep_* / area_* IDs to the player UI
+	if aid.contains("_") or aid.begins_with("deep") or aid.begins_with("area"):
+		return "深空前哨战区"
+	return aid
+
+
 func save_game() -> Error:
-	return _save_to_path(save_path)
+	return _save_to_path(save_path, "自动存档 · %s" % get_localized_area_title(current_area))
 
 
-func _save_to_path(target_path: String) -> Error:
+func _save_to_path(target_path: String, slot_label_override: String = "") -> Error:
 	var tmp_path: String = target_path + ".tmp"
 	var bak_path: String = target_path + ".bak"
 	var abs_save: String = ProjectSettings.globalize_path(target_path)
@@ -2422,15 +2481,23 @@ func _save_to_path(target_path: String) -> Error:
 	if parent_dir != "":
 		DirAccess.make_dir_recursive_absolute(parent_dir)
 
+	var prev_label: String = last_saved_slot_label
+	var effective_label: String = slot_label_override.strip_edges()
+	if effective_label != "":
+		last_saved_slot_label = effective_label
+	elif last_saved_slot_label.strip_edges() == "":
+		last_saved_slot_label = "自动存档 · %s" % get_localized_area_title(current_area)
 	last_saved_timestamp = Time.get_datetime_string_from_system()
 	var f: FileAccess = FileAccess.open(tmp_path, FileAccess.WRITE)
 	if f == null:
+		last_saved_slot_label = prev_label
 		var err: Error = FileAccess.get_open_error()
 		save_completed.emit(false, target_path)
 		return err
 	var json_str: String = JSON.stringify(to_save_dict(), "  ")
 	if not f.store_string(json_str):
 		f.close()
+		last_saved_slot_label = prev_label
 		save_completed.emit(false, target_path)
 		return ERR_FILE_CANT_WRITE
 	f.flush()
@@ -2441,6 +2508,8 @@ func _save_to_path(target_path: String) -> Error:
 		if bak_err != OK:
 			push_warning("PrologueState backup rename returned %d" % int(bak_err))
 	var ren_err: Error = DirAccess.rename_absolute(abs_tmp, abs_save)
+	if ren_err != OK:
+		last_saved_slot_label = prev_label
 	save_completed.emit(ren_err == OK, target_path)
 	return ren_err
 
@@ -2495,9 +2564,13 @@ func save_to_slot(slot_idx: int, slot_label: String = "") -> Error:
 	if slot_idx < 0 or slot_idx > MANUAL_SAVE_SLOTS:
 		return ERR_INVALID_PARAMETER
 	var prev_label: String = last_saved_slot_label
-	last_saved_slot_label = slot_label.strip_edges() if slot_label.strip_edges() != "" else ("自动存档" if slot_idx == 0 else ("手动档位 %d" % slot_idx))
-	var err: Error = _save_to_path(get_slot_path(slot_idx))
-	if err != OK:
+	var area_cn: String = get_localized_area_title(current_area)
+	var clean_lbl: String = slot_label.strip_edges()
+	var chosen_lbl: String = clean_lbl if clean_lbl != "" else (
+		("自动存档 · %s" % area_cn) if slot_idx == 0 else ("存档槽 %d · %s" % [slot_idx, area_cn])
+	)
+	var err: Error = _save_to_path(get_slot_path(slot_idx), chosen_lbl)
+	if slot_idx > 0 or err != OK:
 		last_saved_slot_label = prev_label
 	return err
 
@@ -2517,14 +2590,16 @@ func delete_slot(slot_idx: int) -> void:
 func get_slot_summary(slot_idx: int) -> Dictionary:
 	var clamped: int = clampi(slot_idx, 0, MANUAL_SAVE_SLOTS)
 	var p: String = get_slot_path(clamped)
+	var default_lbl: String = "自动存档" if clamped == 0 else ("存档槽 %d" % clamped)
 	var empty_sum: Dictionary = {
 		"slot_idx": clamped,
 		"is_autosave": clamped == 0,
 		"exists": false,
 		"path": p,
-		"label": "自动存档" if clamped == 0 else ("手动档位 %d" % clamped),
+		"label": default_lbl,
 		"hero_name": "",
 		"current_area": "",
+		"area_title": "",
 		"playtime_seconds": 0.0,
 		"saved_at": "",
 		"weakness_stacks": 0,
@@ -2541,14 +2616,22 @@ func get_slot_summary(slot_idx: int) -> Dictionary:
 			continue
 		var d: Dictionary = parser.data as Dictionary
 		var bw: Dictionary = d.get("battles_won", {}) as Dictionary if typeof(d.get("battles_won", {})) == TYPE_DICTIONARY else {}
+		var cur_area_id: String = str(d.get("current_area", ""))
+		var area_cn: String = get_localized_area_title(cur_area_id)
+		var raw_lbl: String = str(d.get("slot_label", "")).strip_edges()
+		if raw_lbl == "" or raw_lbl == "自动存档":
+			raw_lbl = ("自动存档 · %s" % area_cn) if clamped == 0 else ("存档槽 %d · %s" % [clamped, area_cn])
+		elif clamped == 0 and not raw_lbl.begins_with("自动存档"):
+			raw_lbl = "自动存档 · %s" % raw_lbl
 		return {
 			"slot_idx": clamped,
 			"is_autosave": clamped == 0,
 			"exists": true,
 			"path": p,
-			"label": str(d.get("slot_label", empty_sum["label"])),
+			"label": raw_lbl,
 			"hero_name": str(d.get("hero_name", "")),
-			"current_area": str(d.get("current_area", "")),
+			"current_area": cur_area_id,
+			"area_title": area_cn,
 			"playtime_seconds": float(d.get("playtime_seconds", 0.0)),
 			"saved_at": str(d.get("saved_at", "")),
 			"weakness_stacks": clampi(int(roundf(float(d.get("weakness_stacks", 0)))), 0, 3),

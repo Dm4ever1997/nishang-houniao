@@ -46,11 +46,11 @@ void fragment() {
 	float edge_soft = 1.0 - smoothstep(0.41, 0.50, max(abs(centered.x), abs(centered.y)));
 	float final_alpha = clamp(matte_alpha * edge_soft * alpha_mul, 0.0, 1.0);
 
-	// Core emissive white-hot boost + elemental edge tinting + sub-frame energy throb
-	float pulse = 0.90 + 0.14 * sin(TIME * 18.0 + pulse_phase + edge_r * 8.0);
-	float hot_core = smoothstep(0.56, 0.94, luma);
-	vec3 tinted = mix(raw_rgb * tint_color.rgb * 1.45, mix(raw_rgb, core_color.rgb, 0.65) * 1.85, hot_core);
-	vec3 out_rgb = tinted * intensity * pulse;
+	// Core emissive glow moderated (~75% peak white) to preserve golden-violet nebula detail & enemy silhouettes
+	float pulse = 0.90 + 0.10 * sin(TIME * 18.0 + pulse_phase + edge_r * 8.0);
+	float hot_core = smoothstep(0.62, 0.96, luma);
+	vec3 tinted = mix(raw_rgb * tint_color.rgb * 1.24, mix(raw_rgb * tint_color.rgb, core_color.rgb, 0.45) * 1.36, hot_core);
+	vec3 out_rgb = min(tinted * intensity * pulse, vec3(1.12));
 
 	COLOR = vec4(out_rgb * final_alpha, final_alpha);
 }

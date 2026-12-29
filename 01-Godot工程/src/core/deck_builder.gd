@@ -219,6 +219,22 @@ static func build_default_presets(
 		var slot_cards: Array[String] = _assemble_30_card_deck(gd, slot_elems, collection, tags_slot, "", is_early_pool)
 		if slot_cards.size() < DECK_SIZE:
 			slot_cards = base_deck.duplicate()
+		# Preset 1 (熔炉突击队): replace pure-shield insulation_tape copies with aggressive offensive universal cards
+		if idx == 0 and gd != null:
+			var offensive_replacements: Array[String] = ["uni_twin_blades", "uni_pierce_shot", "uni_rapid_burst", "uni_weakpoint_lock", "uni_rail_snipe"]
+			for ci: int in range(slot_cards.size()):
+				if slot_cards[ci] != "insulation_tape":
+					continue
+				for rep_id: String in offensive_replacements:
+					if not gd.cards.has(rep_id):
+						continue
+					var rep_def: Dictionary = gd.get_card(rep_id)
+					var lim: int = copy_limit_for_card(rep_def)
+					var owned_rep: int = int(collection.get(rep_id, lim))
+					var cur_rep: int = slot_cards.count(rep_id)
+					if cur_rep < mini(lim, maxi(owned_rep, 1)):
+						slot_cards[ci] = rep_id
+						break
 		presets.append({
 			"id": "preset_%d" % (idx + 1),
 			"name": PRESET_DEFAULT_NAMES[idx] if idx < PRESET_DEFAULT_NAMES.size() else ("预设 %d" % (idx + 1)),

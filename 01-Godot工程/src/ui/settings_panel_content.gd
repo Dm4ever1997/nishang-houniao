@@ -198,9 +198,30 @@ func _wrap_scroll(page_name: String, inner: Control) -> ScrollContainer:
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var mc: MarginContainer = MarginContainer.new()
+	mc.name = page_name + "Margin"
+	mc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mc.add_theme_constant_override("margin_left", 4)
+	mc.add_theme_constant_override("margin_right", 16)
+	mc.add_theme_constant_override("margin_top", 2)
+	mc.add_theme_constant_override("margin_bottom", 6)
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.add_child(inner)
+	mc.add_child(inner)
+	sc.add_child(mc)
 	return sc
+
+
+func _style_compact_option(opt: OptionButton) -> void:
+	opt.custom_minimum_size = Vector2(168.0, 32.0)
+	opt.add_theme_font_size_override("font_size", 13)
+	var sb_n: StyleBoxFlat = PrologueTheme.make_button(Color(0.042, 0.090, 0.148, 0.92), Color("#2D6E8A"), 7, 10, 3)
+	var sb_h: StyleBoxFlat = PrologueTheme.make_button(Color(0.068, 0.145, 0.220, 0.96), CommercialUiTheme.COL_CYBER_CYAN, 7, 10, 3)
+	var sb_d: StyleBoxFlat = PrologueTheme.make_button(Color(0.028, 0.044, 0.068, 0.80), Color("#2B384A"), 7, 10, 3)
+	opt.add_theme_stylebox_override("normal", sb_n)
+	opt.add_theme_stylebox_override("hover", sb_h)
+	opt.add_theme_stylebox_override("pressed", sb_h)
+	opt.add_theme_stylebox_override("focus", sb_h)
+	opt.add_theme_stylebox_override("disabled", sb_d)
 
 
 func select_tab(idx: int) -> void:
@@ -220,14 +241,14 @@ func select_tab(idx: int) -> void:
 
 func _build_display_page() -> VBoxContainer:
 	var vb: VBoxContainer = VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
+	vb.add_theme_constant_override("separation", 6)
 
 	# 1. Render Clarity (渲染清晰度)
 	var cl_hb: HBoxContainer = _make_row(vb, "渲染清晰度")
 	clarity_opt = OptionButton.new()
 	clarity_opt.name = "RenderClarityOption"
 	clarity_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	clarity_opt.custom_minimum_size = Vector2(180.0, 30.0)
+	_style_compact_option(clarity_opt)
 	for i: int in range(CLARITY_LABELS.size()):
 		clarity_opt.add_item(CLARITY_LABELS[i], i)
 	clarity_opt.item_selected.connect(func(idx: int) -> void:
@@ -242,7 +263,7 @@ func _build_display_page() -> VBoxContainer:
 	display_mode_opt = OptionButton.new()
 	display_mode_opt.name = "DisplayModeOption"
 	display_mode_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	display_mode_opt.custom_minimum_size = Vector2(180.0, 30.0)
+	_style_compact_option(display_mode_opt)
 	for i: int in range(DISPLAY_MODE_LABELS.size()):
 		display_mode_opt.add_item(DISPLAY_MODE_LABELS[i], i)
 	display_mode_opt.item_selected.connect(func(idx: int) -> void:
@@ -264,7 +285,7 @@ func _build_display_page() -> VBoxContainer:
 	resolution_opt = OptionButton.new()
 	resolution_opt.name = "ResolutionOption"
 	resolution_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	resolution_opt.custom_minimum_size = Vector2(180.0, 30.0)
+	_style_compact_option(resolution_opt)
 	for i: int in range(GameSettingsV3.WINDOW_RESOLUTIONS.size()):
 		resolution_opt.add_item(GameSettingsV3.WINDOW_RESOLUTIONS[i].replace("x", " × "), i)
 	resolution_opt.item_selected.connect(func(idx: int) -> void:
@@ -285,7 +306,7 @@ func _build_display_page() -> VBoxContainer:
 	msaa_opt = OptionButton.new()
 	msaa_opt.name = "Msaa2DOption"
 	msaa_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	msaa_opt.custom_minimum_size = Vector2(180.0, 30.0)
+	_style_compact_option(msaa_opt)
 	for i: int in range(MSAA_LABELS.size()):
 		msaa_opt.add_item(MSAA_LABELS[i], i)
 	msaa_opt.item_selected.connect(func(idx: int) -> void:
@@ -299,7 +320,7 @@ func _build_display_page() -> VBoxContainer:
 	quality_opt = OptionButton.new()
 	quality_opt.name = "QualityOption"
 	quality_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	quality_opt.custom_minimum_size = Vector2(180.0, 30.0)
+	_style_compact_option(quality_opt)
 	for i: int in range(PARTICLE_LABELS.size()):
 		quality_opt.add_item(PARTICLE_LABELS[i], i)
 	quality_opt.item_selected.connect(func(idx: int) -> void:
@@ -321,6 +342,7 @@ func _build_display_page() -> VBoxContainer:
 	bloom_chk = CheckButton.new()
 	bloom_chk.name = "BloomCheck"
 	bloom_chk.text = "环境辉光 (Bloom)"
+	bloom_chk.add_theme_font_size_override("font_size", 13)
 	bloom_chk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bloom_chk.toggled.connect(func(on: bool) -> void:
 		GameSettingsV3.bloom_glow = on
@@ -331,6 +353,7 @@ func _build_display_page() -> VBoxContainer:
 	vsync_chk = CheckButton.new()
 	vsync_chk.name = "VsyncCheck"
 	vsync_chk.text = "垂直同步 (VSync)"
+	vsync_chk.add_theme_font_size_override("font_size", 13)
 	vsync_chk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vsync_chk.toggled.connect(func(on: bool) -> void:
 		GameSettingsV3.vsync = on
@@ -344,7 +367,7 @@ func _build_display_page() -> VBoxContainer:
 	fps_opt = OptionButton.new()
 	fps_opt.name = "FpsCapOption"
 	fps_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	fps_opt.custom_minimum_size = Vector2(180.0, 30.0)
+	_style_compact_option(fps_opt)
 	for i: int in range(FPS_LABELS.size()):
 		fps_opt.add_item(FPS_LABELS[i], i)
 	fps_opt.item_selected.connect(func(idx: int) -> void:
@@ -798,18 +821,38 @@ func _refresh_save_and_battle_page() -> void:
 		info_vb.add_theme_constant_override("separation", 2)
 		row_hb.add_child(info_vb)
 
+		var area_cn: String = str(s.get("area_title", "")).strip_edges()
+		if area_cn == "":
+			area_cn = PrologueStateManager.get_localized_area_title(str(s.get("current_area", "")))
+		var raw_lbl: String = str(s.get("label", "")).strip_edges()
+		var clean_prefix: String = ""
+		if is_auto:
+			if raw_lbl == "" or raw_lbl == "自动存档":
+				clean_prefix = ("自动存档 · %s" % area_cn) if (exists and area_cn != "") else "自动存档"
+			elif raw_lbl.begins_with("自动存档"):
+				clean_prefix = raw_lbl
+			else:
+				clean_prefix = "自动存档 · %s" % raw_lbl
+		else:
+			if raw_lbl == "":
+				clean_prefix = ("存档槽 %d · %s" % [sidx, area_cn]) if (exists and area_cn != "") else ("存档槽 %d" % sidx)
+			else:
+				clean_prefix = raw_lbl
+
 		var hdr_l: Label = Label.new()
-		hdr_l.text = "%s%s" % [str(s.get("label", "槽位 %d" % sidx)), " · 已保存" if exists else " · 空槽位"]
+		hdr_l.name = "SaveSlotHeader_%d" % sidx
+		hdr_l.text = "%s · %s" % [clean_prefix, "已保存" if exists else "空槽位"]
 		CommercialUiTheme.apply_cyber_label_style(hdr_l, "header", CommercialUiTheme.COL_GOLD_BRIGHT if is_auto else CommercialUiTheme.COL_TEXT_PRIMARY, 12)
 		info_vb.add_child(hdr_l)
 
 		var meta_l: Label = Label.new()
+		meta_l.name = "SaveSlotMeta_%d" % sidx
 		if exists:
 			var mins: int = int(floor(float(s.get("playtime_seconds", 0.0)) / 60.0))
 			var wk: int = int(s.get("weakness_stacks", 0))
 			var wk_s: String = (" · 虚弱×%d" % wk) if wk > 0 else ""
 			meta_l.text = "主角 %s · 区域 %s · 胜场 %d · 时长 %dm%s" % [
-				str(s.get("hero_name", "417")), str(s.get("current_area", "")),
+				str(s.get("hero_name", "417")), area_cn,
 				int(s.get("battles_won_count", 0)), mins, wk_s
 			]
 		else:

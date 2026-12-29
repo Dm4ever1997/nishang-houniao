@@ -11,8 +11,9 @@ const DIFFICULTY_STANDARD: String = "standard"
 const DIFFICULTY_HIGH_PRESSURE: String = "high_pressure"
 
 # Explicit Global UI Z-Index hierarchy (BattleScreen root = 0)
-# Strict monotonic order: Modals (80..100) > Hover Detail (55) > Card Preview (45) > Hand (30..40) > VFX (24) > Top HUD (20) > Stage (0)
+# Strict monotonic order: Modals (80..100) > Hover Detail (55) > Card Preview (45) > Hand (30..40) > VFX Layer (24) > Top HUD (20) > Flipbook VFX (16) > Stage (0)
 const Z_STAGE: int = 0
+const Z_VFX_FLIPBOOK: int = 16
 const Z_TOP_HUD: int = 20
 const Z_HEADLINE: int = 22
 const Z_VFX: int = 24
@@ -225,7 +226,7 @@ func _ready() -> void:
 	add_child(vfx)
 
 	vfx_director = CardVfxDirector.new()
-	vfx_director.z_index = Z_VFX
+	vfx_director.z_index = Z_VFX_FLIPBOOK
 	vfx_director.theme = theme
 	vfx_director.mythic_callout_started.connect(func() -> void:
 		if vfx != null:
@@ -2562,12 +2563,20 @@ func _refresh_hand_and_piles(animate: bool = true) -> void:
 		_end_turn_btn.set_mode("确认结束", "已弃 %d / 2" % pending_discards.size(), "discard")
 		_cancel_btn.visible = true
 	elif ui_mode == "targeting":
-		_end_turn_btn.set_mode("结束回合", "[ E ]", "idle")
+		_end_turn_btn.set_mode("结束回合", _end_turn_key_badge(), "idle")
 		_cancel_btn.visible = true
 	else:
 		var glow_m: String = "ready" if (not any_playable or st.ep <= 0) else "idle"
-		_end_turn_btn.set_mode("结束回合", "[ E ]", glow_m)
+		_end_turn_btn.set_mode("结束回合", _end_turn_key_badge(), glow_m)
 		_cancel_btn.visible = false
+
+
+func _end_turn_key_badge() -> String:
+	var kc: int = GameSettingsV3.get_keybind("end_turn")
+	var kn: String = OS.get_keycode_string(kc) if kc > 0 else "Space"
+	if kn == "":
+		kn = "Space"
+	return "[ %s ]" % kn
 
 
 func _update_aim_arrow(end_global: Vector2, hover_tile: int) -> void:
@@ -2993,8 +3002,8 @@ func _build_enemy_info_row(st: BattleState, e: Dictionary) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 6)
-	row.custom_minimum_size = Vector2(0.0, 32.0)
-	var av: TextureRect = _make_avatar_rect(32.0)
+	row.custom_minimum_size = Vector2(0.0, 36.0)
+	var av: TextureRect = _make_avatar_rect(34.0)
 	av.texture = ArtRegistry.get_unit_avatar("enemy", eid)
 	row.add_child(av)
 
@@ -3049,7 +3058,7 @@ func _build_enemy_info_row(st: BattleState, e: Dictionary) -> HBoxContainer:
 	l1.add_child(intent_lbl)
 	l1.add_child(intent_badge)
 
-	var hp_parts: Array = _make_info_hp_bar(100.0, 14.0, Color("#D62E58"))
+	var hp_parts: Array = _make_info_hp_bar(100.0, 20.0, Color("#D62E58"))
 	vb.add_child(hp_parts[0] as Control)
 	var bar: ProgressBar = hp_parts[1] as ProgressBar
 	var hp_lbl: Label = hp_parts[2] as Label

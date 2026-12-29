@@ -1604,15 +1604,21 @@ func _draw_stage_overlay() -> void:
 	_stage_overlay.draw_line(grid_point(0.5, 0.0), grid_point(0.5, 1.0), seam_col, 2.8 if (_state != null and _state.day_night_zones) else 2.0, true)
 
 	# Row labels: 后排 / 中排 / 前排 at the left edge of each row
+	# Keep >= 12px clean clearance from bottom-left ProstheticArmHudWidget (x=10..236, y=size.y-314..size.y-240)
 	if font != null:
 		var vb: Array[float] = _row_bounds()
+		var prosthetic_guard: Rect2 = Rect2(0.0, maxf(0.0, size.y - 328.0), 248.0, 104.0)
 		for ry: int in range(GRID_H):
 			var lp_pt: Vector2 = grid_point(0.0, (vb[ry] + vb[ry + 1]) * 0.5)
 			var lw: float = 34.0
 			var lx: float = lp_pt.x - lw - 6.0
+			var ly: float = lp_pt.y - 8.0
 			if lx < 4.0:
 				lx = lp_pt.x + 4.0
-			var lr: Rect2 = Rect2(lx, lp_pt.y - 8.0, lw, 16.0)
+			var lr: Rect2 = Rect2(lx, ly, lw, 16.0)
+			if lr.intersects(prosthetic_guard) or (ry == GRID_H - 1 and lx < 248.0):
+				lx = maxf(248.0, lp_pt.x + 8.0)
+				lr = Rect2(lx, ly, lw, 16.0)
 			CommercialUiTheme.draw_chamfered_frame(_stage_overlay, lr, Color(0.84, 0.66, 0.38, 0.85), Color(0.035, 0.075, 0.105, 0.86), 4.0, false, false, _anim_t)
 			_stage_overlay.draw_string(font, Vector2(lr.position.x, lr.position.y + 12.0), ROW_LABELS[ry], HORIZONTAL_ALIGNMENT_CENTER, lw, 10, Color(0.98, 0.88, 0.68, 0.95))
 

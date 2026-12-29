@@ -157,7 +157,7 @@ func _build_ui() -> void:
 	foot.add_child(key_pill)
 
 	var key_lbl: Label = Label.new()
-	key_lbl.text = "WASD 移动 / E 交互 / M 地图 / Tab 线索 / Alt+Enter 全屏 / Esc 菜单"
+	key_lbl.text = "WASD 移动 / E 交互 / B 军需库 / K 科技树 / M 星图 / Tab 线索 / Alt+Enter 全屏 / Esc 菜单"
 	key_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	V2MetaUiChrome.style_cyber_telemetry(key_lbl, 12, Color("#A4C6DC"))
 	key_pill.add_child(key_lbl)

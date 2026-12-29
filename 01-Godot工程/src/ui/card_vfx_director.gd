@@ -130,7 +130,7 @@ func _init() -> void:
 	name = "CardVfxDirector"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	z_index = BattleScreen.Z_VFX
+	z_index = BattleScreen.Z_VFX_FLIPBOOK
 	flipbook_player = FlipbookVfxPlayer.new()
 	add_child(flipbook_player)
 

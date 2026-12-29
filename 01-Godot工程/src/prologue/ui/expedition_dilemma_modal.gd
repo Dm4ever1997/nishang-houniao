@@ -335,7 +335,15 @@ func select_choice(choice_id: String) -> Dictionary:
 	return res
 
 
+func is_voice_stream_active() -> bool:
+	if not visible or _voice_player == null:
+		return false
+	return _voice_player.playing or (_voice_player.stream != null and last_voice_stream != null)
+
+
 func _play_intro_voice_at(idx: int) -> void:
+	last_voice_path = ""
+	last_voice_stream = null
 	if _voice_player == null or idx < 0 or idx >= _intro_lines.size():
 		return
 	var ln: Dictionary = _intro_lines[idx]
@@ -343,7 +351,15 @@ func _play_intro_voice_at(idx: int) -> void:
 	var vpath: String = PrologueDialogueBox.resolve_voice_path_for_node(evid, idx, ln)
 	var st: AudioStream = PrologueDialogueBox.load_audio_stream_from_path(vpath)
 	if st == null:
+		var sp_id: String = _infer_pid(str(ln.get("speaker", _event_data.get("speaker", "417"))))
+		var bank_p: String = "res://assets/prologue/voice/banks/%s_0.mp3" % sp_id
+		st = PrologueDialogueBox.load_audio_stream_from_path(bank_p)
+		if st != null:
+			vpath = bank_p
+	if st == null:
 		return
+	GameSettingsV3.ensure_audio_buses()
+	_voice_player.bus = GameSettingsV3.BUS_VOICE
 	last_voice_path = vpath
 	last_voice_stream = st
 	_voice_player.stop()

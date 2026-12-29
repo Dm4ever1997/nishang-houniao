@@ -9,6 +9,8 @@ extends Control
 
 const SHADER_FLIPBOOK_PATH: String = "res://assets/shaders/vfx_additive_flipbook.gdshader"
 const SHADER_SHOCKWAVE_PATH: String = "res://assets/shaders/vfx_shockwave_distortion.gdshader"
+const MAX_OVERCAP_FLIPBOOK_SIZE: float = 480.0
+const MAX_STANDARD_FLIPBOOK_SIZE: float = 400.0
 
 const FLIPBOOK_KEYS: Array[String] = [
 	"prosthetic",
@@ -77,28 +79,29 @@ func play_flipbook_frozen(
 	var res: Dictionary = play_flipbook(vfx_key, caster_global, target_global, Color.TRANSPARENT, scale_mult, with_shockwave, 22.0)
 	if not _instances.is_empty():
 		var inst: Dictionary = _instances[_instances.size() - 1]
+		var inst_key: String = str(inst.get("key", vfx_key))
 		inst["frozen"] = true
 		var fi: int = clampi(freeze_frame_idx, 0, 3)
 		var flip_mat: ShaderMaterial = inst.get("flip_mat", null) as ShaderMaterial
 		var flip_rect: TextureRect = inst.get("flip_rect", null) as TextureRect
 		if flip_mat != null:
 			flip_mat.set_shader_parameter("frame_index", fi)
-			flip_mat.set_shader_parameter("alpha_mul", 1.0)
+			flip_mat.set_shader_parameter("alpha_mul", 0.78 if inst_key == "overcap" else 0.88)
 		if flip_rect != null and is_instance_valid(flip_rect):
 			flip_rect.visible = true
-			flip_rect.scale = Vector2(1.12, 1.12)
+			flip_rect.scale = Vector2.ONE
 		var beam_mat: ShaderMaterial = inst.get("beam_mat", null) as ShaderMaterial
 		var beam_rect: TextureRect = inst.get("beam_rect", null) as TextureRect
 		if beam_mat != null:
 			beam_mat.set_shader_parameter("frame_index", 1)
-			beam_mat.set_shader_parameter("alpha_mul", 0.90)
+			beam_mat.set_shader_parameter("alpha_mul", 0.72 if inst_key == "overcap" else 0.82)
 		if beam_rect != null and is_instance_valid(beam_rect):
 			beam_rect.visible = true
 		var shock_mat: ShaderMaterial = inst.get("shock_mat", null) as ShaderMaterial
 		var shock_rect: ColorRect = inst.get("shock_rect", null) as ColorRect
 		if shock_mat != null:
 			shock_mat.set_shader_parameter("progress", clampf(shock_progress, 0.05, 0.90))
-			shock_mat.set_shader_parameter("alpha_mul", 0.92)
+			shock_mat.set_shader_parameter("alpha_mul", 0.76 if inst_key == "overcap" else 0.86)
 		if shock_rect != null and is_instance_valid(shock_rect):
 			shock_rect.visible = true
 	res["frozen"] = true
@@ -267,7 +270,9 @@ func play_flipbook(
 
 	var a_local: Vector2 = caster_global - global_position
 	var b_local: Vector2 = target_global - global_position
-	var base_sz: float = (340.0 if key == "overcap" else (240.0 if key == "prosthetic" else 196.0)) * clampf(scale_mult, 0.65, 2.2)
+	var max_sz: float = MAX_OVERCAP_FLIPBOOK_SIZE if key == "overcap" else MAX_STANDARD_FLIPBOOK_SIZE
+	var raw_sz: float = (312.0 if key == "overcap" else (240.0 if key == "prosthetic" else 196.0)) * clampf(scale_mult, 0.65, 2.2)
+	var base_sz: float = minf(raw_sz, max_sz)
 
 	# 1. Primary 2x2 Flipbook Sprite with HDR Additive Luminance-Glow Shader
 	var flip_rect: TextureRect = TextureRect.new()
@@ -288,8 +293,8 @@ func play_flipbook(
 		flip_mat.set_shader_parameter("frame_index", 0)
 		flip_mat.set_shader_parameter("tint_color", tint_c)
 		flip_mat.set_shader_parameter("core_color", core_c)
-		flip_mat.set_shader_parameter("intensity", 2.05 if (key == "overcap" or key == "prosthetic") else 1.65)
-		flip_mat.set_shader_parameter("alpha_mul", 1.0)
+		flip_mat.set_shader_parameter("intensity", 1.32 if key == "overcap" else (1.55 if key == "prosthetic" else 1.42))
+		flip_mat.set_shader_parameter("alpha_mul", 0.82 if key == "overcap" else 0.94)
 		flip_mat.set_shader_parameter("pulse_phase", float(_played_total) * 1.13)
 		flip_rect.material = flip_mat
 	add_child(flip_rect)
@@ -304,7 +309,7 @@ func play_flipbook(
 		beam_rect.texture = tex
 		beam_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		beam_rect.stretch_mode = TextureRect.STRETCH_SCALE
-		var beam_h: float = clampf(base_sz * 0.42, 64.0, 128.0)
+		var beam_h: float = clampf(base_sz * 0.36, 56.0, 112.0)
 		beam_rect.size = Vector2(dist_ab + 36.0, beam_h)
 		beam_rect.pivot_offset = Vector2(0.0, beam_h * 0.5)
 		beam_rect.position = a_local - Vector2(0.0, beam_h * 0.5)
@@ -317,8 +322,8 @@ func play_flipbook(
 			beam_mat.set_shader_parameter("frame_index", 1)
 			beam_mat.set_shader_parameter("tint_color", tint_c)
 			beam_mat.set_shader_parameter("core_color", core_c)
-			beam_mat.set_shader_parameter("intensity", 1.45)
-			beam_mat.set_shader_parameter("alpha_mul", 0.85)
+			beam_mat.set_shader_parameter("intensity", 1.25)
+			beam_mat.set_shader_parameter("alpha_mul", 0.78)
 			beam_rect.material = beam_mat
 		add_child(beam_rect)
 
@@ -329,7 +334,8 @@ func play_flipbook(
 		shock_rect = ColorRect.new()
 		shock_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		shock_rect.color = Color.WHITE
-		var sh_sz: float = base_sz * (1.75 if key == "overcap" else 1.42)
+		var sh_cap: float = 520.0 if key == "overcap" else 460.0
+		var sh_sz: float = minf(base_sz * (1.24 if key == "overcap" else 1.28), sh_cap)
 		shock_rect.size = Vector2(sh_sz, sh_sz)
 		shock_rect.position = b_local - shock_rect.size * 0.5
 		if _shockwave_shader != null:
@@ -338,8 +344,8 @@ func play_flipbook(
 			shock_mat.set_shader_parameter("progress", 0.0)
 			shock_mat.set_shader_parameter("ring_color", tint_c)
 			shock_mat.set_shader_parameter("core_color", core_c)
-			shock_mat.set_shader_parameter("ring_width", 0.16 if key == "overcap" else 0.12)
-			shock_mat.set_shader_parameter("alpha_mul", 1.0)
+			shock_mat.set_shader_parameter("ring_width", 0.14 if key == "overcap" else 0.11)
+			shock_mat.set_shader_parameter("alpha_mul", 0.80 if key == "overcap" else 0.90)
 			shock_rect.material = shock_mat
 		add_child(shock_rect)
 
@@ -395,6 +401,7 @@ func play_flipbook(
 	return {
 		"key": key,
 		"using_painted_png": ArtRegistry.get_v3_vfx_flipbook(key) != null,
+		"rendered_size": base_sz,
 		"particle_count": final_amt,
 		"fps": fps,
 		"has_shockwave": shock_rect != null,
@@ -439,9 +446,9 @@ func _advance_instances(dt: float) -> void:
 		var flip_rect: TextureRect = inst.get("flip_rect", null) as TextureRect
 		if flip_mat != null:
 			flip_mat.set_shader_parameter("frame_index", frame_idx)
-			flip_mat.set_shader_parameter("alpha_mul", fade_a)
+			flip_mat.set_shader_parameter("alpha_mul", fade_a * (0.82 if str(inst.get("key", "")) == "overcap" else 0.94))
 		if flip_rect != null and is_instance_valid(flip_rect):
-			var sc: float = lerpf(0.86, 1.18, u)
+			var sc: float = lerpf(0.84, 1.0, u)
 			flip_rect.scale = Vector2(sc, sc)
 			flip_rect.visible = (u < 1.0)
 

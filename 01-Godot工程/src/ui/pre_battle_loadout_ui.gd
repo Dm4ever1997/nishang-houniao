@@ -201,7 +201,7 @@ func _build_ui() -> void:
 	body_hb.add_child(left_panel)
 
 	var left_vb: VBoxContainer = VBoxContainer.new()
-	left_vb.add_theme_constant_override("separation", 6)
+	left_vb.add_theme_constant_override("separation", 4)
 	left_panel.add_child(left_vb)
 
 	var left_hdr: HBoxContainer = HBoxContainer.new()
@@ -213,12 +213,12 @@ func _build_ui() -> void:
 	var scan_tag: Label = _make_cyber_lbl("LOCK-ON", 10, CommercialUiTheme.COL_CYBER_MAGENTA, "telemetry")
 	left_hdr.add_child(scan_tag)
 
-	# Heroic Holographic Target Projection Stage (~196..260px tall, zero empty black void!)
+	# Heroic Holographic Target Projection Stage (trimmed by ~32px so AI tactical advice never clips!)
 	_holo_stage_ctrl = Control.new()
 	_holo_stage_ctrl.name = "HoloTargetProjectionStage"
-	_holo_stage_ctrl.custom_minimum_size = Vector2(0.0, 188.0)
+	_holo_stage_ctrl.custom_minimum_size = Vector2(0.0, 156.0)
 	_holo_stage_ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_holo_stage_ctrl.size_flags_stretch_ratio = 1.65
+	_holo_stage_ctrl.size_flags_stretch_ratio = 1.25
 	_holo_stage_ctrl.clip_contents = true
 	_holo_stage_ctrl.draw.connect(_draw_holo_projection_stage)
 	left_vb.add_child(_holo_stage_ctrl)
@@ -230,7 +230,7 @@ func _build_ui() -> void:
 	_holo_sprite_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_holo_sprite_rect.anchor_left = 0.14
 	_holo_sprite_rect.anchor_right = 0.86
-	_holo_sprite_rect.anchor_top = 0.05
+	_holo_sprite_rect.anchor_top = 0.04
 	_holo_sprite_rect.anchor_bottom = 0.86
 	_holo_stage_ctrl.add_child(_holo_sprite_rect)
 
@@ -247,41 +247,48 @@ func _build_ui() -> void:
 
 	_holo_hp_bar_ctrl = Control.new()
 	_holo_hp_bar_ctrl.name = "HoloSegmentedHpBar"
-	_holo_hp_bar_ctrl.custom_minimum_size = Vector2(0.0, 26.0)
+	_holo_hp_bar_ctrl.custom_minimum_size = Vector2(0.0, 22.0)
 	_holo_hp_bar_ctrl.draw.connect(_draw_holo_hp_bar)
 	left_vb.add_child(_holo_hp_bar_ctrl)
 
 	# Glowing Weakness & Resistance Neon Chips
 	_holo_wr_hb = HBoxContainer.new()
-	_holo_wr_hb.add_theme_constant_override("separation", 6)
+	_holo_wr_hb.add_theme_constant_override("separation", 5)
 	left_vb.add_child(_holo_wr_hb)
 
 	# Deterministic Tactical Intent Timeline Cards (T1 / T2)
 	_holo_intents_hb = HBoxContainer.new()
 	_holo_intents_hb.name = "HoloIntentTimeline"
-	_holo_intents_hb.add_theme_constant_override("separation", 5)
+	_holo_intents_hb.add_theme_constant_override("separation", 4)
 	left_vb.add_child(_holo_intents_hb)
 
 	# Selectable Enemy Roster List (1 compact cyber-chip per enemy in encounter)
 	var enemy_sc: ScrollContainer = ScrollContainer.new()
-	enemy_sc.custom_minimum_size = Vector2(0.0, 52.0)
+	enemy_sc.custom_minimum_size = Vector2(0.0, 44.0)
 	enemy_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	enemy_sc.size_flags_stretch_ratio = 0.72
+	enemy_sc.size_flags_stretch_ratio = 0.58
 	left_vb.add_child(enemy_sc)
 
 	_enemy_list_vb = VBoxContainer.new()
 	_enemy_list_vb.name = "EnemyRosterList"
 	_enemy_list_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_enemy_list_vb.add_theme_constant_override("separation", 4)
+	_enemy_list_vb.add_theme_constant_override("separation", 3)
 	enemy_sc.add_child(_enemy_list_vb)
 
-	# Bottom AI Tactical Counter-Tip
+	# Bottom AI Tactical Counter-Tip (>= 56px tall with 10px bottom padding -> 2 full CJK lines unclipped!)
 	var hint_box: PanelContainer = PanelContainer.new()
-	hint_box.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_CYAN_DIM, CommercialUiTheme.COL_NEBULA_GLASS, 0.84, 6, 10, 5))
+	hint_box.name = "AiTacticalHintBox"
+	hint_box.custom_minimum_size = Vector2(0.0, 56.0)
+	hint_box.size_flags_vertical = Control.SIZE_SHRINK_END
+	var hint_sb: StyleBoxFlat = CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_CYAN_DIM, CommercialUiTheme.COL_NEBULA_GLASS, 0.86, 6, 10, 8)
+	hint_sb.content_margin_bottom = 10.0
+	hint_box.add_theme_stylebox_override("panel", hint_sb)
 	left_vb.add_child(hint_box)
 
-	_hints_lbl = _make_cyber_lbl("战术提示：针对敌方弱点配置 3 元素与 30 张构筑卡组。", 10, CommercialUiTheme.COL_TEXT_SECONDARY, "tactical")
+	_hints_lbl = _make_cyber_lbl("战术提示：针对敌方弱点配置 3 元素与 30 张构筑卡组。", 11, CommercialUiTheme.COL_TEXT_SECONDARY, "tactical")
 	_hints_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hints_lbl.clip_text = false
+	_hints_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hint_box.add_child(_hints_lbl)
 
 	# -------------------------------------------------------------------------
@@ -1134,10 +1141,16 @@ func _refresh_deck_and_curve() -> void:
 	for k_v: Variant in counts.keys():
 		unique_ids.append(str(k_v))
 	unique_ids.sort_custom(func(a: String, b: String) -> bool:
-		var ca: int = int(roundf(float(_gd.get_card(a).get("cost", 0))))
-		var cb: int = int(roundf(float(_gd.get_card(b).get("cost", 0))))
+		var da: Dictionary = _gd.get_card(a)
+		var db: Dictionary = _gd.get_card(b)
+		var ca: int = int(roundf(float(da.get("cost", 0))))
+		var cb: int = int(roundf(float(db.get("cost", 0))))
 		if ca != cb:
 			return ca < cb
+		var oa: int = 0 if DeckBuilder.is_offensive_or_hybrid_card(da) else 1
+		var ob: int = 0 if DeckBuilder.is_offensive_or_hybrid_card(db) else 1
+		if oa != ob:
+			return oa < ob
 		return a < b
 	)
 

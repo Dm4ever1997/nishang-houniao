@@ -49,6 +49,7 @@ var _arrow_layer: Control = null
 var _target_screen_dir: Vector2 = Vector2.ZERO
 var _show_arrow: bool = false
 var arrow_enabled: bool = true
+var _dialogue_focus_active: bool = false
 
 
 func _ready() -> void:
@@ -441,17 +442,30 @@ func set_explore_controls_visible(vis: bool) -> void:
 
 
 func set_dialogue_focus(active: bool) -> void:
+	_dialogue_focus_active = active
 	var target_a: float = 0.45 if active else 1.0
 	if _tl_panel != null:
 		_tl_panel.modulate.a = target_a
 	if _tr_panel != null:
 		_tr_panel.modulate.a = target_a
+	if active:
+		if _toast_pill != null:
+			_toast_pill.visible = false
+		if _save_pill != null:
+			_save_pill.visible = false
+		if _interact_pill != null:
+			_interact_pill.visible = false
+	else:
+		if _toast_pill != null:
+			_toast_pill.visible = (_toast_timer > 0.0)
+		if _save_pill != null:
+			_save_pill.visible = (_save_timer > 0.0)
 
 
 func set_interact_prompt(prompt_text: String) -> void:
 	if _interact_pill == null or _interact_lbl == null:
 		return
-	if prompt_text == "":
+	if prompt_text == "" or _dialogue_focus_active:
 		_interact_pill.visible = false
 	else:
 		_interact_lbl.text = "[E] %s" % prompt_text
@@ -462,15 +476,15 @@ func show_toast(msg: String, duration: float = 3.2) -> void:
 	if _toast_pill == null or _toast_lbl == null:
 		return
 	_toast_lbl.text = msg
-	_toast_pill.visible = true
 	_toast_timer = duration
+	_toast_pill.visible = not _dialogue_focus_active
 
 
 func show_autosave_badge() -> void:
 	if _save_pill == null:
 		return
-	_save_pill.visible = true
 	_save_timer = 2.0
+	_save_pill.visible = not _dialogue_focus_active
 
 
 func show_comm_bubble(speaker: String, text: String, avatar_id: String = "418", duration: float = 4.2) -> void:
