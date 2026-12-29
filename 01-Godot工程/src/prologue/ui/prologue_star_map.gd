@@ -81,26 +81,28 @@ func _build_ui() -> void:
 	_globe.connect("planet_picked", Callable(self, "_on_planet_picked"))
 
 	var title_vb: VBoxContainer = VBoxContainer.new()
-	title_vb.position = Vector2(44.0, 30.0)
+	title_vb.position = Vector2(40.0, 22.0)
 	title_vb.z_index = 250
 	title_vb.add_theme_constant_override("separation", 2)
 	add_child(title_vb)
 
-	_title_lbl = Label.new()
-	_title_lbl.text = "星域总图"
-	_title_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_title_lbl.add_theme_font_size_override("font_size", 34)
-	_title_lbl.add_theme_color_override("font_color", COL_AMBER)
-	title_vb.add_child(_title_lbl)
+	var map_eye: Label = Label.new()
+	map_eye.text = "// ASTRO.CHART.14 // ORBITAL TELEMETRY"
+	V2MetaUiChrome.style_cyber_telemetry(map_eye, 11, V2MetaUiChrome.COL_CYBER_CYAN)
+	title_vb.add_child(map_eye)
+
+	var top_title: Label = Label.new()
+	top_title.text = "星域总图"
+	V2MetaUiChrome.style_cyber_title(top_title, 34, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
+	title_vb.add_child(top_title)
 
 	_sub_lbl = Label.new()
 	_sub_lbl.text = "拖动旋转 · 滚轮缩放 · 点击星球"
-	_sub_lbl.add_theme_font_size_override("font_size", 14)
-	_sub_lbl.add_theme_color_override("font_color", COL_DIM)
+	V2MetaUiChrome.style_cyber_label(_sub_lbl, 13, Color("#9EC8DC"), false)
 	title_vb.add_child(_sub_lbl)
 
-	# Right-side info / actions card (keeps the globe unobstructed).
-	_info_panel = PanelContainer.new()
+	# Right-side asymmetric 45° cyber planet dossier (keeps the globe unobstructed).
+	_info_panel = V2MetaUiChrome.CyberArmorPanel.new()
 	_info_panel.z_index = 250
 	_info_panel.anchor_left = 1.0
 	_info_panel.anchor_right = 1.0
@@ -110,7 +112,12 @@ func _build_ui() -> void:
 	_info_panel.offset_right = -26.0
 	_info_panel.offset_top = 136.0
 	_info_panel.offset_bottom = -26.0
-	_info_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.075, 0.085, 0.94), PrologueTheme.COL_GOLD, 1, 10, 16, 14))
+	(_info_panel as V2MetaUiChrome.CyberArmorPanel).configure(
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		Color(0.020, 0.042, 0.082, 0.78),
+		16, 14, 18.0, 22.0, "// ASTRO.NAV.DOSSIER", true, true
+	)
 	add_child(_info_panel)
 
 	var vb: VBoxContainer = VBoxContainer.new()
@@ -119,26 +126,21 @@ func _build_ui() -> void:
 
 	var eye: Label = Label.new()
 	eye.text = "逆熵 · 星域航线总图"
-	eye.add_theme_font_size_override("font_size", 11)
-	eye.add_theme_color_override("font_color", COL_TEAL)
+	V2MetaUiChrome.style_cyber_telemetry(eye, 11, V2MetaUiChrome.COL_CYBER_CYAN)
 	vb.add_child(eye)
 
 	_title_lbl = Label.new()
-	_title_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_title_lbl.add_theme_font_size_override("font_size", 26)
-	_title_lbl.add_theme_color_override("font_color", COL_AMBER)
+	V2MetaUiChrome.style_cyber_title(_title_lbl, 25, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	vb.add_child(_title_lbl)
 
 	_desc_lbl = Label.new()
 	_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_desc_lbl.add_theme_font_size_override("font_size", 14)
-	_desc_lbl.add_theme_color_override("font_color", COL_TEXT)
+	V2MetaUiChrome.style_cyber_label(_desc_lbl, 14, Color("#ECF5FC"), false)
 	vb.add_child(_desc_lbl)
 
 	_status_lbl = Label.new()
 	_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status_lbl.add_theme_font_size_override("font_size", 13)
-	_status_lbl.add_theme_color_override("font_color", COL_DIM)
+	V2MetaUiChrome.style_cyber_label(_status_lbl, 13, Color("#9CC0D4"), false)
 	vb.add_child(_status_lbl)
 
 	_alert_pills_vb = VBoxContainer.new()
@@ -155,7 +157,7 @@ func _build_ui() -> void:
 	_wild_btn.text = "前往野外勘探区（特产/巡猎）"
 	_wild_btn.custom_minimum_size = Vector2(0.0, 38.0)
 	_wild_btn.visible = false
-	PrologueTheme.style_primary_button(_wild_btn)
+	V2MetaUiChrome.style_cyber_button(_wild_btn, V2MetaUiChrome.COL_EMERALD_NEON, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.036, 0.110, 0.130, 0.94), 12, 6, 10.0, 12.0, false, V2MetaUiChrome.COL_EMERALD_NEON)
 	_wild_btn.pressed.connect(_on_wild_sector_pressed)
 	vb.add_child(_wild_btn)
 
@@ -169,7 +171,7 @@ func _build_ui() -> void:
 	_back_btn = Button.new()
 	_back_btn.text = "关闭星图 [M / Esc]"
 	_back_btn.custom_minimum_size = Vector2(0.0, 40.0)
-	PrologueTheme.style_primary_button(_back_btn)
+	V2MetaUiChrome.style_cyber_button(_back_btn, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.032, 0.068, 0.122, 0.92), 12, 6, 10.0, 12.0, false)
 	_back_btn.pressed.connect(close_map)
 	vb.add_child(_back_btn)
 
@@ -192,7 +194,7 @@ func _build_ui() -> void:
 	btn_merch.name = "BridgeMerchantButton"
 	btn_merch.text = "◆ 行商军需"
 	btn_merch.custom_minimum_size = Vector2(138.0, 36.0)
-	PrologueTheme.style_primary_button(btn_merch)
+	V2MetaUiChrome.style_cyber_button(btn_merch, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN, Color(0.044, 0.088, 0.148, 0.92), 10, 5, 9.0, 10.0, false, V2MetaUiChrome.COL_ENTROPY_GOLD)
 	btn_merch.pressed.connect(func() -> void:
 		var pid: String = _selected_id if _selected_id != "" else "earth"
 		visible = false
@@ -205,7 +207,7 @@ func _build_ui() -> void:
 	btn_comm.name = "BridgeCommissionButton"
 	btn_comm.text = "★ 舰内委托"
 	btn_comm.custom_minimum_size = Vector2(138.0, 36.0)
-	PrologueTheme.style_primary_button(btn_comm)
+	V2MetaUiChrome.style_cyber_button(btn_comm, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.036, 0.084, 0.148, 0.92), 10, 5, 9.0, 10.0, false, V2MetaUiChrome.COL_CYBER_CYAN)
 	btn_comm.pressed.connect(func() -> void:
 		var pid: String = _selected_id if _selected_id != "" else "earth"
 		visible = false
@@ -218,7 +220,7 @@ func _build_ui() -> void:
 	btn_arc.name = "BridgeArcadeButton"
 	btn_arc.text = "◆ 娱乐舱"
 	btn_arc.custom_minimum_size = Vector2(138.0, 36.0)
-	PrologueTheme.style_primary_button(btn_arc)
+	V2MetaUiChrome.style_cyber_button(btn_arc, V2MetaUiChrome.COL_COSMIC_VIOLET, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.056, 0.068, 0.150, 0.92), 10, 5, 9.0, 10.0, false, V2MetaUiChrome.COL_COSMIC_VIOLET)
 	btn_arc.pressed.connect(func() -> void:
 		var pid: String = _selected_id if _selected_id != "" else "toi_700_d"
 		visible = false
@@ -400,12 +402,11 @@ func _refresh_alert_pills() -> void:
 	for p: Dictionary in pills:
 		var pcol: Color = p["color"] as Color
 		var box: PanelContainer = PanelContainer.new()
-		box.add_theme_stylebox_override("panel", PrologueTheme.make_pill(Color(pcol.r * 0.14, pcol.g * 0.16, pcol.b * 0.18, 0.92), pcol, 10, 4))
+		box.add_theme_stylebox_override("panel", PrologueTheme.make_pill(Color(pcol.r * 0.14, pcol.g * 0.16, pcol.b * 0.22, 0.90), pcol, 10, 4))
 		var lbl: Label = Label.new()
 		lbl.text = str(p["text"])
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl.add_theme_font_size_override("font_size", 12)
-		lbl.add_theme_color_override("font_color", pcol)
+		V2MetaUiChrome.style_cyber_label(lbl, 12, pcol.lightened(0.18), true)
 		box.add_child(lbl)
 		_alert_pills_vb.add_child(box)
 

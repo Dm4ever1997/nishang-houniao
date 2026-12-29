@@ -29,9 +29,25 @@ var _t: float = 0.0
 func _ready() -> void:
 	theme = PrologueTheme.build_theme()
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.062, 0.078, 0.94), Color("#55C7B8"), 1, 8, 8, 6))
+	var empty_sb: StyleBoxEmpty = StyleBoxEmpty.new()
+	empty_sb.content_margin_left = 8.0
+	empty_sb.content_margin_right = 8.0
+	empty_sb.content_margin_top = 6.0
+	empty_sb.content_margin_bottom = 6.0
+	add_theme_stylebox_override("panel", empty_sb)
 	_build_ui()
 	_apply_size()
+
+
+func _draw() -> void:
+	V2MetaUiChrome.draw_cyber_armor_plate(
+		self,
+		Rect2(Vector2.ZERO, size),
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		Color(0.018, 0.042, 0.082, 0.84),
+		12.0, 14.0, "", false, false
+	)
 
 
 func _build_ui() -> void:
@@ -52,16 +68,13 @@ func _build_ui() -> void:
 	_title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title_lbl.clip_text = true
-	_title_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_title_lbl.add_theme_font_size_override("font_size", 12)
-	_title_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_title(_title_lbl, 12, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	hdr.add_child(_title_lbl)
 
 	var m_hint: Label = Label.new()
 	m_hint.text = "[M]"
 	m_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	m_hint.add_theme_font_size_override("font_size", 11)
-	m_hint.add_theme_color_override("font_color", PrologueTheme.COL_MUTED)
+	V2MetaUiChrome.style_cyber_telemetry(m_hint, 11, V2MetaUiChrome.COL_CYBER_CYAN)
 	hdr.add_child(m_hint)
 
 	_toggle_btn = Button.new()
@@ -69,8 +82,7 @@ func _build_ui() -> void:
 	_toggle_btn.focus_mode = Control.FOCUS_NONE
 	_toggle_btn.custom_minimum_size = Vector2(22.0, 20.0)
 	_toggle_btn.add_theme_font_size_override("font_size", 12)
-	_toggle_btn.add_theme_stylebox_override("normal", PrologueTheme.make_button(Color(0.040, 0.135, 0.145, 0.92), PrologueTheme.COL_GOLD_DIM, 4, 4, 0))
-	_toggle_btn.add_theme_stylebox_override("hover", PrologueTheme.make_button(Color(0.070, 0.200, 0.210, 0.96), PrologueTheme.COL_GOLD_BRIGHT, 4, 4, 0))
+	V2MetaUiChrome.style_cyber_button(_toggle_btn, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.032, 0.072, 0.128, 0.92), 4, 0, 5.0, 5.0, false)
 	_toggle_btn.pressed.connect(toggle_collapsed)
 	hdr.add_child(_toggle_btn)
 
@@ -298,13 +310,22 @@ func _draw_minimap() -> void:
 	if not _draw_icon_or_fallback("player", plp, 22.0):
 		_canvas.draw_circle(plp, 4.5, Color("#FF6B5B"))
 
-	# 8. Crisp frame border (teal accent instead of old brass-only frame)
-	_canvas.draw_rect(r, Color("#55C7B8"), false, 1.4)
+	# 8. Crisp Cyber-Radar Bezel + Corner Targeting Reticles + Subtle Scanline
+	var scan_y: float = fmod(_t * 28.0, r.size.y)
+	_canvas.draw_line(Vector2(0.0, scan_y), Vector2(r.size.x, scan_y), Color(0.0, 0.90, 1.0, 0.22), 1.4)
+	_canvas.draw_rect(r, V2MetaUiChrome.COL_INK_DEEP, false, 2.2)
+	_canvas.draw_rect(r.grow(-1.0), Color(0.0, 0.90, 1.0, 0.72), false, 1.2)
+	var bl: float = 10.0
+	_canvas.draw_polyline(PackedVector2Array([Vector2(0.0, bl), Vector2.ZERO, Vector2(bl, 0.0)]), V2MetaUiChrome.COL_ENTROPY_GOLD, 2.0)
+	_canvas.draw_polyline(PackedVector2Array([Vector2(r.size.x - bl, 0.0), Vector2(r.size.x, 0.0), Vector2(r.size.x, bl)]), V2MetaUiChrome.COL_ENTROPY_GOLD, 2.0)
+	_canvas.draw_polyline(PackedVector2Array([Vector2(0.0, r.size.y - bl), Vector2(0.0, r.size.y), Vector2(bl, r.size.y)]), V2MetaUiChrome.COL_ENTROPY_GOLD, 2.0)
+	_canvas.draw_polyline(PackedVector2Array([Vector2(r.size.x - bl, r.size.y), Vector2(r.size.x, r.size.y), Vector2(r.size.x, r.size.y - bl)]), V2MetaUiChrome.COL_ENTROPY_GOLD, 2.0)
 	# 9. Region label chips inside the map canvas so the minimap reads as a block view.
 	if _area_id != "":
 		var chip_txt: String = str(_title_lbl.text if _title_lbl != null else _area_id)
 		if chip_txt.find("·") >= 0:
 			chip_txt = chip_txt.split("·")[chip_txt.split("·").size() - 1].strip_edges()
-		var sub_font: Font = UiTheme.get_ui_font_bold()
+		var sub_font: Font = V2MetaUiChrome.get_cyber_display_font()
 		if sub_font != null and chip_txt != "":
-			_canvas.draw_string(sub_font, Vector2(8.0, r.size.y - 8.0), chip_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.90, 0.96, 0.92, 0.92))
+			_canvas.draw_string_outline(sub_font, Vector2(8.0, r.size.y - 8.0), chip_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, V2MetaUiChrome.COL_INK_DEEP)
+			_canvas.draw_string(sub_font, Vector2(8.0, r.size.y - 8.0), chip_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.92, 0.98, 1.0, 0.95))

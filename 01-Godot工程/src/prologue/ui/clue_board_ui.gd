@@ -30,10 +30,10 @@ const BOARD_BG_PATH: String = "res://assets/prologue/ui/clue_board_bg.png"
 const FALLBACK_CLUE_ICON: String = "res://assets/icons/map_clue.png"
 
 const THREAD_TYPES: Array[Dictionary] = [
-	{ "id": "all", "label": "全部连线", "color": Color("#EAF3F1") },
-	{ "id": "person", "label": "人物线", "color": Color("#F0C975") },
-	{ "id": "orbit", "label": "星轨线", "color": Color("#55C7B8") },
-	{ "id": "anomaly", "label": "异常线", "color": Color("#E57A60") },
+	{ "id": "all", "label": "全部连线", "color": Color("#EAF6FF") },
+	{ "id": "person", "label": "人物线", "color": Color("#FFB830") },
+	{ "id": "orbit", "label": "星轨线", "color": Color("#00E5FF") },
+	{ "id": "anomaly", "label": "异常线", "color": Color("#C75CFF") },
 ]
 
 ## 证据节点间的因果关联边（构成互动星图推演网络；每条边均对应共享物证、编号、频率或人际关联，四组 S01–S04 各自闭合且跨组互印）
@@ -137,7 +137,7 @@ class DeductionThreadOverlay:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _process(delta: float) -> void:
-		if not is_visible_in_tree() or edges.is_empty():
+		if not is_visible_in_tree():
 			return
 		_t += delta
 		queue_redraw()
@@ -150,15 +150,40 @@ class DeductionThreadOverlay:
 	func _thread_color(ttype: String) -> Color:
 		match ttype:
 			"person":
-				return Color("#F0C975")
+				return V2MetaUiChrome.COL_ENTROPY_GOLD
 			"orbit":
-				return Color("#55C7B8")
+				return V2MetaUiChrome.COL_CYBER_CYAN
 			"anomaly":
-				return Color("#E57A60")
+				return V2MetaUiChrome.COL_COSMIC_VIOLET
 			_:
-				return Color("#D4A853")
+				return V2MetaUiChrome.COL_ENTROPY_GOLD
 
 	func _draw() -> void:
+		# 1. Cosmic constellation rings & telemetry coordinates behind the evidence board
+		var sz: Vector2 = size
+		if sz.x > 60.0 and sz.y > 60.0:
+			var ctr: Vector2 = sz * 0.5
+			var base_r: float = minf(sz.x, sz.y) * 0.44
+			for rm: float in [0.45, 0.78, 1.08]:
+				draw_arc(ctr, base_r * rm, 0.0, TAU, 72, Color(0.0, 0.90, 1.0, 0.10), 1.1, true)
+			var rot: float = _t * 0.06
+			draw_arc(ctr, base_r * 0.92, rot, rot + PI * 0.65, 32, Color(0.78, 0.36, 1.0, 0.18), 1.4, true)
+			draw_arc(ctr, base_r * 0.92, rot + PI, rot + PI * 1.55, 32, Color(1.0, 0.72, 0.19, 0.18), 1.4, true)
+			# Subtle star-chart coordinate grid & corner coordinates
+			var step_x: float = 84.0
+			var gx: float = step_x
+			while gx < sz.x:
+				draw_line(Vector2(gx, 0.0), Vector2(gx, sz.y), Color(0.0, 0.90, 1.0, 0.045), 1.0)
+				gx += step_x
+			var step_y: float = 64.0
+			var gy: float = step_y
+			while gy < sz.y:
+				draw_line(Vector2(0.0, gy), Vector2(sz.x, gy), Color(0.0, 0.90, 1.0, 0.045), 1.0)
+				gy += step_y
+			var mf: Font = V2MetaUiChrome.get_cyber_mono_font()
+			if mf != null:
+				draw_string(mf, Vector2(12.0, 16.0), "RA 18h 36m // DEC +38°47' // MATRIX.LIVE", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.0, 0.90, 1.0, 0.45))
+
 		if edges.is_empty() or not card_lookup.is_valid():
 			return
 		var my_pos: Vector2 = global_position
@@ -178,8 +203,7 @@ class DeductionThreadOverlay:
 			var p_b: Vector2 = r_b.get_center() - my_pos
 			var base_col: Color = _thread_color(str(ed.get("type", "person")))
 			var is_hi: bool = (selected_id != "" and (fid == selected_id or tid == selected_id))
-			var alpha: float = 0.92 if is_hi else (0.24 if selected_id != "" else 0.56)
-			var width: float = 2.8 if is_hi else 1.6
+			var alpha: float = 0.96 if is_hi else (0.28 if selected_id != "" else 0.62)
 
 			var mid: Vector2 = (p_a + p_b) * 0.5
 			var diff: Vector2 = p_b - p_a
@@ -188,20 +212,29 @@ class DeductionThreadOverlay:
 			var ctrl: Vector2 = mid + perp * clampf(diff.length() * 0.14, 12.0, 34.0) * curve_sign
 
 			var pts: PackedVector2Array = PackedVector2Array()
+			var pts_hi: PackedVector2Array = PackedVector2Array()
 			for s: int in range(17):
 				var t: float = float(s) / 16.0
 				var inv: float = 1.0 - t
-				pts.append(inv * inv * p_a + 2.0 * inv * t * ctrl + t * t * p_b)
-			if is_hi:
-				draw_polyline(pts, Color(base_col.r, base_col.g, base_col.b, 0.28), 6.5, true)
-			draw_polyline(pts, Color(base_col.r, base_col.g, base_col.b, alpha), width, true)
+				var pt: Vector2 = inv * inv * p_a + 2.0 * inv * t * ctrl + t * t * p_b
+				pts.append(pt)
+				pts_hi.append(pt + perp * 2.2)
 
-			# Directional animated pulse particle travelling from -> to
-			var speed: float = 0.65 if is_hi else 0.34
+			# Multi-filament glowing laser causal link
+			draw_polyline(pts, Color(base_col.r, base_col.g, base_col.b, alpha * (0.34 if is_hi else 0.18)), 7.5 if is_hi else 4.5, true)
+			draw_polyline(pts, Color(base_col.r, base_col.g, base_col.b, alpha), 2.4 if is_hi else 1.5, true)
+			if is_hi:
+				draw_polyline(pts_hi, Color(1.0, 0.98, 0.90, 0.72), 1.1, true)
+				draw_arc(p_a, 7.0, 0.0, TAU, 16, base_col, 1.5, true)
+				draw_arc(p_b, 7.0, 0.0, TAU, 16, base_col, 1.5, true)
+
+			# Animated travelling laser pulse nodes
+			var speed: float = 0.68 if is_hi else 0.36
 			var pt_t: float = fmod(_t * speed + float(ei) * 0.17, 1.0)
 			var inv_p: float = 1.0 - pt_t
 			var pulse_pt: Vector2 = inv_p * inv_p * p_a + 2.0 * inv_p * pt_t * ctrl + pt_t * pt_t * p_b
-			draw_circle(pulse_pt, 4.0 if is_hi else 2.6, Color(1.0, 0.96, 0.84, alpha))
+			draw_circle(pulse_pt, 6.0 if is_hi else 3.8, Color(base_col.r, base_col.g, base_col.b, alpha * 0.42))
+			draw_circle(pulse_pt, 3.2 if is_hi else 2.2, Color(1.0, 0.98, 0.92, alpha))
 
 
 var _state: PrologueStateManager = null
@@ -260,16 +293,22 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	var bg: V2MetaUiChrome.TitaniumAstrolabeBackdrop = V2MetaUiChrome.TitaniumAstrolabeBackdrop.new()
-	bg.setup(V2MetaUiChrome.BG_CLUE_BOARD, PrologueTheme.COL_GOLD)
+	bg.setup(V2MetaUiChrome.BG_CLUE_BOARD, V2MetaUiChrome.COL_COSMIC_VIOLET)
 	add_child(bg)
 
-	var frame: PanelContainer = PanelContainer.new()
+	var frame: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	frame.offset_left = 24.0
-	frame.offset_right = -24.0
-	frame.offset_top = 18.0
-	frame.offset_bottom = -18.0
-	frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.068, 0.078, 0.60), PrologueTheme.COL_GOLD, 2, 12, 16, 12))
+	frame.offset_left = 20.0
+	frame.offset_right = -20.0
+	frame.offset_top = 14.0
+	frame.offset_bottom = -14.0
+	frame.header_plate_enabled = true
+	frame.configure(
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		V2MetaUiChrome.COL_COSMIC_VIOLET,
+		Color(0.020, 0.042, 0.082, 0.68),
+		16, 12, 20.0, 24.0, "// NEURO.DEDUCTION", true, true
+	)
 	add_child(frame)
 
 	var root_vb: VBoxContainer = VBoxContainer.new()
@@ -283,15 +322,12 @@ func _build_ui() -> void:
 
 	_header_lbl = Label.new()
 	_header_lbl.text = "航行真相推演星图 · 线索拼合"
-	_header_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_header_lbl.add_theme_font_size_override("font_size", 22)
-	_header_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_title(_header_lbl, 23, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	header_hb.add_child(_header_lbl)
 
 	_progress_lbl = Label.new()
 	_progress_lbl.text = "必得 0/8 · 补充 0/4"
-	_progress_lbl.add_theme_font_size_override("font_size", 13)
-	_progress_lbl.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
+	V2MetaUiChrome.style_cyber_telemetry(_progress_lbl, 13, V2MetaUiChrome.COL_CYBER_CYAN)
 	header_hb.add_child(_progress_lbl)
 
 	var sp: Control = Control.new()
@@ -300,6 +336,8 @@ func _build_ui() -> void:
 
 	_close_btn = Button.new()
 	_close_btn.text = "关闭 [Tab / Esc]"
+	_close_btn.custom_minimum_size = Vector2(130.0, 36.0)
+	PrologueTheme.style_primary_button(_close_btn)
 	_close_btn.pressed.connect(_on_close_pressed)
 	header_hb.add_child(_close_btn)
 
@@ -309,9 +347,14 @@ func _build_ui() -> void:
 	root_vb.add_child(_cluster_hb)
 
 	# Tutorial banner (S01 guided mode)
-	_tutorial_banner = PanelContainer.new()
+	_tutorial_banner = V2MetaUiChrome.CyberArmorPanel.new()
 	_tutorial_banner.visible = false
-	_tutorial_banner.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.035, 0.125, 0.135, 0.97), PrologueTheme.COL_GOLD_BRIGHT, 1, 8, 12, 8))
+	(_tutorial_banner as V2MetaUiChrome.CyberArmorPanel).configure(
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.036, 0.080, 0.130, 0.92),
+		12, 8, 12.0, 12.0, "", false, false
+	)
 	root_vb.add_child(_tutorial_banner)
 
 	var tb_hb: HBoxContainer = HBoxContainer.new()
@@ -323,12 +366,12 @@ func _build_ui() -> void:
 	_tutorial_banner_lbl = tb_lbl
 	tb_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tb_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tb_lbl.add_theme_font_size_override("font_size", 13)
-	tb_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_label(tb_lbl, 13, V2MetaUiChrome.COL_ENTROPY_GOLD, true)
 	tb_hb.add_child(tb_lbl)
 
 	var skip_btn: Button = Button.new()
 	skip_btn.text = "跳过教学"
+	V2MetaUiChrome.style_cyber_button(skip_btn, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD)
 	skip_btn.pressed.connect(skip_tutorial)
 	tb_hb.add_child(skip_btn)
 
@@ -355,7 +398,7 @@ func _build_ui() -> void:
 	filter_row.add_child(_cat_hb)
 
 	var thread_hb: HBoxContainer = HBoxContainer.new()
-	thread_hb.add_theme_constant_override("separation", 4)
+	thread_hb.add_theme_constant_override("separation", 5)
 	filter_row.add_child(thread_hb)
 	for td: Dictionary in THREAD_TYPES:
 		var t_id: String = str(td["id"])
@@ -364,10 +407,9 @@ func _build_ui() -> void:
 		tb.text = str(td["label"])
 		tb.toggle_mode = true
 		tb.add_theme_font_size_override("font_size", 12)
-		tb.add_theme_stylebox_override("normal", _make_category_tab_style(Color(0.028, 0.092, 0.102, 0.92), Color(tcol.r, tcol.g, tcol.b, 0.45)))
-		tb.add_theme_stylebox_override("pressed", _make_category_tab_style(Color(0.14, 0.14, 0.08, 0.96), tcol))
+		V2MetaUiChrome.style_cyber_button(tb, tcol, tcol.lightened(0.25), Color(0.028, 0.056, 0.104, 0.88), 10, 4, 8.0, 8.0, false)
 		tb.add_theme_color_override("font_color", tcol)
-		tb.add_theme_color_override("font_pressed_color", Color("#FFF8E8"))
+		tb.add_theme_color_override("font_pressed_color", Color("#FFFFFF"))
 		tb.pressed.connect(func() -> void: set_thread_filter(t_id))
 		thread_hb.add_child(tb)
 		_thread_btns[t_id] = tb
@@ -380,9 +422,14 @@ func _build_ui() -> void:
 
 
 func _build_board(parent: VBoxContainer) -> void:
-	var board_frame: PanelContainer = PanelContainer.new()
+	var board_frame: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	board_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	board_frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.058, 0.068, 0.78), PrologueTheme.COL_GOLD, 1, 10, 6, 6))
+	board_frame.configure(
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		V2MetaUiChrome.COL_COSMIC_VIOLET,
+		Color(0.014, 0.030, 0.062, 0.72),
+		6, 6, 16.0, 18.0, "", false, false
+	)
 	parent.add_child(board_frame)
 
 	var board_stack: Control = Control.new()
@@ -477,8 +524,13 @@ func _build_empty_state() -> CenterContainer:
 
 
 func _build_workbench(parent: VBoxContainer) -> void:
-	var synth_panel: PanelContainer = PanelContainer.new()
-	synth_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.026, 0.098, 0.110, 0.96), PrologueTheme.COL_GOLD, 1, 8, 12, 8))
+	var synth_panel: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
+	synth_panel.configure(
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.024, 0.050, 0.096, 0.84),
+		12, 8, 14.0, 16.0, "// DECRYPT.WORKBENCH", true, false
+	)
 	parent.add_child(synth_panel)
 
 	var synth_vb: VBoxContainer = VBoxContainer.new()
@@ -486,9 +538,8 @@ func _build_workbench(parent: VBoxContainer) -> void:
 	synth_panel.add_child(synth_vb)
 
 	var sw_lbl: Label = Label.new()
-	sw_lbl.text = "拼合工作台（点击线索高亮证据链并入槽，或拖拽到槽位；点击槽位取出）"
-	sw_lbl.add_theme_font_size_override("font_size", 12)
-	sw_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD)
+	sw_lbl.text = "◆ 拼合解密工作台（点击线索高亮证据链并入槽，或拖拽到槽位；点击槽位取出）"
+	V2MetaUiChrome.style_cyber_label(sw_lbl, 12, V2MetaUiChrome.COL_ENTROPY_GOLD, true)
 	synth_vb.add_child(sw_lbl)
 
 	var slot_hb: HBoxContainer = HBoxContainer.new()
@@ -502,6 +553,7 @@ func _build_workbench(parent: VBoxContainer) -> void:
 		sb.custom_minimum_size = Vector2(140.0, 44.0)
 		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		sb.text = "槽位 %d（空）" % (si + 1)
+		V2MetaUiChrome.style_cyber_button(sb, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.022, 0.048, 0.088, 0.90), 8, 6, 9.0, 9.0, false)
 		sb.pressed.connect(func() -> void: clear_slot(si))
 		sb.clue_dropped.connect(func(idx: int, cid: String) -> void: set_slot(idx, cid))
 		slot_hb.add_child(sb)
@@ -514,18 +566,18 @@ func _build_workbench(parent: VBoxContainer) -> void:
 	_status_lbl = Label.new()
 	_status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status_lbl.text = "放入 3 条相关线索尝试拼合。"
-	_status_lbl.add_theme_font_size_override("font_size", 12)
-	_status_lbl.add_theme_color_override("font_color", PrologueTheme.COL_MUTED)
+	V2MetaUiChrome.style_cyber_label(_status_lbl, 12, Color("#A4C2D6"), false)
 	act_hb.add_child(_status_lbl)
 
 	_clear_btn = Button.new()
 	_clear_btn.text = "清空"
+	V2MetaUiChrome.style_cyber_button(_clear_btn, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD)
 	_clear_btn.pressed.connect(clear_all_slots)
 	act_hb.add_child(_clear_btn)
 
 	_synth_btn = Button.new()
 	_synth_btn.text = "拼合验证"
-	_synth_btn.custom_minimum_size = Vector2(118.0, 36.0)
+	_synth_btn.custom_minimum_size = Vector2(124.0, 36.0)
 	PrologueTheme.style_primary_button(_synth_btn)
 	_synth_btn.pressed.connect(attempt_current_synth)
 	act_hb.add_child(_synth_btn)
@@ -539,10 +591,15 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 	body_hb.add_child(right_vb)
 
 	# Selected clue detail + Speaker Memo Quote
-	var detail_panel: PanelContainer = PanelContainer.new()
+	var detail_panel: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	detail_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	detail_panel.size_flags_stretch_ratio = 1.0
-	detail_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.026, 0.096, 0.108, 0.86), PrologueTheme.COL_GOLD_DIM, 1, 8, 12, 10))
+	detail_panel.configure(
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.024, 0.048, 0.092, 0.78),
+		12, 10, 16.0, 18.0, "// EVIDENCE.DOSSIER", true, true
+	)
 	right_vb.add_child(detail_panel)
 
 	var det_vb: VBoxContainer = VBoxContainer.new()
@@ -555,7 +612,7 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 
 	_detail_icon = TextureRect.new()
 	_detail_icon.texture = PrologueTheme.load_tex(FALLBACK_CLUE_ICON)
-	_detail_icon.custom_minimum_size = Vector2(44.0, 44.0)
+	_detail_icon.custom_minimum_size = Vector2(46.0, 46.0)
 	_detail_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_detail_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	det_header.add_child(_detail_icon)
@@ -567,16 +624,13 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 
 	_detail_title = Label.new()
 	_detail_title.text = "悬停或选中一条线索查看原文"
-	_detail_title.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_detail_title.add_theme_font_size_override("font_size", 15)
-	_detail_title.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_title(_detail_title, 16, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	_detail_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	det_title_vb.add_child(_detail_title)
 
 	_detail_meta = Label.new()
 	_detail_meta.text = "线索获得后会钉在推演星图上并点亮关联证据链"
-	_detail_meta.add_theme_font_size_override("font_size", 11)
-	_detail_meta.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
+	V2MetaUiChrome.style_cyber_telemetry(_detail_meta, 11, V2MetaUiChrome.COL_CYBER_CYAN)
 	_detail_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	det_title_vb.add_child(_detail_meta)
 
@@ -592,20 +646,23 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 	_detail_body = Label.new()
 	_detail_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_detail_body.add_theme_font_size_override("font_size", 13)
-	_detail_body.add_theme_color_override("font_color", PrologueTheme.COL_TEXT)
+	V2MetaUiChrome.style_cyber_label(_detail_body, 13, Color("#EBF5FC"), false)
 	det_inner.add_child(_detail_body)
 
 	_detail_quote_lbl = Label.new()
 	_detail_quote_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail_quote_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_detail_quote_lbl.add_theme_font_size_override("font_size", 12)
-	_detail_quote_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_label(_detail_quote_lbl, 12, V2MetaUiChrome.COL_ENTROPY_GOLD, true)
 	det_inner.add_child(_detail_quote_lbl)
 
 	# Current Epistemic Synthesis Panel (阶段推演结论)
-	var syn_panel: PanelContainer = PanelContainer.new()
-	syn_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.032, 0.118, 0.130, 0.86), PrologueTheme.COL_CYAN, 1, 8, 12, 8))
+	var syn_panel: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
+	syn_panel.configure(
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		V2MetaUiChrome.COL_COSMIC_VIOLET,
+		Color(0.026, 0.064, 0.114, 0.84),
+		12, 8, 12.0, 14.0, "// EPISTEMIC.SYNC", false, false
+	)
 	right_vb.add_child(syn_panel)
 
 	var syn_vb: VBoxContainer = VBoxContainer.new()
@@ -614,22 +671,24 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 
 	var syn_hdr: Label = Label.new()
 	syn_hdr.text = "阶段推演结论（417 & 418 当前认知层级）"
-	syn_hdr.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	syn_hdr.add_theme_font_size_override("font_size", 13)
-	syn_hdr.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
+	V2MetaUiChrome.style_cyber_title(syn_hdr, 13, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_COSMIC_VIOLET)
 	syn_vb.add_child(syn_hdr)
 
 	_synthesis_lbl = Label.new()
 	_synthesis_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_synthesis_lbl.add_theme_font_size_override("font_size", 12)
-	_synthesis_lbl.add_theme_color_override("font_color", PrologueTheme.COL_TEXT_WARM)
+	V2MetaUiChrome.style_cyber_label(_synthesis_lbl, 12, Color("#FFF7E4"), false)
 	syn_vb.add_child(_synthesis_lbl)
 
 	# Conclusions + Unsolved Questions
-	var cq_panel: PanelContainer = PanelContainer.new()
+	var cq_panel: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	cq_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cq_panel.size_flags_stretch_ratio = 0.92
-	cq_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.025, 0.092, 0.104, 0.86), PrologueTheme.COL_GOLD_DIM, 1, 8, 12, 8))
+	cq_panel.configure(
+		V2MetaUiChrome.COL_COSMIC_VIOLET,
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		Color(0.022, 0.045, 0.088, 0.78),
+		12, 8, 14.0, 16.0, "", false, false
+	)
 	right_vb.add_child(cq_panel)
 
 	var cq_scroll: ScrollContainer = ScrollContainer.new()
@@ -641,10 +700,8 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 	cq_scroll.add_child(cq_vb)
 
 	var con_hdr: Label = Label.new()
-	con_hdr.text = "已拼合结论（S01–S04）"
-	con_hdr.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	con_hdr.add_theme_font_size_override("font_size", 14)
-	con_hdr.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	con_hdr.text = "◆ 已拼合结论（S01–S04）"
+	V2MetaUiChrome.style_cyber_title(con_hdr, 14, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	cq_vb.add_child(con_hdr)
 
 	_conclusions_vb = VBoxContainer.new()
@@ -652,10 +709,8 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 	cq_vb.add_child(_conclusions_vb)
 
 	var q_hdr: Label = Label.new()
-	q_hdr.text = "未解问题"
-	q_hdr.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	q_hdr.add_theme_font_size_override("font_size", 14)
-	q_hdr.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
+	q_hdr.text = "◆ 未解问题"
+	V2MetaUiChrome.style_cyber_title(q_hdr, 14, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_COSMIC_VIOLET)
 	cq_vb.add_child(q_hdr)
 
 	_questions_vb = VBoxContainer.new()
@@ -664,12 +719,17 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 
 
 func _build_hover_panel() -> void:
-	_hover_panel = PanelContainer.new()
+	_hover_panel = V2MetaUiChrome.CyberArmorPanel.new()
 	_hover_panel.visible = false
 	_hover_panel.z_index = 90
 	_hover_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hover_panel.custom_minimum_size = Vector2(392.0, 0.0)
-	_hover_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.025, 0.090, 0.100, 0.985), PrologueTheme.COL_GOLD_BRIGHT, 1, 8, 14, 10))
+	(_hover_panel as V2MetaUiChrome.CyberArmorPanel).configure(
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.020, 0.044, 0.084, 0.96),
+		14, 10, 14.0, 16.0, "// HOLO.PREVIEW", false, false
+	)
 	add_child(_hover_panel)
 
 	var vb: VBoxContainer = VBoxContainer.new()
@@ -917,27 +977,26 @@ func _rebuild_cluster_bar() -> void:
 		var cl: Dictionary = clusters[idx]
 		var unlocked: bool = bool(cl["unlocked"])
 		var col: Color = cl["color"] as Color
-		var pc: PanelContainer = PanelContainer.new()
+		var pc: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pc.add_theme_stylebox_override("panel", PrologueTheme.make_panel(
-			Color(0.028, 0.100, 0.112, 0.94) if unlocked else Color(0.016, 0.044, 0.052, 0.88),
-			col if unlocked else Color("#2C3E42"), 1, 8, 10, 5
-		))
+		pc.configure(
+			col if unlocked else Color("#2C3E54"),
+			V2MetaUiChrome.COL_CYBER_CYAN if unlocked else Color("#2A3B4E"),
+			Color(0.024, 0.052, 0.098, 0.84) if unlocked else Color(0.016, 0.028, 0.052, 0.76),
+			10, 6, 10.0, 12.0, "", false, false
+		)
 		var vb: VBoxContainer = VBoxContainer.new()
 		vb.add_theme_constant_override("separation", 1)
 		pc.add_child(vb)
 		var tl: Label = Label.new()
 		tl.text = "星群 %d · %s" % [idx + 1, str(cl["title"])]
 		tl.clip_text = true
-		tl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-		tl.add_theme_font_size_override("font_size", 12)
-		tl.add_theme_color_override("font_color", col if unlocked else PrologueTheme.COL_MUTED)
+		V2MetaUiChrome.style_cyber_label(tl, 12, col if unlocked else Color("#7C90A4"), true)
 		vb.add_child(tl)
 		var sl: Label = Label.new()
 		sl.text = str(cl["sub"])
 		sl.clip_text = true
-		sl.add_theme_font_size_override("font_size", 10)
-		sl.add_theme_color_override("font_color", PrologueTheme.COL_TEXT if unlocked else Color("#6B7F82"))
+		V2MetaUiChrome.style_cyber_label(sl, 10, Color("#D8ECF8") if unlocked else Color("#667A8E"), false)
 		vb.add_child(sl)
 		_cluster_hb.add_child(pc)
 
@@ -1034,16 +1093,9 @@ func _add_category_tab(tab_id: String, label: String) -> void:
 	var btn: Button = Button.new()
 	btn.text = label
 	btn.toggle_mode = true
-	btn.custom_minimum_size = Vector2(78.0, 32.0)
+	btn.custom_minimum_size = Vector2(82.0, 32.0)
 	btn.add_theme_font_size_override("font_size", 13)
-	btn.add_theme_stylebox_override("normal", _make_category_tab_style(Color(0.040, 0.135, 0.145, 0.96), PrologueTheme.COL_GOLD_DIM))
-	btn.add_theme_stylebox_override("hover", _make_category_tab_style(Color(0.065, 0.185, 0.195, 0.98), PrologueTheme.COL_GOLD_BRIGHT))
-	btn.add_theme_stylebox_override("pressed", _make_category_tab_style(Color(0.22, 0.17, 0.09, 0.98), PrologueTheme.COL_GOLD_BRIGHT))
-	btn.add_theme_stylebox_override("focus", _make_category_tab_style(Color(0.065, 0.185, 0.195, 0.98), PrologueTheme.COL_GOLD))
-	btn.add_theme_color_override("font_color", PrologueTheme.COL_MUTED)
-	btn.add_theme_color_override("font_hover_color", PrologueTheme.COL_TEXT_WARM)
-	btn.add_theme_color_override("font_pressed_color", PrologueTheme.COL_GOLD_BRIGHT)
-	btn.add_theme_color_override("font_focus_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_button(btn, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.032, 0.068, 0.122, 0.90), 12, 4, 8.0, 8.0, false)
 	btn.pressed.connect(func() -> void: set_active_category(tab_id))
 	_cat_hb.add_child(btn)
 	_cat_btns[tab_id] = btn
@@ -1180,36 +1232,15 @@ func _make_clue_card(cid: String, cdef: Dictionary) -> DraggableClueButton:
 	btn.card_title = title
 	btn.card_icon = icon_tex
 	btn.text = ""
-	btn.custom_minimum_size = Vector2(180.0, 86.0)
+	btn.custom_minimum_size = Vector2(180.0, 90.0)
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var bg: Color = Color("#1A4E50") if (in_slot or is_sel) else (Color("#123C40") if is_linked else Color("#0C2B2F"))
-	var border: Color = PrologueTheme.COL_GOLD_BRIGHT if (in_slot or is_sel) else (PrologueTheme.COL_CYAN if is_linked else PrologueTheme.COL_GOLD_DIM)
-	btn.add_theme_stylebox_override("normal", _make_card_style(bg, border))
-	btn.add_theme_stylebox_override("hover", _make_card_style(Color("#16464A"), PrologueTheme.COL_GOLD_BRIGHT))
-	btn.add_theme_stylebox_override("pressed", _make_card_style(Color("#226063"), PrologueTheme.COL_GOLD_BRIGHT))
-	btn.add_theme_stylebox_override("focus", _make_card_style(Color("#16464A"), PrologueTheme.COL_GOLD))
-	btn.add_theme_stylebox_override("disabled", _make_card_style(Color("#0A1D1F"), Color("#2C3E3E")))
+	var bg: Color = Color(0.056, 0.120, 0.188, 0.94) if (in_slot or is_sel) else (Color(0.040, 0.088, 0.148, 0.92) if is_linked else Color(0.024, 0.050, 0.094, 0.88))
+	var border: Color = V2MetaUiChrome.COL_ENTROPY_GOLD if (in_slot or is_sel) else (V2MetaUiChrome.COL_CYBER_CYAN if is_linked else accent)
+	V2MetaUiChrome.style_cyber_button(btn, border, V2MetaUiChrome.COL_ENTROPY_GOLD, bg, 0, 0, 12.0, 14.0, false, accent)
 	btn.pressed.connect(func() -> void: _on_clue_card_clicked(cid))
 	btn.mouse_entered.connect(func() -> void: _on_clue_card_hover(cid))
 	btn.mouse_exited.connect(func() -> void: hide_clue_hover())
-
-	# Category colour bar
-	var bar: Panel = Panel.new()
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.anchor_left = 0.0
-	bar.anchor_top = 0.0
-	bar.anchor_right = 0.0
-	bar.anchor_bottom = 1.0
-	bar.offset_left = 3.0
-	bar.offset_right = 7.0
-	bar.offset_top = 8.0
-	bar.offset_bottom = -8.0
-	var bar_sb: StyleBoxFlat = StyleBoxFlat.new()
-	bar_sb.bg_color = accent
-	bar_sb.set_corner_radius_all(2)
-	bar.add_theme_stylebox_override("panel", bar_sb)
-	btn.add_child(bar)
 
 	var row: HBoxContainer = HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1238,50 +1269,44 @@ func _make_clue_card(cid: String, cdef: Dictionary) -> DraggableClueButton:
 	var meta_lbl: Label = Label.new()
 	meta_lbl.text = "%s · %s" % [cid, _clue_category_label(cdef)]
 	meta_lbl.clip_text = true
-	meta_lbl.add_theme_font_size_override("font_size", 11)
-	meta_lbl.add_theme_color_override("font_color", PrologueTheme.COL_MUTED)
+	V2MetaUiChrome.style_cyber_telemetry(meta_lbl, 11, accent.lightened(0.20))
 	text_vb.add_child(meta_lbl)
 
 	var title_lbl: Label = Label.new()
 	title_lbl.text = title
 	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	title_lbl.add_theme_font_size_override("font_size", 13)
-	title_lbl.add_theme_color_override("font_color", PrologueTheme.COL_TEXT_WARM)
+	V2MetaUiChrome.style_cyber_label(title_lbl, 13, Color("#FFF7E4"), true)
 	text_vb.add_child(title_lbl)
 
 	if in_slot:
 		var slot_lbl: Label = Label.new()
-		slot_lbl.text = "已入槽"
-		slot_lbl.add_theme_font_size_override("font_size", 10)
-		slot_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+		slot_lbl.text = "● 已入解密槽"
+		V2MetaUiChrome.style_cyber_label(slot_lbl, 10, V2MetaUiChrome.COL_ENTROPY_GOLD, true)
 		text_vb.add_child(slot_lbl)
 	elif is_linked:
 		var lnk_lbl: Label = Label.new()
-		lnk_lbl.text = "◆ 因果关联"
-		lnk_lbl.add_theme_font_size_override("font_size", 10)
-		lnk_lbl.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
+		lnk_lbl.text = "◆ 激光因果关联"
+		V2MetaUiChrome.style_cyber_label(lnk_lbl, 10, V2MetaUiChrome.COL_CYBER_CYAN, true)
 		text_vb.add_child(lnk_lbl)
 
-	# Holographic node pin
+	# Holographic circuit node pin at top center
 	var pin: Panel = Panel.new()
 	pin.anchor_left = 0.5
 	pin.anchor_right = 0.5
 	pin.anchor_top = 0.0
 	pin.anchor_bottom = 0.0
-	pin.offset_left = -6.0
-	pin.offset_top = -6.0
-	pin.offset_right = 6.0
-	pin.offset_bottom = 6.0
+	pin.offset_left = -5.0
+	pin.offset_top = -5.0
+	pin.offset_right = 5.0
+	pin.offset_bottom = 5.0
 	var pin_sb: StyleBoxFlat = StyleBoxFlat.new()
-	pin_sb.bg_color = PrologueTheme.COL_CYAN if is_linked else Color("#B99143")
-	pin_sb.border_color = PrologueTheme.COL_GOLD_BRIGHT
-	pin_sb.set_border_width_all(1)
-	pin_sb.set_corner_radius_all(6)
+	pin_sb.bg_color = V2MetaUiChrome.COL_CYBER_CYAN if is_linked else V2MetaUiChrome.COL_ENTROPY_GOLD
+	pin_sb.border_color = V2MetaUiChrome.COL_INK_DEEP
+	pin_sb.set_border_width_all(2)
+	pin_sb.set_corner_radius_all(5)
 	pin.add_theme_stylebox_override("panel", pin_sb)
 	btn.add_child(pin)
 
-	_set_mouse_ignore_recursive(bar)
 	_set_mouse_ignore_recursive(row)
 	_set_mouse_ignore_recursive(pin)
 	return btn
@@ -1455,11 +1480,11 @@ func _refresh_slot_buttons() -> void:
 		var cid: String = _slots[i]
 		if cid == "":
 			_slot_btns[i].text = "槽位 %d（空）" % (i + 1)
-			_slot_btns[i].add_theme_stylebox_override("normal", PrologueTheme.make_button(Color("#081D1F"), PrologueTheme.COL_GOLD_DIM, 6, 8, 6))
+			V2MetaUiChrome.style_cyber_button(_slot_btns[i], V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.022, 0.048, 0.088, 0.90), 8, 6, 9.0, 9.0, false)
 		else:
 			var title: String = str(_data.get_clue(cid).get("title", cid)) if _data != null else cid
 			_slot_btns[i].text = "%s · %s" % [cid, title]
-			_slot_btns[i].add_theme_stylebox_override("normal", PrologueTheme.make_button(Color("#17494C"), PrologueTheme.COL_GOLD_BRIGHT, 6, 8, 6))
+			V2MetaUiChrome.style_cyber_button(_slot_btns[i], V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN, Color(0.068, 0.132, 0.196, 0.95), 8, 6, 9.0, 9.0, false, V2MetaUiChrome.COL_ENTROPY_GOLD)
 
 
 func attempt_current_synth() -> Dictionary:
@@ -1540,29 +1565,28 @@ func _refresh_conclusions_and_questions() -> void:
 	for sid: String in _data.synth_order:
 		var rec: Dictionary = _data.get_synth(sid)
 		var done: bool = _state.synth_done.has(sid)
-		var card: PanelContainer = PanelContainer.new()
-		card.add_theme_stylebox_override("panel", PrologueTheme.make_panel(
-			Color(0.035, 0.135, 0.145, 0.96) if done else Color(0.025, 0.090, 0.100, 0.90),
-			PrologueTheme.COL_GOLD if done else Color("#2C4A4C"),
-			1, 6, 10, 6
-		))
+		var card: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
+		card.configure(
+			V2MetaUiChrome.COL_ENTROPY_GOLD if done else Color("#2C4256"),
+			V2MetaUiChrome.COL_CYBER_CYAN if done else Color("#243648"),
+			Color(0.028, 0.072, 0.120, 0.90) if done else Color(0.018, 0.036, 0.068, 0.80),
+			10, 6, 8.0, 10.0, "", false, false
+		)
 		_conclusions_vb.add_child(card)
 		var lbl: Label = Label.new()
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl.add_theme_font_size_override("font_size", 12)
 		if done:
 			lbl.text = "[%s · %s]\n%s" % [sid, str(rec.get("title", "")), str(rec.get("result_text", ""))]
-			lbl.add_theme_color_override("font_color", PrologueTheme.COL_TEXT_WARM)
+			V2MetaUiChrome.style_cyber_label(lbl, 12, Color("#FFF7E4"), false)
 			var ql: Label = Label.new()
 			ql.text = "？ %s" % str(rec.get("question", ""))
 			ql.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			ql.add_theme_font_size_override("font_size", 13)
-			ql.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+			V2MetaUiChrome.style_cyber_label(ql, 13, V2MetaUiChrome.COL_ENTROPY_GOLD, true)
 			_questions_vb.add_child(ql)
 			has_any_question = true
 		else:
 			lbl.text = "[%s] 未拼合（需要 3 条线索）" % sid
-			lbl.add_theme_color_override("font_color", PrologueTheme.COL_MUTED)
+			V2MetaUiChrome.style_cyber_label(lbl, 12, Color("#7A92A6"), false)
 		card.add_child(lbl)
 
 	if not has_any_question:
