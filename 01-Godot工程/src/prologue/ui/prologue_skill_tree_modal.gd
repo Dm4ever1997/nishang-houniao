@@ -69,7 +69,7 @@ const MATRIX_NODES: Array[Dictionary] = [
 		"name": "绝缘",
 		"short": "绝缘护盾",
 		"icon": "shield",
-		"pos": Vector2(-0.50, -0.14),
+		"pos": Vector2(-0.50, -0.18),
 		"requires": ["static_sensitivity"],
 		"legacy_skill": true,
 		"cost_sp": 3,
@@ -87,7 +87,7 @@ const MATRIX_NODES: Array[Dictionary] = [
 		"name": "磁偏转",
 		"short": "磁偏转",
 		"icon": "dodge",
-		"pos": Vector2(-0.46, -0.44),
+		"pos": Vector2(-0.46, -0.56),
 		"requires": ["static_sensitivity"],
 		"legacy_skill": true,
 		"cost_sp": 3,
@@ -142,7 +142,7 @@ const MATRIX_NODES: Array[Dictionary] = [
 		"name": "逆熵耦合转换",
 		"short": "超容增幅",
 		"icon": "bolt",
-		"pos": Vector2(0.50, -0.14),
+		"pos": Vector2(0.50, -0.18),
 		"requires": ["overcap_bank_1"],
 		"legacy_skill": false,
 		"cost_sp": 2,
@@ -160,7 +160,7 @@ const MATRIX_NODES: Array[Dictionary] = [
 		"name": "高阶超容阵列",
 		"short": "高阶超容",
 		"icon": "capacitor",
-		"pos": Vector2(0.46, -0.44),
+		"pos": Vector2(0.46, -0.56),
 		"requires": ["overcap_bank_1"],
 		"legacy_skill": false,
 		"cost_sp": 3,
@@ -188,7 +188,7 @@ const MATRIX_NODES: Array[Dictionary] = [
 		"cost_materials": { "mat_k442_violet_prism": 3, "mat_k452_chrono_alloy": 3 },
 		"effect_text": "终极基石：最大 EP 上限 +1（11 → 12 EP），单回合超容天花板跃升至 18 EP！",
 		"bonus_tag": "最大 EP 上限 +1 (11→12)",
-		"lore": "融合粉紫暮光棱镜与古表时计合金，417 右臂义体核心彻底突破限额，迈入满载态。",
+		"lore": "融合长庚暮光棱镜与古表时计合金，417 右臂义体核心彻底突破限额，迈入满载态。",
 	},
 	# ---- Branch III: 元素共鸣与破障 (Bottom-Left Quadrant) ----
 	{
@@ -215,7 +215,7 @@ const MATRIX_NODES: Array[Dictionary] = [
 		"name": "静电链",
 		"short": "静电链",
 		"icon": "spark",
-		"pos": Vector2(-0.50, 0.16),
+		"pos": Vector2(-0.50, 0.18),
 		"requires": ["static_sensitivity"],
 		"legacy_skill": true,
 		"cost_sp": 5,
@@ -233,7 +233,7 @@ const MATRIX_NODES: Array[Dictionary] = [
 		"name": "脉冲炮",
 		"short": "脉冲炮",
 		"icon": "bolt",
-		"pos": Vector2(-0.76, 0.16),
+		"pos": Vector2(-0.76, 0.18),
 		"requires": ["static_chain", "insulation"],
 		"legacy_skill": true,
 		"cost_sp": 8,
@@ -251,7 +251,7 @@ const MATRIX_NODES: Array[Dictionary] = [
 		"name": "三元素切态谐振",
 		"short": "三系谐振",
 		"icon": "prism",
-		"pos": Vector2(-0.46, 0.46),
+		"pos": Vector2(-0.46, 0.56),
 		"requires": ["static_sensitivity"],
 		"legacy_skill": false,
 		"cost_sp": 2,
@@ -269,7 +269,7 @@ const MATRIX_NODES: Array[Dictionary] = [
 		"name": "勘探破障谐振器",
 		"short": "破障谐振器",
 		"icon": "drill",
-		"pos": Vector2(-0.74, 0.46),
+		"pos": Vector2(-0.74, 0.56),
 		"requires": ["tri_resonance_link"],
 		"legacy_skill": false,
 		"cost_sp": 3,
@@ -306,7 +306,7 @@ const MATRIX_NODES: Array[Dictionary] = [
 		"name": "星象丰产潮探测阵",
 		"short": "星象探测阵",
 		"icon": "radar",
-		"pos": Vector2(0.50, 0.16),
+		"pos": Vector2(0.50, 0.18),
 		"requires": ["survey_yield_boost"],
 		"legacy_skill": false,
 		"cost_sp": 2,
@@ -324,7 +324,7 @@ const MATRIX_NODES: Array[Dictionary] = [
 		"name": "星际商路特许令",
 		"short": "商路折扣",
 		"icon": "coin",
-		"pos": Vector2(0.46, 0.46),
+		"pos": Vector2(0.46, 0.56),
 		"requires": ["survey_yield_boost"],
 		"legacy_skill": false,
 		"cost_sp": 2,
@@ -372,7 +372,7 @@ class ConstellationMatrixCanvas:
 	var _pan_start: Vector2 = Vector2.ZERO
 	var _t: float = 0.0
 	var node_screen_pos: Dictionary = {}
-	const NODE_RADIUS: float = 28.0
+	const NODE_RADIUS: float = 25.0
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -404,7 +404,7 @@ class ConstellationMatrixCanvas:
 		var h: float = size.y if size.y > 80.0 else 560.0
 		var ctr: Vector2 = Vector2(w * 0.5, h * 0.5) + pan_offset
 		var rx: float = maxf(240.0, w * 0.44)
-		var ry: float = maxf(180.0, h * 0.42)
+		var ry: float = maxf(212.0, h * 0.45)
 		for nd: Dictionary in nodes_data:
 			var nid: String = str(nd["id"])
 			var np: Vector2 = nd["pos"] as Vector2
@@ -561,7 +561,7 @@ class ConstellationMatrixCanvas:
 		if use_f != null:
 			var fs: int = 12
 			var tw: float = use_f.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-			var lpos: Vector2 = Vector2(p.x - tw * 0.5, p.y + r + 14.0)
+			var lpos: Vector2 = Vector2(p.x - tw * 0.5, p.y + r + 12.0)
 			var tcol: Color = PrologueTheme.COL_GOLD_BRIGHT if st == "unlocked" else (PrologueTheme.COL_TEXT_WARM if st == "unlockable" else Color(0.68, 0.76, 0.78, 0.85))
 			draw_string_outline(use_f, lpos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0.01, 0.03, 0.04, 0.92))
 			draw_string(use_f, lpos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, tcol)

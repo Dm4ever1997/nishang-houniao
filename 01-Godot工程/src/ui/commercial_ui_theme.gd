@@ -556,8 +556,28 @@ static func draw_element_crest(
 		canvas.draw_circle(center, radius * 0.42, ring_col)
 
 
-## Attaches a lightweight non-blocking chamfered chrome overlay to any Control/PanelContainer
-## so modals and HUD cards get L-brackets, micro-rivets, and specular edges automatically.
+## Returns the 4 outer corner L-bracket bounding rects in `host` local coordinates.
+static func get_beveled_chrome_corner_rects(host: Control) -> Array[Rect2]:
+	if host == null:
+		return []
+	var sz: Vector2 = host.size
+	var inset: float = float(host.get_meta("chrome_inset", 3.5))
+	var arm: float = float(host.get_meta("chrome_arm", 9.0))
+	var x0: float = inset
+	var y0: float = inset
+	var x1: float = maxf(inset, sz.x - inset)
+	var y1: float = maxf(inset, sz.y - inset)
+	return [
+		Rect2(x0, y0, arm, arm),
+		Rect2(x1 - arm, y0, arm, arm),
+		Rect2(x0, y1 - arm, arm, arm),
+		Rect2(x1 - arm, y1 - arm, arm, arm),
+	]
+
+
+## Attaches a lightweight non-blocking chamfered chrome border directly onto `host`
+## (drawn on `host.draw` in outer panel coordinates so PanelContainer content_margin NEVER
+## shrinks corner L-brackets inward onto header labels!).
 static func attach_beveled_chrome(
 	host: Control,
 	accent: Color = COL_GOLD_CORE,
@@ -566,44 +586,45 @@ static func attach_beveled_chrome(
 ) -> Control:
 	if host == null:
 		return null
-	var existing: Node = host.get_node_or_null("CommercialChromeOverlay")
-	if existing is Control:
-		existing.set_meta("accent", accent)
-		(existing as Control).queue_redraw()
-		return existing as Control
-	var ov: Control = Control.new()
-	ov.name = "CommercialChromeOverlay"
-	ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ov.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	ov.set_meta("accent", accent)
-	ov.set_meta("chamfer", chamfer)
-	ov.set_meta("rivets", show_rivets)
-	ov.draw.connect(func() -> void:
-		var r: Rect2 = Rect2(Vector2.ZERO, ov.size)
-		if r.size.x < 12.0 or r.size.y < 12.0:
-			return
-		var ac: Color = ov.get_meta("accent", COL_GOLD_CORE) as Color
-		var ch: float = float(ov.get_meta("chamfer", 9.0))
-		var rv: bool = bool(ov.get_meta("rivets", true))
-		var b_len: float = clampf(ch * 1.20, 6.0, 12.0)
-		var hi: Color = ac.lerp(Color.WHITE, 0.30)
-		# Top specular hairline
-		ov.draw_line(Vector2(ch, 1.0), Vector2(r.size.x - ch, 1.0), Color(hi.r, hi.g, hi.b, 0.45), 1.4, true)
-		# Corner L-brackets
-		ov.draw_line(Vector2(1.0, b_len), Vector2(1.0, 1.0), hi, 2.0)
-		ov.draw_line(Vector2(1.0, 1.0), Vector2(b_len, 1.0), hi, 2.0)
-		ov.draw_line(Vector2(r.size.x - b_len, 1.0), Vector2(r.size.x - 1.0, 1.0), hi, 2.0)
-		ov.draw_line(Vector2(r.size.x - 1.0, 1.0), Vector2(r.size.x - 1.0, b_len), hi, 2.0)
-		ov.draw_line(Vector2(1.0, r.size.y - b_len), Vector2(1.0, r.size.y - 1.0), hi, 2.0)
-		ov.draw_line(Vector2(1.0, r.size.y - 1.0), Vector2(b_len, r.size.y - 1.0), hi, 2.0)
-		ov.draw_line(Vector2(r.size.x - b_len, r.size.y - 1.0), Vector2(r.size.x - 1.0, r.size.y - 1.0), hi, 2.0)
-		ov.draw_line(Vector2(r.size.x - 1.0, r.size.y - b_len), Vector2(r.size.x - 1.0, r.size.y - 1.0), hi, 2.0)
-		if rv and r.size.x >= 44.0 and r.size.y >= 24.0:
-			var rc: Color = Color(COL_GOLD_BRIGHT.r, COL_GOLD_BRIGHT.g, COL_GOLD_BRIGHT.b, 0.72)
-			ov.draw_circle(Vector2(5.5, 5.5), 1.2, rc)
-			ov.draw_circle(Vector2(r.size.x - 5.5, 5.5), 1.2, rc)
-			ov.draw_circle(Vector2(5.5, r.size.y - 5.5), 1.2, rc)
-			ov.draw_circle(Vector2(r.size.x - 5.5, r.size.y - 5.5), 1.2, rc)
-	)
-	host.add_child(ov)
-	return ov
+	var inset: float = 3.5
+	var arm_len: float = clampf(chamfer, 6.0, 9.0)
+	host.set_meta("chrome_accent", accent)
+	host.set_meta("chrome_chamfer", chamfer)
+	host.set_meta("chrome_rivets", show_rivets)
+	host.set_meta("chrome_inset", inset)
+	host.set_meta("chrome_arm", arm_len)
+	if not bool(host.get_meta("chrome_bound", false)):
+		host.set_meta("chrome_bound", true)
+		host.draw.connect(func() -> void:
+			var r: Rect2 = Rect2(Vector2.ZERO, host.size)
+			if r.size.x < 18.0 or r.size.y < 18.0:
+				return
+			var ac: Color = host.get_meta("chrome_accent", COL_GOLD_CORE) as Color
+			var ins: float = float(host.get_meta("chrome_inset", 3.5))
+			var b_len: float = float(host.get_meta("chrome_arm", 9.0))
+			var rv: bool = bool(host.get_meta("chrome_rivets", true))
+			var hi: Color = ac.lerp(Color.WHITE, 0.30)
+			var x0: float = ins
+			var y0: float = ins
+			var x1: float = r.size.x - ins
+			var y1: float = r.size.y - ins
+			# Top specular hairline
+			host.draw_line(Vector2(x0 + b_len + 2.0, y0), Vector2(x1 - b_len - 2.0, y0), Color(hi.r, hi.g, hi.b, 0.42), 1.3, true)
+			# Outer corner L-brackets (cleanly outside >=22px H / >=14px V content margins)
+			host.draw_line(Vector2(x0, y0 + b_len), Vector2(x0, y0), hi, 2.0)
+			host.draw_line(Vector2(x0, y0), Vector2(x0 + b_len, y0), hi, 2.0)
+			host.draw_line(Vector2(x1 - b_len, y0), Vector2(x1, y0), hi, 2.0)
+			host.draw_line(Vector2(x1, y0), Vector2(x1, y0 + b_len), hi, 2.0)
+			host.draw_line(Vector2(x0, y1 - b_len), Vector2(x0, y1), hi, 2.0)
+			host.draw_line(Vector2(x0, y1), Vector2(x0 + b_len, y1), hi, 2.0)
+			host.draw_line(Vector2(x1 - b_len, y1), Vector2(x1, y1), hi, 2.0)
+			host.draw_line(Vector2(x1, y1 - b_len), Vector2(x1, y1), hi, 2.0)
+			if rv and r.size.x >= 48.0 and r.size.y >= 28.0:
+				var rc: Color = Color(COL_GOLD_BRIGHT.r, COL_GOLD_BRIGHT.g, COL_GOLD_BRIGHT.b, 0.72)
+				host.draw_circle(Vector2(x0 + 4.0, y0 + 4.0), 1.1, rc)
+				host.draw_circle(Vector2(x1 - 4.0, y0 + 4.0), 1.1, rc)
+				host.draw_circle(Vector2(x0 + 4.0, y1 - 4.0), 1.1, rc)
+				host.draw_circle(Vector2(x1 - 4.0, y1 - 4.0), 1.1, rc)
+		)
+	host.queue_redraw()
+	return host

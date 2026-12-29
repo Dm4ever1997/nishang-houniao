@@ -6,9 +6,9 @@
 
 | 文件 | 长度/用途 |
 |---|---|
-| `assets/audio/bgm/main_bgm.ogg` | 240s；主界面/动态漫/星图/战斗/章末/结局 |
-| `assets/audio/bgm/planet_ambient.ogg` | 20s 循环；探索安静备用 |
-| `assets/audio/bgm/intro_bgm.wav` | 32s；夜城/序章（保留） |
+| `assets/audio/bgm/main_bgm.ogg` | 48.0s 无缝循环（v2.0.0 100% 原创自研旗舰主题曲）；主界面/动态漫/星图/战斗/章末/结局 |
+| `assets/audio/bgm/planet_ambient.ogg` | 20.0s 无缝循环（v2.0.0 100% 原创自研）；探索安静备用 |
+| `assets/audio/bgm/intro_bgm.wav` | 32.0s 无缝循环（v2.0.0 100% 原创自研）；夜城/序章 |
 
 - `PrologueAudio` 通过 `active_bgm_mode`（title/explore/battle/ending/star_map）+ `current_area_id` 切换；新增章节需要加 `area → ambient` 的映射，不要让新区域回落成静音或 `main_bgm`（探索时）。
 - 现有三总线：master/bgm/sfx/ambience 音量保留；新曲不得压过语音（BGM 到 -18~-22dB 左右，按现有测试听感）。
@@ -52,6 +52,9 @@
 
 | 文件 | 章节 / 区域映射 | 参数 | 合成来源 / 授权 | 日期 |
 |---|---|---|---|---|
+| `01-Godot工程/assets/audio/bgm/main_bgm.ogg` | 全游旗舰主题（主界面 / 动态漫 / 星图 / 战斗 / 章末），100% 替换旧试玩版提取音频 | 48.00s，80 BPM，16 小节，44.1 kHz 立体声，Ogg Vorbis，`-18.10 LUFS`，4.0s 等功率环形交叉淡化无缝循环（seam delta `0.000000`），SHA-256 `0baa12ea1a1c693da3ff85329280d14d99a9d27df273765c2bdd6c161aae8bd5` | 本项目自研 C 语言多声部离线程序化合成（零外部采样、零旧音频残留）：D 小调→F 大调硬科幻迁徙主题，温暖电子钢琴/钢片琴分解和弦 + 宽声场模拟弦乐铺底 + 亚低频心跳脉冲 + 4 声道 Hadamard FDN 混响；100% 原创自产，可自由商用分发 | 2026-12-29 |
+| `01-Godot工程/assets/audio/bgm/planet_ambient.ogg` | 通用星球探索环境循环（CH00/CH01 及备用探索），100% 替换旧试玩版提取音频 | 20.00s，44.1 kHz 立体声，Ogg Vorbis，`-18.50 LUFS`，4.0s 等功率环形交叉淡化无缝循环（seam delta `0.000000`），SHA-256 `4dd9e847675866cd43ec7a53c35ab64b8d3028875143ff74fdd33b0cb6cc6c87` | 本项目自研 C 语言离线程序化合成（零外部采样）：Am9→Fmaj7 静谧深空长音 + 稀疏玻璃泛音 + 低通管道气流底噪；100% 原创自产，可自由商用分发 | 2026-12-29 |
+| `01-Godot工程/assets/audio/bgm/intro_bgm.wav` | CH00 夜城序章开场前奏，100% 替换旧试玩版提取音频 | 32.00s，44.1 kHz 16-bit 立体声 PCM WAV，`-18.50 LUFS`，4.0s 等功率环形交叉淡化无缝循环（seam delta `0.000000`），SHA-256 `bfafc8c2aed1ee6cc5e209db4bf205c0bafae24a3f5083cf481187da1471823c` | 本项目自研 C 语言离线程序化合成（零外部采样）：Am→F→G→Em 庄严夜城弦乐铺底 + 低频心跳 + 稀疏钢片琴高音；100% 原创自产，可自由商用分发 | 2026-12-29 |
 | `01-Godot工程/assets/audio/bgm/venus_ambient.ogg` | CH02 金星《熔压》（`venus_cloud`、`venus_anchor`）；Boss / 动态漫 / 星图仍用 `main_bgm.ogg` | 26.00s，44.1 kHz 立体声，Ogg Vorbis（q=5），`-18.99 LUFS` / `-10.02 dBTP`，4.0s 等功率环形交叉淡化无缝循环（seam delta `0.0039`），无鼓、无人声 | 本项目自研程序化离线合成（Python `numpy` + `imageio-ffmpeg` `libvorbis` 两遍 `loudnorm`）：46.25 Hz 深层地压低频 Drone + 黄铜/铸铁受热谐波 + 硫酸云带通粉红蒸汽嘶声 + 稀疏金属受热泛音；100% 原创自产，无第三方采样或商用曲参考，可随工程自由商用分发 | 2026-12-26 |
 | `01-Godot工程/assets/audio/bgm/proxima_ambient.ogg` | CH03 比邻星 b《永昼》（`proxima_term`、`proxima_base`）；Boss / 动态漫 / 星图仍用 `main_bgm.ogg` | 28.00s，44.1 kHz 立体声，Ogg Vorbis（q=5），`-18.51 LUFS` / `-8.59 dBTP`，4.0s 等功率环形交叉淡化无缝循环（seam delta `0.00553`），无鼓、无人声 | 本项目自研程序化离线合成（Python stdlib + `ffmpeg` `libvorbis` 两遍 `loudnorm`）：55 Hz 红矮星 58 BPM 低频脉动 + 永昼暖谐波/永夜冷泛音 28s 晨昏过渡 + 辐射尘带通气流 + 稀疏冷晶脉冲；100% 原创自产，无第三方采样或商用曲参考，可随工程自由商用分发 | 2026-12-27 |
 | `01-Godot工程/assets/audio/bgm/tauceti_ambient.ogg` | CH04 Tau Ceti e《碎环》（`tauceti_ring`、`tauceti_surface`）；Boss / 动态漫 / 星图仍用 `main_bgm.ogg` | 26.00s，44.1 kHz 立体声，Ogg Vorbis（q=5），`-18.49 LUFS` / `-9.26 dBTP`，4.0s 等功率环形交叉淡化无缝循环（seam delta `0.00534`），无鼓、无人声 | 本项目自研程序化离线合成（Python stdlib + `ffmpeg` `libvorbis` 两遍 `loudnorm`）：65.4 Hz G 型类太阳稳定长音铺底 + 26s 周期轨道泛音漂移 + 细密金属船壳微碎屑颗粒擦声 + 稀疏轨道金属谐振；100% 原创自产，无第三方采样或商用曲参考，可随工程自由商用分发 | 2026-12-27 |

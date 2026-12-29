@@ -394,35 +394,41 @@ static func infer_chapter_num(p_state: PrologueStateManager) -> int:
 	if p_state == null:
 		return 0
 	var f: Dictionary = p_state.flags
-	if bool(f.get("ch14_guichao_named", false)) or bool(f.get("ch14_complete", false)) or p_state.current_area.begins_with("home_"):
-		return 14
-	if bool(f.get("ch13_earth_complete", false)) or p_state.current_area.begins_with("earth_"):
-		return 13
-	if bool(f.get("ch12_kepler452_complete", false)) or p_state.current_area.begins_with("k452_"):
-		return 12
-	if bool(f.get("ch11_kepler442_complete", false)) or p_state.current_area.begins_with("k442_"):
-		return 11
-	if bool(f.get("ch10_kepler186_complete", false)) or p_state.current_area.begins_with("k186_"):
-		return 10
-	if bool(f.get("ch9_k218b_complete", false)) or bool(f.get("ch9_biochemical_unlocked", false)) or p_state.current_area.begins_with("k218"):
-		return 9
-	if bool(f.get("ch8_toi700_complete", false)) or p_state.current_area.begins_with("toi700"):
-		return 8
-	if bool(f.get("ch7_lhs1140_complete", false)) or p_state.current_area.begins_with("lhs_"):
-		return 7
-	if bool(f.get("ch6_trappist_complete", false)) or p_state.current_area.begins_with("trappist_"):
-		return 6
-	if bool(f.get("ch5_teegarden_complete", false)) or p_state.current_area.begins_with("teegarden_"):
-		return 5
-	if bool(f.get("ch4_tauceti_complete", false)) or p_state.current_area.begins_with("tauceti_"):
-		return 4
-	if bool(f.get("ch3_proxima_complete", false)) or bool(f.get("ch3_radiation_unlocked", false)) or p_state.current_area.begins_with("proxima_"):
-		return 3
-	if bool(f.get("ch2_venus_complete", false)) or bool(f.get("ch2_pressure_unlocked", false)) or p_state.current_area.begins_with("venus_"):
-		return 2
-	if bool(f.get("chapter1_done", false)) or bool(f.get("m5_complete", false)) or bool(f.get("m2_em_unlocked", false)) or p_state.current_area.begins_with("m"):
-		return 1
-	return 0
+	var ch: int = 0
+	# Monotonic story-progress chapter floor (preserves current chapter during Star Map backtracking or wild-sector visits!)
+	if bool(f.get("ch14_guichao_named", false)) or bool(f.get("ch14_homecoming_started", false)) or bool(f.get("ch14_complete", false)) or p_state.current_area.begins_with("home_") or p_state.current_area == "guichao_wild":
+		ch = maxi(ch, 14)
+	elif bool(f.get("ch13_earth_started", false)) or bool(f.get("ch13_earth_complete", false)) or p_state.current_area.begins_with("earth_"):
+		ch = maxi(ch, 13)
+	elif bool(f.get("ch12_kepler452_started", false)) or bool(f.get("ch12_kepler452_complete", false)) or p_state.current_area.begins_with("k452_"):
+		ch = maxi(ch, 12)
+	elif bool(f.get("ch11_kepler442_started", false)) or bool(f.get("ch11_kepler442_complete", false)) or p_state.current_area.begins_with("k442_"):
+		ch = maxi(ch, 11)
+	elif bool(f.get("ch10_kepler186_started", false)) or bool(f.get("ch10_kepler186_complete", false)) or p_state.current_area.begins_with("k186_"):
+		ch = maxi(ch, 10)
+	elif bool(f.get("ch9_k218b_started", false)) or bool(f.get("ch9_k218b_complete", false)) or bool(f.get("ch9_biochemical_unlocked", false)) or p_state.current_area.begins_with("k218"):
+		ch = maxi(ch, 9)
+	elif bool(f.get("ch8_toi700_started", false)) or bool(f.get("ch8_toi700_complete", false)) or p_state.current_area.begins_with("toi700"):
+		ch = maxi(ch, 8)
+	elif bool(f.get("ch7_lhs1140_started", false)) or bool(f.get("ch7_lhs1140_complete", false)) or p_state.current_area.begins_with("lhs_"):
+		ch = maxi(ch, 7)
+	elif bool(f.get("ch6_trappist_started", false)) or bool(f.get("ch6_trappist_complete", false)) or p_state.current_area.begins_with("trappist_"):
+		ch = maxi(ch, 6)
+	elif bool(f.get("ch5_teegarden_started", false)) or bool(f.get("ch5_teegarden_complete", false)) or p_state.current_area.begins_with("teegarden_"):
+		ch = maxi(ch, 5)
+	elif bool(f.get("ch4_tauceti_started", false)) or bool(f.get("ch4_tauceti_complete", false)) or p_state.current_area.begins_with("tauceti_"):
+		ch = maxi(ch, 4)
+	elif bool(f.get("ch3_proxima_started", false)) or bool(f.get("ch3_proxima_complete", false)) or bool(f.get("ch3_radiation_unlocked", false)) or p_state.current_area.begins_with("proxima_"):
+		ch = maxi(ch, 3)
+	elif bool(f.get("ch2_venus_started", false)) or bool(f.get("ch2_venus_complete", false)) or bool(f.get("ch2_pressure_unlocked", false)) or p_state.current_area.begins_with("venus_"):
+		ch = maxi(ch, 2)
+	elif bool(f.get("mars_chapter_started", false)) or bool(f.get("chapter1_done", false)) or bool(f.get("m5_complete", false)) or bool(f.get("m2_em_unlocked", false)) or p_state.current_area.begins_with("m"):
+		ch = maxi(ch, 1)
+	# Also ensure wild_expeditions sector chapter_num never downgrades below current area
+	var wild_sec: Dictionary = WorldExpansionRegistry.get_sector_by_id(p_state.current_area)
+	if not wild_sec.is_empty():
+		ch = maxi(ch, int(roundf(float(wild_sec.get("chapter_num", 0)))))
+	return ch
 
 
 static func get_visited_planets(p_state: PrologueStateManager) -> Array[String]:

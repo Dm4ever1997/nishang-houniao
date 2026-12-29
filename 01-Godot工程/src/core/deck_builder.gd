@@ -241,6 +241,13 @@ static func build_recommended_loadout(
 				elem_scores["gravity"] = int(elem_scores["gravity"]) + 15
 			if elem_scores.has("radiation"):
 				elem_scores["radiation"] = int(elem_scores["radiation"]) + 18
+		# Story counter priority: if boss has channel_transfer_shield (e.g. CH13 boss_fann), surface inverse_entropy!
+		var p2_b: Dictionary = edef.get("phase2", {}) as Dictionary
+		for a_raw: Variant in (p2_b.get("actions", []) as Array):
+			if typeof(a_raw) == TYPE_DICTIONARY and (a_raw as Dictionary).has("channel_transfer_shield"):
+				if not preferred_tags.has("channel_interrupt"):
+					preferred_tags.append("channel_interrupt")
+				break
 
 	var start_w: String = str(battle_opts.get("start_weather", ""))
 	if start_w != "" and gd.weathers.has(start_w):
@@ -337,6 +344,10 @@ static func build_enemy_briefing(
 			var hz: String = str(cnt.get("hint_zh", ""))
 			if hz != "" and not hints.has(hz):
 				hints.append(hz)
+		if eid == "boss_fann":
+			var fann_hint: String = "二阶段「相位换体蓄力」可由「逆熵脉冲」直接打断并眩晕，或以任意破盾/爆发手段击碎 3000 蓄力护盾强制打断！"
+			if not hints.has(fann_hint):
+				hints.append(fann_hint)
 
 	var wp: String = str(battle_opts.get("weather_pool_override", enc.get("weather_pool", "zone_1")))
 	var sw: String = str(battle_opts.get("start_weather", "calm"))
@@ -416,6 +427,8 @@ static func _assemble_30_card_deck(
 				score += 6
 		if elem != "" and elem == avoid_elem:
 			score -= 14
+		if cid == "inverse_entropy" and preferred_tags.has("channel_interrupt"):
+			score += 95
 		if cid in ["tactical_dash", "phase_blink"]:
 			score += 78
 		elif cid in ["insulation_tape", "all_hands", "hard_shell", "coolant_shield"]:

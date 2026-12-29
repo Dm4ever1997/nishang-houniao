@@ -63,6 +63,9 @@ var _diff_std_btn: Button = null
 var _diff_mst_btn: Button = null
 var _best_labels: Dictionary = {}
 var _bonus_badges: Dictionary = {}
+var _rules_labels: Dictionary = {}
+var _story_chapter: int = 14
+var _linyan_joined: bool = true
 var _toast_lbl: Label = null
 var _toast_timer: float = 0.0
 
@@ -78,12 +81,20 @@ func _ready() -> void:
 	_refresh_hub_cards()
 
 
-func open_hub(planet_tag: String = "pink_nebula", bonus_game_id: String = "") -> void:
+func open_hub(planet_tag: String = "pink_nebula", bonus_game_id: String = "", chapter_num: int = 14, linyan_joined: bool = true) -> void:
 	var chosen_bonus: String = bonus_game_id if MinigameRewards.ALL_GAMES.has(bonus_game_id) else rewards.bonus_game_id
 	rewards.set_daily_bonus(chosen_bonus, planet_tag)
+	_story_chapter = chapter_num
+	_linyan_joined = (chapter_num >= 3) and linyan_joined
+	if _matrix_view != null:
+		_matrix_view.set_linyan_unlocked(_linyan_joined)
 	_return_to_hub_menu()
 	_refresh_hub_cards()
 	visible = true
+
+
+func is_linyan_unlocked_in_hub() -> bool:
+	return _linyan_joined
 
 
 func close_hub() -> void:
@@ -281,6 +292,7 @@ func _build_ui() -> void:
 	_matrix_view.game_completed.connect(_on_minigame_completed)
 	_matrix_view.back_requested.connect(_return_to_hub_menu)
 	_game_container.add_child(_matrix_view)
+	_matrix_view.set_linyan_unlocked(_linyan_joined)
 
 	_harmonic_view = HarmonicCoreView.new()
 	_harmonic_view.name = "HarmonicCoreView"
@@ -353,6 +365,7 @@ func _build_game_card(meta: Dictionary) -> PanelContainer:
 	rules_lbl.add_theme_font_size_override("font_size", 13)
 	rules_lbl.add_theme_color_override("font_color", Color("#DCE8EC"))
 	vb.add_child(rules_lbl)
+	_rules_labels[gid] = rules_lbl
 
 	var rew_lbl: Label = Label.new()
 	rew_lbl.text = str(meta["reward_hint"])
@@ -407,6 +420,10 @@ func _refresh_hub_cards() -> void:
 		if _bonus_badges.has(gid):
 			var bb: Label = _bonus_badges[gid] as Label
 			bb.visible = (gid == rewards.bonus_game_id)
+	if _rules_labels.has(MinigameRewards.GAME_MATRIX_DUEL):
+		var mlbl: Label = _rules_labels[MinigameRewards.GAME_MATRIX_DUEL] as Label
+		var m_rules: String = "与 K-7 船员（7、托马、伊内斯、老陈、苗岚、林砚、312 留声模拟）展开 3×3 全息量子芯片对弈！高通量边压制翻转，三格同元素触发纯元链翻！" if _linyan_joined else "与 K-7 船员（7、托马、伊内斯、老陈、苗岚、312 留声模拟）展开 3×3 全息量子芯片对弈！高通量边压制翻转，三格同元素触发纯元链翻！"
+		mlbl.text = UiTheme.wrap_cjk_kinsoku(m_rules, UiTheme.get_ui_font(), 13, 330.0)
 
 
 func _on_minigame_completed(summary: Dictionary) -> void:

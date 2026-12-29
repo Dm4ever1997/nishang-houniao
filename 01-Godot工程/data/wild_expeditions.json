@@ -628,10 +628,10 @@
       "start_weather": "long_dusk",
       "particle_mode": "dust",
       "biome_palette": {
-        "ground": "#231528",
-        "terrace": "#35213D",
-        "accent": "#C978D8",
-        "glow": "#F0A8FF"
+        "ground": "#261A12",
+        "terrace": "#3B281B",
+        "accent": "#C9854A",
+        "glow": "#F2B872"
       },
       "material_id": "mat_k442_violet_prism",
       "patrol_encounter_id": "k11_long_guards",
@@ -642,7 +642,7 @@
       "specialty_veins": [
         {
           "id": "wv_k442_01",
-          "label": "暮光紫晶棱镜簇 · 西坡",
+          "label": "长庚暮光棱镜簇 · 西坡",
           "pos": [1150, 390],
           "base_yield": 2
         },
@@ -655,9 +655,9 @@
       ],
       "sealed_vein": {
         "id": "vein_k442_amethyst_grotto",
-        "label": "封锁矿脉：粉紫晶簇秘窟",
+        "label": "封锁矿脉：长庚引力晶窟",
         "pos": [1460, 240],
-        "lore_log": "生化共鸣唤醒荧光紫晶秘窟，高原地底回荡着与远处那口井同频的固体潮微震。"
+        "lore_log": "生化共鸣唤醒固体潮青铜棱镜晶窟，高原地底回荡着与远处那口井同频的固体潮微震。"
       },
       "patrol_pos": [1990, 710],
       "elite_pos": [2240, 1000],

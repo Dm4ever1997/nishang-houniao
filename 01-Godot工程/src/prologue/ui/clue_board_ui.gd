@@ -36,28 +36,38 @@ const THREAD_TYPES: Array[Dictionary] = [
 	{ "id": "anomaly", "label": "异常线", "color": Color("#E57A60") },
 ]
 
-## 证据节点间的因果关联边（构成互动星图推演网络）
+## 证据节点间的因果关联边（构成互动星图推演网络；每条边均对应共享物证、编号、频率或人际关联，四组 S01–S04 各自闭合且跨组互印）
 const CAUSAL_EDGES: Array[Dictionary] = [
-	{ "from": "C01", "to": "C03", "type": "person", "label": "312 绑定载体" },
-	{ "from": "C03", "to": "C04", "type": "person", "label": "活体回收目标" },
-	{ "from": "C01", "to": "C07", "type": "person", "label": "工程人事溯源" },
-	{ "from": "C07", "to": "C10", "type": "person", "label": "父亲的抉择" },
-	{ "from": "C08", "to": "C10", "type": "person", "label": "未入册载体" },
-	{ "from": "C03", "to": "C08", "type": "anomaly", "label": "99.7% 同步率" },
-	{ "from": "C06", "to": "C12", "type": "orbit", "label": "天幕 12 节点" },
-	{ "from": "C06", "to": "C11", "type": "orbit", "label": "封闭边界与名册" },
-	{ "from": "C11", "to": "C12", "type": "orbit", "label": "外频同步周期" },
-	{ "from": "C02", "to": "C06", "type": "orbit", "label": "上行链路指向" },
-	{ "from": "C02", "to": "C05", "type": "anomaly", "label": "配额计数映射" },
-	{ "from": "C02", "to": "C09", "type": "anomaly", "label": "同频非人残响" },
-	{ "from": "C05", "to": "C09", "type": "anomaly", "label": "灯灭与上行频段" },
-	{ "from": "C04", "to": "C08", "type": "anomaly", "label": "不得损坏核心" },
+	# S01 第七号载体闭合三角 (C01 + C03 + C04)
+	{ "from": "C01", "to": "C03", "type": "person", "label": "312 工程与第七号绑定" },
+	{ "from": "C03", "to": "C04", "type": "person", "label": "宿主 417 活体回收令" },
+	{ "from": "C01", "to": "C04", "type": "person", "label": "312 载体优先级 0 密令" },
+	# S03 父亲与凡恩闭合三角 + 跨组人际溯源 (C07 + C08 + C10)
+	{ "from": "C01", "to": "C07", "type": "person", "label": "注销工程负责人溯源" },
+	{ "from": "C04", "to": "C07", "type": "person", "label": "监督凡恩与回收密令" },
+	{ "from": "C07", "to": "C10", "type": "person", "label": "312 隐瞒真相的抉择" },
+	{ "from": "C08", "to": "C10", "type": "person", "label": "未入册缺口与最后留言" },
+	{ "from": "C07", "to": "C08", "type": "person", "label": "逆熵项目与第七号建档" },
+	# 核心异常跨组证据链
+	{ "from": "C03", "to": "C08", "type": "anomaly", "label": "99.7% 零排异同步率" },
+	{ "from": "C04", "to": "C08", "type": "anomaly", "label": "不得损坏核心的理由" },
+	# S02 封闭天幕闭合三角 (C06 + C11 + C12)
+	{ "from": "C06", "to": "C12", "type": "orbit", "label": "模拟天幕与 12 等距节点" },
+	{ "from": "C06", "to": "C11", "type": "orbit", "label": "封闭边界与迁徙名册" },
+	{ "from": "C11", "to": "C12", "type": "orbit", "label": "保留地外沿封锁中继" },
+	{ "from": "C02", "to": "C06", "type": "orbit", "label": "第九层上行指向天幕" },
+	{ "from": "C09", "to": "C12", "type": "orbit", "label": "外频中继与天幕上方残响" },
+	# S04 上行信号闭合三角 (C02 + C05 + C09) + 保留地双证
+	{ "from": "C02", "to": "C05", "type": "anomaly", "label": "配额计数与非市政上行" },
+	{ "from": "C02", "to": "C09", "type": "anomaly", "label": "13 秒脉冲与上方接收" },
+	{ "from": "C05", "to": "C09", "type": "anomaly", "label": "灯盏配额与外频「配额」" },
+	{ "from": "C09", "to": "C11", "type": "anomaly", "label": "「保留地」双证互印" },
 ]
 
 const SPEAKER_MEMO_QUOTES: Dictionary = {
 	"C01": "418：「铜线是从箱子内部烧熔的——312 当年亲手掐断了市政追踪。」",
 	"C02": "418：「每 13 秒一次上行脉冲，频率居然和你的右臂核心完全一致。」",
-	"C03": "苗岚（病历批注）：「先保命，后反抗——这不是常规义体固件的写法。」",
+	"C03": "418：「先保命，后反抗——这不是常规义体固件的写法，312 给你的右臂核心写死了底层协议。」",
 	"C04": "托马：「优先级 0、活体回收。普通巡逻队拿不到这种级别的密令。」",
 	"C05": "伊内斯：「每一盏灯后面都是一个人。灯熄了，他们连汤都不肯留一碗。」",
 	"C06": "418：「98% 亮度的模拟天空……我们头顶上根本没有星图。」",

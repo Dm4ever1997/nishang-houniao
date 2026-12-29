@@ -335,9 +335,9 @@
       "id": "mat_k442_violet_prism",
       "planet_id": "kepler_442b",
       "chapter_num": 11,
-      "name": "粉紫暮光棱镜",
-      "color": "#C978D8",
-      "lore": "粉紫暮光晶星 Kepler-442b 的标志性特产：K1V 橙紫极光与周期固体潮共振凝成的生物荧光紫晶棱镜。",
+      "name": "长庚暮光棱镜",
+      "color": "#C9854A",
+      "lore": "K1V 长寿橙矮星行星 Kepler-442b 的标志性特产：温厚琥珀橙金暮光与周期固体潮共振凝成的青铜折射棱镜。",
       "patrol_encounter_id": "k11_long_guards",
       "patrol_drop_min": 2,
       "patrol_drop_max": 4,
@@ -349,12 +349,12 @@
       ],
       "sealed_vein": {
         "id": "vein_k442_amethyst_grotto",
-        "name": "粉紫晶簇秘窟",
+        "name": "长庚引力晶窟",
         "requires_element": "biochemical",
         "requires_skill": "",
         "yield_qty": 6,
         "bonus_dust": 65,
-        "desc": "以生化共鸣唤醒粉紫荧光晶簇，开启高产紫晶棱镜矿脉。"
+        "desc": "以生化共鸣唤醒固体潮棱镜晶簇，开启高产长庚暮光棱镜矿脉。"
       }
     },
     {

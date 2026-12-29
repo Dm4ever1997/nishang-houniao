@@ -91,7 +91,7 @@ func _build_ui() -> void:
 	# --- TOP HEADER BAR ---
 	var hdr_panel: PanelContainer = PanelContainer.new()
 	hdr_panel.name = "PreBattleHeader"
-	hdr_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.85, 8, 22, 14))
+	hdr_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.85, 8, 24, 15))
 	CommercialUiTheme.attach_beveled_chrome(hdr_panel, CommercialUiTheme.COL_GOLD_CORE, 9.0, true)
 	root_vb.add_child(hdr_panel)
 
@@ -157,7 +157,7 @@ func _build_ui() -> void:
 	left_panel.name = "OpponentDossierPanel"
 	left_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_panel.size_flags_stretch_ratio = 1.05
-	left_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CRIMSON.lerp(CommercialUiTheme.COL_GOLD_CORE, 0.35), 0.85, 8, 22, 14))
+	left_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CRIMSON.lerp(CommercialUiTheme.COL_GOLD_CORE, 0.35), 0.85, 8, 24, 15))
 	CommercialUiTheme.attach_beveled_chrome(left_panel, CommercialUiTheme.COL_GOLD_CORE, 9.0, true)
 	body_hb.add_child(left_panel)
 
@@ -195,7 +195,7 @@ func _build_ui() -> void:
 	# Center-Top: 3-Element Tactical Loadout Rack
 	var elem_panel: PanelContainer = PanelContainer.new()
 	elem_panel.name = "ElementLoadoutRack"
-	elem_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYAN_HOLO, 0.85, 8, 22, 14))
+	elem_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYAN_HOLO, 0.85, 8, 24, 15))
 	CommercialUiTheme.attach_beveled_chrome(elem_panel, CommercialUiTheme.COL_CYAN_HOLO, 9.0, true)
 	center_vb.add_child(elem_panel)
 
@@ -239,7 +239,7 @@ func _build_ui() -> void:
 	var preset_panel: PanelContainer = PanelContainer.new()
 	preset_panel.name = "PresetWorkbenchPanel"
 	preset_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	preset_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.85, 8, 22, 14))
+	preset_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.85, 8, 24, 15))
 	CommercialUiTheme.attach_beveled_chrome(preset_panel, CommercialUiTheme.COL_GOLD_CORE, 9.0, true)
 	center_vb.add_child(preset_panel)
 
@@ -338,7 +338,7 @@ func _build_ui() -> void:
 	right_panel.name = "ActiveDeckPanel"
 	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right_panel.size_flags_stretch_ratio = 1.05
-	right_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.85, 8, 22, 14))
+	right_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.85, 8, 24, 15))
 	CommercialUiTheme.attach_beveled_chrome(right_panel, CommercialUiTheme.COL_GOLD_CORE, 9.0, true)
 	body_hb.add_child(right_panel)
 

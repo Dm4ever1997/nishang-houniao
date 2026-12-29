@@ -137,7 +137,11 @@ func _layout_cards(animate: bool, prev_known: Dictionary[int, bool]) -> void:
 		return
 	var w: float = maxf(size.x, CARD_W + 20.0)
 	var h: float = maxf(size.y, CARD_H + 12.0)
-	var avail_w: float = maxf(10.0, w - CARD_W - (4.0 if n >= 7 else 12.0))
+	# R2-2: Widen total horizontal fan span by +12% for 7-10 card hands so neighbouring card text overlaps less
+	var wide_fan: bool = (n >= 7)
+	var base_avail_w: float = maxf(10.0, w - CARD_W - (4.0 if wide_fan else 12.0))
+	var extra_pad: float = minf(48.0, base_avail_w * 0.06) if wide_fan else 0.0
+	var avail_w: float = base_avail_w + extra_pad * 2.0
 	var ideal_step: float = CARD_W + 10.0
 	var step: float = minf(ideal_step, avail_w / float(n - 1)) if n > 1 else 0.0
 	var span_w: float = step * float(n - 1) + CARD_W
@@ -159,7 +163,9 @@ func _layout_cards(animate: bool, prev_known: Dictionary[int, bool]) -> void:
 		var target_x: float = start_x + float(i) * step
 		if active_idx != -1 and not is_active:
 			target_x += -26.0 if i < active_idx else 26.0
-		target_x = clampf(target_x, 4.0, maxf(4.0, w - CARD_W - 4.0))
+		var min_x: float = 4.0 - extra_pad
+		var max_x: float = maxf(min_x, w - CARD_W - 4.0 + extra_pad)
+		target_x = clampf(target_x, min_x, max_x)
 
 		# Baseline lifted by 12px so even rightmost angled card's bottom gold text stays cleanly inside 720p!
 		var arc_y: float = norm * norm * (6.0 if n >= 7 else 8.0)

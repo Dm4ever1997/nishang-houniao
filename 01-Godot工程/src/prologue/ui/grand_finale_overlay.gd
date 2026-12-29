@@ -442,7 +442,8 @@ func open_finale(p_state: PrologueStateManager) -> void:
 	var credits_raw: String = "航程跨越：新历 398 年冬（夜城·断光）→ 新历 404 年夏（第 13 颗·归巢）\n" \
 		+ "全 14 颗星域节点：地球 · 火星 · 金星 · 比邻星 b · Tau Ceti e · 蒂加登星 b · TRAPPIST-1e · LHS 1140 b · TOI-700 d · K2-18b · Kepler-186f · Kepler-442b · Kepler-452b · 归巢\n" \
 		+ "K-7 全体八人船员：417 · 418 · 老陈 · 托马 · 伊内斯 · 苗岚 · 7 · 林砚（E-04）\n" \
-		+ "铭记：顾长明（312）与所有在黑夜里替后来者留过灯的人\n\n" \
+		+ "铭记：顾长明（312）与所有在黑夜里替后来者留过灯的人\n" \
+		+ "开源许可声明：Godot Engine (MIT) · FreeType (FTL) · Noto Sans SC (SIL OFL-1.1) — 详见 THIRD_PARTY_LICENSES.md\n\n" \
 		+ "「名单不是命。名字才是。」 —— 感谢游玩《逆熵：候鸟》"
 	_credits_lbl.text = UiTheme.wrap_cjk_kinsoku(credits_raw, f, 14, 920.0) if f != null else credits_raw
 

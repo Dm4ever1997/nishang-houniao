@@ -274,7 +274,13 @@ func _make_commission_card(
 	hdr.add_theme_constant_override("separation", 10)
 	vb.add_child(hdr)
 
-	var p_key: String = str(CREW_PORTRAIT_MAP.get(str(comm.get("crew_id", "")), ""))
+	var crew_id_c: String = str(comm.get("crew_id", ""))
+	var linyan_masked: bool = (
+		crew_id_c == "linyan"
+		and ch_now < 3
+		and (_p_state == null or (not _p_state.is_flag_true("ch3_linyan_rescued") and not _p_state.is_flag_true("crew_linyan_joined") and not _p_state.is_flag_true("ch3_proxima_complete")))
+	)
+	var p_key: String = "" if linyan_masked else str(CREW_PORTRAIT_MAP.get(crew_id_c, ""))
 	var pt: TextureRect = TextureRect.new()
 	pt.custom_minimum_size = Vector2(56.0, 56.0)
 	pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -292,13 +298,13 @@ func _make_commission_card(
 
 	var crew_lbl: Label = Label.new()
 	var uch: int = int(roundf(float(comm.get("unlock_chapter", 0))))
-	crew_lbl.text = "%s  ·  CH%02d+" % [str(comm.get("crew_name", "")), uch]
+	crew_lbl.text = "%s  ·  CH%02d+" % ["待入队船员" if linyan_masked else str(comm.get("crew_name", "")), uch]
 	crew_lbl.add_theme_font_size_override("font_size", 12)
 	crew_lbl.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
 	hvb.add_child(crew_lbl)
 
 	var t_lbl: Label = Label.new()
-	t_lbl.text = str(comm.get("title", comm_id))
+	t_lbl.text = "【未入队船员专长委托】" if linyan_masked else str(comm.get("title", comm_id))
 	t_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
 	t_lbl.add_theme_font_size_override("font_size", 15)

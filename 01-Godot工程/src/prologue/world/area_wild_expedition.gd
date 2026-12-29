@@ -407,14 +407,18 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 		e_act.set_marker_state(is_bounty, "enemy")
 	set_interactable_active("WILD_ELITE_BOUNTY", is_bounty)
 
-	# Crew Side-Quest stages: show active/pending stages, hide completed stages
+	# Crew Side-Quest stages: show active/pending stages whose prerequisite stage & story flags are satisfied
 	for qn: Dictionary in _quest_nodes:
 		var hid: String = str(qn["id"])
 		var qid: String = str(qn["quest_id"])
 		var sidx: int = int(qn["stage_index"])
 		var done: bool = WorldExpansionRegistry.is_crew_quest_stage_done(p_state, qid, sidx)
 		var prev_ok: bool = (sidx == 1) or WorldExpansionRegistry.is_crew_quest_stage_done(p_state, qid, sidx - 1)
-		sync_hotspot_state(hid, prev_ok and not done, prev_ok and not done, prev_ok and not done, "main")
+		var qdef: Dictionary = WorldExpansionRegistry.get_crew_quest(qid)
+		var sdef: Dictionary = WorldExpansionRegistry.get_crew_quest_stage_def(qid, sidx)
+		var flags_ok: bool = WorldExpansionRegistry.is_story_flag_satisfied(p_state, str(qdef.get("requires_flag", ""))) and WorldExpansionRegistry.is_story_flag_satisfied(p_state, str(sdef.get("requires_flag", "")))
+		var show_q: bool = prev_ok and flags_ok and not done
+		sync_hotspot_state(hid, show_q, show_q, show_q, "main")
 
 
 func interact_expansion_hotspot(

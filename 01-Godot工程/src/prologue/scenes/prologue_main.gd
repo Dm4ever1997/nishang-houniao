@@ -1662,11 +1662,11 @@ func _enter_trappist_chapter_with_comic() -> void:
 	title_overlay.visible = false
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null:
+	if p_state != null and not p_state.is_flag_true("ch6_trappist_started"):
 		p_state.set_busy(true)
-	await _play_comic_file("res://data/prologue/comics/trappist_arrival.json", true)
-	if not is_inside_tree():
-		return
+		await _play_comic_file("res://data/prologue/comics/trappist_arrival.json", true)
+		if not is_inside_tree():
+			return
 	if p_state != null:
 		p_state.set_busy(false)
 		p_state.set_flag("ch6_trappist_started", true)
@@ -1697,11 +1697,11 @@ func _enter_toi700_chapter_with_comic() -> void:
 	title_overlay.visible = false
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null:
+	if p_state != null and not p_state.is_flag_true("ch8_toi700_started"):
 		p_state.set_busy(true)
-	await _play_comic_file("res://data/prologue/comics/toi700_arrival.json", true)
-	if not is_inside_tree():
-		return
+		await _play_comic_file("res://data/prologue/comics/toi700_arrival.json", true)
+		if not is_inside_tree():
+			return
 	if p_state != null:
 		p_state.set_busy(false)
 		p_state.set_flag("ch8_toi700_started", true)
@@ -1729,16 +1729,16 @@ func _enter_k218b_chapter() -> void:
 
 
 ## 第十章《寒岸》入章：先播 6 格动态漫《寒岸孤火》，稳定继承七元素全开与生物反应堆（EP=7）。
-func _enter_kepler186_chapter_with_comic() -> void:
+func _enter_kepler186_chapter_with_comic(force_comic: bool = false) -> void:
 	_hide_all_modals()
 	title_overlay.visible = false
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null:
+	if force_comic or (p_state != null and not p_state.is_flag_true("ch10_kepler186_started")):
 		p_state.set_busy(true)
-	await _play_comic_file("res://data/prologue/comics/kepler186_arrival.json", true)
-	if not is_inside_tree():
-		return
+		await _play_comic_file("res://data/prologue/comics/kepler186_arrival.json", true)
+		if not is_inside_tree():
+			return
 	if p_state != null:
 		p_state.set_busy(false)
 		p_state.set_flag("ch10_kepler186_started", true)
@@ -1752,16 +1752,16 @@ func _enter_kepler186_chapter_with_comic() -> void:
 
 
 ## 第十一章《长庚》入章：先播 6 格动态漫《长庚古台》，稳定继承七元素全开与生物反应堆（EP=7）。
-func _enter_kepler442_chapter_with_comic() -> void:
+func _enter_kepler442_chapter_with_comic(force_comic: bool = false) -> void:
 	_hide_all_modals()
 	title_overlay.visible = false
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null:
+	if force_comic or (p_state != null and not p_state.is_flag_true("ch11_kepler442_started")):
 		p_state.set_busy(true)
-	await _play_comic_file("res://data/prologue/comics/kepler442_arrival.json", true)
-	if not is_inside_tree():
-		return
+		await _play_comic_file("res://data/prologue/comics/kepler442_arrival.json", true)
+		if not is_inside_tree():
+			return
 	if p_state != null:
 		p_state.set_busy(false)
 		p_state.set_flag("ch11_kepler442_started", true)
@@ -1838,11 +1838,11 @@ func _enter_teegarden_chapter_with_comic() -> void:
 	title_overlay.visible = false
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null:
+	if p_state != null and not p_state.is_flag_true("ch5_teegarden_started"):
 		p_state.set_busy(true)
-	await _play_comic_file("res://data/prologue/comics/teegarden_arrival.json", true)
-	if not is_inside_tree():
-		return
+		await _play_comic_file("res://data/prologue/comics/teegarden_arrival.json", true)
+		if not is_inside_tree():
+			return
 	if p_state != null:
 		p_state.set_busy(false)
 		p_state.set_flag("ch5_teegarden_started", true)
@@ -1857,11 +1857,11 @@ func _enter_tauceti_chapter_with_comic() -> void:
 	title_overlay.visible = false
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null:
+	if p_state != null and not p_state.is_flag_true("ch4_tauceti_started"):
 		p_state.set_busy(true)
-	await _play_comic_file("res://data/prologue/comics/tauceti_arrival.json", true)
-	if not is_inside_tree():
-		return
+		await _play_comic_file("res://data/prologue/comics/tauceti_arrival.json", true)
+		if not is_inside_tree():
+			return
 	if p_state != null:
 		p_state.set_busy(false)
 		p_state.set_flag("ch4_tauceti_started", true)
@@ -1876,11 +1876,11 @@ func _enter_proxima_chapter_with_comic() -> void:
 	title_overlay.visible = false
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null:
+	if p_state != null and not p_state.is_flag_true("ch3_proxima_started"):
 		p_state.set_busy(true)
-	await _play_comic_file("res://data/prologue/comics/proxima_arrival.json", true)
-	if not is_inside_tree():
-		return
+		await _play_comic_file("res://data/prologue/comics/proxima_arrival.json", true)
+		if not is_inside_tree():
+			return
 	if p_state != null:
 		p_state.set_busy(false)
 		p_state.set_flag("ch3_proxima_started", true)
@@ -1894,11 +1894,11 @@ func _enter_venus_chapter_with_comic() -> void:
 	title_overlay.visible = false
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
-	if p_state != null:
+	if p_state != null and not p_state.is_flag_true("ch2_venus_started"):
 		p_state.set_busy(true)
-	await _play_comic_file("res://data/prologue/comics/venus_arrival.json", true)
-	if not is_inside_tree():
-		return
+		await _play_comic_file("res://data/prologue/comics/venus_arrival.json", true)
+		if not is_inside_tree():
+			return
 	if p_state != null:
 		p_state.set_busy(false)
 		p_state.set_flag("ch2_venus_started", true)
@@ -4599,10 +4599,17 @@ func open_arcade_hub(planet_id: String = "") -> void:
 		return
 	_hide_all_modals()
 	var tag: String = "pink_nebula" if (planet_id == "toi_700_d" or p_state.current_area.begins_with("toi700")) else ("mars_belt" if planet_id == "mars" else ("venus_cloud" if planet_id == "venus" else "pink_nebula"))
+	var ch_now: int = V2MetaUiChrome.infer_chapter_num(p_state)
+	var linyan_ok: bool = ch_now >= 3 and (
+		p_state.is_flag_true("ch3_linyan_rescued")
+		or p_state.is_flag_true("crew_linyan_joined")
+		or p_state.is_flag_true("ch3_proxima_complete")
+		or ch_now >= 4
+	)
 	audio.play_sfx("ui_click", -10.0)
 	audio.set_overlay_music("arcade")
 	p_state.set_busy(true)
-	arcade_hub.open_hub(tag)
+	arcade_hub.open_hub(tag, "", ch_now, linyan_ok)
 
 
 func _on_bazaar_modal_closed() -> void:
@@ -7461,7 +7468,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			_play_dialogue_id("d_k9_s4_decide")
 		"kepler186_comic":
 			_prep_ch10_base_state()
-			_enter_kepler186_chapter_with_comic()
+			_enter_kepler186_chapter_with_comic(true)
 		"kepler186_coast":
 			_prep_ch10_base_state()
 			p_state.set_flag("ch10_p1_intro_shown", true)
@@ -7496,7 +7503,7 @@ func apply_stage_preset(stage_key: String) -> void:
 			_play_dialogue_id("d_k10_s4_decide")
 		"kepler442_comic":
 			_prep_ch11_base_state()
-			_enter_kepler442_chapter_with_comic()
+			_enter_kepler442_chapter_with_comic(true)
 		"kepler442_plateau":
 			_prep_ch11_base_state()
 			p_state.set_flag("ch11_p1_intro_shown", true)

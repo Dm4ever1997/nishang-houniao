@@ -351,6 +351,7 @@ func start_turn() -> void:
 	state.phase_cap_used = 0
 	state.grav_light_used = false
 	state.kinetic_refund_used = 0
+	state.turn_reserve_bonus = 0
 	state.shield_blocked_until_turn_start = false
 	for ci: CardInstance in state.hand:
 		ci.temp_cost_delta = 0
@@ -1221,7 +1222,8 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		var chain_total: int = 0
 		var chain_dmg_val: int = int(roundf(float(op_dict.get("chain_dmg", 250))))
 		var base_chain: int = int(roundf(float(op_dict.get("chain_count", 0))))
-		if base_chain > 0 and bool(ctx.get("_em_hit_charged", false)):
+		var chain_needs_charge: bool = op_dict.has("bonus_if_charged_pct")
+		if base_chain > 0 and (not chain_needs_charge or bool(ctx.get("_em_hit_charged", false))):
 			chain_total += base_chain
 		if elem == "electromagnetic" and (state.em_surge_dmg_pct > 0 or state.em_surge_extra_chain > 0):
 			chain_total += state.em_surge_extra_chain
@@ -1693,10 +1695,12 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		var val: int = int(roundf(float(op_dict.get("value", 0))))
 		var targets: Array[Dictionary] = _resolve_enemy_targets("all_enemies" if bool(op_dict.get("all", false)) else "enemy", target_euid)
 		for e: Dictionary in targets:
+			var sh_before_s: int = int(e.get("shield", 0))
 			if val == -1:
 				e["shield"] = 0
 			else:
-				e["shield"] = maxi(0, int(e.get("shield", 0)) - val)
+				e["shield"] = maxi(0, sh_before_s - val)
+			_check_channel_transfer_shield_break(e, sh_before_s)
 		return
 
 	if op_name == "cleanse_player":
@@ -1968,21 +1972,10 @@ func _deal_card_damage(uid: int, dmg: int, pierce_pct: int, sunder: int, ignore_
 	var sh_before: int = int(e.get("shield", 0))
 	var hp_dmg: int = _subtract_enemy_shield(e, final_dmg, pierce_pct, sunder, ignore_shield)
 	var absorbed: int = maxi(0, sh_before - int(e.get("shield", 0)))
-	var sh_broken: bool = (sh_before > 0 and int(e.get("shield", 0)) == 0)
+	var sh_broken: bool = _check_channel_transfer_shield_break(e, sh_before)
 	var is_weak_hit: bool = state.enemy_is_weak(e, elem)
 	if is_weak_hit:
 		e["weak_hit_this_turn"] = true
-	# CH13 双轨零软锁打断（途径 B）：任意七系输出击破蓄力护盾即打断相位换体！
-	if sh_broken and sts.has("channel_transfer"):
-		sts.erase("channel_transfer")
-		e["statuses"] = sts
-		state.logs.append("CHANNEL_TRANSFER_INTERRUPTED_SHIELD %s" % str(e.get("enemy_id", "")))
-		state.push_visual_event({
-			"type": "channel_interrupt",
-			"uid": uid,
-			"tile": int(e.get("tile", 0)),
-			"by_pulse": false,
-		})
 	var hp_before_hit: int = int(e.get("hp", 0))
 	e["hp"] = maxi(0, int(e.get("hp", 0)) - hp_dmg)
 	var hp_lost: int = hp_before_hit - int(e.get("hp", 0))
@@ -2052,17 +2045,7 @@ func deal_direct_damage_to_enemy(uid: int, dmg: int, ignore_shield: bool, _reaso
 	var sh_before: int = int(e.get("shield", 0))
 	var hp_dmg: int = _subtract_enemy_shield(e, final_dmg, 0, 0, ignore_shield)
 	var absorbed: int = maxi(0, sh_before - int(e.get("shield", 0)))
-	var sh_broken: bool = (sh_before > 0 and int(e.get("shield", 0)) == 0)
-	if sh_broken and sts.has("channel_transfer"):
-		sts.erase("channel_transfer")
-		e["statuses"] = sts
-		state.logs.append("CHANNEL_TRANSFER_INTERRUPTED_SHIELD %s" % str(e.get("enemy_id", "")))
-		state.push_visual_event({
-			"type": "channel_interrupt",
-			"uid": uid,
-			"tile": int(e.get("tile", 0)),
-			"by_pulse": false,
-		})
+	var sh_broken: bool = _check_channel_transfer_shield_break(e, sh_before)
 	e["hp"] = maxi(0, int(e.get("hp", 0)) - hp_dmg)
 	state.push_visual_event({
 		"type": "damage",
@@ -2450,6 +2433,7 @@ func end_turn(discard_instance_ids: Array[int] = []) -> Dictionary:
 				state.stored_ep += banked
 				state.ep -= banked
 				state.logs.append("OVERCAP_BANK +%d (stored=%d/%d)" % [banked, state.stored_ep, eff_res_cap])
+	state.turn_reserve_bonus = 0
 
 	# 4. Enemy turn
 	state.phase = "enemy"
@@ -2992,6 +2976,7 @@ func _settle_end_of_turn() -> void:
 				e["shield"] = cur_esh_c - melted
 				state.stats_corrode_melts += 1
 				state.logs.append("CORRODE_MELT %s -%d" % [str(e.get("enemy_id", "")), melted])
+				_check_channel_transfer_shield_break(e, cur_esh_c)
 		# 辐射「污染」：回合末按污染强度掉血（无视护盾），机械敌人只受 mechanical_pct%
 		if sts.has("pollution") and bool(e.get("alive", false)):
 			var p_dmg: int = pollution_tick_damage(e)
@@ -3612,13 +3597,13 @@ func pollution_stacks(enemy: Dictionary) -> int:
 	return maxi(0, int((sts["pollution"] as Dictionary).get("turns", 0)))
 
 
-## 回合末污染伤害：value，机械敌人 × mechanical_pct%（向下取整）。
+## 回合末污染伤害：value，机械敌人 × mechanical_pct%（向下取整）；若已被生化酸蚀（corrode）则破除机械减免！
 func pollution_tick_damage(enemy: Dictionary) -> int:
 	var sts: Dictionary = enemy.get("statuses", {}) as Dictionary
 	if not sts.has("pollution"):
 		return 0
 	var dmg: int = maxi(0, int((sts["pollution"] as Dictionary).get("value", 0)))
-	if state.enemy_is_mechanical(enemy):
+	if state.enemy_is_mechanical(enemy) and not sts.has("corrode"):
 		var tr: Dictionary = state.gd.get_element("radiation").get("trait", {}) as Dictionary
 		var mech_pct: int = clampi(int(roundf(float(tr.get("mechanical_pct", 50)))), 0, 100)
 		dmg = int(floor(float(dmg * mech_pct) / 100.0))
@@ -4023,6 +4008,26 @@ func _enemy_purge_burn_and_fire(enemy: Dictionary) -> int:
 # v2.0 7-Element Signature Mechanics & Overcap Helpers
 # ---------------------------------------------------------------------------
 
+## CH13 双轨零软锁打断统一入口（途径 B）：无论经由卡牌伤害、直接伤害、剥盾、热冲击碎盾或酸蚀熔盾，
+## 只要将蓄力护盾从 >0 击碎至 0，即立即打断 channel_transfer！返回是否发生了破盾。
+func _check_channel_transfer_shield_break(e: Dictionary, sh_before: int) -> bool:
+	var sh_broken: bool = (sh_before > 0 and int(e.get("shield", 0)) == 0)
+	if not sh_broken:
+		return false
+	var sts: Dictionary = e.get("statuses", {}) as Dictionary
+	if sts.has("channel_transfer"):
+		sts.erase("channel_transfer")
+		e["statuses"] = sts
+		state.logs.append("CHANNEL_TRANSFER_INTERRUPTED_SHIELD %s" % str(e.get("enemy_id", "")))
+		state.push_visual_event({
+			"type": "channel_interrupt",
+			"uid": int(e.get("uid", -1)),
+			"tile": int(e.get("tile", 0)),
+			"by_pulse": false,
+		})
+	return true
+
+
 func _execute_swap_pos(op_dict: Dictionary, ctx: Dictionary, target_euid: int) -> void:
 	var e: Dictionary = state.get_enemy_by_uid(target_euid)
 	if e.is_empty() or not bool(e.get("alive", false)):
@@ -4033,7 +4038,9 @@ func _execute_swap_pos(op_dict: Dictionary, ctx: Dictionary, target_euid: int) -
 	var old_p: int = state.player_tile
 	var old_e: int = int(e.get("tile", -1))
 	var sz: int = int(e.get("size_tiles", 1))
-	if sz == 1 and old_e >= 0 and not GridSystem.is_enemy_rooted(state, e):
+	var p_anchor_st: Dictionary = state.player_statuses.get("anchor_self", {}) as Dictionary
+	var player_rooted: bool = int(p_anchor_st.get("turns", 0)) > 0
+	if sz == 1 and old_e >= 0 and old_e != old_p and not player_rooted and not GridSystem.is_enemy_rooted(state, e):
 		var dist: int = GridSystem.manhattan(state, old_p, old_e)
 		state.player_tile = old_e
 		e["tile"] = old_p
@@ -4076,14 +4083,30 @@ func _execute_gather_enemies(op_dict: Dictionary, ctx: Dictionary, source_card: 
 	state.push_visual_event({ "type": "reaction", "id": "gather_enemies", "tile": center })
 	for e: Dictionary in targets:
 		var euid: int = int(e.get("uid", -1))
-		for _s: int in range(max_steps):
+		for s: int in range(max_steps):
 			if not bool(e.get("alive", false)):
 				break
 			if GridSystem.enemy_distance_to_tile(state, e, center) <= 0:
 				break
+			if s > 0 and GridSystem.is_enemy_rooted(state, e):
+				break
 			var from_t: int = GridSystem.enemy_closest_tile(state, e, center)
 			var dir: Vector2i = GridSystem.direction_toward(state, from_t, center)
 			if dir == GridSystem.DIR_NONE:
+				break
+			var leading: Array[int] = GridSystem.footprint_leading_tiles(state, int(e.get("tile", 0)), int(e.get("size_tiles", 1)), dir)
+			if leading.has(-1):
+				break
+			var blocker: Dictionary = {}
+			for lt: int in leading:
+				var o: Dictionary = state.get_entity_at_tile(lt)
+				if not o.is_empty() and not (str(o.get("kind", "")) == "enemy" and int(o.get("uid", -1)) == euid):
+					blocker = o
+					break
+			if not blocker.is_empty():
+				if not GridSystem.is_enemy_rooted(state, e):
+					apply_collision_damage("enemy", euid, 100, source_card)
+					apply_collision_damage(str(blocker.get("kind", "")), int(blocker.get("uid", -1)), 100, source_card)
 				break
 			var moved: int = GridSystem.displace_unit_dir(state, "enemy", euid, dir, 1, self, 0, source_card, true)
 			if moved <= 0:
@@ -4151,7 +4174,9 @@ func _execute_thermal_shock(op_dict: Dictionary, ctx: Dictionary, target_euid: i
 		if triggered:
 			cond_pct = shock_mult
 			if shatter_sh > 0:
-				e["shield"] = maxi(0, int(e.get("shield", 0)) - shatter_sh)
+				var sh_before_ts: int = int(e.get("shield", 0))
+				e["shield"] = maxi(0, sh_before_ts - shatter_sh)
+				_check_channel_transfer_shield_break(e, sh_before_ts)
 			_add_status(sts, "vulnerable", 25, 2, false)
 			e["statuses"] = sts
 			state.stats_reactions += 1
@@ -4223,6 +4248,7 @@ func _execute_vacuum_strip(op_dict: Dictionary, ctx: Dictionary, target_euid: in
 			e["shield"] = 0
 		elif strip_val > 0:
 			e["shield"] = maxi(0, sh_before - strip_val)
+		_check_channel_transfer_shield_break(e, sh_before)
 		if sh_before > int(e.get("shield", 0)):
 			stripped_bonus += 200
 		var sts: Dictionary = e.get("statuses", {}) as Dictionary

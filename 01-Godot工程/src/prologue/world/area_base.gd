@@ -247,7 +247,7 @@ func dispatch_expansion_interaction(
 		"crew_quest":
 			var qid: String = str(meta.get("quest_id", ""))
 			var sidx: int = int(roundf(float(meta.get("stage_index", 1))))
-			var qres: Dictionary = WorldExpansionRegistry.complete_crew_quest_stage(p_state, gd, qid, sidx, current_chapter, false)
+			var qres: Dictionary = WorldExpansionRegistry.complete_crew_quest_stage(p_state, gd, qid, sidx, current_chapter, true)
 			if bool(qres.get("ok", false)):
 				crew_quest_stage_triggered.emit(qid, sidx, qres)
 			return qres

@@ -12,6 +12,7 @@ var sfx: MinigameSfx = null
 
 var _opponent_id: String = "seven"
 var _difficulty: String = MinigameRewards.DIFF_STANDARD
+var _linyan_unlocked: bool = true
 var _selected_hand_idx: int = 0
 var _ai_think_timer: float = -1.0
 var _emitted_completion: bool = false
@@ -39,9 +40,28 @@ func _ready() -> void:
 	_build_ui()
 
 
+func set_linyan_unlocked(unlocked: bool) -> void:
+	_linyan_unlocked = unlocked
+	if not _linyan_unlocked and _opponent_id == "linyan":
+		_opponent_id = "seven"
+	_refresh_crew_buttons()
+
+
+func get_available_opponent_ids() -> Array[String]:
+	var out: Array[String] = []
+	for cid: String in MatrixDuelCore.CREW_ORDER:
+		if cid == "linyan" and not _linyan_unlocked:
+			continue
+		out.append(cid)
+	return out
+
+
 func start_session(p_opponent_id: String, p_difficulty: String, p_sfx: MinigameSfx) -> void:
 	sfx = p_sfx
-	_opponent_id = p_opponent_id if MatrixDuelCore.CREW_PROFILES.has(p_opponent_id) else "seven"
+	var chosen: String = p_opponent_id if MatrixDuelCore.CREW_PROFILES.has(p_opponent_id) else "seven"
+	if chosen == "linyan" and not _linyan_unlocked:
+		chosen = "seven"
+	_opponent_id = chosen
 	_difficulty = p_difficulty
 	_start_match()
 
@@ -301,6 +321,9 @@ func _refresh_crew_buttons() -> void:
 	for cid_var: Variant in _crew_btns.keys():
 		var cid: String = str(cid_var)
 		var b: Button = _crew_btns[cid_var] as Button
+		if cid == "linyan":
+			b.visible = _linyan_unlocked
+			b.disabled = not _linyan_unlocked
 		var prof: Dictionary = MatrixDuelCore.CREW_PROFILES[cid] as Dictionary
 		var acc: Color = prof["accent"] as Color
 		if cid == _opponent_id:

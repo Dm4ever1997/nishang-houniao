@@ -503,6 +503,17 @@ static func get_crew_quest_stage_def(quest_id: String, stage_index: int) -> Dict
 	return {}
 
 
+static func is_story_flag_satisfied(p_state: PrologueStateManager, req_flag: String) -> bool:
+	if req_flag == "" or p_state == null:
+		return true
+	if p_state.is_flag_true(req_flag):
+		return true
+	# Rescue of Lin Yan in CH03 is satisfied by any canonical rescue/join/CH03-complete flag
+	if req_flag == "ch3_linyan_rescued":
+		return p_state.is_flag_true("crew_linyan_joined") or p_state.is_flag_true("ch3_proxima_complete")
+	return false
+
+
 static func can_trigger_crew_quest_stage(
 	p_state: PrologueStateManager,
 	quest_id: String,
@@ -522,8 +533,11 @@ static func can_trigger_crew_quest_stage(
 	if current_chapter < req_ch:
 		return { "ok": false, "reason": "chapter_locked", "required_chapter": req_ch }
 	var req_flag: String = str(q.get("requires_flag", ""))
-	if enforce_story_flags and req_flag != "" and p_state != null and not p_state.is_flag_true(req_flag):
+	if enforce_story_flags and req_flag != "" and p_state != null and not is_story_flag_satisfied(p_state, req_flag):
 		return { "ok": false, "reason": "story_flag_locked", "requires_flag": req_flag }
+	var stage_req_flag: String = str(st.get("requires_flag", ""))
+	if enforce_story_flags and stage_req_flag != "" and p_state != null and not is_story_flag_satisfied(p_state, stage_req_flag):
+		return { "ok": false, "reason": "story_flag_locked", "requires_flag": stage_req_flag }
 	if stage_index > 1 and p_state != null and not is_crew_quest_stage_done(p_state, quest_id, stage_index - 1):
 		return { "ok": false, "reason": "previous_stage_incomplete", "required_stage": stage_index - 1 }
 	return { "ok": true, "quest": q, "stage": st }
