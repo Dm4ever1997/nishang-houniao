@@ -13,8 +13,10 @@ const Z_RETRY: int = 60
 const Z_CONFIRM: int = 62
 const Z_PAUSE: int = 70
 const Z_ENDING: int = 80
+const Z_PREBATTLE: int = 86
 const Z_BATTLE_TRANSITION: int = 88
 const Z_COMIC: int = 92
+const Z_CEREMONY: int = 94
 const Z_FADE: int = 95
 
 const AREA_SCENES: Dictionary = {
@@ -107,6 +109,12 @@ var home_beacon_puzzle: HomeBeaconPuzzleUI = null
 var shop_recovery: PrologueShopRecoveryModal = null
 var skill_tree: PrologueSkillTreeModal = null
 var crafting_modal: PrologueCraftingModal = null
+var armory_ui: ArmoryBackpackUI = null
+var merchant_ui: InterstellarMerchantUI = null
+var commission_ui: CrewCommissionUI = null
+var arcade_hub: MinigameArcadeHub = null
+var pre_battle_ui: PreBattleLoadoutUI = null
+var ep_ceremony_ui: EpBreakthroughCeremonyUI = null
 var retry_modal: PrologueBattleRetryModal = null
 var confirm_modal: PrologueConfirmModal = null
 var pause_settings: ProloguePauseSettingsModal = null
@@ -128,6 +136,10 @@ var _free_battle_screen: BattleScreen = null
 
 var _in_gameplay: bool = false
 var _in_battle: bool = false
+var skip_prebattle: bool = false
+var force_prebattle_ui: bool = false
+var _active_wild_battle_payload: Dictionary = {}
+var _prebattle_pending_context: Dictionary = {}
 var _pending_battle_to_start: String = ""
 var _pending_puzzle_to_open: String = ""
 var _pending_clue_tutorial: bool = false
@@ -214,6 +226,8 @@ func _build_ui_layers() -> void:
 	hud.clue_board_requested.connect(_on_hud_clue_board_requested)
 	hud.pause_menu_requested.connect(_on_hud_pause_requested)
 	hud.world_map_requested.connect(_on_hud_world_map_requested)
+	hud.armory_requested.connect(func() -> void: open_armory_ui("materials"))
+	hud.skill_tree_requested.connect(_open_skill_tree)
 	ui_layer.add_child(hud)
 
 	title_overlay = PrologueTitleOverlay.new()
@@ -253,6 +267,10 @@ func _build_ui_layers() -> void:
 	star_map.z_index = Z_WORLD_MAP
 	star_map.closed.connect(_on_star_map_closed)
 	star_map.world_enter_requested.connect(_on_star_map_world_enter)
+	star_map.wild_sector_requested.connect(_on_star_map_wild_sector_enter)
+	star_map.merchant_requested.connect(func(pid: String) -> void: open_merchant_ui(pid, "singles"))
+	star_map.commission_requested.connect(func(_pid: String) -> void: open_commission_ui(""))
+	star_map.arcade_requested.connect(func(pid: String) -> void: open_arcade_hub(pid))
 	ui_layer.add_child(star_map)
 
 	clue_board = PrologueClueBoard.new()
@@ -414,7 +432,77 @@ func _build_ui_layers() -> void:
 	skill_tree.name = "SkillTreeModal"
 	skill_tree.z_index = Z_SHOP
 	skill_tree.closed.connect(_on_modal_closed)
+	skill_tree.planet_locate_requested.connect(_on_locate_planet_from_modal)
+	skill_tree.node_unlocked.connect(_on_skill_tree_node_unlocked)
 	ui_layer.add_child(skill_tree)
+
+	armory_ui = ArmoryBackpackUI.new()
+	armory_ui.name = "ArmoryBackpackUI"
+	armory_ui.z_index = Z_SHOP
+	armory_ui.closed.connect(_on_modal_closed)
+	armory_ui.planet_locate_requested.connect(_on_locate_planet_from_modal)
+	armory_ui.preset_saved.connect(func(_slot: int) -> void:
+		if p_state != null:
+			p_state.save_game()
+	)
+	ui_layer.add_child(armory_ui)
+
+	merchant_ui = InterstellarMerchantUI.new()
+	merchant_ui.name = "InterstellarMerchantUI"
+	merchant_ui.z_index = Z_SHOP
+	merchant_ui.closed.connect(_on_bazaar_modal_closed)
+	merchant_ui.planet_locate_requested.connect(_on_locate_planet_from_modal)
+	merchant_ui.item_purchased.connect(func(_iid: String, cid: String) -> void:
+		audio.play_sfx("clue_get", -7.0)
+		var cname: String = str(gd.get_card(cid).get("name", cid)) if gd != null else cid
+		if hud != null:
+			hud.show_toast("星际交易完成：%s 已入军需卡池" % cname)
+		p_state.save_game()
+		_refresh_hud()
+	)
+	merchant_ui.pack_decrypted.connect(func(_el: String, cards: Array[String]) -> void:
+		audio.play_sfx("synth_ok", -6.0)
+		if hud != null:
+			hud.show_toast("加密卡包破译完成：获得 %d 张新卡！" % cards.size())
+		p_state.save_game()
+		_refresh_hud()
+	)
+	ui_layer.add_child(merchant_ui)
+
+	commission_ui = CrewCommissionUI.new()
+	commission_ui.name = "CrewCommissionUI"
+	commission_ui.z_index = Z_SHOP
+	commission_ui.closed.connect(_on_bazaar_modal_closed)
+	commission_ui.planet_locate_requested.connect(_on_locate_planet_from_modal)
+	commission_ui.commission_completed.connect(func(_cid: String, rcards: Array[String], cores: int, sp_gain: int) -> void:
+		audio.play_sfx("synth_ok", -5.0)
+		if hud != null:
+			hud.show_toast("船员委托完成！获得卡牌×%d · 奇点母核 +%d · 科技点 +%d" % [rcards.size(), cores, sp_gain], 4.2)
+		p_state.save_game()
+		_refresh_hud()
+	)
+	ui_layer.add_child(commission_ui)
+
+	arcade_hub = MinigameArcadeHub.new()
+	arcade_hub.name = "MinigameArcadeHub"
+	arcade_hub.z_index = Z_SHOP
+	arcade_hub.visible = false
+	arcade_hub.reward_claimed.connect(_on_arcade_reward_claimed)
+	arcade_hub.hub_closed.connect(_on_arcade_hub_closed)
+	ui_layer.add_child(arcade_hub)
+
+	pre_battle_ui = PreBattleLoadoutUI.new()
+	pre_battle_ui.name = "PreBattleLoadoutUI"
+	pre_battle_ui.z_index = Z_PREBATTLE
+	pre_battle_ui.loadout_confirmed.connect(_on_prebattle_loadout_confirmed)
+	pre_battle_ui.cancelled.connect(_on_prebattle_cancelled)
+	ui_layer.add_child(pre_battle_ui)
+
+	ep_ceremony_ui = EpBreakthroughCeremonyUI.new()
+	ep_ceremony_ui.name = "EpBreakthroughCeremonyUI"
+	ep_ceremony_ui.z_index = Z_CEREMONY
+	ep_ceremony_ui.ceremony_completed.connect(_on_ep_ceremony_completed)
+	ui_layer.add_child(ep_ceremony_ui)
 
 	crafting_modal = PrologueCraftingModal.new()
 	crafting_modal.name = "CraftingModal"
@@ -758,7 +846,9 @@ func _clear_world() -> void:
 
 
 func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vector2 = Vector2(-1.0, -1.0)) -> bool:
-	if not AREA_SCENES.has(area_id):
+	var wild_sec: Dictionary = WorldExpansionRegistry.get_sector_by_id(area_id)
+	var is_wild_area: bool = not wild_sec.is_empty()
+	if not AREA_SCENES.has(area_id) and not is_wild_area:
 		push_error("PrologueMain: unknown area '%s'" % area_id)
 		return false
 	_hide_all_modals()
@@ -766,12 +856,16 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	ending_overlay.visible = false
 	_clear_world()
 
-	var scene_path: String = str(AREA_SCENES[area_id])
-	var packed: PackedScene = load(scene_path) as PackedScene
-	if packed == null:
-		push_error("PrologueMain: failed to load area scene %s" % scene_path)
-		return false
-	var area_inst: PrologueAreaBase = packed.instantiate() as PrologueAreaBase
+	var area_inst: PrologueAreaBase = null
+	if is_wild_area:
+		area_inst = AreaWildExpedition.create_by_id(area_id)
+	else:
+		var scene_path: String = str(AREA_SCENES[area_id])
+		var packed: PackedScene = load(scene_path) as PackedScene
+		if packed == null:
+			push_error("PrologueMain: failed to load area scene %s" % scene_path)
+			return false
+		area_inst = packed.instantiate() as PrologueAreaBase
 	if area_inst == null:
 		return false
 	world_root.add_child(area_inst)
@@ -780,25 +874,37 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	area_inst.proximity_triggered.connect(_on_area_proximity)
 	area_inst.portal_walked_in.connect(_on_portal_walked_in)
 	area_inst.portal_locked_bumped.connect(_on_portal_locked_bumped)
+	area_inst.merchant_terminal_activated.connect(func(pid: String) -> void: open_merchant_ui(pid, "singles"))
+	area_inst.arcade_terminal_activated.connect(func(pid: String) -> void: open_arcade_hub(pid))
+	area_inst.crew_commission_activated.connect(func(cid: String) -> void: open_commission_ui(cid))
+	area_inst.wild_expedition_requested.connect(func(_pid: String, wid: String, _ret_id: String) -> void:
+		_transition_to_area_smooth(wid, "from_hub")
+	)
+	area_inst.wild_patrol_requested.connect(_on_wild_patrol_requested)
+	area_inst.resource_harvested.connect(_on_wild_resource_harvested)
+	area_inst.crew_quest_stage_triggered.connect(_on_crew_quest_stage_triggered)
 	current_area = area_inst
 
-	var chosen_spawn: String = sp_id if sp_id != "" else str(p_data.get_area(area_id).get("default_spawn", "start"))
+	var chosen_spawn: String = sp_id
+	if chosen_spawn == "":
+		chosen_spawn = "from_hub" if is_wild_area else str(p_data.get_area(area_id).get("default_spawn", "start"))
 	var spawn_pos: Vector2 = pos_override if (pos_override.x > 0.0 and pos_override.y > 0.0) else area_inst.get_spawn_position(chosen_spawn)
 	p_state.enter_area(area_id, chosen_spawn, spawn_pos)
 
-	# Spawn Hero 417 inside Area's YSortLayer + strictly clamped Camera2D
+	# Spawn Hero 417 inside Area's YSortLayer + strictly clamped Camera2D (supports 1920x1080 & 2560x1440 wild zones!)
 	player = ProloguePlayerController.new()
 	player.name = "Hero417"
 	player.step_tick.connect(func() -> void: audio.play_sfx("footstep", -15.0))
 	area_inst.y_sort_layer.add_child(player)
 	player.teleport_to(spawn_pos, "right")
 
+	var map_sz: Vector2 = area_inst.get_map_size()
 	camera = Camera2D.new()
 	camera.name = "PlayerCamera"
 	camera.limit_left = 0
 	camera.limit_top = 0
-	camera.limit_right = int(PrologueAreaBase.MAP_WIDTH)
-	camera.limit_bottom = int(PrologueAreaBase.MAP_HEIGHT)
+	camera.limit_right = int(map_sz.x)
+	camera.limit_bottom = int(map_sz.y)
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 8.0
 	player.add_child(camera)
@@ -989,10 +1095,13 @@ func _unhandled_input(ev: InputEvent) -> void:
 		elif ke.keycode == KEY_M:
 			get_viewport().set_input_as_handled()
 			_on_hud_world_map_requested()
-		elif ke.keycode == KEY_TAB:
+		elif ke.keycode == KEY_B or ke.keycode == KEY_I:
+			get_viewport().set_input_as_handled()
+			open_armory_ui("materials")
+		elif ke.keycode == KEY_TAB or ke.keycode == KEY_C or ke.keycode == KEY_J:
 			get_viewport().set_input_as_handled()
 			_on_hud_clue_board_requested()
-		elif ke.keycode == KEY_T:
+		elif ke.keycode == KEY_T or ke.keycode == KEY_K:
 			get_viewport().set_input_as_handled()
 			_open_skill_tree()
 		elif ke.keycode == KEY_ESCAPE:
@@ -1331,7 +1440,21 @@ func _handle_hotspot(hotspot_id: String, meta: Dictionary) -> void:
 			_handle_h14_312_echo(meta)
 		"h14_gate_launch":
 			_handle_h14_gate_launch()
+		"merchant_beacon", "arcade_terminal", "crew_commission", "specialty_vein", "sealed_vein", "wild_patrol", "elite_bounty", "crew_quest":
+			_handle_expansion_hotspot(hotspot_id, meta)
 	_refresh_area_and_hud()
+
+
+func _handle_expansion_hotspot(hotspot_id: String, meta: Dictionary) -> void:
+	if current_area == null or p_state == null:
+		return
+	var res: Dictionary = current_area.dispatch_expansion_interaction(hotspot_id, meta, p_state, gd, V2MetaUiChrome.infer_chapter_num(p_state))
+	if not bool(res.get("ok", false)):
+		var hint_msg: String = str(res.get("lock_hint", res.get("hint", "")))
+		if hint_msg != "" and hud != null:
+			hud.show_toast(hint_msg, 3.6)
+	current_area.refresh_visual_state(p_state)
+	_refresh_hud()
 
 
 # ---------------------------------------------------------------------------
@@ -1463,7 +1586,7 @@ func _handle_mars_launch() -> void:
 		hud.show_toast("先在主控室做决定。")
 		return
 	if p_state.is_flag_true("m5_complete"):
-		hud.show_toast("第一章已完成。下一站：金星（待续）。")
+		hud.show_toast("第一章已完成。下一站：金星。")
 		return
 	_play_dialogue_id("d_m5_k7")
 
@@ -3424,6 +3547,11 @@ func _handle_p4_seven() -> void:
 func _handle_area_exit(meta: Dictionary) -> void:
 	var target_area: String = str(meta.get("target_area", ""))
 	var target_spawn: String = str(meta.get("target_spawn", "start"))
+	var target_is_wild: bool = not WorldExpansionRegistry.get_sector_by_id(target_area).is_empty()
+	var current_is_wild: bool = not WorldExpansionRegistry.get_sector_by_id(p_state.current_area).is_empty()
+	if bool(meta.get("wild_portal", false)) or target_is_wild or current_is_wild:
+		_transition_to_area_smooth(target_area, target_spawn)
+		return
 	if not p_state.can_transition(p_state.current_area, target_area):
 		var reason: String = p_state.get_transition_lock_reason(p_state.current_area, target_area)
 		hud.show_toast("通道锁定：%s" % reason, 3.0)
@@ -3573,7 +3701,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 	elif dialogue_id == "d_m1_s1_end":
 		p_state.set_flag("m1_s1_complete", true)
 		p_state.save_game()
-		hud.show_toast("第一章 · S1 乌托邦平原 完成（下一段：水手谷 · 阿瑞斯-1，待续）")
+		hud.show_toast("第一章 · S1 乌托邦平原 完成（前往水手谷 · 阿瑞斯-1）")
 	elif dialogue_id == "d_m2_airlock":
 		p_state.set_flag("m2_airlock_open", true)
 		p_state.save_game()
@@ -3581,7 +3709,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 	elif dialogue_id == "d_m2_s2_end":
 		p_state.set_flag("m2_s2_complete", true)
 		p_state.save_game()
-		hud.show_toast("第一章 · S2 水手谷 完成（下一段：北极冰盖，待续）")
+		hud.show_toast("第一章 · S2 水手谷 完成（前往北极冰盖）")
 	elif dialogue_id == "d_m3_elevator":
 		p_state.set_flag("m3_elevator_fixed", true)
 		p_state.save_game()
@@ -3616,6 +3744,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 	elif dialogue_id == "d_m5_k7":
 		p_state.set_flag("m5_complete", true)
 		p_state.set_flag("chapter1_done", true)
+		_check_and_trigger_chapter_progression("ch01")
 		p_state.save_game()
 		_open_chapter_end_overlay()
 	elif dialogue_id == "d_v4_decide":
@@ -3639,6 +3768,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif dialogue_id == "d_v4_leave":
 		p_state.set_flag("ch2_venus_complete", true)
+		_check_and_trigger_chapter_progression("ch02")
 		p_state.save_game()
 		_open_venus_chapter_end_overlay()
 		return
@@ -3664,8 +3794,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 	elif dialogue_id == "d_p3_s4_leave":
 		p_state.claim_ch3_phase_battery()
 		p_state.set_flag("ch3_proxima_complete", true)
+		_check_and_trigger_chapter_progression("ch03")
 		p_state.save_game()
-		hud.show_toast("获得永久模块：相位电池（EP 上限 4 → 5）！星图已解锁 Tau Ceti e。", 4.5)
+		hud.show_toast("获得永久模块：相位电池！星图已解锁 Tau Ceti e。", 4.5)
 		_open_proxima_chapter_end_overlay()
 		return
 	elif dialogue_id == "d_c4_s4_decide":
@@ -3689,6 +3820,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif dialogue_id == "d_c4_s4_leave":
 		p_state.set_flag("ch4_tauceti_complete", true)
+		_check_and_trigger_chapter_progression("ch04")
 		p_state.save_game()
 		hud.show_toast("带走弹射站质量数据与第四段星图！星图已解锁蒂加登星 b。", 4.5)
 		_open_tauceti_chapter_end_overlay()
@@ -3714,6 +3846,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif dialogue_id == "d_t5_s4_leave":
 		p_state.set_flag("ch5_teegarden_complete", true)
+		_check_and_trigger_chapter_progression("ch05")
 		p_state.save_game()
 		hud.show_toast("第五段星图已入库！星图已解锁 TRAPPIST-1e。", 4.5)
 		_open_teegarden_chapter_end_overlay()
@@ -3740,8 +3873,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 	elif dialogue_id == "d_tp6_s4_leave":
 		p_state.claim_ch6_resonance_capacitor()
 		p_state.set_flag("ch6_trappist_complete", true)
+		_check_and_trigger_chapter_progression("ch06")
 		p_state.save_game()
-		hud.show_toast("获得「共振电容」（EP 上限 5→6）！星图已解锁 LHS 1140 b。", 4.5)
+		hud.show_toast("第六段星图与「共振电容」已入库！星图已解锁 LHS 1140 b。", 4.5)
 		_open_trappist_chapter_end_overlay()
 		return
 	elif dialogue_id == "d_l7_bus":
@@ -3771,8 +3905,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif dialogue_id == "d_l7_s4_leave":
 		p_state.set_flag("ch7_lhs1140_complete", true)
+		_check_and_trigger_chapter_progression("ch07")
 		p_state.save_game()
-		hud.show_toast("第六段星图已入库！星图已解锁 TOI-700 d。", 4.5)
+		hud.show_toast("第七段星图已入库！星图已解锁 TOI-700 d。", 4.5)
 		_open_lhs1140_chapter_end_overlay()
 		return
 	elif dialogue_id == "d_n8_s4_decide":
@@ -3796,8 +3931,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif dialogue_id == "d_n8_s4_leave":
 		p_state.set_flag("ch8_toi700_complete", true)
+		_check_and_trigger_chapter_progression("ch08")
 		p_state.save_game()
-		hud.show_toast("第七段星图已入库！星图已解锁 K2-18b。", 4.5)
+		hud.show_toast("第八段星图已入库！星图已解锁 K2-18b。", 4.5)
 		_open_toi700_chapter_end_overlay()
 		return
 	elif dialogue_id == "d_k9_312_seg8":
@@ -3825,8 +3961,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 	elif dialogue_id == "d_k9_s4_leave":
 		p_state.claim_ch9_bio_reactor()
 		p_state.set_flag("ch9_k218b_complete", true)
+		_check_and_trigger_chapter_progression("ch09")
 		p_state.save_game()
-		hud.show_toast("获得「生物反应堆」（EP 上限 6→7）！星图已解锁 Kepler-186f。", 4.5)
+		hud.show_toast("第九段星图与「生物反应堆」已入库！星图已解锁 Kepler-186f。", 4.5)
 		_open_k218b_chapter_end_overlay()
 		return
 	elif dialogue_id == "d_k10_312_seg9":
@@ -3858,8 +3995,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif dialogue_id == "d_k10_s4_leave":
 		p_state.set_flag("ch10_kepler186_complete", true)
+		_check_and_trigger_chapter_progression("ch10")
 		p_state.save_game()
-		hud.show_toast("第九段星图已入库！星图已解锁 Kepler-442b。", 4.5)
+		hud.show_toast("第十段星图已入库！星图已解锁 Kepler-442b。", 4.5)
 		_open_kepler186_chapter_end_overlay()
 		return
 	elif dialogue_id == "d_k11_s4_decide":
@@ -3883,8 +4021,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif dialogue_id == "d_k11_s4_leave":
 		p_state.set_flag("ch11_kepler442_complete", true)
+		_check_and_trigger_chapter_progression("ch11")
 		p_state.save_game()
-		hud.show_toast("第十段星图已入库！星图已解锁第十二颗 Kepler-452b。", 4.5)
+		hud.show_toast("第十一段星图已入库！星图已解锁第十二颗 Kepler-452b。", 4.5)
 		_open_kepler442_chapter_end_overlay()
 		return
 	elif dialogue_id == "d_k12_s4_decide":
@@ -3909,8 +4048,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 	elif dialogue_id == "d_k12_s4_leave":
 		p_state.claim_ch12_phase_sink()
 		p_state.set_flag("ch12_kepler452_complete", true)
+		_check_and_trigger_chapter_progression("ch12")
 		p_state.save_game()
-		hud.show_toast("装配永久模块：相位沉井（EP 上限 7 → 8）！星图已解锁回航地球（CH13）。", 4.5)
+		hud.show_toast("第十二段星图与「相位沉井」已入库！星图已解锁回航地球（CH13）。", 4.5)
 		_open_kepler452_chapter_end_overlay()
 		return
 	elif dialogue_id == "d_e13_after_shepherd":
@@ -3941,6 +4081,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		p_state.claim_ch13_receiver_coord()
 		p_state.set_flag("ch13_earth_complete", true)
 		p_state.set_flag("homecoming_unlocked", true)
+		_check_and_trigger_chapter_progression("ch13")
 		p_state.save_game()
 		hud.show_toast("天幕破开！星图已解锁第 13 颗逆熵静区完整坐标。", 4.5)
 		_open_earth_final_chapter_end_overlay()
@@ -4009,6 +4150,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif post_act == "show_ending_overlay":
 		p_state.set_flag("prologue_complete", true)
+		_check_and_trigger_chapter_progression("ch00")
 		p_state.save_game()
 		_open_ending_screen()
 		return
@@ -4410,7 +4552,197 @@ func _open_skill_tree() -> void:
 		return
 	audio.play_sfx("ui_click", -10.0)
 	p_state.set_busy(true)
-	skill_tree.open_tree(p_state, p_data)
+	skill_tree.open_tree(p_state, p_data, gd)
+
+
+func open_armory_ui(initial_tab: String = "materials") -> void:
+	if _in_battle or _is_transitioning or _is_any_modal_open():
+		return
+	if p_state == null or armory_ui == null:
+		return
+	p_state.ensure_v2_presets_initialized(gd)
+	audio.play_sfx("ui_click", -10.0)
+	p_state.set_busy(true)
+	armory_ui.open_armory(p_state, p_data, gd, initial_tab)
+
+
+func open_merchant_ui(_planet_id: String = "", initial_section: String = "singles") -> void:
+	if _in_battle or _is_transitioning:
+		return
+	if p_state == null or merchant_ui == null:
+		return
+	_hide_all_modals()
+	p_state.ensure_v2_presets_initialized(gd)
+	audio.play_sfx("ui_click", -10.0)
+	audio.set_overlay_music("bazaar")
+	p_state.set_busy(true)
+	merchant_ui.open_merchant(p_state, gd, initial_section, V2MetaUiChrome.infer_chapter_num(p_state))
+
+
+func open_commission_ui(_crew_id: String = "") -> void:
+	if _in_battle or _is_transitioning:
+		return
+	if p_state == null or commission_ui == null:
+		return
+	_hide_all_modals()
+	p_state.ensure_v2_presets_initialized(gd)
+	audio.play_sfx("ui_click", -10.0)
+	audio.set_overlay_music("bazaar")
+	p_state.set_busy(true)
+	commission_ui.open_commissions(p_state, gd, V2MetaUiChrome.infer_chapter_num(p_state))
+
+
+func open_arcade_hub(planet_id: String = "") -> void:
+	if _in_battle or _is_transitioning:
+		return
+	if p_state == null or arcade_hub == null:
+		return
+	_hide_all_modals()
+	var tag: String = "pink_nebula" if (planet_id == "toi_700_d" or p_state.current_area.begins_with("toi700")) else ("mars_belt" if planet_id == "mars" else ("venus_cloud" if planet_id == "venus" else "pink_nebula"))
+	audio.play_sfx("ui_click", -10.0)
+	audio.set_overlay_music("arcade")
+	p_state.set_busy(true)
+	arcade_hub.open_hub(tag)
+
+
+func _on_bazaar_modal_closed() -> void:
+	if audio != null:
+		audio.set_overlay_music("")
+	_on_modal_closed()
+
+
+func _on_arcade_hub_closed() -> void:
+	if audio != null:
+		audio.set_overlay_music("")
+	_on_modal_closed()
+
+
+func _on_arcade_reward_claimed(payload: Dictionary) -> void:
+	if p_state == null or payload.is_empty():
+		return
+	var cred: int = int(payload.get("star_credits", 0))
+	if cred > 0:
+		p_state.add_shards(cred)
+	var mats_raw: Variant = payload.get("materials", {})
+	if typeof(mats_raw) == TYPE_DICTIONARY:
+		var mats: Dictionary = mats_raw as Dictionary
+		for mk_var: Variant in mats.keys():
+			var mk: String = str(mk_var)
+			var mq: int = int(mats[mk_var])
+			if mq <= 0:
+				continue
+			if p_state.resources.has(mk):
+				p_state.add_resource(mk, mq)
+			else:
+				var mapped_mat: String = mk
+				if mk == "nebula_crystal":
+					mapped_mat = "mat_toi700_aurora_frost"
+				elif mk == "entropy_capacitor":
+					mapped_mat = "mat_trappist_magnet_coil"
+				p_state.add_planet_material(mapped_mat, mq)
+	var unlocked_cards: Array = payload.get("unlock_card_ids", []) as Array
+	for cid_v: Variant in unlocked_cards:
+		var cid: String = str(cid_v)
+		if cid != "":
+			p_state.grant_collection_card(cid, 1)
+	if not unlocked_cards.is_empty():
+		p_state.singularity_cores += 1
+	p_state.entropy_dust += maxi(5, int(roundf(float(cred) * 0.25)))
+	p_state.save_game()
+	if hud != null:
+		var msg: String = "娱乐舱结算（%s 级）：星际信用点 +%d" % [str(payload.get("rank", "B")), cred]
+		if not unlocked_cards.is_empty():
+			msg += " · 纪念卡与奇点母核 +1"
+		hud.show_toast(msg, 4.2)
+	_refresh_hud()
+
+
+func _on_locate_planet_from_modal(planet_id: String) -> void:
+	_hide_all_modals()
+	if audio != null:
+		audio.set_overlay_music("")
+	if star_map == null or p_state == null:
+		return
+	p_state.set_busy(true)
+	_on_star_map_requested()
+	if planet_id != "":
+		star_map.focus_planet_by_id(planet_id)
+
+
+func _on_skill_tree_node_unlocked(node_id: String) -> void:
+	if p_state == null:
+		return
+	p_state.save_game()
+	if node_id == "ep_capstone_12":
+		_check_and_trigger_chapter_progression("ch13_capstone")
+	_refresh_hud()
+
+
+func _on_wild_resource_harvested(_planet_id: String, harvest_result: Dictionary) -> void:
+	if not bool(harvest_result.get("ok", false)):
+		return
+	var kind: String = str(harvest_result.get("kind", "specialty_vein"))
+	var mname: String = str(harvest_result.get("material_name", harvest_result.get("material_id", "星域特产")))
+	var qty: int = int(harvest_result.get("qty", 1))
+	var dust: int = int(harvest_result.get("bonus_dust", 0))
+	if kind == "sealed_vein":
+		audio.play_sfx("sealed_vein_crack", -4.5)
+		if hud != null:
+			hud.show_toast("深层封锁矿脉破障成功！获得 %s ×%d · 逆熵晶尘 +%d" % [mname, qty, dust], 4.5)
+	else:
+		audio.play_sfx("clue_get", -8.0)
+		var surge_tag: String = "【星象丰产潮 ×2】" if bool(harvest_result.get("surge_active", false)) else ""
+		if hud != null:
+			hud.show_toast("%s采集成功：%s ×%d · 逆熵晶尘 +%d" % [surge_tag, mname, qty, dust], 3.4)
+	if p_state != null:
+		p_state.save_game()
+	_refresh_hud()
+
+
+func _on_crew_quest_stage_triggered(_quest_id: String, stage_index: int, payload: Dictionary) -> void:
+	if not bool(payload.get("ok", false)):
+		return
+	audio.play_sfx("synth_ok", -6.0)
+	var crew_nm: String = str(payload.get("crew_name", "船员"))
+	var title: String = str(payload.get("stage_title", ""))
+	var perk_msg: String = " · 解锁船员终阶专长「%s」" % str(payload.get("perk_name", "")) if bool(payload.get("perk_unlocked", false)) else ""
+	if hud != null:
+		hud.show_toast("船员支线完成：%s「%s」（阶段 %d/3）%s" % [crew_nm, title, stage_index, perk_msg], 4.6)
+	if p_state != null:
+		p_state.save_game()
+	_refresh_hud()
+
+
+func _on_wild_patrol_requested(planet_id: String, battle_payload: Dictionary) -> void:
+	_start_wild_patrol_battle(planet_id, battle_payload)
+
+
+func _check_and_trigger_chapter_progression(chapter_id: String, force_show_headless: bool = false) -> bool:
+	if p_state == null:
+		return false
+	WorldExpansionRegistry.notify_chapter_transition(p_state)
+	p_state.refresh_sector_alerts_for_progress(gd)
+	var cer: Dictionary = EpProgression.get_milestone_ceremony(chapter_id)
+	if cer.is_empty():
+		return false
+	var mres: Dictionary = p_state.claim_ep_milestone(chapter_id)
+	var new_ep: int = int(cer.get("new_ep", 5))
+	if new_ep <= p_state.last_ceremony_ep_max and not force_show_headless:
+		return false
+	p_state.last_ceremony_ep_max = maxi(p_state.last_ceremony_ep_max, new_ep)
+	p_state.save_game()
+	if ep_ceremony_ui != null:
+		audio.play_sfx("ep_cap_breakthrough", -4.0)
+		if DisplayServer.get_name() != "headless" or force_show_headless:
+			ep_ceremony_ui.play_ceremony(cer, null)
+			return true
+		# In automated headless chapter tests, record milestone without blocking subsequent UI flow
+		return bool(mres.get("claimed", false))
+	return false
+
+
+func _on_ep_ceremony_completed() -> void:
+	_on_modal_closed()
 
 
 func _open_shop_modal() -> void:
@@ -4479,12 +4811,26 @@ func _on_star_map_requested() -> void:
 		"ch13_earth_complete": p_state.is_flag_true("ch13_earth_complete"),
 		"ch14_guichao_named": p_state.is_flag_true("ch14_guichao_named"),
 	})
+	if p_state.sector_alerts.is_empty():
+		p_state.refresh_sector_alerts_for_progress(gd)
+	star_map.set_economy_context(p_state, gd)
 	star_map.open_map()
 	audio.set_star_map_active(true)
 
 
+func _on_star_map_wild_sector_enter(planet_id: String) -> void:
+	var sec: Dictionary = WorldExpansionRegistry.get_sector_for_planet(planet_id)
+	var wild_id: String = str(sec.get("id", ""))
+	if wild_id != "":
+		_enter_gameplay_area(wild_id, "from_hub")
+
+
 func _on_star_map_world_enter(world_id: String) -> void:
-	if world_id == "venus":
+	if world_id == "earth":
+		_enter_gameplay_area("p4_market" if p_state.is_flag_true("prologue_complete") else "p1_pipe", "start")
+	elif world_id == "mars":
+		_enter_gameplay_area("m1_utopia", "start")
+	elif world_id == "venus":
 		await _enter_venus_chapter_with_comic()
 	elif world_id == "proxima_b":
 		await _enter_proxima_chapter_with_comic()
@@ -4521,8 +4867,9 @@ func _on_star_map_closed() -> void:
 		return
 	if p_state == null or p_data == null:
 		return
-	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d / K2-18b / Kepler-186f / Kepler-442b / Kepler-452b / 地球终局 / 归巢章节：星图关闭后不回夜城 6 区图
-	if p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_") or p_state.current_area.begins_with("k186_") or p_state.current_area.begins_with("k442_") or p_state.current_area.begins_with("k452_") or p_state.current_area.begins_with("earth_") or p_state.current_area.begins_with("home_"):
+	var in_wild: bool = not WorldExpansionRegistry.get_sector_by_id(p_state.current_area).is_empty()
+	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d / K2-18b / Kepler-186f / Kepler-442b / Kepler-452b / 地球终局 / 归巢 / 野外勘探区：星图关闭后不回夜城 6 区图
+	if in_wild or p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_") or p_state.current_area.begins_with("k186_") or p_state.current_area.begins_with("k442_") or p_state.current_area.begins_with("k452_") or p_state.current_area.begins_with("earth_") or p_state.current_area.begins_with("home_"):
 		if not _is_any_modal_open() and not _in_battle:
 			p_state.set_busy(false)
 		return
@@ -4533,18 +4880,14 @@ func _on_star_map_closed() -> void:
 func _on_hud_world_map_requested() -> void:
 	if _in_battle or _is_transitioning:
 		return
-	# 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d / K2-18b / Kepler-186f / Kepler-442b 章节：按 M 打开星域总图，可查看已解锁星域与落点
-	if p_state != null and (p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_") or p_state.current_area.begins_with("k186_") or p_state.current_area.begins_with("k442_")):
+	var in_wild: bool = p_state != null and not WorldExpansionRegistry.get_sector_by_id(p_state.current_area).is_empty()
+	# 非序章夜城区域（含全部星球主区与 14 星野外勘探区）：按 M 打开星域总图，自由回访与查看动态星象警报
+	if p_state != null and (in_wild or p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_") or p_state.current_area.begins_with("k186_") or p_state.current_area.begins_with("k442_") or p_state.current_area.begins_with("k452_") or p_state.current_area.begins_with("earth_") or p_state.current_area.begins_with("home_")):
 		if star_map != null and star_map.visible:
 			star_map.close_map()
 		elif not _is_any_modal_open():
 			p_state.set_busy(true)
 			_on_star_map_requested()
-		return
-	# 火星章节：夜城地图（6 区）不适用于火星，S1 切片先不打开；等火星全图做出来再接
-	if p_state != null and (p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_")):
-		if hud != null:
-			hud.show_toast("火星地图尚未绘制（S1–S3 切片）。")
 		return
 	if world_map.visible:
 		world_map.close_map()
@@ -4638,9 +4981,128 @@ func _battle_intro_for(battle_id: String) -> Dictionary:
 		return {}
 	return (entry as Dictionary).duplicate(true)
 
-func _start_prologue_battle(battle_id: String) -> void:
+func _is_boss_battle_id(battle_id: String) -> bool:
+	return battle_id.contains("BOSS") or battle_id == "B04" or battle_id == "M3-01" or battle_id.ends_with("_ELITE")
+
+
+func _should_show_prebattle_ui() -> bool:
+	if skip_prebattle:
+		return false
+	if force_prebattle_ui:
+		return true
+	return DisplayServer.get_name() != "headless"
+
+
+func _start_prologue_battle(battle_id: String, loadout_override: Dictionary = {}) -> void:
 	if _in_battle:
 		return
+	var bdef: Dictionary = p_data.get_battle(battle_id) if p_data != null else {}
+	var enc_id: String = str(bdef.get("encounter_id", ""))
+	if loadout_override.is_empty() and _should_show_prebattle_ui() and pre_battle_ui != null and enc_id != "":
+		p_state.ensure_v2_presets_initialized(gd)
+		_prebattle_pending_context = {
+			"kind": "story",
+			"battle_id": battle_id,
+			"encounter_id": enc_id,
+		}
+		p_state.set_busy(true)
+		if hud != null:
+			hud.visible = false
+		if player != null:
+			player.input_locked = true
+		audio.set_overlay_music("warroom")
+		pre_battle_ui.open_briefing(
+			gd,
+			enc_id,
+			p_state.get_unlocked_elements(),
+			p_state.card_collection,
+			p_state.deck_presets,
+			p_state.active_preset_index,
+			bdef.get("battle_opts", {}) as Dictionary,
+			null,
+			p_state
+		)
+		return
+	await _begin_story_battle_now(battle_id, loadout_override)
+
+
+func _start_wild_patrol_battle(planet_id: String, payload: Dictionary, loadout_override: Dictionary = {}) -> void:
+	if _in_battle or payload.is_empty():
+		return
+	var enc_id: String = str(payload.get("encounter_id", "z1_riot_pair"))
+	if loadout_override.is_empty() and _should_show_prebattle_ui() and pre_battle_ui != null:
+		p_state.ensure_v2_presets_initialized(gd)
+		_prebattle_pending_context = {
+			"kind": "wild",
+			"planet_id": planet_id,
+			"payload": payload.duplicate(true),
+		}
+		p_state.set_busy(true)
+		if hud != null:
+			hud.visible = false
+		if player != null:
+			player.input_locked = true
+		audio.set_overlay_music("warroom")
+		pre_battle_ui.open_briefing(
+			gd,
+			enc_id,
+			p_state.get_unlocked_elements(),
+			p_state.card_collection,
+			p_state.deck_presets,
+			p_state.active_preset_index,
+			{ "start_weather": str(payload.get("start_weather", "calm")) },
+			null,
+			p_state
+		)
+		return
+	await _begin_wild_battle_now(planet_id, payload, loadout_override)
+
+
+func _on_prebattle_loadout_confirmed(equipped_elements: Array, deck_cards: Array, active_preset_idx: int) -> void:
+	if audio != null:
+		audio.set_overlay_music("")
+	var ctx: Dictionary = _prebattle_pending_context.duplicate(true)
+	_prebattle_pending_context = {}
+	if p_state != null:
+		p_state.ensure_v2_presets_initialized(gd)
+		p_state.active_preset_index = clampi(active_preset_idx, 0, DeckBuilder.PRESET_SLOTS - 1)
+		var eq_str: Array[String] = []
+		for el_v: Variant in equipped_elements:
+			eq_str.append(str(el_v))
+		var cur_name: String = str(p_state.deck_presets[p_state.active_preset_index].get("name", "预设 %d" % (p_state.active_preset_index + 1))) if p_state.active_preset_index < p_state.deck_presets.size() else "战术预设"
+		p_state.set_deck_preset(p_state.active_preset_index, cur_name, eq_str, deck_cards, gd)
+		p_state.save_game()
+	var override: Dictionary = {
+		"equipped_elements": equipped_elements.duplicate(),
+		"deck_cards": deck_cards.duplicate(),
+	}
+	var kind: String = str(ctx.get("kind", ""))
+	if kind == "story":
+		await _begin_story_battle_now(str(ctx.get("battle_id", "")), override)
+	elif kind == "wild":
+		await _begin_wild_battle_now(str(ctx.get("planet_id", "")), ctx.get("payload", {}) as Dictionary, override)
+	else:
+		if hud != null and _in_gameplay:
+			hud.visible = true
+		if p_state != null:
+			p_state.set_busy(false)
+
+
+func _on_prebattle_cancelled() -> void:
+	_prebattle_pending_context = {}
+	if audio != null:
+		audio.set_overlay_music("")
+	if hud != null and _in_gameplay:
+		hud.visible = true
+	if p_state != null:
+		p_state.set_busy(false)
+	_refresh_area_and_hud()
+
+
+func _begin_story_battle_now(battle_id: String, loadout_override: Dictionary = {}) -> void:
+	if _in_battle:
+		return
+	_active_wild_battle_payload = {}
 	_active_battle_id = battle_id
 	_in_battle = true
 	p_state.set_busy(true)
@@ -4648,7 +5110,7 @@ func _start_prologue_battle(battle_id: String) -> void:
 	hud.visible = false
 	if player != null:
 		player.input_locked = true
-	audio.set_battle_ducked(true)
+	audio.set_battle_ducked(true, _is_boss_battle_id(battle_id))
 
 	# Reusable lead-in card: tells the player why the next fight starts, then fades into battle.
 	var lead_in: Dictionary = _battle_intro_for(battle_id)
@@ -4657,7 +5119,7 @@ func _start_prologue_battle(battle_id: String) -> void:
 			"eyebrow": "HOSTILE CONTACT",
 			"title": "遭遇战",
 			"line": "对方已经动手了。",
-			"boss": false,
+			"boss": _is_boss_battle_id(battle_id),
 		}
 	battle_transition.play_intro(lead_in)
 	if battle_transition.is_playing():
@@ -4665,7 +5127,7 @@ func _start_prologue_battle(battle_id: String) -> void:
 	if not is_inside_tree():
 		return
 
-	var req: Dictionary = await battle_bridge.start_battle(battle_id, p_state, p_data, gd, null)
+	var req: Dictionary = await battle_bridge.start_battle(battle_id, p_state, p_data, gd, null, loadout_override)
 	if req.is_empty():
 		_in_battle = false
 		hud.visible = true
@@ -4708,6 +5170,42 @@ func _start_prologue_battle(battle_id: String) -> void:
 				break
 
 
+func _begin_wild_battle_now(planet_id: String, payload: Dictionary, loadout_override: Dictionary = {}) -> void:
+	if _in_battle or payload.is_empty():
+		return
+	var is_elite: bool = bool(payload.get("is_elite_bounty", false))
+	_active_wild_battle_payload = payload.duplicate(true)
+	_active_battle_id = "WILD_%s_%s" % [planet_id.to_upper(), "ELITE" if is_elite else "PATROL"]
+	_in_battle = true
+	p_state.set_busy(true)
+	p_state.save_game()
+	if hud != null:
+		hud.visible = false
+	if player != null:
+		player.input_locked = true
+	audio.set_battle_ducked(true, is_elite)
+
+	battle_transition.play_intro({
+		"eyebrow": "ELITE BOUNTY" if is_elite else "WILD PATROL",
+		"title": str(payload.get("title", "野区巡猎战")),
+		"line": "异变悬赏目标已锁定，击败必掉逆熵奇点母核。" if is_elite else "野区巡猎接敌，击败收获本星特产并刷新矿脉再生周期。",
+		"boss": is_elite,
+	})
+	if battle_transition.is_playing():
+		await battle_transition.finished
+	if not is_inside_tree():
+		return
+
+	var req: Dictionary = await battle_bridge.start_wild_battle(payload, p_state, p_data, gd, null, loadout_override)
+	if req.is_empty():
+		_in_battle = false
+		_active_wild_battle_payload = {}
+		if hud != null:
+			hud.visible = true
+		audio.set_battle_ducked(false)
+		p_state.set_busy(false)
+
+
 func show_battle_hint(raw_hint_text: String, duration: float = 4.2) -> void:
 	if _battle_hint_panel == null or _battle_hint_lbl == null:
 		return
@@ -4734,9 +5232,40 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 	hud.visible = true
 
 	if outcome != "victory":
+		if not _active_wild_battle_payload.is_empty():
+			_active_wild_battle_payload = {}
+			p_state.set_busy(false)
+			if hud != null:
+				hud.show_toast("野区巡猎撤退：可在整备配卡后再次发起挑战。", 3.5)
+			_refresh_area_and_hud()
+			return
 		var bdef: Dictionary = p_data.get_battle(battle_id)
 		p_state.set_busy(true)
 		retry_modal.open_for_battle(battle_id, str(bdef.get("name", battle_id)))
+		return
+
+	# Repeatable Wild Patrol / Elite Bounty Victory Settlement
+	if not _active_wild_battle_payload.is_empty():
+		var wp: Dictionary = _active_wild_battle_payload.duplicate(true)
+		_active_wild_battle_payload = {}
+		var w_pid: String = str(wp.get("planet_id", "toi_700_d"))
+		var w_elite: bool = bool(wp.get("is_elite_bounty", false))
+		var wres: Dictionary = WorldExpansionRegistry.record_wild_patrol_victory(p_state, gd, w_pid, w_elite)
+		p_state.save_game()
+		p_state.set_busy(false)
+		_refresh_area_and_hud()
+		if bool(wres.get("ok", false)) and hud != null:
+			var rew_prev: Dictionary = wp.get("reward_preview", {}) as Dictionary
+			var m_name: String = str(rew_prev.get("material_name", wres.get("material_id", "特产")))
+			var msg: String = "巡猎大捷！信用点 +%d · 晶尘 +%d · %s ×%d" % [
+				int(wres.get("star_credits", 0)),
+				int(wres.get("entropy_dust", 0)),
+				m_name,
+				int(wres.get("material_qty", 0)),
+			]
+			if int(wres.get("singularity_cores", 0)) > 0:
+				msg += " · 奇点母核 +%d" % int(wres.get("singularity_cores", 0))
+			hud.show_toast(msg, 4.8)
 		return
 
 	# Victory outro: 3s "暂时安全了" beat with 417's sigh, then resume the story.
@@ -4748,6 +5277,18 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 	if not is_inside_tree():
 		return
 	hud.visible = true
+	# v2.0 Story Battle Economy Bonus (idempotent first-victory entropy dust + planet specialty)
+	var v2_bonus_flag: String = "v2_battle_bonus_" + battle_id
+	if not p_state.is_flag_true(v2_bonus_flag):
+		p_state.set_flag(v2_bonus_flag, true)
+		var is_boss_win: bool = _is_boss_battle_id(battle_id)
+		p_state.entropy_dust += 45 if is_boss_win else 20
+		var cur_sec: Dictionary = WorldExpansionRegistry.get_sector_for_hub_area(p_state.current_area)
+		var b_mat: String = str(cur_sec.get("material_id", ""))
+		if b_mat != "":
+			p_state.add_planet_material(b_mat, 2 if is_boss_win else 1)
+		if is_boss_win and battle_id in ["V2-BOSS", "C4-BOSS", "E6-BOSS", "N8-BOSS", "K10-BOSS", "K11-BOSS", "K12-BOSS", "E13-BOSS-SHEPHERD", "H14-BOSS-KEEPER"]:
+			p_state.singularity_cores += 1
 	p_state.save_game()
 	_refresh_area_and_hud()
 
@@ -5000,15 +5541,16 @@ func _refresh_area_and_hud() -> void:
 func _refresh_hud() -> void:
 	if hud == null or p_state == null or p_data == null:
 		return
+	var wild_sec: Dictionary = WorldExpansionRegistry.get_sector_by_id(p_state.current_area)
 	var area_def: Dictionary = p_data.get_area(p_state.current_area)
-	var area_title: String = str(area_def.get("name", p_state.current_area))
+	var area_title: String = str(wild_sec.get("name", p_state.current_area)) if not wild_sec.is_empty() else str(area_def.get("name", p_state.current_area))
 	var obj_txt: String = _compute_objective_text()
 	hud.sync_state(p_state, area_title, obj_txt)
 	if p_state.is_flag_true("guide_named"):
 		hud.set_comm_speaker_name(p_state.display_speaker_name("418"))
 	if current_area != null:
-		var floor_tag: String = str(area_def.get("floor", ""))
-		var short_nm: String = str(area_def.get("short_name", area_title))
+		var floor_tag: String = "野外勘探区" if not wild_sec.is_empty() else str(area_def.get("floor", ""))
+		var short_nm: String = str(wild_sec.get("name", area_title)) if not wild_sec.is_empty() else str(area_def.get("short_name", area_title))
 		var mini_title: String = ("%s · %s" % [floor_tag, short_nm]) if floor_tag != "" else area_title
 		hud.sync_minimap_snapshot(current_area.get_minimap_snapshot(p_state), mini_title)
 		if player != null:
@@ -5067,7 +5609,7 @@ func _compute_objective_text() -> String:
 				return "目标：打掉播种机 A-7 的核心（10 回合内）"
 			if not p_state.is_flag_true("m3_s3_complete"):
 				return "目标：听平台喇叭"
-			return "目标：S3 北极冰盖完成 · 下一段回阿瑞斯-1（待续）"
+			return "目标：S3 北极冰盖完成 · 返回阿瑞斯-1 做最终决定"
 		"m2_valles":
 			if not p_state.is_flag_true("m2_airlock_open"):
 				return "目标：接上旧电缆，打开阿瑞斯-1 的气闸门"
@@ -5088,8 +5630,8 @@ func _compute_objective_text() -> String:
 			if p_state.is_flag_true("m4_s4_complete") and not p_state.is_flag_true("m5_complete"):
 				return "目标：登舰 —— K-7 驾驶舱，准备启程"
 			if p_state.is_flag_true("m5_complete"):
-				return "目标：第一章《赤沙》完成 · 下一站：金星（待续）"
-			return "目标：S2 水手谷完成 · 下一段北极冰盖（待续）"
+				return "目标：第一章《赤沙》完成 · 下一站：金星"
+			return "目标：S2 水手谷完成 · 前往北极冰盖"
 		"m1_utopia":
 			if not p_state.is_flag_true("m1_gear_fixed"):
 				return "目标：用重力压塌沙丘，露出 K-7 起落架"
@@ -5103,7 +5645,7 @@ func _compute_objective_text() -> String:
 				return "目标：击退两台清扫机（沙暴逼近）"
 			if not p_state.is_flag_true("m1_s1_complete"):
 				return "目标：回到 K-7 舱门前，听老陈的检查结论"
-			return "目标：S1 乌托邦平原完成 · 下一段水手谷（待续）"
+			return "目标：S1 乌托邦平原完成 · 前往水手谷"
 		"venus_cloud":
 			if not p_state.is_flag_true("ch2_v1_airlock"):
 				return "目标：检查 K-7 与锚站 A-1 的气闸对接环"
@@ -5404,6 +5946,9 @@ func _compute_objective_text() -> String:
 			if not p_state.is_flag_true("ending_migrant"):
 				return "目标：启动相位迁徙巨门，带夜城所有人走进归巢"
 			return "目标：终章《候鸟》完成 · 全体夜城居民已抵达归巢"
+	var wsec: Dictionary = WorldExpansionRegistry.get_sector_by_id(p_state.current_area)
+	if not wsec.is_empty():
+		return "野外勘探：采集星域特产、破障封锁矿脉或发起巡猎（按 B 配卡 / 按 M 返回星图）"
 	return "目标：探索夜城"
 
 
@@ -5431,6 +5976,12 @@ func _is_any_modal_open() -> bool:
 		or shop_recovery.visible
 		or skill_tree.visible
 		or crafting_modal.visible
+		or (armory_ui != null and armory_ui.visible)
+		or (merchant_ui != null and merchant_ui.visible)
+		or (commission_ui != null and commission_ui.visible)
+		or (arcade_hub != null and arcade_hub.visible)
+		or (pre_battle_ui != null and pre_battle_ui.visible)
+		or (ep_ceremony_ui != null and ep_ceremony_ui.visible)
 		or retry_modal.visible
 		or confirm_modal.visible
 		or pause_settings.visible
@@ -5446,6 +5997,8 @@ func _is_any_modal_open() -> bool:
 func _hide_all_modals() -> void:
 	if tutorial_overlay != null and tutorial_overlay.is_active():
 		tutorial_overlay.cancel()
+	if audio != null:
+		audio.set_overlay_music("")
 	dialogue_box.visible = false
 	name_modal.visible = false
 	world_map.visible = false
@@ -5488,6 +6041,18 @@ func _hide_all_modals() -> void:
 	shop_recovery.visible = false
 	skill_tree.visible = false
 	crafting_modal.visible = false
+	if armory_ui != null:
+		armory_ui.visible = false
+	if merchant_ui != null:
+		merchant_ui.visible = false
+	if commission_ui != null:
+		commission_ui.visible = false
+	if arcade_hub != null:
+		arcade_hub.visible = false
+	if pre_battle_ui != null:
+		pre_battle_ui.visible = false
+	if ep_ceremony_ui != null:
+		ep_ceremony_ui.visible = false
 	retry_modal.visible = false
 	confirm_modal.visible = false
 	pause_settings.visible = false
@@ -5504,6 +6069,118 @@ func _hide_all_modals() -> void:
 # ---------------------------------------------------------------------------
 # Zero-Footprint Deterministic Stage Preset Hook (CARD_ROGUE_PROLOGUE_STAGE)
 # ---------------------------------------------------------------------------
+
+func _prep_v2_showcase_state() -> void:
+	_prep_ch11_base_state()
+	p_state.set_flag("ch8_p1_intro_shown", true)
+	p_state.set_flag("ch11_p1_intro_shown", true)
+	p_state.set_flag("ch11_kepler442_complete", true)
+	p_state.set_flag("ch12_kepler452_complete", true)
+	p_state.set_flag("ch13_earth_complete", true)
+	p_state.set_flag("ch14_guichao_named", true)
+	p_state.claim_ep_milestone("ch00")
+	p_state.claim_ep_milestone("ch02")
+	p_state.claim_ep_milestone("ch04")
+	p_state.claim_ep_milestone("ch06")
+	p_state.claim_ep_milestone("ch08")
+	p_state.last_ceremony_ep_max = 9
+	p_state.shards = 860
+	p_state.entropy_dust = 420
+	p_state.singularity_cores = 4
+	p_state.skill_points = 8
+	for sk: String in ["kin_impact_1", "thm_overheat_1", "grv_well_1", "overcap_bank_1"]:
+		if not p_state.skills.has(sk):
+			p_state.skills.append(sk)
+	if gd != null:
+		for mid: String in gd.planet_material_order:
+			p_state.planet_materials[mid] = 6
+		for cid: String in [
+			"ult_kinetic_orbital_drop",
+			"ult_thermal_supernova",
+			"ult_gravity_event_horizon",
+			"ult_em_global_blackout",
+			"ult_uni_entropy_reversal",
+		]:
+			if gd.cards.has(cid):
+				p_state.grant_collection_card(cid, 1)
+	for cid: String in p_data.clue_order:
+		p_state.add_clue(cid, false)
+	p_state.attempt_synth(["C01", "C03", "C04"])
+	p_state.attempt_synth(["C06", "C11", "C12"])
+	p_state.ensure_v2_presets_initialized(gd)
+	p_state.sector_alerts = [
+		{
+			"planet_id": "toi_700_d",
+			"alert_type": "star_tide_surge",
+			"yield_mult": 2,
+			"bonus_entropy_dust": 25,
+			"completed": false,
+		},
+		{
+			"planet_id": "mars",
+			"alert_type": "elite_bounty",
+			"bonus_material_qty": 3,
+			"guaranteed_singularity_core": 1,
+			"bonus_star_credits": 55,
+			"completed": false,
+		},
+	]
+
+
+func _prep_v2_battle_showcase(battle_id: String, show_overcap_hand: bool) -> void:
+	_prep_v2_showcase_state()
+	_enter_gameplay_area("toi700_night", "start")
+	var preset: Dictionary = p_state.get_active_preset(gd)
+	var eq_elems: Array = (preset.get("elements", ["kinetic", "thermal", "gravity"]) as Array).duplicate()
+	var deck_cards: Array = (preset.get("cards", []) as Array).duplicate()
+	await _begin_story_battle_now(battle_id, {
+		"equipped_elements": eq_elems,
+		"deck_cards": deck_cards,
+	})
+	var scr: BattleScreen = battle_bridge.get_active_screen()
+	if scr == null or scr.engine == null:
+		return
+	var eng: BattleEngine = scr.engine
+	var st: BattleState = eng.state
+	if show_overcap_hand:
+		st.ep_max = 9
+		st.stored_ep = 4
+		st.ep = 13
+		st.overcap_max_ep = EpProgression.compute_overcap_limit(st.ep_max)
+		st.player_shield = 1200
+		st.overload = 7200
+		GridSystem.place_tile(st, 8, "fire", 3, eng, false)
+		GridSystem.place_tile(st, 10, "gravity_well", 3, eng, false)
+		var showcase_ids: Array[String] = ["ult_thermal_supernova", "ult_gravity_event_horizon", "ult_kinetic_orbital_drop"]
+		for scid: String in showcase_ids:
+			if gd != null and gd.cards.has(scid):
+				eng._create_card_instance(scid, [], st.hand)
+		eng.drain_visual_events()
+	scr.refresh_all(false)
+	if show_overcap_hand and DisplayServer.get_name() != "headless" and is_inside_tree():
+		var tmr: SceneTreeTimer = get_tree().create_timer(0.85, true, false, true)
+		tmr.timeout.connect(func() -> void:
+			if is_instance_valid(scr) and scr.vfx_director != null and scr._stage != null and scr.engine != null:
+				var p_pos: Vector2 = scr._stage.get_tile_center_global(scr.engine.state.player_tile)
+				var alive_e: Array[Dictionary] = scr.engine.state.get_alive_enemies()
+				var e_tile: int = int(alive_e[0].get("tile", 10)) if not alive_e.is_empty() else 10
+				var e_pos: Vector2 = scr._stage.get_tile_center_global(e_tile)
+				var cdef: Dictionary = gd.get_card("ult_thermal_supernova") if gd != null else {}
+				scr.vfx_director.play_card_vfx(
+					{
+						"card_id": "ult_thermal_supernova",
+						"element": "thermal",
+						"vfx_profile": cdef.get("vfx_profile", {}) as Dictionary,
+					},
+					p_pos,
+					e_pos,
+					[e_pos],
+					scr._juice,
+					null,
+					str(cdef.get("name", "超新星过载"))
+				)
+		)
+
 
 func _mark_ch03_plus_tutorials_seen() -> void:
 	for hid: String in ["tut_p1_move", "tut_p1_clue", "tut_clue_synth", "tut_battle_first", "tut_pressure_5"]:
@@ -7019,5 +7696,114 @@ func apply_stage_preset(stage_key: String) -> void:
 			p_state.claim_b04_pre_supply()
 			p_state.set_flag("prologue_complete", true)
 			_open_ending_screen()
+		# ------------------------------------------------------------------
+		# v2.0.0 Commercial Deluxe Edition — 18 Deterministic GPU QA Presets
+		# ------------------------------------------------------------------
+		"v2_prebattle_briefing":
+			_prep_v2_showcase_state()
+			_enter_gameplay_area("toi700_night", "start")
+			var bdef_v2: Dictionary = p_data.get_battle("N8-BOSS")
+			var enc_v2: String = str(bdef_v2.get("encounter_id", "n8_boss_n1"))
+			p_state.set_busy(true)
+			hud.visible = false
+			audio.set_overlay_music("warroom")
+			pre_battle_ui.auto_confirm_headless = false
+			pre_battle_ui.skip_prebattle = false
+			pre_battle_ui.open_briefing(
+				gd,
+				enc_v2,
+				p_state.get_unlocked_elements(),
+				p_state.card_collection,
+				p_state.deck_presets,
+				p_state.active_preset_index,
+				bdef_v2.get("battle_opts", {}) as Dictionary,
+				null,
+				p_state
+			)
+		"v2_battle_3elem_overcap":
+			_prep_v2_battle_showcase("N8-BOSS", true)
+		"v2_ep_ceremony":
+			_prep_v2_showcase_state()
+			_enter_gameplay_area("trappist_relay", "start")
+			p_state.set_busy(true)
+			ep_ceremony_ui.play_ceremony("ch06", null)
+		"v2_tech_constellation":
+			_prep_v2_showcase_state()
+			_enter_gameplay_area("toi700_night", "start")
+			p_state.set_busy(true)
+			skill_tree.open_tree(p_state, p_data, gd)
+		"v2_armory_specialties":
+			_prep_v2_showcase_state()
+			_enter_gameplay_area("toi700_night", "start")
+			open_armory_ui("materials")
+		"v2_armory_codex":
+			_prep_v2_showcase_state()
+			_enter_gameplay_area("toi700_night", "start")
+			open_armory_ui("codex")
+		"v2_armory_deckbuilder":
+			_prep_v2_showcase_state()
+			_enter_gameplay_area("toi700_night", "start")
+			open_armory_ui("presets")
+		"v2_clue_deduction":
+			_prep_v2_showcase_state()
+			_enter_gameplay_area("toi700_night", "start")
+			_open_clue_board(false)
+		"v2_merchant_bazaar":
+			_prep_v2_showcase_state()
+			_enter_gameplay_area("toi700_night", "start")
+			open_merchant_ui("toi_700_d", "singles")
+		"v2_crew_commissions":
+			_prep_v2_showcase_state()
+			_enter_gameplay_area("toi700_night", "start")
+			open_commission_ui("chen")
+		"v2_starmap_alerts":
+			_prep_v2_showcase_state()
+			_enter_gameplay_area("toi700_night", "start")
+			_on_star_map_requested()
+			star_map.focus_planet_by_id("toi_700_d")
+		"v2_pink_planet_main":
+			_prep_v2_showcase_state()
+			_enter_gameplay_area("toi700_night", "start")
+		"v2_pink_planet_wild":
+			_prep_v2_showcase_state()
+			p_state.sector_alerts = [
+				{
+					"planet_id": "toi_700_d",
+					"alert_type": "star_tide_surge",
+					"yield_mult": 2,
+					"bonus_entropy_dust": 25,
+					"completed": false,
+				},
+				{
+					"planet_id": "toi_700_d",
+					"alert_type": "elite_bounty",
+					"bonus_material_qty": 3,
+					"guaranteed_singularity_core": 1,
+					"bonus_star_credits": 55,
+					"completed": false,
+				},
+			]
+			_enter_gameplay_area("toi700_wild", "from_hub")
+		"v2_pink_planet_battle":
+			_prep_v2_battle_showcase("N8-BOSS", false)
+		"v2_minigame_hub":
+			_prep_v2_showcase_state()
+			_enter_gameplay_area("toi700_wild", "from_hub")
+			open_arcade_hub("toi_700_d")
+		"v2_minigame_stardrift":
+			_prep_v2_showcase_state()
+			_enter_gameplay_area("toi700_wild", "from_hub")
+			open_arcade_hub("toi_700_d")
+			arcade_hub.launch_game(MinigameRewards.GAME_STARDRIFT)
+		"v2_minigame_matrix":
+			_prep_v2_showcase_state()
+			_enter_gameplay_area("toi700_wild", "from_hub")
+			open_arcade_hub("toi_700_d")
+			arcade_hub.launch_game(MinigameRewards.GAME_MATRIX_DUEL)
+		"v2_minigame_harmonic":
+			_prep_v2_showcase_state()
+			_enter_gameplay_area("toi700_wild", "from_hub")
+			open_arcade_hub("toi_700_d")
+			arcade_hub.launch_game(MinigameRewards.GAME_HARMONIC)
 		_:
 			show_title()

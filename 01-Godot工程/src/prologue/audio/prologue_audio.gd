@@ -25,6 +25,21 @@ const BGM_PATHS: Dictionary = {
 	"earth_final_ambient": "res://assets/audio/bgm/earth_final_ambient.ogg",
 	"homecoming_theme": "res://assets/audio/bgm/homecoming_theme.ogg",
 	"intro_bgm": "res://assets/audio/bgm/intro_bgm.wav",
+	# v2.0 Commercial Deluxe stereo themes
+	"tactical_warroom_theme": "res://assets/audio/bgm_v2/tactical_warroom_theme.ogg",
+	"pink_purple_twilight_ambient": "res://assets/audio/bgm_v2/pink_purple_twilight_ambient.ogg",
+	"interstellar_bazaar_theme": "res://assets/audio/bgm_v2/interstellar_bazaar_theme.ogg",
+	"crew_arcade_lounge_theme": "res://assets/audio/bgm_v2/crew_arcade_lounge_theme.ogg",
+	"boss_overdrive_climax": "res://assets/audio/bgm_v2/boss_overdrive_climax.ogg",
+}
+
+const SFX_V2_PATHS: Dictionary = {
+	"overcap_ultimate_awaken": "res://assets/audio/sfx_v2/overcap_ultimate_awaken.ogg",
+	"thermal_shock_shatter": "res://assets/audio/sfx_v2/thermal_shock_shatter.ogg",
+	"singularity_implode": "res://assets/audio/sfx_v2/singularity_implode.ogg",
+	"kinetic_gather_vortex": "res://assets/audio/sfx_v2/kinetic_gather_vortex.ogg",
+	"ep_cap_breakthrough": "res://assets/audio/sfx_v2/ep_cap_breakthrough.ogg",
+	"sealed_vein_crack": "res://assets/audio/sfx_v2/sealed_vein_crack.ogg",
 }
 
 # BGM 分区（2026-12-24 用户确认）：
@@ -44,11 +59,14 @@ var current_area_id: String = ""
 var current_bgm_track: String = ""
 var active_bgm_mode: String = "title" # title | explore | battle | ending | star_map
 var battle_ducked: bool = false
+var _boss_battle_bgm: bool = false
+var _overlay_bgm_mode: String = "" # "" | "warroom" | "bazaar" | "arcade"
 var _external_music_active: bool = false
 var _star_map_active: bool = false
 var _active_zone_bed: String = ""
 
 var _bgm_streams: Dictionary[String, AudioStream] = {}
+var _sfx_v2_streams: Dictionary[String, AudioStream] = {}
 var _amb_beds: Dictionary[String, AudioStreamWAV] = {}
 var _sfx_streams: Dictionary[String, AudioStreamWAV] = {}
 var _footstep_takes: Array[AudioStreamWAV] = []
@@ -71,6 +89,7 @@ func _ready() -> void:
 	_ensure_buses()
 	_build_players()
 	_load_original_bgm_tracks()
+	_load_v2_sfx_streams()
 	_generate_all_streams()
 	_apply_bus_volumes()
 
@@ -139,6 +158,24 @@ func _load_original_bgm_tracks() -> void:
 				if sample_cnt > 0:
 					wav.loop_end = sample_cnt
 			_bgm_streams[key] = stream
+
+
+func _load_v2_sfx_streams() -> void:
+	_sfx_v2_streams.clear()
+	for key_var: Variant in SFX_V2_PATHS.keys():
+		var key: String = str(key_var)
+		var path: String = str(SFX_V2_PATHS[key_var])
+		var stream: AudioStream = null
+		if ResourceLoader.exists(path):
+			stream = ResourceLoader.load(path) as AudioStream
+		if stream == null and FileAccess.file_exists(path):
+			var abs_p: String = ProjectSettings.globalize_path(path)
+			if path.ends_with(".ogg"):
+				stream = AudioStreamOggVorbis.load_from_file(abs_p)
+		if stream != null:
+			if stream is AudioStreamOggVorbis:
+				(stream as AudioStreamOggVorbis).loop = false
+			_sfx_v2_streams[key] = stream
 
 
 func get_bgm_track_info() -> Dictionary:
@@ -259,46 +296,51 @@ func _switch_bgm_track(track_key: String, target_db: float, fade_sec: float = 1.
 
 
 func _desired_mode() -> String:
-	# 优先级：战斗 > 标题/结局 > 星际地图 > 普通探索。
+	# 优先级：战斗 > 标题/结局 > v2.0 商业界面覆盖曲（战前简报/星际商人/娱乐舱）> 星际地图 > 普通探索。
 	if battle_ducked:
-		return "battle"
+		return "battle_boss" if _boss_battle_bgm else "battle"
 	if current_area_id == "title":
 		return "title"
 	if current_area_id == "ending_migrant":
 		return "ending_migrant"
 	if current_area_id == "ending":
 		return "ending"
+	if _overlay_bgm_mode != "":
+		return _overlay_bgm_mode
 	if _star_map_active:
 		return "star_map"
 	return "explore"
 
 
 func _explore_bgm_for_area(area_id: String) -> String:
-	if (area_id == "venus_cloud" or area_id == "venus_anchor") and _bgm_streams.has("venus_ambient"):
+	if (area_id == "venus_cloud" or area_id == "venus_anchor" or area_id == "venus_wild") and _bgm_streams.has("venus_ambient"):
 		return "venus_ambient"
-	if (area_id == "proxima_term" or area_id == "proxima_base") and _bgm_streams.has("proxima_ambient"):
+	if (area_id == "proxima_term" or area_id == "proxima_base" or area_id == "proxima_wild") and _bgm_streams.has("proxima_ambient"):
 		return "proxima_ambient"
-	if (area_id == "tauceti_ring" or area_id == "tauceti_surface") and _bgm_streams.has("tauceti_ambient"):
+	if (area_id == "tauceti_ring" or area_id == "tauceti_surface" or area_id == "tauceti_wild") and _bgm_streams.has("tauceti_ambient"):
 		return "tauceti_ambient"
-	if (area_id == "teegarden_hot" or area_id == "teegarden_station") and _bgm_streams.has("teegarden_ambient"):
+	if (area_id == "teegarden_hot" or area_id == "teegarden_station" or area_id == "teegarden_wild") and _bgm_streams.has("teegarden_ambient"):
 		return "teegarden_ambient"
-	if (area_id == "trappist_plain" or area_id == "trappist_relay") and _bgm_streams.has("trappist_ambient"):
+	if (area_id == "trappist_plain" or area_id == "trappist_relay" or area_id == "trappist_wild") and _bgm_streams.has("trappist_ambient"):
 		return "trappist_ambient"
-	if (area_id == "lhs_canyon" or area_id == "lhs_mine") and _bgm_streams.has("lhs1140_ambient"):
+	if (area_id == "lhs_canyon" or area_id == "lhs_mine" or area_id == "lhs_wild") and _bgm_streams.has("lhs1140_ambient"):
 		return "lhs1140_ambient"
-	if (area_id == "toi700_night" or area_id == "toi700_tower") and _bgm_streams.has("toi700_ambient"):
-		return "toi700_ambient"
-	if (area_id == "k218b_sea" or area_id == "k218b_lab") and _bgm_streams.has("k218b_ambient"):
+	if area_id == "toi700_night" or area_id == "toi700_tower" or area_id == "toi700_wild":
+		if _bgm_streams.has("pink_purple_twilight_ambient"):
+			return "pink_purple_twilight_ambient"
+		if _bgm_streams.has("toi700_ambient"):
+			return "toi700_ambient"
+	if (area_id == "k218b_sea" or area_id == "k218b_lab" or area_id == "k218b_wild") and _bgm_streams.has("k218b_ambient"):
 		return "k218b_ambient"
-	if (area_id == "k186_coast" or area_id == "k186_station") and _bgm_streams.has("kepler186_ambient"):
+	if (area_id == "k186_coast" or area_id == "k186_station" or area_id == "k186_wild") and _bgm_streams.has("kepler186_ambient"):
 		return "kepler186_ambient"
-	if (area_id == "k442_plateau" or area_id == "k442_observatory") and _bgm_streams.has("kepler442_ambient"):
+	if (area_id == "k442_plateau" or area_id == "k442_observatory" or area_id == "k442_wild") and _bgm_streams.has("kepler442_ambient"):
 		return "kepler442_ambient"
-	if (area_id == "k452_plain" or area_id == "k452_well") and _bgm_streams.has("kepler452_ambient"):
+	if (area_id == "k452_plain" or area_id == "k452_well" or area_id == "k452_wild") and _bgm_streams.has("kepler452_ambient"):
 		return "kepler452_ambient"
-	if (area_id == "earth_return" or area_id == "earth_tower" or area_id == "earth_receiver") and _bgm_streams.has("earth_final_ambient"):
+	if (area_id == "earth_return" or area_id == "earth_tower" or area_id == "earth_receiver" or area_id == "earth_wild") and _bgm_streams.has("earth_final_ambient"):
 		return "earth_final_ambient"
-	if (area_id == "home_coast" or area_id == "home_tower") and _bgm_streams.has("homecoming_theme"):
+	if (area_id == "home_coast" or area_id == "home_tower" or area_id == "guichao_wild") and _bgm_streams.has("homecoming_theme"):
 		return "homecoming_theme"
 	return "planet_ambient"
 
@@ -317,6 +359,14 @@ func _apply_desired_bgm(fade_sec: float) -> void:
 			_switch_bgm_track(_explore_bgm_for_area(current_area_id), BGM_EXPLORE_DB, fade_sec)
 		"ending_migrant":
 			_switch_bgm_track("homecoming_theme" if _bgm_streams.has("homecoming_theme") else "main_bgm", BGM_MAIN_DB, fade_sec)
+		"warroom":
+			_switch_bgm_track("tactical_warroom_theme" if _bgm_streams.has("tactical_warroom_theme") else "main_bgm", BGM_MAIN_DB, fade_sec)
+		"bazaar":
+			_switch_bgm_track("interstellar_bazaar_theme" if _bgm_streams.has("interstellar_bazaar_theme") else "planet_ambient", BGM_EXPLORE_DB, fade_sec)
+		"arcade":
+			_switch_bgm_track("crew_arcade_lounge_theme" if _bgm_streams.has("crew_arcade_lounge_theme") else "planet_ambient", BGM_EXPLORE_DB, fade_sec)
+		"battle_boss":
+			_switch_bgm_track("boss_overdrive_climax" if _bgm_streams.has("boss_overdrive_climax") else "main_bgm", BGM_BATTLE_DB, fade_sec)
 		"battle":
 			_switch_bgm_track("main_bgm", BGM_BATTLE_DB, fade_sec)
 		_:
@@ -450,11 +500,22 @@ func set_area_ambience(area_id: String, fade_sec: float = 1.0) -> void:
 	_switch_zone_bed(area_id, fade_sec)
 
 
-func set_battle_ducked(active: bool) -> void:
+## 供主场景在打开/关闭 v2.0 商业功能页（战前简报 warroom / 星际商人 bazaar / 娱乐舱 arcade）时切换 BGM。
+func set_overlay_music(mode: String, fade_sec: float = 0.65) -> void:
+	var clean_mode: String = mode if mode in ["warroom", "bazaar", "arcade"] else ""
+	if _overlay_bgm_mode == clean_mode:
+		return
+	_overlay_bgm_mode = clean_mode
+	_apply_desired_bgm(fade_sec)
+
+
+func set_battle_ducked(active: bool, is_boss_or_elite: bool = false) -> void:
 	battle_ducked = active
+	_boss_battle_bgm = active and is_boss_or_elite
 	if active:
 		_star_map_active = false
-	# 战斗：main_bgm 并抬高 1.5 dB；结束：回到当前区域（探索→planet_ambient）。
+		_overlay_bgm_mode = ""
+	# 常规战斗：main_bgm 并抬高 1.5 dB；Boss/异变悬赏：boss_overdrive_climax；结束：回到当前区域探索环境音。
 	_apply_desired_bgm(0.85 if active else 0.95)
 	_apply_bus_volumes()
 
@@ -471,6 +532,9 @@ func get_sfx_names() -> Array[String]:
 	var out: Array[String] = []
 	for k: String in _sfx_streams.keys():
 		out.append(k)
+	for k2: String in _sfx_v2_streams.keys():
+		if not out.has(k2):
+			out.append(k2)
 	out.sort()
 	return out
 
@@ -478,16 +542,18 @@ func get_sfx_names() -> Array[String]:
 func play_sfx(sfx_name: String, volume_db: float = -8.0, pitch_mult: float = 1.0) -> void:
 	if muted or DisplayServer.get_name() == "headless":
 		return
-	var wav: AudioStreamWAV = null
+	var stream_to_play: AudioStream = null
 	if sfx_name == "footstep" and not _footstep_takes.is_empty():
 		var pick: int = _rng.randi_range(0, _footstep_takes.size() - 1)
 		if pick == _last_step_idx and _footstep_takes.size() > 1:
 			pick = (pick + 1) % _footstep_takes.size()
 		_last_step_idx = pick
-		wav = _footstep_takes[pick]
+		stream_to_play = _footstep_takes[pick]
+	elif _sfx_v2_streams.has(sfx_name):
+		stream_to_play = _sfx_v2_streams[sfx_name]
 	elif _sfx_streams.has(sfx_name):
-		wav = _sfx_streams[sfx_name]
-	if wav == null:
+		stream_to_play = _sfx_streams[sfx_name]
+	if stream_to_play == null:
 		return
 	var chosen: AudioStreamPlayer = null
 	for p: AudioStreamPlayer in _players:
@@ -499,9 +565,9 @@ func play_sfx(sfx_name: String, volume_db: float = -8.0, pitch_mult: float = 1.0
 	if chosen == null:
 		return
 	chosen.bus = BUS_PROLOGUE_SFX
-	chosen.stream = wav
+	chosen.stream = stream_to_play
 	chosen.volume_db = volume_db
-	var jitter_span: float = 0.06 if sfx_name == "footstep" else 0.04
+	var jitter_span: float = 0.06 if sfx_name == "footstep" else (0.015 if _sfx_v2_streams.has(sfx_name) else 0.04)
 	chosen.pitch_scale = clampf(pitch_mult * _rng.randf_range(1.0 - jitter_span, 1.0 + jitter_span), 0.5, 2.0)
 	chosen.play()
 

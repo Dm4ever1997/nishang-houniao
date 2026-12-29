@@ -35,12 +35,16 @@ const SUPPORTED_STYLES: Array[String] = [
 	"thermobaric_shock_fracture",
 ]
 
+const SFX_V2_DIR: String = "res://assets/audio/sfx_v2/"
+
 var _effects: Array[Dictionary] = []
 var _mythic_banner: Dictionary = {}
 var _last_played: Dictionary = {}
 var _played_count: int = 0
 var _anim_t: float = 0.0
 var _last_usec: int = 0
+var _v2_sfx_player: AudioStreamPlayer = null
+var _v2_sfx_cache: Dictionary[String, AudioStream] = {}
 
 
 func _init() -> void:
@@ -166,6 +170,9 @@ func play_card_vfx(
 			var hs_sec: float = clampf(float(hitstop_ms) / 1000.0, 0.015, 0.070)
 			juice.hit_stop(hs_sec, 0.08 if is_mythic else 0.14)
 
+	var sfx_v2_id: String = _resolve_sfx_v2_id(style, is_mythic)
+	if sfx_v2_id != "":
+		_play_sfx_v2_stinger(sfx_v2_id, -4.5 if is_mythic else -6.5)
 	if sfx != null:
 		_trigger_sfx(sfx, style, elem, is_mythic)
 
@@ -175,11 +182,48 @@ func play_card_vfx(
 		"card_id": card_id,
 		"style": style,
 		"is_mythic": is_mythic,
+		"sfx_v2_id": sfx_v2_id,
 		"active_layers": _effects.size(),
 		"played_count": _played_count,
 	}
 	queue_redraw()
 	return _last_played.duplicate(true)
+
+
+static func _resolve_sfx_v2_id(style: String, is_mythic: bool) -> String:
+	if is_mythic or style == "mythic_timestop_burst":
+		return "overcap_ultimate_awaken"
+	match style:
+		"thermobaric_shock_fracture", "thermobaric_detonation", "cryo_crystal_shatter":
+			return "thermal_shock_shatter"
+		"event_horizon_implosion", "orbital_mass_crush":
+			return "singularity_implode"
+		"magnetic_vortex_gather", "radial_shockwave_scatter", "rail_pierce_streak":
+			return "kinetic_gather_vortex"
+		_:
+			return ""
+
+
+func _play_sfx_v2_stinger(sfx_id: String, vol_db: float = -6.0) -> void:
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	var path: String = SFX_V2_DIR + sfx_id + ".ogg"
+	if not ResourceLoader.exists(path):
+		return
+	var stream: AudioStream = _v2_sfx_cache.get(sfx_id, null) as AudioStream
+	if stream == null:
+		stream = ResourceLoader.load(path) as AudioStream
+		if stream != null:
+			_v2_sfx_cache[sfx_id] = stream
+	if stream == null:
+		return
+	if _v2_sfx_player == null:
+		_v2_sfx_player = AudioStreamPlayer.new()
+		_v2_sfx_player.bus = &"SFX"
+		add_child(_v2_sfx_player)
+	_v2_sfx_player.stream = stream
+	_v2_sfx_player.volume_db = vol_db
+	_v2_sfx_player.play()
 
 
 func _trigger_sfx(sfx: SfxSynth, style: String, elem: String, is_mythic: bool) -> void:

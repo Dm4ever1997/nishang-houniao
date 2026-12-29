@@ -85,7 +85,10 @@ func _configure_area_meta() -> void:
 
 
 func build_area() -> void:
+	var already_built: bool = _built
 	super.build_area()
+	if already_built and _terrain_layer != null:
+		return
 	# Scale background texture gracefully across expanded 2560 x 1440 wilderness and overlay procedural terrain detail
 	if bg_sprite != null and bg_sprite.texture != null:
 		var tsz: Vector2 = bg_sprite.texture.get_size()
@@ -93,11 +96,12 @@ func build_area() -> void:
 			bg_sprite.scale = Vector2(map_width / tsz.x, map_height / tsz.y)
 		bg_sprite.modulate = Color(1.0, 1.0, 1.0, 1.0) if (_is_pink_showcase and bg_path.contains("pink_planet")) else Color(0.84, 0.86, 0.92, 0.90)
 
-	_terrain_layer = Node2D.new()
-	_terrain_layer.name = "WildTerrainLayer"
-	_terrain_layer.z_index = -8
-	_terrain_layer.draw.connect(_draw_wild_terrain)
-	add_child(_terrain_layer)
+	if _terrain_layer == null:
+		_terrain_layer = Node2D.new()
+		_terrain_layer.name = "WildTerrainLayer"
+		_terrain_layer.z_index = -8
+		_terrain_layer.draw.connect(_draw_wild_terrain)
+		add_child(_terrain_layer)
 	_terrain_layer.queue_redraw()
 
 

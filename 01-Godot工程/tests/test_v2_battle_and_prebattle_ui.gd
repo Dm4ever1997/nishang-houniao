@@ -378,7 +378,9 @@ func _test_battle_screen_v2_integration_and_audit(gd: GameData) -> void:
 	assert_true(bs._ep_reactor._sub_lbl.text.contains("超限+4"), "EpReactorWidget displays Overcap surge (got %s)" % bs._ep_reactor._sub_lbl.text)
 
 	# 3. Live card play triggers CardVfxDirector via BattleStage visual event pipeline
+	# Note: Track 2E balance guard prevents Turn-1 Mythic OTK; advance to Turn 2 for legitimate Overcap cast
 	var ult_ci: CardInstance = bs.engine._create_card_instance("ult_uni_entropy_reversal", [], bs.engine.state.hand)
+	bs.engine.state.turn = 2
 	bs.engine.state.ep = 14
 	bs.vfx_director.clear_transient()
 	bs.refresh_all(false)

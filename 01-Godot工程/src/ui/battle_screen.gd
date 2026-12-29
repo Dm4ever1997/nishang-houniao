@@ -2774,6 +2774,8 @@ func _reason_cn(reason: String) -> String:
 	match reason:
 		"no_ep", "not_enough_ep":
 			return "EP 不足"
+		"overcap_warmup_turn1":
+			return "超限终极卡需第 2 回合起方可释放"
 		"player_anchored":
 			return "锚定中无法位移"
 		"wrong_element":

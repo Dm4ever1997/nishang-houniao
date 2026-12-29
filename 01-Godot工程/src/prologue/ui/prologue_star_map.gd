@@ -5,6 +5,10 @@ extends Control
 
 signal closed
 signal world_enter_requested(world_id: String)
+signal wild_sector_requested(planet_id: String)
+signal merchant_requested(planet_id: String)
+signal commission_requested(planet_id: String)
+signal arcade_requested(planet_id: String)
 
 const STAR_BG: String = "res://assets/prologue/ui/star_bg_v07.png"
 const STAR_BG_FALLBACK: String = "res://assets/prologue/star/starfield.png"
@@ -23,8 +27,10 @@ var _sub_lbl: Label = null
 var _desc_lbl: Label = null
 var _status_lbl: Label = null
 var _alert_pills_vb: VBoxContainer = null
+var _wild_btn: Button = null
 var _action_btn: Button = null
 var _back_btn: Button = null
+var _bridge_bar: HBoxContainer = null
 var _info_panel: PanelContainer = null
 var _p_state: PrologueStateManager = null
 var _gd: GameData = null
@@ -144,6 +150,15 @@ func _build_ui() -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vb.add_child(spacer)
 
+	_wild_btn = Button.new()
+	_wild_btn.name = "StarMapWildSectorButton"
+	_wild_btn.text = "前往野外勘探区（特产/巡猎）"
+	_wild_btn.custom_minimum_size = Vector2(0.0, 38.0)
+	_wild_btn.visible = false
+	PrologueTheme.style_primary_button(_wild_btn)
+	_wild_btn.pressed.connect(_on_wild_sector_pressed)
+	vb.add_child(_wild_btn)
+
 	_action_btn = Button.new()
 	_action_btn.text = "返回夜城地图"
 	_action_btn.custom_minimum_size = Vector2(0.0, 42.0)
@@ -157,6 +172,59 @@ func _build_ui() -> void:
 	PrologueTheme.style_primary_button(_back_btn)
 	_back_btn.pressed.connect(close_map)
 	vb.add_child(_back_btn)
+
+	# Bottom-left Ship Bridge Quick-Access Bar (clear of 14 planet spheres & right info card)
+	_bridge_bar = HBoxContainer.new()
+	_bridge_bar.name = "ShipBridgeQuickBar"
+	_bridge_bar.z_index = 250
+	_bridge_bar.anchor_left = 0.0
+	_bridge_bar.anchor_top = 1.0
+	_bridge_bar.anchor_bottom = 1.0
+	_bridge_bar.offset_left = 32.0
+	_bridge_bar.offset_right = 470.0
+	_bridge_bar.offset_top = -62.0
+	_bridge_bar.offset_bottom = -20.0
+	_bridge_bar.add_theme_constant_override("separation", 10)
+	add_child(_bridge_bar)
+
+	var btn_merch: Button = Button.new()
+	btn_merch.name = "BridgeMerchantButton"
+	btn_merch.text = "◆ 行商军需"
+	btn_merch.custom_minimum_size = Vector2(126.0, 38.0)
+	PrologueTheme.style_primary_button(btn_merch)
+	btn_merch.pressed.connect(func() -> void:
+		var pid: String = _selected_id if _selected_id != "" else "earth"
+		visible = false
+		closed.emit()
+		merchant_requested.emit(pid)
+	)
+	_bridge_bar.add_child(btn_merch)
+
+	var btn_comm: Button = Button.new()
+	btn_comm.name = "BridgeCommissionButton"
+	btn_comm.text = "★ 舰内委托"
+	btn_comm.custom_minimum_size = Vector2(126.0, 38.0)
+	PrologueTheme.style_primary_button(btn_comm)
+	btn_comm.pressed.connect(func() -> void:
+		var pid: String = _selected_id if _selected_id != "" else "earth"
+		visible = false
+		closed.emit()
+		commission_requested.emit(pid)
+	)
+	_bridge_bar.add_child(btn_comm)
+
+	var btn_arc: Button = Button.new()
+	btn_arc.name = "BridgeArcadeButton"
+	btn_arc.text = "◆ 娱乐舱"
+	btn_arc.custom_minimum_size = Vector2(118.0, 38.0)
+	PrologueTheme.style_primary_button(btn_arc)
+	btn_arc.pressed.connect(func() -> void:
+		var pid: String = _selected_id if _selected_id != "" else "toi_700_d"
+		visible = false
+		closed.emit()
+		arcade_requested.emit(pid)
+	)
+	_bridge_bar.add_child(btn_arc)
 
 
 func open_map() -> void:
@@ -376,6 +444,8 @@ func _refresh_panel() -> void:
 		var unlocked_str: String = " / ".join(unlocked_names) if not unlocked_names.is_empty() else "地球"
 		_status_lbl.text = _wrap_panel_text("已解锁：%s。\n按航线逐站解锁：火星 → 金星 → 比邻星 b → Tau Ceti e → 蒂加登星 b → TRAPPIST-1e → LHS 1140 b → TOI-700 d → K2-18b → Kepler-186f → Kepler-442b → Kepler-452b → 回航地球 → 第 13 颗坐标。" % unlocked_str, 13)
 		_action_btn.text = "返回"
+		if _wild_btn != null:
+			_wild_btn.visible = false
 		_refresh_alert_pills()
 		return
 	var w: Dictionary = _world_by_id(_selected_id)
@@ -442,6 +512,10 @@ func _refresh_panel() -> void:
 	_status_lbl.text = _wrap_panel_text("%s · %s%s\n%s" % [sub_src, status, sites_text, note], 13)
 	if earth_return_ready:
 		_action_btn.text = "回航地球 · 《逆潮》"
+	elif _selected_id == "earth" and unlocked:
+		_action_btn.text = "重返地球 · 夜城"
+	elif _selected_id == "mars" and unlocked:
+		_action_btn.text = "前往火星 · 《赤沙》"
 	elif _selected_id == "venus" and unlocked:
 		_action_btn.text = "前往金星 · 《熔压》"
 	elif _selected_id == "proxima_b" and unlocked:
@@ -468,7 +542,19 @@ func _refresh_panel() -> void:
 		_action_btn.text = "前往归巢 · 《候鸟》" if rev_unlocked else "前往第 13 颗 · 《候鸟》"
 	else:
 		_action_btn.text = "返回"
+	if _wild_btn != null:
+		var has_wild: bool = unlocked and not WorldExpansionRegistry.get_sector_for_planet(_selected_id).is_empty()
+		_wild_btn.visible = has_wild
 	_refresh_alert_pills()
+
+
+func _on_wild_sector_pressed() -> void:
+	if _selected_id == "" or not _world_unlocked(_world_by_id(_selected_id)):
+		return
+	var pid: String = _selected_id
+	visible = false
+	closed.emit()
+	wild_sector_requested.emit(pid)
 
 
 func _on_action() -> void:
@@ -477,7 +563,7 @@ func _on_action() -> void:
 		closed.emit()
 		world_enter_requested.emit("earth_return")
 		return
-	if (_selected_id == "venus" or _selected_id == "proxima_b" or _selected_id == "tau_ceti_e" or _selected_id == "teegarden_b" or _selected_id == "trappist_1e" or _selected_id == "lhs_1140_b" or _selected_id == "toi_700_d" or _selected_id == "k2_18b" or _selected_id == "kepler_186f" or _selected_id == "kepler_442b" or _selected_id == "kepler_452b" or _selected_id == "guichao") and _world_unlocked(_world_by_id(_selected_id)):
+	if (_selected_id == "earth" or _selected_id == "mars" or _selected_id == "venus" or _selected_id == "proxima_b" or _selected_id == "tau_ceti_e" or _selected_id == "teegarden_b" or _selected_id == "trappist_1e" or _selected_id == "lhs_1140_b" or _selected_id == "toi_700_d" or _selected_id == "k2_18b" or _selected_id == "kepler_186f" or _selected_id == "kepler_442b" or _selected_id == "kepler_452b" or _selected_id == "guichao") and _world_unlocked(_world_by_id(_selected_id)):
 		var wid: String = _selected_id
 		visible = false
 		closed.emit()

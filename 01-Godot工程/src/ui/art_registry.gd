@@ -126,7 +126,19 @@ static func _ensure_frame_layout_loaded() -> void:
 		_frame_cavities[ft] = Rect2(lx, ty, maxf(0.1, rx - lx), maxf(0.1, by - ty))
 
 
+const PINK_PLANET_BATTLE_DECK: String = "res://assets/art/v2_commercial/pink_planet/pink_planet_battle_deck.png"
+
 static func get_backdrop_for_encounter(gd: GameData, encounter_id: String, backdrop_override: String = "") -> Texture2D:
+	# v2.0 CH08 TOI-700 d Pink-Purple Amethyst-Aurora Planet battle deck auto-binding (guarded until Wave 3B drops PNGs)
+	var is_pink_planet_battle: bool = (
+		encounter_id.begins_with("n8_")
+		or backdrop_override.contains("toi700")
+		or backdrop_override.contains("pink_planet")
+	)
+	if is_pink_planet_battle and ResourceLoader.exists(PINK_PLANET_BATTLE_DECK):
+		var pink_tex: Texture2D = _load_tex(PINK_PLANET_BATTLE_DECK)
+		if pink_tex != null:
+			return pink_tex
 	if backdrop_override != "":
 		var ov_path: String = backdrop_override if backdrop_override.begins_with("res://") else ("res://assets/prologue/battle_bg/%s.png" % backdrop_override)
 		if ResourceLoader.exists(ov_path):

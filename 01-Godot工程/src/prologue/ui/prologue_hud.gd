@@ -4,6 +4,8 @@ extends Control
 signal clue_board_requested
 signal pause_menu_requested
 signal world_map_requested
+signal armory_requested
+signal skill_tree_requested
 
 var minimap: PrologueMinimapWidget = null
 
@@ -20,6 +22,8 @@ var _supplies_box: HBoxContainer = null
 
 var _interact_pill: PanelContainer = null
 var _interact_lbl: Label = null
+var _btn_armory: Button = null
+var _btn_skill: Button = null
 var _btn_map: Button = null
 var _btn_clue: Button = null
 var _btn_pause: Button = null
@@ -192,19 +196,35 @@ func _build_hud() -> void:
 	_interact_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
 	_interact_pill.add_child(_interact_lbl)
 
-	# Bottom-right: Quick buttons [M] Map, [Tab] Clue Board, [Esc] Menu
+	# Bottom-right: Quick buttons [B] Armory, [K/T] Tech Tree, [M] Map, [Tab/C] Clue Board, [Esc] Menu
 	_bottom_right_bar = HBoxContainer.new()
 	_bottom_right_bar.anchor_left = 1.0
 	_bottom_right_bar.anchor_right = 1.0
 	_bottom_right_bar.anchor_top = 1.0
 	_bottom_right_bar.anchor_bottom = 1.0
-	_bottom_right_bar.offset_left = -384.0
+	_bottom_right_bar.offset_left = -740.0
 	_bottom_right_bar.offset_right = -18.0
 	_bottom_right_bar.offset_top = -58.0
 	_bottom_right_bar.offset_bottom = -18.0
 	_bottom_right_bar.alignment = BoxContainer.ALIGNMENT_END
-	_bottom_right_bar.add_theme_constant_override("separation", 10)
+	_bottom_right_bar.add_theme_constant_override("separation", 8)
 	add_child(_bottom_right_bar)
+
+	var armory_btn: Button = Button.new()
+	armory_btn.name = "HudArmoryButton"
+	armory_btn.text = "[B] 军需库"
+	armory_btn.focus_mode = Control.FOCUS_NONE
+	armory_btn.pressed.connect(func() -> void: armory_requested.emit())
+	_bottom_right_bar.add_child(armory_btn)
+	_btn_armory = armory_btn
+
+	var skill_btn: Button = Button.new()
+	skill_btn.name = "HudSkillTreeButton"
+	skill_btn.text = "[K] 科技树"
+	skill_btn.focus_mode = Control.FOCUS_NONE
+	skill_btn.pressed.connect(func() -> void: skill_tree_requested.emit())
+	_bottom_right_bar.add_child(skill_btn)
+	_btn_skill = skill_btn
 
 	var map_btn: Button = Button.new()
 	map_btn.name = "HudMapButton"

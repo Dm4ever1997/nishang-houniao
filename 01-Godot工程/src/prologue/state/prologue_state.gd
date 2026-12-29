@@ -39,6 +39,7 @@ var card_collection: Dictionary = {}
 var deck_presets: Array[Dictionary] = []
 var active_preset_index: int = 0
 var ep_milestones_claimed: Array[String] = []
+var last_ceremony_ep_max: int = 4
 var entropy_dust: int = 0
 var singularity_cores: int = 0
 var planet_materials: Dictionary = {}
@@ -143,6 +144,7 @@ func new_game(seed_override: int = 0) -> void:
 	sealed_veins_harvested = []
 	sector_alerts = []
 	ep_milestones_claimed = []
+	last_ceremony_ep_max = 4
 	card_collection = DeckBuilder.build_starter_collection(null)
 	for de_init: Dictionary in deck_entries:
 		var cid_i: String = str(de_init.get("card_id", ""))
@@ -309,10 +311,11 @@ func get_transition_lock_reason(from_area: String, to_area: String) -> String:
 
 func enter_area(area_id: String, sp_id: String = "", pos_override: Vector2 = Vector2(-1.0, -1.0)) -> bool:
 	ensure_data_loaded()
-	if data != null and not data.areas.has(area_id):
+	var is_wild: bool = not WorldExpansionRegistry.get_sector_by_id(area_id).is_empty()
+	if data != null and not data.areas.has(area_id) and not is_wild:
 		return false
 	var chosen_spawn: String = sp_id
-	if chosen_spawn == "" and data != null:
+	if chosen_spawn == "" and data != null and data.areas.has(area_id):
 		chosen_spawn = str(data.get_area(area_id).get("default_spawn", "start"))
 	if chosen_spawn == "":
 		chosen_spawn = "start"
@@ -320,6 +323,8 @@ func enter_area(area_id: String, sp_id: String = "", pos_override: Vector2 = Vec
 	spawn_id = chosen_spawn
 	if pos_override.x >= 0.0 and pos_override.y >= 0.0:
 		player_pos = pos_override
+	elif is_wild:
+		player_pos = Vector2(340.0, 740.0)
 	else:
 		player_pos = _resolve_spawn_pos(area_id, chosen_spawn)
 	area_changed.emit(current_area, spawn_id)
@@ -398,6 +403,42 @@ func get_active_preset(gd: GameData = null) -> Dictionary:
 	if active_preset_index >= 0 and active_preset_index < deck_presets.size():
 		return deck_presets[active_preset_index]
 	return {}
+
+
+func get_visited_planet_ids() -> Array[String]:
+	var visited: Array[String] = ["earth"]
+	var checks: Array[Array] = [
+		["mars", ["mars_chapter_started", "chapter1_done", "m5_complete", "prologue_complete"]],
+		["venus", ["ch2_venus_started", "ch2_venus_complete", "m5_complete"]],
+		["proxima_b", ["ch3_proxima_started", "ch3_proxima_complete", "ch2_venus_complete"]],
+		["tau_ceti_e", ["ch4_tauceti_started", "ch4_tauceti_complete", "ch3_proxima_complete"]],
+		["teegarden_b", ["ch5_teegarden_started", "ch5_teegarden_complete", "ch4_tauceti_complete"]],
+		["trappist_1e", ["ch6_trappist_started", "ch6_trappist_complete", "ch5_teegarden_complete"]],
+		["lhs_1140_b", ["ch7_lhs1140_started", "ch7_lhs1140_complete", "ch6_trappist_complete"]],
+		["toi_700_d", ["ch8_toi700_started", "ch8_toi700_complete", "ch7_lhs1140_complete"]],
+		["k2_18b", ["ch9_k218b_started", "ch9_k218b_complete", "ch8_toi700_complete"]],
+		["kepler_186f", ["ch10_kepler186_started", "ch10_kepler186_complete", "ch9_k218b_complete"]],
+		["kepler_442b", ["ch11_kepler442_started", "ch11_kepler442_complete", "ch10_kepler186_complete"]],
+		["kepler_452b", ["ch12_kepler452_started", "ch12_kepler452_complete", "ch11_kepler442_complete"]],
+		["guichao", ["ch14_homecoming_started", "ch13_earth_complete", "homecoming_unlocked"]],
+	]
+	for entry: Array in checks:
+		var pid: String = str(entry[0])
+		for f_var: Variant in (entry[1] as Array):
+			if is_flag_true(str(f_var)):
+				if not visited.has(pid):
+					visited.append(pid)
+				break
+	return visited
+
+
+func refresh_sector_alerts_for_progress(gd: GameData, seed_val: int = 0) -> Array[Dictionary]:
+	if gd == null:
+		return sector_alerts
+	var visited: Array[String] = get_visited_planet_ids()
+	var s: int = seed_val if seed_val > 0 else (variation_seed + battles_won.size() * 31 + int(get_flag("v2_chapter_transition_epoch", 0)) * 97 + 17)
+	sector_alerts = EconomyEngine.refresh_sector_alerts(gd, visited, s)
+	return sector_alerts
 
 
 func claim_ep_milestone(chapter_id: String) -> Dictionary:
@@ -1829,6 +1870,7 @@ func to_save_dict() -> Dictionary:
 		"deck_presets": deck_presets.duplicate(true),
 		"active_preset_index": active_preset_index,
 		"ep_milestones_claimed": ep_milestones_claimed.duplicate(),
+		"last_ceremony_ep_max": last_ceremony_ep_max,
 		"entropy_dust": entropy_dust,
 		"singularity_cores": singularity_cores,
 		"planet_materials": planet_materials.duplicate(true),
@@ -1878,19 +1920,22 @@ func apply_save_dict(raw: Dictionary) -> bool:
 	hero_name = str(raw.get("hero_name", cfg.get("default_hero_name", "江渡")))
 	guide_name = str(raw.get("guide_name", cfg.get("default_guide_name", "苏未晞")))
 	current_area = str(raw.get("current_area", cfg.get("start_area", "p1_pipe")))
-	if data != null and not data.areas.has(current_area):
+	var area_is_wild: bool = not WorldExpansionRegistry.get_sector_by_id(current_area).is_empty()
+	if data != null and not data.areas.has(current_area) and not area_is_wild:
 		current_area = str(cfg.get("start_area", "p1_pipe"))
 	spawn_id = str(raw.get("spawn_id", "start"))
 	var pos_raw: Variant = raw.get("player_pos", null)
 	if typeof(pos_raw) == TYPE_ARRAY and (pos_raw as Array).size() >= 2:
 		var parr: Array = pos_raw as Array
 		var loaded_pos: Vector2 = Vector2(float(parr[0]), float(parr[1]))
-		if loaded_pos.x > 0.0 and loaded_pos.y > 0.0 and loaded_pos.x < 1920.0 and loaded_pos.y < 1080.0:
+		var max_x: float = 2560.0 if area_is_wild else 1920.0
+		var max_y: float = 1440.0 if area_is_wild else 1080.0
+		if loaded_pos.x > 0.0 and loaded_pos.y > 0.0 and loaded_pos.x < max_x and loaded_pos.y < max_y:
 			player_pos = loaded_pos
 		else:
-			player_pos = _resolve_spawn_pos(current_area, spawn_id)
+			player_pos = Vector2(340.0, 740.0) if area_is_wild else _resolve_spawn_pos(current_area, spawn_id)
 	else:
-		player_pos = _resolve_spawn_pos(current_area, spawn_id)
+		player_pos = Vector2(340.0, 740.0) if area_is_wild else _resolve_spawn_pos(current_area, spawn_id)
 
 	core_id = str(raw.get("core_id", cfg.get("start_core", "furnace")))
 	modules = _to_string_array(raw.get("modules", []))
@@ -1937,6 +1982,7 @@ func apply_save_dict(raw: Dictionary) -> bool:
 				deck_presets.append((pr_raw as Dictionary).duplicate(true))
 	active_preset_index = clampi(int(roundf(float(raw.get("active_preset_index", 0)))), 0, DeckBuilder.PRESET_SLOTS - 1)
 	ep_milestones_claimed = _to_string_array(raw.get("ep_milestones_claimed", []))
+	last_ceremony_ep_max = clampi(int(roundf(float(raw.get("last_ceremony_ep_max", 4)))), 4, EpProgression.MAX_PROGRESSION_EP)
 	planet_materials = {}
 	var pm_in: Variant = raw.get("planet_materials", {})
 	if typeof(pm_in) == TYPE_DICTIONARY:

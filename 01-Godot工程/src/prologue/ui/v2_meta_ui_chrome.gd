@@ -18,7 +18,7 @@ const PLANET_NAMES: Dictionary = {
 	"teegarden_b": "蒂加登星 b · 灼缘",
 	"trappist_1e": "TRAPPIST-1e · 磁暴",
 	"lhs_1140_b": "LHS 1140 b · 高重",
-	"toi_700_d": "TOI-700 d · 长夜",
+	"toi_700_d": "TOI-700 d · 长夜紫晶极光星",
 	"k2_18b": "K2-18b · 深蓝",
 	"kepler_186f": "Kepler-186f · 寒岸",
 	"kepler_442b": "Kepler-442b · 长庚",

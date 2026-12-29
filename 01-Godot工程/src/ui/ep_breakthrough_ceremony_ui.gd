@@ -9,6 +9,7 @@ extends Control
 signal ceremony_completed
 
 const Z_CEREMONY: int = 105
+const SFX_V2_BREAKTHROUGH_PATH: String = "res://assets/audio/sfx_v2/ep_cap_breakthrough.ogg"
 
 var _ceremony_data: Dictionary = {}
 var _active: bool = false
@@ -59,7 +60,7 @@ func _build_ui() -> void:
 	frame.add_child(vb)
 
 	_header_badge = Label.new()
-	_header_badge.text = "✦ 逆熵核心共鸣突破 · ENTROPY BREAKTHROUGH ✦"
+	_header_badge.text = "★ 逆熵核心共鸣突破 · ENTROPY BREAKTHROUGH ★"
 	_header_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_header_badge.add_theme_font_override("font", UiTheme.get_ui_font_bold())
 	_header_badge.add_theme_font_size_override("font_size", 13)
@@ -92,7 +93,7 @@ func _build_ui() -> void:
 
 	_numeral_lbl = Label.new()
 	_numeral_lbl.name = "CeremonyNumeral"
-	_numeral_lbl.text = "4 EP  ➔  5 EP"
+	_numeral_lbl.text = "4 EP  →  5 EP"
 	_numeral_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_numeral_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
 	_numeral_lbl.add_theme_font_size_override("font_size", 46)
@@ -179,11 +180,11 @@ func play_ceremony(chapter_id_or_dict: Variant, sfx: SfxSynth = null) -> bool:
 	var note: String = str(data.get("reactor_note", ""))
 
 	_title_lbl.text = title
-	_numeral_lbl.text = "%d EP  ➔  %d EP" % [prev_ep, new_ep]
+	_numeral_lbl.text = "%d EP  →  %d EP" % [prev_ep, new_ep]
 	_overcap_lbl.text = "单回合稳态熵上限跃升至 %d EP · 超容蓄能上限 %d EP" % [new_ep, overcap_ceil]
 	_speaker_lbl.text = "「%s」" % speaker
 	_quote_lbl.text = quote
-	_note_lbl.text = "✦ %s" % note if note != "" else ""
+	_note_lbl.text = "★ %s" % note if note != "" else ""
 
 	visible = true
 	if _confirm_btn != null and is_inside_tree():
@@ -222,6 +223,10 @@ func _seed_particles() -> void:
 		})
 
 
+func get_ceremony_audio_path() -> String:
+	return SFX_V2_BREAKTHROUGH_PATH if ResourceLoader.exists(SFX_V2_BREAKTHROUGH_PATH) else ""
+
+
 func _play_harmonic_chord(sfx: SfxSynth, new_ep: int) -> void:
 	if DisplayServer.get_name() == "headless" or not is_inside_tree():
 		return
@@ -231,6 +236,13 @@ func _play_harmonic_chord(sfx: SfxSynth, new_ep: int) -> void:
 		_chord_player = AudioStreamPlayer.new()
 		_chord_player.bus = &"SFX"
 		add_child(_chord_player)
+	if ResourceLoader.exists(SFX_V2_BREAKTHROUGH_PATH):
+		var st: AudioStream = ResourceLoader.load(SFX_V2_BREAKTHROUGH_PATH) as AudioStream
+		if st != null:
+			_chord_player.stream = st
+			_chord_player.volume_db = -5.5
+			_chord_player.play()
+			return
 	var wav: AudioStreamWAV = _synth_harmonic_chord(new_ep)
 	_chord_player.stream = wav
 	_chord_player.volume_db = -9.0

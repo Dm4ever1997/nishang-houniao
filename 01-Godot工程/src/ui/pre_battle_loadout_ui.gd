@@ -275,7 +275,7 @@ func _build_ui() -> void:
 
 	_smart_build_btn = Button.new()
 	_smart_build_btn.name = "SmartRecommendButton"
-	_smart_build_btn.text = "⚡ 针对敌情智能配卡"
+	_smart_build_btn.text = "★ 针对敌情智能配卡"
 	_smart_build_btn.custom_minimum_size = Vector2(158.0, 30.0)
 	CommercialUiTheme.style_cta_button(_smart_build_btn, CommercialUiTheme.COL_CYAN_HOLO, Color("#0E3A44"))
 	_smart_build_btn.pressed.connect(apply_smart_recommendation)
@@ -503,7 +503,7 @@ func apply_smart_recommendation() -> Dictionary:
 	_rebuild_element_rack()
 	_refresh_deck_and_curve()
 	_refresh_collection_drawer()
-	_set_toast("⚡ 已根据敌阵弱点与星象自动生成最优 3 元素 + 30 卡构筑！")
+	_set_toast("★ 已根据敌阵弱点与星象自动生成最优 3 元素 + 30 卡构筑！")
 	return rec
 
 
@@ -579,7 +579,7 @@ func confirm_loadout() -> bool:
 		return false
 	var vres: Dictionary = DeckBuilder.validate_deck(_gd, _deck_cards, _equipped_elements, _collection, false)
 	if not bool(vres.get("ok", false)):
-		_set_toast("构筑尚未合法，可点击「⚡ 针对敌情智能配卡」一键补齐。")
+		_set_toast("构筑尚未合法，可点击「★ 针对敌情智能配卡」一键补齐。")
 		return false
 	save_current_preset()
 	if _prologue_state != null:
@@ -708,7 +708,7 @@ func _build_enemy_dossier_card(e: Dictionary) -> PanelContainer:
 	info_vb.add_child(r1)
 	var nm_lbl: Label = _make_lbl(str(e.get("name", eid)), 13, CommercialUiTheme.COL_TEXT_PRIMARY, true)
 	r1.add_child(nm_lbl)
-	var armor_lbl: Label = _make_lbl("⚙ 机械" if is_mech else "🧬 有机", 10, Color("#93C5FD") if is_mech else Color("#86EFAC"), true)
+	var armor_lbl: Label = _make_lbl("◆ 机械" if is_mech else "● 有机", 10, Color("#93C5FD") if is_mech else Color("#86EFAC"), true)
 	r1.add_child(armor_lbl)
 	if sz_t >= 2:
 		r1.add_child(_make_lbl("大型%d格" % sz_t, 10, CommercialUiTheme.COL_GOLD_BRIGHT, true))
@@ -727,12 +727,12 @@ func _build_enemy_dossier_card(e: Dictionary) -> PanelContainer:
 		var wp: PanelContainer = PanelContainer.new()
 		var wc: Color = UiTheme.element_color(weak)
 		wp.add_theme_stylebox_override("panel", CommercialUiTheme.make_badge_pill(Color(wc.r * 0.22, wc.g * 0.22, wc.b * 0.22, 0.94), wc, 6, 1))
-		wp.add_child(_make_lbl("✦ 弱 %s ×1.5" % UiTheme.element_cn(weak), 10, wc.lerp(Color.WHITE, 0.25), true))
+		wp.add_child(_make_lbl("★ 弱 %s ×1.5" % UiTheme.element_cn(weak), 10, wc.lerp(Color.WHITE, 0.25), true))
 		wr_hb.add_child(wp)
 	if resist != "":
 		var rp: PanelContainer = PanelContainer.new()
 		rp.add_theme_stylebox_override("panel", CommercialUiTheme.make_badge_pill(Color(0.08, 0.11, 0.16, 0.94), Color("#64748B"), 6, 1))
-		rp.add_child(_make_lbl("🛡 抗 %s ×0.5" % UiTheme.element_cn(resist), 10, Color("#CBD5E1"), false))
+		rp.add_child(_make_lbl("■ 抗 %s ×0.5" % UiTheme.element_cn(resist), 10, Color("#CBD5E1"), false))
 		wr_hb.add_child(rp)
 
 	# Row 4: Signature Intent Preview list
@@ -798,7 +798,7 @@ func _rebuild_element_rack() -> void:
 		if _equipped_elements.has(ws):
 			matched_weaks.append(UiTheme.element_cn(ws))
 	if not matched_weaks.is_empty():
-		_counter_match_lbl.text = "✦ 克制当前敌阵弱点! (%s ×1.5 伤害)" % " / ".join(matched_weaks)
+		_counter_match_lbl.text = "★ 克制当前敌阵弱点! (%s ×1.5 伤害)" % " / ".join(matched_weaks)
 		_counter_match_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_EMERALD)
 	elif not weak_list.is_empty():
 		var w_cns: Array[String] = []
@@ -807,7 +807,7 @@ func _rebuild_element_rack() -> void:
 		_counter_match_lbl.text = "⚠ 未挂载敌方弱点元素（敌弱：%s）" % " / ".join(w_cns)
 		_counter_match_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_GOLD_CORE)
 	else:
-		_counter_match_lbl.text = "✦ 自由元素配装 · 已就绪"
+		_counter_match_lbl.text = "◆ 自由元素配装 · 已就绪"
 		_counter_match_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_CYAN_BRIGHT)
 
 	_resonance_lbl.text = CommercialUiTheme.describe_triad_resonance(_equipped_elements)
@@ -835,7 +835,7 @@ func _refresh_deck_and_curve() -> void:
 		_validation_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_EMERALD)
 	else:
 		var errs: Array = vres.get("errors", []) as Array
-		_validation_lbl.text = "✗ 构筑未合法（%d 项待修正）" % errs.size()
+		_validation_lbl.text = "× 构筑未合法（%d 项待修正）" % errs.size()
 		_validation_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_CRIMSON)
 	_engage_btn.disabled = not is_ok
 

@@ -218,7 +218,7 @@
     {
       "id": "toi_700_d",
       "name": "TOI-700 d",
-      "sub": "长夜 · 第八站",
+      "sub": "长夜 · 紫晶极光星 · 第八站",
       "unlocked_by": "ch7_lhs1140_complete",
       "current": false,
       "pos3": [
@@ -226,8 +226,8 @@
         -0.487,
         -0.558
       ],
-      "color": "#5b8fb8",
-      "desc": "约 101 光年外潮汐锁定的地球尺寸行星，永夜面冰封海洋与极光风带横贯冰脊。",
+      "color": "#d872c8",
+      "desc": "约 101 光年外潮汐锁定的粉紫紫晶极光星球，永夜冰海、粉紫荧光晶簇峡谷与极光风带横贯冰脊。",
       "sprite": "res://assets/prologue/star/toi_700_d.png",
       "landing_sites": [
         {

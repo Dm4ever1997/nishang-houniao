@@ -112,9 +112,13 @@ func setup(ws: Array, unlocked_check: Callable, name_resolver: Callable = Callab
 			ch.queue_free()
 	planet_nodes.clear()
 	for w in worlds:
+		var wid: String = str(w.get("id", ""))
 		var path := str(w.get("sprite", ""))
 		var resolved_path := ""
-		if path != "" and ResourceLoader.exists(path):
+		# v2.0 CH08 TOI-700 d Pink-Purple Amethyst-Aurora Planet sphere auto-binding (guarded for Wave 3B PNG drop)
+		if wid == "toi_700_d" and ResourceLoader.exists(WorldExpansionRegistry.PINK_PLANET_SPHERE_PATH):
+			resolved_path = WorldExpansionRegistry.PINK_PLANET_SPHERE_PATH
+		elif path != "" and ResourceLoader.exists(path):
 			resolved_path = path
 		else:
 			var fb_path := str(w.get("sprite_fallback", ""))
@@ -127,7 +131,7 @@ func setup(ws: Array, unlocked_check: Callable, name_resolver: Callable = Callab
 		sp.centered = true
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		add_child(sp)
-		planet_nodes[str(w["id"])] = sp
+		planet_nodes[wid] = sp
 	_ensure_label_layer()
 	move_child(_label_layer, get_child_count() - 1)
 	recompute_layout_now()
@@ -415,6 +419,10 @@ func _draw_planets() -> void:
 		if id == "guichao" and unlocked:
 			draw_arc(p, rad * 1.18, 0, TAU, 56, Color(0.95, 0.81, 0.48, 0.72), 2.0, true)
 			draw_arc(p, rad * 1.34, 0, TAU, 56, Color(0.37, 0.78, 0.66, 0.36), 1.6, true)
+		elif id == "toi_700_d":
+			# Pink-Purple Amethyst-Aurora planetary halo ring
+			draw_arc(p, rad * 1.16, 0, TAU, 56, Color(0.88, 0.45, 0.84, 0.62 * alpha), 1.9, true)
+			draw_arc(p, rad * 1.30, 0, TAU, 56, Color(0.62, 0.34, 0.92, 0.32 * alpha), 1.4, true)
 		if planet_alerts.has(id):
 			var al_info: Dictionary = planet_alerts[id] as Dictionary
 			if bool(al_info.get("star_tide_surge", false)):
