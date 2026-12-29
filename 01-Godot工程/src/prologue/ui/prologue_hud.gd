@@ -54,50 +54,57 @@ func _ready() -> void:
 
 
 func _build_hud() -> void:
-	# Top-left: Area name + current objective tracker (smart-wrapped so long wild objectives never truncate)
-	var tl_panel: PanelContainer = PanelContainer.new()
+	# Top-left: Asymmetric 45° Cosmic-Cyberpunk Objective Visor
+	var tl_panel: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	_tl_panel = tl_panel
 	tl_panel.anchor_left = 0.0
 	tl_panel.anchor_top = 0.0
 	tl_panel.offset_left = 18.0
-	tl_panel.offset_top = 16.0
-	tl_panel.offset_right = 436.0
-	tl_panel.offset_bottom = 116.0
+	tl_panel.offset_top = 14.0
+	tl_panel.offset_right = 442.0
+	tl_panel.offset_bottom = 118.0
 	tl_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tl_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.030, 0.105, 0.115, 0.92), PrologueTheme.COL_GOLD, 1, 8, 14, 10))
+	tl_panel.configure(
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		Color(0.022, 0.045, 0.088, 0.78),
+		14, 8, 16.0, 20.0, "// MISSION.VISOR", true, false
+	)
 	add_child(tl_panel)
 
 	var tl_vb: VBoxContainer = VBoxContainer.new()
 	tl_vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tl_vb.add_theme_constant_override("separation", 4)
+	tl_vb.add_theme_constant_override("separation", 3)
 	tl_panel.add_child(tl_vb)
 
 	_area_lbl = Label.new()
 	_area_lbl.text = "第九层 · 管廊"
-	_area_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_area_lbl.add_theme_font_size_override("font_size", 18)
-	_area_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_title(_area_lbl, 19, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	tl_vb.add_child(_area_lbl)
 
 	_obj_lbl = Label.new()
 	_obj_lbl.text = "目标：修补管廊漏点（0/3）"
-	_obj_lbl.add_theme_font_size_override("font_size", 13)
-	_obj_lbl.add_theme_color_override("font_color", PrologueTheme.COL_TEXT)
+	V2MetaUiChrome.style_cyber_label(_obj_lbl, 13, Color("#EFF7FF"), false)
 	_obj_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_obj_lbl.clip_text = false
 	tl_vb.add_child(_obj_lbl)
 
-	# 418 Communication Bubble (below top-left objective box, completely clear of top-right minimap!)
-	_comm_panel = PanelContainer.new()
+	# 418 Communication Bubble Visor (below top-left objective box, completely clear of top-right minimap!)
+	_comm_panel = V2MetaUiChrome.CyberArmorPanel.new()
 	_comm_panel.anchor_left = 0.0
 	_comm_panel.anchor_top = 0.0
 	_comm_panel.offset_left = 18.0
-	_comm_panel.offset_right = 436.0
+	_comm_panel.offset_right = 442.0
 	_comm_panel.offset_top = 124.0
-	_comm_panel.offset_bottom = 208.0
+	_comm_panel.offset_bottom = 212.0
 	_comm_panel.visible = false
 	_comm_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_comm_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.032, 0.120, 0.130, 0.95), PrologueTheme.COL_CYAN, 1, 8, 10, 8))
+	(_comm_panel as V2MetaUiChrome.CyberArmorPanel).configure(
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		V2MetaUiChrome.COL_COSMIC_VIOLET,
+		Color(0.022, 0.054, 0.104, 0.86),
+		12, 8, 12.0, 14.0, "// COMMS.LINK", false, false
+	)
 	add_child(_comm_panel)
 
 	var comm_hb: HBoxContainer = HBoxContainer.new()
@@ -117,29 +124,31 @@ func _build_hud() -> void:
 
 	_comm_name = Label.new()
 	_comm_name.text = "418 · 通讯"
-	_comm_name.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_comm_name.add_theme_font_size_override("font_size", 13)
-	_comm_name.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
+	V2MetaUiChrome.style_cyber_title(_comm_name, 13, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_COSMIC_VIOLET)
 	comm_vb.add_child(_comm_name)
 
 	_comm_text = Label.new()
 	_comm_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_comm_text.add_theme_font_size_override("font_size", 13)
-	_comm_text.add_theme_color_override("font_color", PrologueTheme.COL_TEXT)
+	V2MetaUiChrome.style_cyber_label(_comm_text, 13, Color("#EFF7FF"), false)
 	comm_vb.add_child(_comm_text)
 
-	# Top-right: Resource bar using the 4 P1 icons (light_shard, oxygen_tank, fuel_rod, bio_sample) + Clues
-	var tr_panel: PanelContainer = PanelContainer.new()
+	# Top-right: Resource Telemetry Visor (light_shard, oxygen_tank, fuel_rod, bio_sample + Clues)
+	var tr_panel: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	_tr_panel = tr_panel
 	tr_panel.anchor_left = 1.0
 	tr_panel.anchor_right = 1.0
 	tr_panel.anchor_top = 0.0
-	tr_panel.offset_left = -450.0
+	tr_panel.offset_left = -456.0
 	tr_panel.offset_right = -18.0
-	tr_panel.offset_top = 16.0
+	tr_panel.offset_top = 14.0
 	tr_panel.offset_bottom = 66.0
 	tr_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tr_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.030, 0.105, 0.115, 0.92), PrologueTheme.COL_GOLD, 1, 8, 14, 8))
+	tr_panel.configure(
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.022, 0.045, 0.088, 0.78),
+		14, 8, 12.0, 14.0, "", false, false
+	)
 	add_child(tr_panel)
 
 	var tr_hb: HBoxContainer = HBoxContainer.new()
@@ -148,23 +157,21 @@ func _build_hud() -> void:
 	tr_hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tr_panel.add_child(tr_hb)
 
-	_shards_lbl = _make_icon_counter(tr_hb, "light_shard", "0", PrologueTheme.COL_GOLD_BRIGHT)
+	_shards_lbl = _make_icon_counter(tr_hb, "light_shard", "0", V2MetaUiChrome.COL_ENTROPY_GOLD)
 	_supplies_box = HBoxContainer.new()
 	_supplies_box.add_theme_constant_override("separation", 10)
 	_supplies_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tr_hb.add_child(_supplies_box)
-	_oxy_lbl = _make_icon_counter(_supplies_box, "oxygen_tank", "0/2", PrologueTheme.COL_CYAN)
-	_fuel_lbl = _make_icon_counter(_supplies_box, "fuel_rod", "0/4", PrologueTheme.COL_AMBER)
-	_bio_lbl = _make_icon_counter(_supplies_box, "bio_sample", "0/1", PrologueTheme.COL_GREEN)
+	_oxy_lbl = _make_icon_counter(_supplies_box, "oxygen_tank", "0/2", V2MetaUiChrome.COL_CYBER_CYAN)
+	_fuel_lbl = _make_icon_counter(_supplies_box, "fuel_rod", "0/4", Color("#FF8E3C"))
+	_bio_lbl = _make_icon_counter(_supplies_box, "bio_sample", "0/1", V2MetaUiChrome.COL_EMERALD_NEON)
 
 	_clue_lbl = Label.new()
 	_clue_lbl.text = "线索 0/12"
-	_clue_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_clue_lbl.add_theme_font_size_override("font_size", 14)
-	_clue_lbl.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
+	V2MetaUiChrome.style_cyber_title(_clue_lbl, 14, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_COSMIC_VIOLET)
 	tr_hb.add_child(_clue_lbl)
 
-	# Top-right below resource bar: Live Real-Time Minimap Widget
+	# Top-right below resource bar: Live Real-Time Cyber-Radar Minimap Widget
 	minimap = PrologueMinimapWidget.new()
 	minimap.name = "MinimapWidget"
 	minimap.anchor_left = 1.0
@@ -174,8 +181,8 @@ func _build_hud() -> void:
 	minimap.world_map_requested.connect(func() -> void: world_map_requested.emit())
 	add_child(minimap)
 
-	# Bottom-center: Contextual [E] interact prompt floated cleanly ABOVE bottom HUD button bar (0 overlap!)
-	_interact_pill = PanelContainer.new()
+	# Bottom-center: Contextual [E] Holographic Interaction Prompt floated cleanly ABOVE bottom HUD button bar
+	_interact_pill = V2MetaUiChrome.CyberArmorPanel.new()
 	_interact_pill.name = "InteractPromptPill"
 	_interact_pill.anchor_left = 0.5
 	_interact_pill.anchor_right = 0.5
@@ -183,23 +190,26 @@ func _build_hud() -> void:
 	_interact_pill.anchor_bottom = 1.0
 	_interact_pill.offset_left = -280.0
 	_interact_pill.offset_right = 280.0
-	_interact_pill.offset_top = -114.0
-	_interact_pill.offset_bottom = -72.0
+	_interact_pill.offset_top = -116.0
+	_interact_pill.offset_bottom = -70.0
 	_interact_pill.visible = false
 	_interact_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_interact_pill.add_theme_stylebox_override("panel", PrologueTheme.make_pill(Color(0.032, 0.115, 0.125, 0.95), PrologueTheme.COL_GOLD_BRIGHT, 18, 8))
+	(_interact_pill as V2MetaUiChrome.CyberArmorPanel).configure(
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.024, 0.056, 0.106, 0.88),
+		18, 8, 12.0, 14.0, "", true, false
+	)
 	add_child(_interact_pill)
 
 	_interact_lbl = Label.new()
 	_interact_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_interact_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_interact_lbl.clip_text = false
-	_interact_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_interact_lbl.add_theme_font_size_override("font_size", 15)
-	_interact_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_title(_interact_lbl, 16, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	_interact_pill.add_child(_interact_lbl)
 
-	# Bottom-right: Quick buttons [B] Armory, [K/T] Tech Tree, [M] Map, [Tab/C] Clue Board, [Esc] Menu
+	# Bottom-right: Cyber Command Keys [B] Armory, [K/T] Tech Tree, [M] Map, [Tab/C] Clue Board, [Esc] Menu
 	_bottom_right_bar = HBoxContainer.new()
 	_bottom_right_bar.anchor_left = 1.0
 	_bottom_right_bar.anchor_right = 1.0
@@ -217,6 +227,7 @@ func _build_hud() -> void:
 	armory_btn.name = "HudArmoryButton"
 	armory_btn.text = "[B] 军需库"
 	armory_btn.focus_mode = Control.FOCUS_NONE
+	V2MetaUiChrome.style_cyber_button(armory_btn, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN, Color(0.030, 0.064, 0.118, 0.88), 12, 6, 9.0, 10.0, false, V2MetaUiChrome.COL_ENTROPY_GOLD)
 	armory_btn.pressed.connect(func() -> void: armory_requested.emit())
 	_bottom_right_bar.add_child(armory_btn)
 	_btn_armory = armory_btn
@@ -225,6 +236,7 @@ func _build_hud() -> void:
 	skill_btn.name = "HudSkillTreeButton"
 	skill_btn.text = "[K] 科技树"
 	skill_btn.focus_mode = Control.FOCUS_NONE
+	V2MetaUiChrome.style_cyber_button(skill_btn, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.030, 0.064, 0.118, 0.88), 12, 6, 9.0, 10.0, false, V2MetaUiChrome.COL_CYBER_CYAN)
 	skill_btn.pressed.connect(func() -> void: skill_tree_requested.emit())
 	_bottom_right_bar.add_child(skill_btn)
 	_btn_skill = skill_btn
@@ -233,6 +245,7 @@ func _build_hud() -> void:
 	map_btn.name = "HudMapButton"
 	map_btn.text = "[M] 地图"
 	map_btn.focus_mode = Control.FOCUS_NONE
+	V2MetaUiChrome.style_cyber_button(map_btn, V2MetaUiChrome.COL_EMERALD_NEON, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.030, 0.064, 0.118, 0.88), 12, 6, 9.0, 10.0, false, V2MetaUiChrome.COL_EMERALD_NEON)
 	map_btn.pressed.connect(func() -> void: world_map_requested.emit())
 	_bottom_right_bar.add_child(map_btn)
 	_btn_map = map_btn
@@ -241,6 +254,7 @@ func _build_hud() -> void:
 	clue_btn.name = "HudClueButton"
 	clue_btn.text = "[Tab] 线索板"
 	clue_btn.focus_mode = Control.FOCUS_NONE
+	V2MetaUiChrome.style_cyber_button(clue_btn, V2MetaUiChrome.COL_COSMIC_VIOLET, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.030, 0.064, 0.118, 0.88), 12, 6, 9.0, 10.0, false, V2MetaUiChrome.COL_COSMIC_VIOLET)
 	clue_btn.pressed.connect(func() -> void: clue_board_requested.emit())
 	_bottom_right_bar.add_child(clue_btn)
 	_btn_clue = clue_btn
@@ -249,48 +263,57 @@ func _build_hud() -> void:
 	esc_btn.name = "HudPauseButton"
 	esc_btn.text = "[Esc] 菜单"
 	esc_btn.focus_mode = Control.FOCUS_NONE
+	V2MetaUiChrome.style_cyber_button(esc_btn, Color("#88AAC4"), V2MetaUiChrome.COL_CYBER_CYAN, Color(0.030, 0.064, 0.118, 0.88), 12, 6, 9.0, 10.0, false)
 	esc_btn.pressed.connect(func() -> void: pause_menu_requested.emit())
 	_bottom_right_bar.add_child(esc_btn)
 	_btn_pause = esc_btn
 
 	# Non-blocking Toast notification (bottom-left)
-	_toast_pill = PanelContainer.new()
+	_toast_pill = V2MetaUiChrome.CyberArmorPanel.new()
 	_toast_pill.anchor_left = 0.0
 	_toast_pill.anchor_top = 1.0
 	_toast_pill.anchor_bottom = 1.0
 	_toast_pill.offset_left = 18.0
-	_toast_pill.offset_right = 440.0
-	_toast_pill.offset_top = -112.0
+	_toast_pill.offset_right = 446.0
+	_toast_pill.offset_top = -114.0
 	_toast_pill.offset_bottom = -66.0
 	_toast_pill.visible = false
 	_toast_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_toast_pill.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.032, 0.120, 0.130, 0.95), PrologueTheme.COL_CYAN, 1, 8, 12, 8))
+	(_toast_pill as V2MetaUiChrome.CyberArmorPanel).configure(
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		Color(0.022, 0.056, 0.106, 0.90),
+		12, 8, 10.0, 12.0, "", false, false
+	)
 	add_child(_toast_pill)
 
 	_toast_lbl = Label.new()
-	_toast_lbl.add_theme_font_size_override("font_size", 14)
-	_toast_lbl.add_theme_color_override("font_color", PrologueTheme.COL_TEXT_WARM)
+	V2MetaUiChrome.style_cyber_label(_toast_lbl, 14, Color("#FFF7E4"), true)
 	_toast_lbl.clip_text = true
 	_toast_pill.add_child(_toast_lbl)
 
 	# Autosave indicator badge (bottom-left below toast)
-	_save_pill = PanelContainer.new()
+	_save_pill = V2MetaUiChrome.CyberArmorPanel.new()
 	_save_pill.anchor_left = 0.0
 	_save_pill.anchor_top = 1.0
 	_save_pill.anchor_bottom = 1.0
 	_save_pill.offset_left = 18.0
-	_save_pill.offset_right = 152.0
+	_save_pill.offset_right = 158.0
 	_save_pill.offset_top = -54.0
 	_save_pill.offset_bottom = -20.0
 	_save_pill.visible = false
 	_save_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_save_pill.add_theme_stylebox_override("panel", PrologueTheme.make_pill(Color(0.026, 0.095, 0.100, 0.90), PrologueTheme.COL_GREEN, 12, 5))
+	(_save_pill as V2MetaUiChrome.CyberArmorPanel).configure(
+		V2MetaUiChrome.COL_EMERALD_NEON,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.018, 0.052, 0.078, 0.88),
+		12, 5, 8.0, 9.0, "", false, false
+	)
 	add_child(_save_pill)
 
 	var save_lbl: Label = Label.new()
 	save_lbl.text = "● 已自动记录"
-	save_lbl.add_theme_font_size_override("font_size", 12)
-	save_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GREEN)
+	V2MetaUiChrome.style_cyber_label(save_lbl, 12, V2MetaUiChrome.COL_EMERALD_NEON, true)
 	_save_pill.add_child(save_lbl)
 
 	# Directional objective arrow overlay
@@ -317,9 +340,7 @@ func _make_icon_counter(parent: HBoxContainer, icon_name: String, init_text: Str
 
 	var lbl: Label = Label.new()
 	lbl.text = init_text
-	lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	lbl.add_theme_font_size_override("font_size", 14)
-	lbl.add_theme_color_override("font_color", col)
+	V2MetaUiChrome.style_cyber_title(lbl, 14, col, V2MetaUiChrome.COL_CYBER_CYAN)
 	hb.add_child(lbl)
 	return lbl
 

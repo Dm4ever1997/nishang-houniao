@@ -33,7 +33,7 @@ func _ready() -> void:
 func _build_ui() -> void:
 	var dim: ColorRect = ColorRect.new()
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.012, 0.040, 0.045, 0.84)
+	dim.color = Color(0.010, 0.018, 0.038, 0.82)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
 
@@ -41,9 +41,15 @@ func _build_ui() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
-	_panel = PanelContainer.new()
-	_panel.custom_minimum_size = Vector2(920.0, 560.0)
-	_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.030, 0.105, 0.115, 0.98), PrologueTheme.COL_GOLD, 2, 10, 22, 18))
+	_panel = V2MetaUiChrome.CyberArmorPanel.new()
+	_panel.custom_minimum_size = Vector2(930.0, 570.0)
+	(_panel as V2MetaUiChrome.CyberArmorPanel).header_plate_enabled = true
+	(_panel as V2MetaUiChrome.CyberArmorPanel).configure(
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		Color(0.022, 0.044, 0.084, 0.86),
+		22, 18, 20.0, 24.0, "// ARK.SYS.PAUSE", true, true
+	)
 	center.add_child(_panel)
 
 	var vb: VBoxContainer = VBoxContainer.new()
@@ -55,9 +61,7 @@ func _build_ui() -> void:
 
 	_title_lbl = Label.new()
 	_title_lbl.text = "暂停菜单 · 状态与设置"
-	_title_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_title_lbl.add_theme_font_size_override("font_size", 22)
-	_title_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_title(_title_lbl, 23, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	hdr.add_child(_title_lbl)
 
 	var sp: Control = Control.new()
@@ -76,11 +80,16 @@ func _build_ui() -> void:
 	vb.add_child(body_hb)
 
 	# Left: Deck / Core / Modules / Supplies status panel (shown during Exploration pause)
-	_status_panel = PanelContainer.new()
-	_status_panel.custom_minimum_size = Vector2(310.0, 0.0)
+	_status_panel = V2MetaUiChrome.CyberArmorPanel.new()
+	_status_panel.custom_minimum_size = Vector2(316.0, 0.0)
 	_status_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status_panel.size_flags_stretch_ratio = 0.78
-	_status_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.032, 0.120, 0.130, 0.96), PrologueTheme.COL_GOLD_DIM, 1, 8, 14, 12))
+	(_status_panel as V2MetaUiChrome.CyberArmorPanel).configure(
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.024, 0.050, 0.096, 0.84),
+		14, 12, 14.0, 16.0, "// LOADOUT.STATUS", false, false
+	)
 	body_hb.add_child(_status_panel)
 
 	var st_vb: VBoxContainer = VBoxContainer.new()
@@ -89,20 +98,17 @@ func _build_ui() -> void:
 
 	var st_hdr: Label = Label.new()
 	st_hdr.text = "当前携带状态"
-	st_hdr.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	st_hdr.add_theme_font_size_override("font_size", 16)
-	st_hdr.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_title(st_hdr, 16, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	st_vb.add_child(st_hdr)
 
 	_core_lbl = Label.new()
 	_core_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_core_lbl.add_theme_font_size_override("font_size", 13)
+	V2MetaUiChrome.style_cyber_label(_core_lbl, 13, Color("#EFF7FF"), false)
 	st_vb.add_child(_core_lbl)
 
 	_supplies_lbl = Label.new()
 	_supplies_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_supplies_lbl.add_theme_font_size_override("font_size", 13)
-	_supplies_lbl.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
+	V2MetaUiChrome.style_cyber_label(_supplies_lbl, 13, V2MetaUiChrome.COL_CYBER_CYAN, true)
 	st_vb.add_child(_supplies_lbl)
 
 	var deck_scroll: ScrollContainer = ScrollContainer.new()
@@ -112,15 +118,19 @@ func _build_ui() -> void:
 	_deck_lbl = Label.new()
 	_deck_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_deck_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_deck_lbl.add_theme_font_size_override("font_size", 13)
-	_deck_lbl.add_theme_color_override("font_color", PrologueTheme.COL_TEXT)
+	V2MetaUiChrome.style_cyber_label(_deck_lbl, 13, Color("#E4F2FC"), false)
 	deck_scroll.add_child(_deck_lbl)
 
 	# Right: Full unified Display / Quality / VSync / FPS / Audio / Gameplay Settings
-	var set_panel: PanelContainer = PanelContainer.new()
+	var set_panel: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	set_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	set_panel.size_flags_stretch_ratio = 1.22
-	set_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.032, 0.120, 0.130, 0.96), PrologueTheme.COL_GOLD_DIM, 1, 8, 16, 12))
+	set_panel.configure(
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		V2MetaUiChrome.COL_COSMIC_VIOLET,
+		Color(0.024, 0.050, 0.096, 0.84),
+		16, 12, 14.0, 16.0, "// SYS.CONFIG", false, false
+	)
 	body_hb.add_child(set_panel)
 
 	settings_content = SettingsPanelContent.new(true, true)
@@ -134,17 +144,16 @@ func _build_ui() -> void:
 	foot.add_theme_constant_override("separation", 12)
 	vb.add_child(foot)
 
-	var key_pill: PanelContainer = PanelContainer.new()
+	var key_pill: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	key_pill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	key_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	key_pill.add_theme_stylebox_override("panel", PrologueTheme.make_pill(Color(0.032, 0.120, 0.130, 0.88), PrologueTheme.COL_GOLD_DIM, 14, 6))
+	key_pill.configure(V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.024, 0.052, 0.096, 0.82), 14, 6, 9.0, 10.0, "", false, false)
 	foot.add_child(key_pill)
 
 	var key_lbl: Label = Label.new()
 	key_lbl.text = "WASD 移动 / E 交互 / M 地图 / Tab 线索 / Alt+Enter 全屏 / Esc 菜单"
 	key_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	key_lbl.add_theme_font_size_override("font_size", 12)
-	key_lbl.add_theme_color_override("font_color", PrologueTheme.COL_MUTED)
+	V2MetaUiChrome.style_cyber_telemetry(key_lbl, 12, Color("#A4C6DC"))
 	key_pill.add_child(key_lbl)
 
 	_return_btn = Button.new()

@@ -99,6 +99,7 @@ func _run_all() -> void:
 		"test_03_clue_board_causal_graph_and_epistemic_gates",
 		"test_04_interstellar_merchant_and_8_crew_commissions",
 		"test_05_star_map_dynamic_alerts_and_14_sphere_regression",
+		"test_06_v21_cyber_cosmos_chrome_and_explore_hud",
 	]
 	for t: String in tests:
 		var res: Variant = await call(t)
@@ -539,6 +540,90 @@ func test_05_star_map_dynamic_alerts_and_14_sphere_regression() -> bool:
 	# Test 1-click focus_planet_by_id
 	sm.focus_planet_by_id("kepler_442b")
 	assert_eq(sm._selected_id, "kepler_442b", "focus_planet_by_id focuses Pink-Purple planet Kepler-442b")
+
+	vp.queue_free()
+	st.free()
+	await process_frame
+	return true
+
+
+func test_06_v21_cyber_cosmos_chrome_and_explore_hud() -> bool:
+	var st: PrologueStateManager = _make_state()
+	st.set_flag("m2_em_unlocked", true)
+
+	# 1. Verify sculpted cyber typography & convex cut-corner polygons
+	var disp_f: Font = V2MetaUiChrome.get_cyber_display_font()
+	var body_f: Font = V2MetaUiChrome.get_cyber_body_font()
+	var mono_f: Font = V2MetaUiChrome.get_cyber_mono_font()
+	assert_true(disp_f != null and body_f != null and mono_f != null, "v2.1 sculpted cyber display/body/mono fonts load cleanly")
+	var cut_poly: PackedVector2Array = V2MetaUiChrome.make_cut_poly(Rect2(0.0, 0.0, 300.0, 120.0), 18.0, 8.0, 22.0, 8.0)
+	assert_eq(cut_poly.size(), 8, "v2.1 asymmetric 45-degree cut-corner armor polygon builds 8 clean vertices")
+
+	var vp: SubViewport = SubViewport.new()
+	vp.size = Vector2i(1920, 1080)
+	root.add_child(vp)
+
+	# 2. Verify Tech Tree vertical clearance >= 14px between upper node titles and lower hex medallions
+	var tree: PrologueSkillTreeModal = PrologueSkillTreeModal.new()
+	vp.add_child(tree)
+	await process_frame
+	tree.open_tree(st, pd, gd)
+	await process_frame
+	var pos_map: Dictionary = tree.get_node_screen_positions()
+	var min_vert_clear: float = 9999.0
+	var nids: Array = pos_map.keys()
+	for i: int in range(nids.size()):
+		for j: int in range(nids.size()):
+			if i == j:
+				continue
+			var pa: Vector2 = pos_map[nids[i]] as Vector2
+			var pb: Vector2 = pos_map[nids[j]] as Vector2
+			if pb.y > pa.y and absf(pa.x - pb.x) < 90.0:
+				var upper_label_bot: float = pa.y + PrologueSkillTreeModal.ConstellationMatrixCanvas.NODE_RADIUS + 14.0
+				var lower_hex_top: float = pb.y - PrologueSkillTreeModal.ConstellationMatrixCanvas.NODE_RADIUS
+				min_vert_clear = minf(min_vert_clear, lower_hex_top - upper_label_bot)
+	assert_true(min_vert_clear >= 14.0, "v2.1 TechTree upper title -> lower hex vertical clearance >= 14px (got %.1fpx)" % min_vert_clear)
+	tree.queue_free()
+
+	# 3. Verify Armory Tab 1 SpecimenPrismBadges, Tab 2 HoloPedestalCardDisplay, Tab 3 MiniCardArtCartridges
+	var armory: ArmoryBackpackUI = ArmoryBackpackUI.new()
+	vp.add_child(armory)
+	await process_frame
+	armory.open_armory(st, pd, gd, "materials")
+	await process_frame
+	assert_true(armory._mat_det_prism != null, "v2.1 Armory Tab 1 has Holographic SpecimenPrismBadge scanner")
+	armory.set_active_tab("codex")
+	await process_frame
+	assert_true(armory._card_det_holo != null, "v2.1 Armory Tab 2 has HoloPedestalCardDisplay")
+	armory.set_active_tab("presets")
+	await process_frame
+	assert_true(armory._preset_col_list.get_child_count() > 0, "v2.1 Armory Tab 3 Collection renders panoramic MiniCardArtCartridges")
+	assert_true(armory._preset_col_list.get_child(0) is V2MetaUiChrome.MiniCardArtCartridge, "v2.1 Armory Tab 3 Collection row is MiniCardArtCartridge")
+	assert_true(armory._preset_deck_list.get_child_count() > 0 and armory._preset_deck_list.get_child(0) is V2MetaUiChrome.MiniCardArtCartridge, "v2.1 Armory Tab 3 Active Deck row is MiniCardArtCartridge")
+	armory.queue_free()
+
+	# 4. Verify Exploration HUD + Minimap + Pause/Settings Modal zero clipping at 1080p & 720p
+	var hud: PrologueHud = PrologueHud.new()
+	vp.add_child(hud)
+	var pause: ProloguePauseSettingsModal = ProloguePauseSettingsModal.new()
+	vp.add_child(pause)
+	await process_frame
+	hud.sync_state(st, "TOI-700 d · 长夜紫晶极光星", "目标：勘探极夜冰海并采集极夜极光凝冰盐")
+	hud.set_interact_prompt("接入逆熵信标终端")
+	hud.show_toast("星域通讯稳定")
+	hud.show_autosave_badge()
+	await process_frame
+	_check_bounds_inside(hud, Vector2i(1920, 1080), "ExploreHUD_1080p")
+
+	pause.open_menu(st, gd, true)
+	await process_frame
+	_check_bounds_inside(pause, Vector2i(1920, 1080), "PauseModal_1080p")
+
+	vp.size = Vector2i(1280, 720)
+	await process_frame
+	await process_frame
+	_check_bounds_inside(hud, Vector2i(1280, 720), "ExploreHUD_720p")
+	_check_bounds_inside(pause, Vector2i(1280, 720), "PauseModal_720p")
 
 	vp.queue_free()
 	st.free()

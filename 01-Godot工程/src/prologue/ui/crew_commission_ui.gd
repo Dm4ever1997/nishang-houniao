@@ -54,16 +54,22 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	_backdrop = V2MetaUiChrome.TitaniumAstrolabeBackdrop.new()
-	_backdrop.setup(V2MetaUiChrome.BG_MERCHANT, PrologueTheme.COL_GOLD)
+	_backdrop.setup(V2MetaUiChrome.BG_MERCHANT, V2MetaUiChrome.COL_ENTROPY_GOLD)
 	add_child(_backdrop)
 
-	_frame = PanelContainer.new()
+	_frame = V2MetaUiChrome.CyberArmorPanel.new()
 	_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_frame.offset_left = 22.0
-	_frame.offset_right = -22.0
-	_frame.offset_top = 18.0
-	_frame.offset_bottom = -18.0
-	_frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.066, 0.076, 0.58), PrologueTheme.COL_GOLD, 2, 12, 16, 12))
+	_frame.offset_left = 20.0
+	_frame.offset_right = -20.0
+	_frame.offset_top = 16.0
+	_frame.offset_bottom = -16.0
+	(_frame as V2MetaUiChrome.CyberArmorPanel).header_plate_enabled = true
+	(_frame as V2MetaUiChrome.CyberArmorPanel).configure(
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.022, 0.044, 0.084, 0.68),
+		16, 12, 20.0, 24.0, "// CREW.COMMISSIONS.08", true, true
+	)
 	add_child(_frame)
 
 	var root_vb: VBoxContainer = VBoxContainer.new()
@@ -80,15 +86,12 @@ func _build_ui() -> void:
 
 	var eye: Label = Label.new()
 	eye.text = "QUARTERMASTER COMMISSIONS // 舰内 8 项船员专长委托"
-	eye.add_theme_font_size_override("font_size", 11)
-	eye.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
+	V2MetaUiChrome.style_cyber_telemetry(eye, 11, V2MetaUiChrome.COL_CYBER_CYAN)
 	title_vb.add_child(eye)
 
 	var title_l: Label = Label.new()
 	title_l.text = "候鸟号船员军需委托"
-	title_l.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	title_l.add_theme_font_size_override("font_size", 22)
-	title_l.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_title(title_l, 24, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	title_vb.add_child(title_l)
 
 	var sp: Control = Control.new()
@@ -97,28 +100,24 @@ func _build_ui() -> void:
 
 	_progress_lbl = Label.new()
 	_progress_lbl.text = "已完成：0 / 8"
-	_progress_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_progress_lbl.add_theme_font_size_override("font_size", 14)
-	_progress_lbl.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
+	V2MetaUiChrome.style_cyber_title(_progress_lbl, 14, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_COSMIC_VIOLET)
 	_header_bar.add_child(_progress_lbl)
 
 	_wallet_lbl = Label.new()
 	_wallet_lbl.text = "信用点 0 · 晶尘 0 · 母核 0"
-	_wallet_lbl.add_theme_font_size_override("font_size", 13)
-	_wallet_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_label(_wallet_lbl, 13, V2MetaUiChrome.COL_ENTROPY_GOLD, true)
 	_header_bar.add_child(_wallet_lbl)
 
 	_close_btn = Button.new()
 	_close_btn.text = "关闭 [Esc]"
-	_close_btn.custom_minimum_size = Vector2(104.0, 34.0)
+	_close_btn.custom_minimum_size = Vector2(110.0, 36.0)
 	PrologueTheme.style_primary_button(_close_btn)
 	_close_btn.pressed.connect(close_commissions)
 	_header_bar.add_child(_close_btn)
 
 	_feedback_lbl = Label.new()
 	_feedback_lbl.text = "交付各星特产与通货，协助船员完成专属研发，赢取羁绊核心卡、奇点母核与科技点。"
-	_feedback_lbl.add_theme_font_size_override("font_size", 12)
-	_feedback_lbl.add_theme_color_override("font_color", PrologueTheme.COL_MUTED)
+	V2MetaUiChrome.style_cyber_label(_feedback_lbl, 12, Color("#A2C4D8"), false)
 	root_vb.add_child(_feedback_lbl)
 
 	var scroll: ScrollContainer = ScrollContainer.new()
@@ -148,18 +147,23 @@ func set_embedded_mode(embedded: bool) -> void:
 	if _header_bar != null:
 		_close_btn.visible = not embedded
 	if _frame != null:
+		var cp: V2MetaUiChrome.CyberArmorPanel = _frame as V2MetaUiChrome.CyberArmorPanel
 		if embedded:
 			_frame.offset_left = 0.0
 			_frame.offset_right = 0.0
 			_frame.offset_top = 0.0
 			_frame.offset_bottom = 0.0
-			_frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.018, 0.060, 0.070, 0.72), PrologueTheme.COL_GOLD_DIM, 1, 8, 10, 8))
+			if cp != null:
+				cp.header_plate_enabled = false
+				cp.configure(V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.018, 0.038, 0.074, 0.72), 10, 8, 12.0, 14.0, "", false, false)
 		else:
-			_frame.offset_left = 22.0
-			_frame.offset_right = -22.0
-			_frame.offset_top = 18.0
-			_frame.offset_bottom = -18.0
-			_frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.066, 0.076, 0.58), PrologueTheme.COL_GOLD, 2, 12, 16, 12))
+			_frame.offset_left = 20.0
+			_frame.offset_right = -20.0
+			_frame.offset_top = 16.0
+			_frame.offset_bottom = -16.0
+			if cp != null:
+				cp.header_plate_enabled = true
+				cp.configure(V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN, Color(0.022, 0.044, 0.084, 0.68), 16, 12, 20.0, 24.0, "// CREW.COMMISSIONS.08", true, true)
 
 
 func open_commissions(p_state: PrologueStateManager, gd: GameData = null, chapter_override: int = -1) -> void:
@@ -259,17 +263,18 @@ func _make_commission_card(
 	wallet: Dictionary,
 	ch_now: int
 ) -> PanelContainer:
-	var border_col: Color = PrologueTheme.COL_GREEN if done else (PrologueTheme.COL_GOLD_BRIGHT if bool(chk.get("ok", false)) else PrologueTheme.COL_GOLD_DIM)
-	var bg_col: Color = Color(0.026, 0.105, 0.095, 0.86) if done else (Color(0.028, 0.102, 0.114, 0.86) if unlocked else Color(0.018, 0.052, 0.062, 0.82))
-	var pc: PanelContainer = PanelContainer.new()
+	var accent_col: Color = V2MetaUiChrome.COL_EMERALD_NEON if done else (V2MetaUiChrome.COL_ENTROPY_GOLD if bool(chk.get("ok", false)) else (V2MetaUiChrome.COL_CYBER_CYAN if unlocked else Color("#304258")))
+	var sec_col: Color = V2MetaUiChrome.COL_CYBER_CYAN if done else V2MetaUiChrome.COL_COSMIC_VIOLET
+	var bg_col: Color = Color(0.022, 0.068, 0.088, 0.84) if done else (Color(0.024, 0.050, 0.096, 0.84) if unlocked else Color(0.018, 0.032, 0.058, 0.76))
+	var pc: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pc.add_theme_stylebox_override("panel", PrologueTheme.make_panel(bg_col, border_col, 1, 10, 12, 10))
+	pc.configure(accent_col, sec_col, bg_col, 14, 10, 14.0, 16.0, "", bool(chk.get("ok", false)), false)
 
 	var vb: VBoxContainer = VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 6)
 	pc.add_child(vb)
 
-	# Top row: Portrait + Crew Name & Title
+	# Top row: Cyber-Scanner Portrait Badge + Crew Name & Title
 	var hdr: HBoxContainer = HBoxContainer.new()
 	hdr.add_theme_constant_override("separation", 10)
 	vb.add_child(hdr)
@@ -281,50 +286,79 @@ func _make_commission_card(
 		and (_p_state == null or (not _p_state.is_flag_true("ch3_linyan_rescued") and not _p_state.is_flag_true("crew_linyan_joined") and not _p_state.is_flag_true("ch3_proxima_complete")))
 	)
 	var p_key: String = "" if linyan_masked else str(CREW_PORTRAIT_MAP.get(crew_id_c, ""))
+
+	var pt_wrap: Control = Control.new()
+	pt_wrap.custom_minimum_size = Vector2(66.0, 66.0)
+	pt_wrap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pt_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hdr.add_child(pt_wrap)
+
 	var pt: TextureRect = TextureRect.new()
-	pt.custom_minimum_size = Vector2(56.0, 56.0)
+	pt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pt.offset_left = 3.0
+	pt.offset_right = -3.0
+	pt.offset_top = 3.0
+	pt.offset_bottom = -3.0
 	pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	if p_key != "":
 		pt.texture = PrologueTheme.load_portrait(p_key)
 	else:
 		pt.texture = PrologueTheme.load_tex_optional("res://assets/icons/map_clue.png")
-	hdr.add_child(pt)
+	pt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pt_wrap.add_child(pt)
+
+	var pt_ov: Control = Control.new()
+	pt_ov.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pt_ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pcol_b: Color = accent_col
+	pt_ov.draw.connect(func() -> void:
+		var ar: Rect2 = Rect2(Vector2.ZERO, pt_ov.size)
+		pt_ov.draw_rect(ar, V2MetaUiChrome.COL_INK_DEEP, false, 2.4)
+		pt_ov.draw_rect(ar.grow(-1.0), Color(pcol_b.r, pcol_b.g, pcol_b.b, 0.72), false, 1.2)
+		var bl: float = 10.0
+		pt_ov.draw_polyline(PackedVector2Array([Vector2(0.0, bl), Vector2.ZERO, Vector2(bl, 0.0)]), pcol_b, 2.0)
+		pt_ov.draw_polyline(PackedVector2Array([Vector2(ar.size.x - bl, 0.0), Vector2(ar.size.x, 0.0), Vector2(ar.size.x, bl)]), pcol_b, 2.0)
+		pt_ov.draw_polyline(PackedVector2Array([Vector2(0.0, ar.size.y - bl), Vector2(0.0, ar.size.y), Vector2(bl, ar.size.y)]), pcol_b, 2.0)
+		pt_ov.draw_polyline(PackedVector2Array([Vector2(ar.size.x - bl, ar.size.y), Vector2(ar.size.x, ar.size.y), Vector2(ar.size.x, ar.size.y - bl)]), pcol_b, 2.0)
+	)
+	pt_wrap.add_child(pt_ov)
 
 	var hvb: VBoxContainer = VBoxContainer.new()
 	hvb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hvb.alignment = BoxContainer.ALIGNMENT_CENTER
 	hvb.add_theme_constant_override("separation", 2)
 	hdr.add_child(hvb)
 
 	var crew_lbl: Label = Label.new()
 	var uch: int = int(roundf(float(comm.get("unlock_chapter", 0))))
 	crew_lbl.text = "%s  ·  CH%02d+" % ["待入队船员" if linyan_masked else str(comm.get("crew_name", "")), uch]
-	crew_lbl.add_theme_font_size_override("font_size", 12)
-	crew_lbl.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
+	V2MetaUiChrome.style_cyber_telemetry(crew_lbl, 12, V2MetaUiChrome.COL_CYBER_CYAN)
 	hvb.add_child(crew_lbl)
 
 	var t_lbl: Label = Label.new()
 	t_lbl.text = "【未入队船员专长委托】" if linyan_masked else str(comm.get("title", comm_id))
 	t_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	t_lbl.add_theme_font_size_override("font_size", 15)
-	t_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT if unlocked else PrologueTheme.COL_MUTED)
+	V2MetaUiChrome.style_cyber_title(t_lbl, 16, V2MetaUiChrome.COL_ENTROPY_GOLD if unlocked else Color("#7A90A4"), accent_col)
 	hvb.add_child(t_lbl)
 
 	# Story dialogue vignette
 	var story_l: Label = Label.new()
 	story_l.text = str(comm.get("story_note", "")) if unlocked else "航程推进至 CH%02d 后由船员发起该项专长委托。" % uch
 	story_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	story_l.add_theme_font_size_override("font_size", 12)
-	story_l.add_theme_color_override("font_color", PrologueTheme.COL_TEXT_WARM if unlocked else PrologueTheme.COL_MUTED)
+	V2MetaUiChrome.style_cyber_label(story_l, 12, Color("#FFF7E4") if unlocked else Color("#788DA2"), false)
 	vb.add_child(story_l)
 
-	# Required costs
-	var cost_parts: Array[String] = []
+	# Glowing Required Cost Chips
+	var cost_flow: HFlowContainer = HFlowContainer.new()
+	cost_flow.add_theme_constant_override("h_separation", 5)
+	cost_flow.add_theme_constant_override("v_separation", 4)
+	vb.add_child(cost_flow)
+
 	var c_cred: int = int(roundf(float(comm.get("cost_credits", 0))))
 	var c_dust: int = int(roundf(float(comm.get("cost_dust", 0))))
-	cost_parts.append("信用点 %d/%d" % [int(wallet.get("star_credits", 0)), c_cred])
-	cost_parts.append("晶尘 %d/%d" % [int(wallet.get("entropy_dust", 0)), c_dust])
+	_add_comm_chip(cost_flow, "信用点 %d/%d" % [int(wallet.get("star_credits", 0)), c_cred], V2MetaUiChrome.COL_ENTROPY_GOLD, int(wallet.get("star_credits", 0)) >= c_cred)
+	_add_comm_chip(cost_flow, "晶尘 %d/%d" % [int(wallet.get("entropy_dust", 0)), c_dust], V2MetaUiChrome.COL_CYBER_CYAN, int(wallet.get("entropy_dust", 0)) >= c_dust)
 	var cmats: Dictionary = comm.get("cost_materials", {}) as Dictionary
 	var first_short_planet: String = ""
 	for mid_var: Variant in cmats.keys():
@@ -332,15 +366,10 @@ func _make_commission_card(
 		var need: int = int(roundf(float(cmats[mid_var])))
 		var owned: int = EconomyEngine.get_material_qty(wallet, mid)
 		var mdef: Dictionary = _gd.get_planet_material(mid)
-		cost_parts.append("%s %d/%d" % [str(mdef.get("name", mid)), owned, need])
+		var mcol: Color = Color(str(mdef.get("color", "#00E5FF")))
+		_add_comm_chip(cost_flow, "%s %d/%d" % [str(mdef.get("name", mid)), owned, need], mcol, owned >= need)
 		if owned < need and first_short_planet == "":
 			first_short_planet = str(mdef.get("planet_id", ""))
-	var cost_l: Label = Label.new()
-	cost_l.text = "所需材料：" + " · ".join(cost_parts)
-	cost_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	cost_l.add_theme_font_size_override("font_size", 11)
-	cost_l.add_theme_color_override("font_color", PrologueTheme.COL_TEXT)
-	vb.add_child(cost_l)
 
 	# Permanent reward preview
 	var rew_cards: Array[String] = []
@@ -348,14 +377,13 @@ func _make_commission_card(
 		var cdef: Dictionary = _gd.get_card(str(rc))
 		rew_cards.append("《%s》" % str(cdef.get("name", str(rc))))
 	var rew_l: Label = Label.new()
-	rew_l.text = "永久回报：%s · 奇点母核×%d · 科技点×%d" % [
+	rew_l.text = "★ 永久回报：%s · 奇点母核×%d · 科技点×%d" % [
 		", ".join(rew_cards),
 		int(roundf(float(comm.get("reward_singularity_cores", 0)))),
 		int(roundf(float(comm.get("reward_skill_points", 0)))),
 	]
 	rew_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	rew_l.add_theme_font_size_override("font_size", 12)
-	rew_l.add_theme_color_override("font_color", PrologueTheme.COL_GOLD)
+	V2MetaUiChrome.style_cyber_label(rew_l, 12, V2MetaUiChrome.COL_ENTROPY_GOLD, true)
 	vb.add_child(rew_l)
 
 	# Action row
@@ -367,6 +395,7 @@ func _make_commission_card(
 		var loc_b: Button = Button.new()
 		loc_b.text = "定位 %s" % V2MetaUiChrome.get_planet_display_name(first_short_planet, ch_now)
 		loc_b.add_theme_font_size_override("font_size", 11)
+		V2MetaUiChrome.style_cyber_button(loc_b, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.032, 0.068, 0.122, 0.90), 8, 3, 7.0, 7.0, false)
 		var pid_local: String = first_short_planet
 		loc_b.pressed.connect(func() -> void: planet_locate_requested.emit(pid_local))
 		act_hb.add_child(loc_b)
@@ -376,10 +405,11 @@ func _make_commission_card(
 	act_hb.add_child(sp)
 
 	var btn: Button = Button.new()
-	btn.custom_minimum_size = Vector2(132.0, 34.0)
+	btn.custom_minimum_size = Vector2(138.0, 34.0)
 	if done:
 		btn.text = "✓ 已完成委托"
 		btn.disabled = true
+		V2MetaUiChrome.style_cyber_button(btn, V2MetaUiChrome.COL_EMERALD_NEON, V2MetaUiChrome.COL_EMERALD_NEON)
 	elif bool(chk.get("ok", false)):
 		btn.text = "交付委托"
 		PrologueTheme.style_primary_button(btn)
@@ -388,8 +418,20 @@ func _make_commission_card(
 	else:
 		btn.text = _format_reason(chk)
 		btn.disabled = true
+		V2MetaUiChrome.style_cyber_button(btn, Color("#34465C"), Color("#687B90"))
 	act_hb.add_child(btn)
 	return pc
+
+
+func _add_comm_chip(parent: Container, txt: String, col: Color, ok: bool) -> void:
+	var chip: PanelContainer = PanelContainer.new()
+	var bd: Color = col if ok else V2MetaUiChrome.COL_CRIMSON_NEON
+	chip.add_theme_stylebox_override("panel", PrologueTheme.make_pill(Color(bd.r * 0.14, bd.g * 0.16, bd.b * 0.22, 0.88), bd, 8, 2))
+	var l: Label = Label.new()
+	l.text = txt
+	V2MetaUiChrome.style_cyber_label(l, 11, col.lightened(0.22) if ok else Color("#FF8EA8"), true)
+	chip.add_child(l)
+	parent.add_child(chip)
 
 
 func _format_reason(chk: Dictionary) -> String:

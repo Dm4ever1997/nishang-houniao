@@ -349,14 +349,24 @@ func _draw() -> void:
 
 
 func _draw_sphere() -> void:
-	var halo_r: float = _radius() * zoom * 1.42
+	var ctr: Vector2 = _center()
+	var rad: float = _radius() * zoom
+	var halo_r: float = rad * 1.42
 	if _shade_tex != null:
-		draw_texture_rect(_shade_tex, Rect2(_center() - Vector2(halo_r, halo_r), Vector2(halo_r * 2.0, halo_r * 2.0)), false, Color(1, 1, 1, 1))
+		draw_texture_rect(_shade_tex, Rect2(ctr - Vector2(halo_r, halo_r), Vector2(halo_r * 2.0, halo_r * 2.0)), false, Color(1, 1, 1, 1))
 	for i in 6:
-		var rr := _radius() * zoom * (0.98 + 0.03 * float(i))
-		draw_arc(_center(), rr, 0, TAU, 96, Color(0.30, 0.62, 0.60, 0.07), 2.0)
-	# Crisp teal limb so the sphere silhouette stays readable over the nebula.
-	draw_arc(_center(), _radius() * zoom, 0, TAU, 96, Color(0.33, 0.78, 0.72, 0.24), 2.0, true)
+		var rr := rad * (0.98 + 0.03 * float(i))
+		draw_arc(ctr, rr, 0, TAU, 96, Color(0.0, 0.82, 1.0, 0.075), 2.0)
+	# Crisp electric-cyan cosmic limb + outer astrolabe telemetry orbital ring
+	draw_arc(ctr, rad, 0, TAU, 96, Color(0.0, 0.90, 1.0, 0.30), 2.2, true)
+	draw_arc(ctr, rad * 1.08, time * 0.10, time * 0.10 + PI * 0.58, 40, Color(1.0, 0.72, 0.19, 0.36), 1.8, true)
+	draw_arc(ctr, rad * 1.08, time * 0.10 + PI, time * 0.10 + PI * 1.58, 40, Color(0.78, 0.36, 1.0, 0.34), 1.8, true)
+	# Astrolabe compass ticks around limb
+	for ti: int in range(36):
+		var ta: float = time * 0.04 + TAU * float(ti) / 36.0
+		var r0: float = rad * 1.01
+		var r1: float = rad * (1.06 if (ti % 3 == 0) else 1.035)
+		draw_line(ctr + Vector2(cos(ta), sin(ta)) * r0, ctr + Vector2(cos(ta), sin(ta)) * r1, Color(0.0, 0.90, 1.0, 0.28 if (ti % 3 == 0) else 0.14), 1.2, true)
 	for lat in [-0.55, 0.0, 0.55]:
 		_draw_lat_ring(lat)
 	for lon in [0.0, 1.047, 2.094]:

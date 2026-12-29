@@ -112,6 +112,7 @@ static func load_icon(icon_name: String) -> Texture2D:
 
 static func clear_cache() -> void:
 	_tex_cache.clear()
+	V2MetaUiChrome.clear_chrome_cache()
 
 
 # 深色旧纸 / 旧档案底纹面板（对话、线索板、地图等共用）
@@ -139,10 +140,10 @@ static func make_paper_panel(
 
 
 static func make_panel(
-	bg: Color = Color(0.035, 0.115, 0.125, 0.95),
+	bg: Color = Color(0.030, 0.056, 0.102, 0.86),
 	border: Color = COL_GOLD,
-	border_w: int = 1,
-	radius: int = 8,
+	border_w: int = 2,
+	radius: int = 12,
 	pad_h: int = 14,
 	pad_v: int = 10
 ) -> StyleBoxFlat:
@@ -151,12 +152,18 @@ static func make_panel(
 	sb.border_color = border
 	sb.set_border_width_all(border_w)
 	sb.border_width_top = maxi(border_w, 2)
-	sb.set_corner_radius_all(radius)
+	sb.border_width_bottom = maxi(border_w, 2)
+	# 45-degree asymmetric chamfered corners (corner_detail = 1)
+	sb.corner_radius_top_left = maxi(radius, 12)
+	sb.corner_radius_top_right = mini(radius, 5)
+	sb.corner_radius_bottom_right = maxi(radius, 14)
+	sb.corner_radius_bottom_left = mini(radius, 5)
+	sb.corner_detail = 1
 	sb.content_margin_left = float(pad_h)
 	sb.content_margin_right = float(pad_h)
 	sb.content_margin_top = float(pad_v)
 	sb.content_margin_bottom = float(pad_v)
-	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.55)
+	sb.shadow_color = Color(0.01, 0.02, 0.05, 0.62)
 	sb.shadow_size = 8
 	sb.shadow_offset = Vector2(0.0, 3.0)
 	return sb
@@ -165,7 +172,7 @@ static func make_panel(
 static func make_button(
 	bg: Color,
 	border: Color,
-	radius: int = 6,
+	radius: int = 9,
 	pad_h: int = 14,
 	pad_v: int = 8
 ) -> StyleBoxFlat:
@@ -173,8 +180,13 @@ static func make_button(
 	sb.bg_color = bg
 	sb.border_color = border
 	sb.set_border_width_all(1)
+	sb.border_width_top = 2
 	sb.border_width_bottom = 2
-	sb.set_corner_radius_all(radius)
+	sb.corner_radius_top_left = maxi(radius, 8)
+	sb.corner_radius_top_right = mini(radius, 4)
+	sb.corner_radius_bottom_right = maxi(radius, 9)
+	sb.corner_radius_bottom_left = mini(radius, 4)
+	sb.corner_detail = 1
 	sb.content_margin_left = float(pad_h)
 	sb.content_margin_right = float(pad_h)
 	sb.content_margin_top = float(pad_v)
@@ -187,7 +199,12 @@ static func make_pill(bg: Color, border: Color, pad_h: int = 10, pad_v: int = 4)
 	sb.bg_color = bg
 	sb.border_color = border
 	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(12)
+	sb.border_width_left = 2
+	sb.corner_radius_top_left = 8
+	sb.corner_radius_top_right = 3
+	sb.corner_radius_bottom_right = 8
+	sb.corner_radius_bottom_left = 3
+	sb.corner_detail = 1
 	sb.content_margin_left = float(pad_h)
 	sb.content_margin_right = float(pad_h)
 	sb.content_margin_top = float(pad_v)
@@ -197,38 +214,45 @@ static func make_pill(bg: Color, border: Color, pad_h: int = 10, pad_v: int = 4)
 
 static func build_theme() -> Theme:
 	var th: Theme = Theme.new()
-	var reg: Font = UiTheme.get_ui_font()
-	var bld: Font = UiTheme.get_ui_font_bold()
-	th.default_font = reg
+	var body_f: Font = V2MetaUiChrome.get_cyber_body_font()
+	var disp_f: Font = V2MetaUiChrome.get_cyber_display_font()
+	th.default_font = body_f
 	th.default_font_size = 16
-	th.set_font("font", "Button", bld)
-	th.set_font("font", "Label", reg)
-	th.set_font("font", "LineEdit", reg)
+	th.set_font("font", "Button", disp_f)
+	th.set_font("font", "Label", body_f)
+	th.set_font("font", "LineEdit", body_f)
 
 	th.set_color("font_color", "Label", COL_TEXT)
+	th.set_color("font_outline_color", "Label", V2MetaUiChrome.COL_INK_DEEP)
+	th.set_constant("outline_size", "Label", 2)
+	th.set_color("font_shadow_color", "Label", Color(0.0, 0.0, 0.0, 0.55))
+	th.set_constant("shadow_offset_y", "Label", 1)
+
 	th.set_color("font_color", "Button", COL_TEXT_WARM)
-	th.set_color("font_hover_color", "Button", Color("#FFF8E8"))
-	th.set_color("font_pressed_color", "Button", COL_GOLD_BRIGHT)
-	th.set_color("font_focus_color", "Button", COL_GOLD_BRIGHT)
-	th.set_color("font_disabled_color", "Button", Color("#5B677A"))
+	th.set_color("font_hover_color", "Button", Color("#FFFFFF"))
+	th.set_color("font_pressed_color", "Button", V2MetaUiChrome.COL_ENTROPY_GOLD)
+	th.set_color("font_focus_color", "Button", V2MetaUiChrome.COL_CYBER_CYAN)
+	th.set_color("font_disabled_color", "Button", Color("#5B6E82"))
+	th.set_color("font_outline_color", "Button", V2MetaUiChrome.COL_INK_DEEP)
+	th.set_constant("outline_size", "Button", 3)
 
 	th.set_stylebox("panel", "PanelContainer", make_panel())
-	th.set_stylebox("normal", "Button", make_button(COL_TEAL_CARD, COL_GOLD_DIM))
-	th.set_stylebox("hover", "Button", make_button(COL_TEAL_HOVER, COL_GOLD_BRIGHT))
-	th.set_stylebox("pressed", "Button", make_button(Color("#1F5B5E"), COL_GOLD_BRIGHT))
-	th.set_stylebox("focus", "Button", make_button(COL_TEAL_HOVER, COL_GOLD))
-	th.set_stylebox("disabled", "Button", make_button(Color("#0A1D1F"), Color("#2C3E3E")))
+	th.set_stylebox("normal", "Button", make_button(Color(0.042, 0.090, 0.148, 0.92), Color("#2D6E8A")))
+	th.set_stylebox("hover", "Button", make_button(Color(0.068, 0.145, 0.220, 0.96), V2MetaUiChrome.COL_CYBER_CYAN))
+	th.set_stylebox("pressed", "Button", make_button(Color(0.18, 0.13, 0.05, 0.96), V2MetaUiChrome.COL_ENTROPY_GOLD))
+	th.set_stylebox("focus", "Button", make_button(Color(0.068, 0.145, 0.220, 0.96), V2MetaUiChrome.COL_CYBER_CYAN))
+	th.set_stylebox("disabled", "Button", make_button(Color(0.028, 0.044, 0.068, 0.80), Color("#2B384A")))
 
-	var le_normal: StyleBoxFlat = make_button(Color("#06191B"), COL_GOLD_DIM, 6, 12, 8)
-	var le_focus: StyleBoxFlat = make_button(Color("#0B2528"), COL_GOLD_BRIGHT, 6, 12, 8)
+	var le_normal: StyleBoxFlat = make_button(Color(0.022, 0.048, 0.088, 0.94), Color("#2D5678"), 8, 12, 8)
+	var le_focus: StyleBoxFlat = make_button(Color(0.036, 0.082, 0.138, 0.98), V2MetaUiChrome.COL_CYBER_CYAN, 8, 12, 8)
 	th.set_stylebox("normal", "LineEdit", le_normal)
 	th.set_stylebox("focus", "LineEdit", le_focus)
 	th.set_color("font_color", "LineEdit", COL_TEXT_WARM)
 	th.set_color("font_placeholder_color", "LineEdit", COL_MUTED)
-	th.set_color("caret_color", "LineEdit", COL_GOLD_BRIGHT)
+	th.set_color("caret_color", "LineEdit", V2MetaUiChrome.COL_CYBER_CYAN)
 
-	var sb_track: StyleBoxFlat = make_button(Color("#07191B"), COL_GOLD_DIM, 4, 2, 2)
-	var sb_fill: StyleBoxFlat = make_button(COL_GOLD, COL_GOLD_BRIGHT, 4, 2, 2)
+	var sb_track: StyleBoxFlat = make_button(Color(0.024, 0.048, 0.082, 0.95), Color("#2D5678"), 4, 2, 2)
+	var sb_fill: StyleBoxFlat = make_button(V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD, 4, 2, 2)
 	th.set_stylebox("slider", "HSlider", sb_track)
 	th.set_stylebox("grabber_area", "HSlider", sb_fill)
 	th.set_stylebox("grabber_area_highlight", "HSlider", sb_fill)
@@ -236,15 +260,21 @@ static func build_theme() -> Theme:
 
 
 static func style_primary_button(btn: Button) -> void:
-	btn.add_theme_stylebox_override("normal", make_button(Color("#123C3F"), COL_GOLD, 6, 18, 10))
-	btn.add_theme_stylebox_override("hover", make_button(Color("#1A5052"), COL_GOLD_BRIGHT, 6, 18, 10))
-	btn.add_theme_stylebox_override("pressed", make_button(Color("#226063"), COL_GOLD_BRIGHT, 6, 18, 10))
-	btn.add_theme_stylebox_override("focus", make_button(Color("#1A5052"), COL_GOLD_BRIGHT, 6, 18, 10))
-	btn.add_theme_color_override("font_color", COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_button(
+		btn,
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.055, 0.130, 0.185, 0.94),
+		16, 8, 11.0, 13.0, true
+	)
 
 
 static func style_danger_button(btn: Button) -> void:
-	btn.add_theme_stylebox_override("normal", make_button(Color("#381822"), COL_RED, 6, 16, 9))
-	btn.add_theme_stylebox_override("hover", make_button(Color("#4F202E"), Color("#F59AA2"), 6, 16, 9))
-	btn.add_theme_stylebox_override("pressed", make_button(Color("#662637"), Color("#F59AA2"), 6, 16, 9))
-	btn.add_theme_color_override("font_color", Color("#FCE8EA"))
+	V2MetaUiChrome.style_cyber_button(
+		btn,
+		V2MetaUiChrome.COL_CRIMSON_NEON,
+		Color("#FF9CB2"),
+		Color(0.22, 0.06, 0.11, 0.94),
+		14, 8, 10.0, 11.0, false
+	)
+	btn.add_theme_color_override("font_color", Color("#FFE8EE"))

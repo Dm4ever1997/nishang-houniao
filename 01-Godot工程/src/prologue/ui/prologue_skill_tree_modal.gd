@@ -15,28 +15,32 @@ const BRANCH_META: Dictionary = {
 		"code": "Ⅰ",
 		"title": "作战核心",
 		"sub": "生存护甲 · 闪避与战术过牌",
-		"color": Color("#68B5E8"),
+		"color": Color("#FF6B5B"),
+		"nebula": Color("#FF5A36"),
 		"quadrant_pos": Vector2(-0.42, -0.42),
 	},
 	"entropy": {
 		"code": "Ⅱ",
 		"title": "熵能炉心",
 		"sub": "超容蓄能 · 11→12 EP 终阶突破",
-		"color": Color("#F0C975"),
+		"color": Color("#FFB830"),
+		"nebula": Color("#C75CFF"),
 		"quadrant_pos": Vector2(0.42, -0.42),
 	},
 	"resonance": {
 		"code": "Ⅲ",
 		"title": "元素共鸣与破障",
 		"sub": "电磁链导 · 三系谐振与深矿破障",
-		"color": Color("#55C7B8"),
+		"color": Color("#00E5FF"),
+		"nebula": Color("#00B8FF"),
 		"quadrant_pos": Vector2(-0.42, 0.42),
 	},
 	"expedition": {
 		"code": "Ⅳ",
 		"title": "深空勘探与军需",
 		"sub": "14 星特产增产 · 星象雷达与商路",
-		"color": Color("#C978D8"),
+		"color": Color("#2BFFB3"),
+		"nebula": Color("#14D99A"),
 		"quadrant_pos": Vector2(0.42, 0.42),
 	},
 }
@@ -372,7 +376,7 @@ class ConstellationMatrixCanvas:
 	var _pan_start: Vector2 = Vector2.ZERO
 	var _t: float = 0.0
 	var node_screen_pos: Dictionary = {}
-	const NODE_RADIUS: float = 25.0
+	const NODE_RADIUS: float = 23.0
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -403,8 +407,8 @@ class ConstellationMatrixCanvas:
 		var w: float = size.x if size.x > 80.0 else 780.0
 		var h: float = size.y if size.y > 80.0 else 560.0
 		var ctr: Vector2 = Vector2(w * 0.5, h * 0.5) + pan_offset
-		var rx: float = maxf(240.0, w * 0.44)
-		var ry: float = maxf(212.0, h * 0.45)
+		var rx: float = maxf(242.0, w * 0.44)
+		var ry: float = maxf(218.0, h * 0.455)
 		for nd: Dictionary in nodes_data:
 			var nid: String = str(nd["id"])
 			var np: Vector2 = nd["pos"] as Vector2
@@ -425,34 +429,70 @@ class ConstellationMatrixCanvas:
 		var w: float = size.x if size.x > 80.0 else 780.0
 		var h: float = size.y if size.y > 80.0 else 560.0
 		var ctr: Vector2 = Vector2(w * 0.5, h * 0.5) + pan_offset
-		var font: Font = UiTheme.get_ui_font()
-		var bold: Font = UiTheme.get_ui_font_bold()
+		var font: Font = V2MetaUiChrome.get_cyber_body_font()
+		var bold: Font = V2MetaUiChrome.get_cyber_display_font()
+		var mono: Font = V2MetaUiChrome.get_cyber_mono_font()
 
-		# 1. Quadrant divider crosshairs & astrolabe rings
+		# 0. Cosmic Nebula Energy Halos behind the 4 Quadrants
+		var q_halos: Dictionary = {
+			"combat": Vector2(ctr.x - w * 0.25, ctr.y - h * 0.22),
+			"entropy": Vector2(ctr.x + w * 0.25, ctr.y - h * 0.22),
+			"resonance": Vector2(ctr.x - w * 0.25, ctr.y + h * 0.22),
+			"expedition": Vector2(ctr.x + w * 0.25, ctr.y + h * 0.22),
+		}
+		var halo_r: float = minf(w, h) * 0.34
+		for bid_h: String in BRANCH_ORDER:
+			var bm_h: Dictionary = BRANCH_META[bid_h] as Dictionary
+			var ncol: Color = bm_h.get("nebula", bm_h["color"]) as Color
+			var hc: Vector2 = q_halos[bid_h] as Vector2
+			draw_circle(hc, halo_r, Color(ncol.r, ncol.g, ncol.b, 0.065))
+			draw_circle(hc, halo_r * 0.62, Color(ncol.r, ncol.g, ncol.b, 0.085))
+			draw_arc(hc, halo_r * 0.72, 0.0, TAU, 48, Color(ncol.r, ncol.g, ncol.b, 0.14), 1.0, true)
+
+		# 1. Multi-Ring Cyber-Astrolabe Orbitals & Quadrant Telemetry Crosshairs
 		var min_dim: float = minf(w, h)
-		for mult: float in [0.16, 0.30, 0.45]:
-			draw_arc(ctr, min_dim * mult, 0.0, TAU, 72, Color(0.33, 0.78, 0.72, 0.09), 1.2, true)
-		draw_line(Vector2(ctr.x, 14.0), Vector2(ctr.x, h - 14.0), Color(0.83, 0.66, 0.33, 0.14), 1.0, true)
-		draw_line(Vector2(14.0, ctr.y), Vector2(w - 14.0, ctr.y), Color(0.83, 0.66, 0.33, 0.14), 1.0, true)
+		for mult: float in [0.17, 0.31, 0.45, 0.58]:
+			var rr: float = min_dim * mult
+			draw_arc(ctr, rr, 0.0, TAU, 84, Color(0.0, 0.90, 1.0, 0.11), 1.2, true)
+			draw_arc(ctr, rr + 2.5, _t * 0.15, _t * 0.15 + PI * 0.45, 28, Color(1.0, 0.72, 0.19, 0.18), 1.4, true)
+		# Rotating astrolabe compass ticks on outer orbital
+		var outer_r: float = min_dim * 0.45
+		for ti: int in range(48):
+			var ta: float = _t * 0.06 + TAU * float(ti) / 48.0
+			var t0: Vector2 = ctr + Vector2(cos(ta), sin(ta)) * (outer_r - 4.0)
+			var t1: Vector2 = ctr + Vector2(cos(ta), sin(ta)) * (outer_r + (7.0 if (ti % 4 == 0) else 2.5))
+			draw_line(t0, t1, Color(0.0, 0.90, 1.0, 0.24 if (ti % 4 == 0) else 0.10), 1.2, true)
 
-		# Quadrant branch title watermarks in corners
+		draw_line(Vector2(ctr.x, 12.0), Vector2(ctr.x, h - 12.0), Color(0.0, 0.90, 1.0, 0.18), 1.2, true)
+		draw_line(Vector2(12.0, ctr.y), Vector2(w - 12.0, ctr.y), Color(1.0, 0.72, 0.19, 0.18), 1.2, true)
+
+		# Quadrant chamfered title plaques in 4 corners (zero overlap with nodes!)
 		var q_anchors: Dictionary = {
-			"combat": Vector2(18.0, 26.0),
-			"entropy": Vector2(w - 178.0, 26.0),
-			"resonance": Vector2(18.0, h - 34.0),
-			"expedition": Vector2(w - 178.0, h - 34.0),
+			"combat": Vector2(14.0, 12.0),
+			"entropy": Vector2(w - 208.0, 12.0),
+			"resonance": Vector2(14.0, h - 50.0),
+			"expedition": Vector2(w - 208.0, h - 50.0),
 		}
 		for bid: String in BRANCH_ORDER:
 			var bm: Dictionary = BRANCH_META[bid] as Dictionary
 			var bcol: Color = bm["color"] as Color
 			var qpos: Vector2 = q_anchors[bid] as Vector2
+			var qr: Rect2 = Rect2(qpos, Vector2(194.0, 38.0))
+			var qpoly: PackedVector2Array = V2MetaUiChrome.make_cut_poly(qr, 9.0, 4.0, 10.0, 4.0)
+			V2MetaUiChrome.safe_draw_poly(self, qpoly, Color(0.020, 0.038, 0.072, 0.76))
+			var qring: PackedVector2Array = qpoly.duplicate()
+			qring.append(qpoly[0])
+			draw_polyline(qring, V2MetaUiChrome.COL_INK_DEEP, 2.2, true)
+			draw_polyline(qring, Color(bcol.r, bcol.g, bcol.b, 0.68), 1.3, true)
 			var qtitle: String = "%s. %s" % [str(bm["code"]), str(bm["title"])]
 			if bold != null:
-				draw_string(bold, qpos, qtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(bcol.r, bcol.g, bcol.b, 0.92))
+				draw_string_outline(bold, qpos + Vector2(10.0, 17.0), qtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, V2MetaUiChrome.COL_INK_DEEP)
+				draw_string(bold, qpos + Vector2(10.0, 17.0), qtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, bcol)
 			if font != null:
-				draw_string(font, qpos + Vector2(0.0, 16.0), str(bm["sub"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.70, 0.80, 0.80, 0.68))
+				draw_string_outline(font, qpos + Vector2(10.0, 32.0), str(bm["sub"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 2, V2MetaUiChrome.COL_INK_DEEP)
+				draw_string(font, qpos + Vector2(10.0, 32.0), str(bm["sub"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.82, 0.90, 0.96, 0.85))
 
-		# 2. Animated Bezier energy conduits from Reactor Core -> roots and prereq -> child
+		# 2. Glowing Double-Line Neon Circuit Traces with Pulsing Energy Packets
 		for nd: Dictionary in nodes_data:
 			var nid: String = str(nd["id"])
 			var dst: Vector2 = node_screen_pos[nid] as Vector2
@@ -470,19 +510,39 @@ class ConstellationMatrixCanvas:
 					var edge_st: String = "unlocked" if (src_st == "unlocked" and dst_st == "unlocked") else ("unlockable" if (src_st == "unlocked" and dst_st == "unlockable") else "locked")
 					_draw_bezier_conduit(src, dst, edge_st, (BRANCH_META[str(nd["branch"])] as Dictionary)["color"] as Color)
 
-		# 3. Central Reverse-Entropy Reactor Core medallion
+		# 3. Central Reverse-Entropy Reactor Core (Multi-Ring Cyber-Astrolabe Medallion)
 		var core_r: float = 36.0
-		draw_circle(ctr, core_r + 12.0, Color(0.94, 0.79, 0.46, 0.08 + 0.04 * sin(_t * 2.4)))
-		draw_circle(ctr, core_r, Color(0.035, 0.125, 0.145, 0.98))
-		draw_arc(ctr, core_r, 0.0, TAU, 48, PrologueTheme.COL_GOLD_BRIGHT, 2.4, true)
-		var spin: float = _t * 0.7
-		draw_arc(ctr, core_r + 6.0, spin, spin + PI * 0.75, 24, PrologueTheme.COL_CYAN, 2.0, true)
-		draw_arc(ctr, core_r + 6.0, spin + PI, spin + PI * 1.75, 24, PrologueTheme.COL_GOLD, 2.0, true)
+		var pulse_c: float = 0.75 + 0.25 * sin(_t * 2.6)
+		draw_circle(ctr, core_r + 18.0, Color(0.78, 0.36, 1.0, 0.11 * pulse_c))
+		draw_circle(ctr, core_r + 10.0, Color(0.0, 0.90, 1.0, 0.14 * pulse_c))
+		# Outer octagonal armor socket
+		var core_oct: PackedVector2Array = PackedVector2Array()
+		for ci: int in range(8):
+			var ca: float = TAU * float(ci) / 8.0 + PI * 0.125
+			core_oct.append(ctr + Vector2(cos(ca), sin(ca)) * core_r)
+		V2MetaUiChrome.safe_draw_poly(self, core_oct, Color(0.025, 0.052, 0.102, 0.96))
+		var core_ring: PackedVector2Array = core_oct.duplicate()
+		core_ring.append(core_oct[0])
+		draw_polyline(core_ring, V2MetaUiChrome.COL_INK_DEEP, 3.6, true)
+		draw_polyline(core_ring, V2MetaUiChrome.COL_ENTROPY_GOLD, 2.2, true)
+		# Three counter-rotating cyber-astrolabe orbital rings
+		var spin: float = _t * 0.75
+		draw_arc(ctr, core_r + 6.0, spin, spin + PI * 0.72, 24, V2MetaUiChrome.COL_CYBER_CYAN, 2.4, true)
+		draw_arc(ctr, core_r + 6.0, spin + PI, spin + PI * 1.72, 24, V2MetaUiChrome.COL_ENTROPY_GOLD, 2.4, true)
+		draw_arc(ctr, core_r + 12.0, -spin * 0.6, -spin * 0.6 + PI * 0.55, 24, V2MetaUiChrome.COL_COSMIC_VIOLET, 1.8, true)
+		draw_arc(ctr, core_r + 12.0, -spin * 0.6 + PI, -spin * 0.6 + PI * 1.55, 24, V2MetaUiChrome.COL_CYBER_CYAN, 1.5, true)
+		draw_arc(ctr, core_r * 0.74, 0.0, TAU, 32, Color(0.0, 0.90, 1.0, 0.38), 1.2, true)
 		if bold != null:
-			var ct_sz: Vector2 = bold.get_string_size("逆熵炉心", HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
-			draw_string(bold, ctr + Vector2(-ct_sz.x * 0.5, 4.0), "逆熵炉心", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, PrologueTheme.COL_GOLD_BRIGHT)
+			var ct_sz: Vector2 = bold.get_string_size("逆熵炉心", HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
+			var ct_pos: Vector2 = ctr + Vector2(-ct_sz.x * 0.5, 4.0)
+			draw_string_outline(bold, ct_pos, "逆熵炉心", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, V2MetaUiChrome.COL_INK_DEEP)
+			draw_string(bold, ct_pos, "逆熵炉心", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, V2MetaUiChrome.COL_ENTROPY_GOLD)
+		if mono != null:
+			var sub_s: String = "CORE.07"
+			var s_sz: Vector2 = mono.get_string_size(sub_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
+			draw_string(mono, ctr + Vector2(-s_sz.x * 0.5, 16.0), sub_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.0, 0.90, 1.0, 0.80))
 
-		# 4. Hexagonal/octagonal metallic node medallions
+		# 4. Hexagonal/Octagonal Cyber-Armored Node Medallions
 		for nd: Dictionary in nodes_data:
 			var nid: String = str(nd["id"])
 			var p: Vector2 = node_screen_pos[nid] as Vector2
@@ -496,36 +556,47 @@ class ConstellationMatrixCanvas:
 		var mid: Vector2 = (a + b) * 0.5
 		var dir: Vector2 = b - a
 		var perp: Vector2 = Vector2(-dir.y, dir.x).normalized()
-		var bend: float = clampf(dir.length() * 0.14, 8.0, 26.0)
+		var bend: float = clampf(dir.length() * 0.12, 8.0, 22.0)
 		var ctrl: Vector2 = mid + perp * bend
 		var segs: int = 18
 		var pts: PackedVector2Array = PackedVector2Array()
+		var pts_up: PackedVector2Array = PackedVector2Array()
+		var pts_dn: PackedVector2Array = PackedVector2Array()
 		for i: int in range(segs + 1):
 			var t: float = float(i) / float(segs)
 			var inv: float = 1.0 - t
 			var pt: Vector2 = inv * inv * a + 2.0 * inv * t * ctrl + t * t * b
 			pts.append(pt)
+			pts_up.append(pt + perp * 2.4)
+			pts_dn.append(pt - perp * 2.4)
 
 		if edge_st == "unlocked":
-			draw_polyline(pts, Color(PrologueTheme.COL_GOLD_BRIGHT.r, PrologueTheme.COL_GOLD_BRIGHT.g, PrologueTheme.COL_GOLD_BRIGHT.b, 0.30), 6.0, true)
-			draw_polyline(pts, PrologueTheme.COL_GOLD_BRIGHT, 2.4, true)
-			# Travelling energy pulse
-			var pt_t: float = fmod(_t * 0.48, 1.0)
-			var inv_p: float = 1.0 - pt_t
-			var pulse_p: Vector2 = inv_p * inv_p * a + 2.0 * inv_p * pt_t * ctrl + pt_t * pt_t * b
-			draw_circle(pulse_p, 3.6, Color("#FFF7D6"))
+			# Wide glowing plasma conduit + double-line neon circuit traces
+			draw_polyline(pts, Color(branch_col.r, branch_col.g, branch_col.b, 0.24), 8.5, true)
+			draw_polyline(pts_up, Color(V2MetaUiChrome.COL_ENTROPY_GOLD.r, V2MetaUiChrome.COL_ENTROPY_GOLD.g, V2MetaUiChrome.COL_ENTROPY_GOLD.b, 0.88), 1.6, true)
+			draw_polyline(pts_dn, Color(branch_col.r, branch_col.g, branch_col.b, 0.92), 1.6, true)
+			# Dual travelling energy packets
+			for pk: int in range(2):
+				var pt_t: float = fmod(_t * 0.52 + float(pk) * 0.5, 1.0)
+				var inv_p: float = 1.0 - pt_t
+				var pulse_p: Vector2 = inv_p * inv_p * a + 2.0 * inv_p * pt_t * ctrl + pt_t * pt_t * b
+				draw_circle(pulse_p, 5.5, Color(branch_col.r, branch_col.g, branch_col.b, 0.36))
+				draw_circle(pulse_p, 2.8, Color("#FFFCE6"))
 		elif edge_st == "unlockable":
-			var pulse_a: float = 0.55 + 0.35 * sin(_t * 4.0)
-			var col: Color = Color(PrologueTheme.COL_CYAN.r, PrologueTheme.COL_CYAN.g, PrologueTheme.COL_CYAN.b, pulse_a)
+			var pulse_a: float = 0.62 + 0.34 * sin(_t * 4.2)
+			var col: Color = Color(V2MetaUiChrome.COL_CYBER_CYAN.r, V2MetaUiChrome.COL_CYBER_CYAN.g, V2MetaUiChrome.COL_CYBER_CYAN.b, pulse_a)
+			draw_polyline(pts, Color(col.r, col.g, col.b, 0.18), 5.0, true)
 			for i: int in range(0, segs, 2):
-				draw_line(pts[i], pts[i + 1], col, 2.2, true)
+				draw_line(pts_up[i], pts_up[i + 1], col, 1.6, true)
+				draw_line(pts_dn[i], pts_dn[i + 1], Color(branch_col.r, branch_col.g, branch_col.b, pulse_a * 0.8), 1.4, true)
 		else:
-			var col_lock: Color = Color(branch_col.r * 0.45 + 0.15, branch_col.g * 0.45 + 0.18, branch_col.b * 0.45 + 0.20, 0.28)
-			draw_polyline(pts, col_lock, 1.5, true)
+			var col_lock: Color = Color(branch_col.r * 0.45 + 0.12, branch_col.g * 0.45 + 0.15, branch_col.b * 0.45 + 0.22, 0.34)
+			draw_polyline(pts_up, col_lock, 1.1, true)
+			draw_polyline(pts_dn, Color(col_lock.r, col_lock.g, col_lock.b, 0.22), 1.0, true)
 
 	func _draw_node_medallion(p: Vector2, nd: Dictionary, st: String, bcol: Color, is_sel: bool, is_hov: bool, font: Font, bold: Font) -> void:
 		var is_cap: bool = (str(nd["id"]) == "ep_capstone_12" or str(nd["id"]) == "pulse_cannon")
-		var r: float = NODE_RADIUS + (4.0 if is_cap else 0.0)
+		var r: float = NODE_RADIUS + (3.5 if is_cap else 0.0)
 		var sides: int = 8 if is_cap else 6
 		var poly: PackedVector2Array = PackedVector2Array()
 		for i: int in range(sides):
@@ -534,39 +605,58 @@ class ConstellationMatrixCanvas:
 		var ring: PackedVector2Array = poly.duplicate()
 		ring.append(poly[0])
 
-		var fill_col: Color = Color(0.032, 0.088, 0.102, 0.95)
-		var border_col: Color = Color(0.30, 0.42, 0.46, 0.72)
-		var icon_col: Color = Color(0.55, 0.68, 0.70, 0.78)
+		var fill_col: Color = Color(0.024, 0.048, 0.088, 0.94)
+		var border_col: Color = Color(0.28, 0.40, 0.52, 0.78)
+		var icon_col: Color = Color(0.62, 0.74, 0.84, 0.84)
 		if st == "unlocked":
-			fill_col = Color(0.16, 0.14, 0.06, 0.96)
-			border_col = PrologueTheme.COL_GOLD_BRIGHT
-			icon_col = PrologueTheme.COL_GOLD_BRIGHT
+			fill_col = Color(0.14, 0.10, 0.04, 0.96)
+			border_col = V2MetaUiChrome.COL_ENTROPY_GOLD
+			icon_col = V2MetaUiChrome.COL_ENTROPY_GOLD
+			draw_circle(p, r + 9.0, Color(bcol.r, bcol.g, bcol.b, 0.18))
 		elif st == "unlockable":
-			fill_col = Color(0.05, 0.18, 0.20, 0.96)
-			border_col = Color(PrologueTheme.COL_CYAN.r, PrologueTheme.COL_CYAN.g, PrologueTheme.COL_CYAN.b, 0.75 + 0.25 * sin(_t * 4.5))
-			icon_col = PrologueTheme.COL_CYAN
+			fill_col = Color(0.04, 0.14, 0.20, 0.96)
+			border_col = Color(V2MetaUiChrome.COL_CYBER_CYAN.r, V2MetaUiChrome.COL_CYBER_CYAN.g, V2MetaUiChrome.COL_CYBER_CYAN.b, 0.76 + 0.24 * sin(_t * 4.5))
+			icon_col = V2MetaUiChrome.COL_CYBER_CYAN
+			draw_circle(p, r + 7.0, Color(0.0, 0.90, 1.0, 0.14))
 
 		if is_sel:
-			draw_arc(p, r + 7.0 + sin(_t * 4.5) * 1.5, 0.0, TAU, 36, PrologueTheme.COL_GOLD_BRIGHT, 2.2, true)
+			var sr: float = r + 6.5 + sin(_t * 4.5) * 1.4
+			draw_arc(p, sr, 0.0, TAU, 36, V2MetaUiChrome.COL_ENTROPY_GOLD, 2.4, true)
+			draw_arc(p, sr + 3.5, _t * 1.1, _t * 1.1 + PI * 0.65, 18, V2MetaUiChrome.COL_CYBER_CYAN, 1.6, true)
 		elif is_hov:
-			draw_arc(p, r + 5.0, 0.0, TAU, 32, Color(1.0, 1.0, 1.0, 0.55), 1.6, true)
+			draw_arc(p, r + 5.0, 0.0, TAU, 32, Color(1.0, 1.0, 1.0, 0.68), 1.8, true)
 
-		draw_colored_polygon(poly, fill_col)
-		draw_polyline(ring, border_col, 2.4 if (is_sel or st == "unlocked") else 1.8, true)
-		_draw_glyph(p, str(nd.get("icon", "spark")), r * 0.44, icon_col)
+		# Optional Track D hex socket behind node
+		var htex: Texture2D = V2MetaUiChrome.load_optional_plate(V2MetaUiChrome.PLATE_HEX_SOCKET_PATH)
+		if htex != null:
+			draw_texture_rect(htex, Rect2(p - Vector2(r * 1.12, r * 1.12), Vector2(r * 2.24, r * 2.24)), false, Color(bcol.r, bcol.g, bcol.b, 0.45 if st != "locked" else 0.18))
 
-		# Node short label neatly below medallion
+		V2MetaUiChrome.safe_draw_poly(self, poly, fill_col)
+		# Inner gunmetal hex bevel
+		var in_poly: PackedVector2Array = PackedVector2Array()
+		for i: int in range(sides):
+			var ang: float = -PI * 0.5 + TAU * float(i) / float(sides)
+			in_poly.append(p + Vector2(cos(ang), sin(ang)) * (r - 3.2))
+		in_poly.append(in_poly[0])
+		draw_polyline(in_poly, V2MetaUiChrome.COL_GUNMETAL_BEVEL, 1.2, true)
+		# Hand-inked outer contour + glowing border
+		draw_polyline(ring, V2MetaUiChrome.COL_INK_DEEP, 3.2, true)
+		draw_polyline(ring, border_col, 2.2 if (is_sel or st == "unlocked") else 1.7, true)
+		_draw_glyph(p, str(nd.get("icon", "spark")), r * 0.45, icon_col)
+
+		# Node short label neatly below medallion (>= 16px clear of lower hex medallion!)
 		var lbl: String = str(nd.get("short", nd.get("name", "")))
 		var use_f: Font = bold if (st == "unlocked" or is_sel) else font
 		if use_f != null:
 			var fs: int = 12
 			var tw: float = use_f.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-			var lpos: Vector2 = Vector2(p.x - tw * 0.5, p.y + r + 12.0)
-			var tcol: Color = PrologueTheme.COL_GOLD_BRIGHT if st == "unlocked" else (PrologueTheme.COL_TEXT_WARM if st == "unlockable" else Color(0.68, 0.76, 0.78, 0.85))
-			draw_string_outline(use_f, lpos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0.01, 0.03, 0.04, 0.92))
+			var lpos: Vector2 = Vector2(p.x - tw * 0.5, p.y + r + 11.0)
+			var tcol: Color = V2MetaUiChrome.COL_ENTROPY_GOLD if st == "unlocked" else (Color("#FFF7E4") if st == "unlockable" else Color(0.76, 0.84, 0.90, 0.90))
+			draw_string_outline(use_f, lpos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, V2MetaUiChrome.COL_INK_DEEP)
 			draw_string(use_f, lpos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, tcol)
-		# Small branch dot at top vertex
-		draw_circle(p + Vector2(0.0, -r + 3.0), 3.0, bcol)
+		# Glowing branch jewel at top vertex
+		draw_circle(p + Vector2(0.0, -r + 3.0), 3.4, bcol)
+		draw_circle(p + Vector2(0.0, -r + 3.0), 1.5, Color("#FFFFFF"))
 
 	func _draw_glyph(c: Vector2, kind: String, rad: float, col: Color) -> void:
 		match kind:
@@ -705,16 +795,22 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	_backdrop = V2MetaUiChrome.TitaniumAstrolabeBackdrop.new()
-	_backdrop.setup(V2MetaUiChrome.BG_TECH_TREE, PrologueTheme.COL_CYAN)
+	_backdrop.setup(V2MetaUiChrome.BG_TECH_TREE, V2MetaUiChrome.COL_CYBER_CYAN)
 	add_child(_backdrop)
 
-	var frame: PanelContainer = PanelContainer.new()
+	var frame: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	frame.offset_left = 20.0
-	frame.offset_right = -20.0
-	frame.offset_top = 16.0
-	frame.offset_bottom = -16.0
-	frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.018, 0.062, 0.072, 0.58), PrologueTheme.COL_GOLD, 2, 12, 16, 12))
+	frame.offset_left = 18.0
+	frame.offset_right = -18.0
+	frame.offset_top = 14.0
+	frame.offset_bottom = -14.0
+	frame.header_plate_enabled = true
+	frame.configure(
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		Color(0.022, 0.044, 0.084, 0.66),
+		16, 12, 20.0, 24.0, "// ASTRO.MATRIX.04", true, true
+	)
 	add_child(frame)
 
 	var root_vb: VBoxContainer = VBoxContainer.new()
@@ -732,57 +828,64 @@ func _build_ui() -> void:
 
 	var eyebrow: Label = Label.new()
 	eyebrow.text = "REVERSE-ENTROPY CONSTELLATION MATRIX // 四分支星轨研发矩阵"
-	eyebrow.add_theme_font_size_override("font_size", 11)
-	eyebrow.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
+	V2MetaUiChrome.style_cyber_telemetry(eyebrow, 11, V2MetaUiChrome.COL_CYBER_CYAN)
 	title_vb.add_child(eyebrow)
 
 	_title_lbl = Label.new()
 	_title_lbl.text = "逆熵星轨研发矩阵"
-	_title_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_title_lbl.add_theme_font_size_override("font_size", 24)
-	_title_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_title(_title_lbl, 25, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	title_vb.add_child(_title_lbl)
 
 	var spacer: Control = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(spacer)
 
-	# Currency pills
-	var res_panel: PanelContainer = PanelContainer.new()
-	res_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.025, 0.090, 0.102, 0.95), PrologueTheme.COL_GOLD_DIM, 1, 8, 12, 6))
+	# Currency pills in chamfered cyber visor
+	var res_panel: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
+	res_panel.configure(
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.025, 0.052, 0.096, 0.84),
+		12, 6, 10.0, 12.0, "", false, false
+	)
 	hdr.add_child(res_panel)
 	var res_hb: HBoxContainer = HBoxContainer.new()
 	res_hb.add_theme_constant_override("separation", 14)
 	res_panel.add_child(res_hb)
 
-	_points_lbl = _make_currency_chip(res_hb, "mat", "科技点 0", PrologueTheme.COL_GOLD_BRIGHT, "用于激活四分支星轨节点")
-	_credits_lbl = _make_currency_chip(res_hb, "credits", "信用点 0", PrologueTheme.COL_GOLD, "星际信用点（兼容光铸点）")
-	_dust_lbl = _make_currency_chip(res_hb, "dust", "晶尘 0", PrologueTheme.COL_CYAN, "逆熵晶尘（中阶科技与卡牌铸造）")
-	_cores_lbl = _make_currency_chip(res_hb, "core", "母核 0", Color("#F5C35A"), "逆熵奇点母核（终阶基石与神话终极卡）")
+	_points_lbl = _make_currency_chip(res_hb, "mat", "科技点 0", V2MetaUiChrome.COL_ENTROPY_GOLD, "用于激活四分支星轨节点")
+	_credits_lbl = _make_currency_chip(res_hb, "credits", "信用点 0", Color("#FFE48F"), "星际信用点（兼容光铸点）")
+	_dust_lbl = _make_currency_chip(res_hb, "dust", "晶尘 0", V2MetaUiChrome.COL_CYBER_CYAN, "逆熵晶尘（中阶科技与卡牌铸造）")
+	_cores_lbl = _make_currency_chip(res_hb, "core", "母核 0", V2MetaUiChrome.COL_COSMIC_VIOLET, "逆熵奇点母核（终阶基石与神话终极卡）")
 
 	_summary_toggle_btn = Button.new()
 	_summary_toggle_btn.text = "已激活全局增益总览 ▼"
-	_summary_toggle_btn.custom_minimum_size = Vector2(168.0, 36.0)
+	_summary_toggle_btn.custom_minimum_size = Vector2(174.0, 36.0)
+	V2MetaUiChrome.style_cyber_button(_summary_toggle_btn, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD)
 	_summary_toggle_btn.pressed.connect(toggle_summary_drawer)
 	hdr.add_child(_summary_toggle_btn)
 
 	_close_btn = Button.new()
 	_close_btn.text = "关闭 [T / Esc]"
-	_close_btn.custom_minimum_size = Vector2(120.0, 36.0)
+	_close_btn.custom_minimum_size = Vector2(124.0, 36.0)
 	PrologueTheme.style_primary_button(_close_btn)
 	_close_btn.pressed.connect(_on_close_pressed)
 	hdr.add_child(_close_btn)
 
 	_body_hint = Label.new()
 	_body_hint.text = "点击任意星轨节点查看消耗与跨星特产来源；拖动空白处可平移星轨矩阵。"
-	_body_hint.add_theme_font_size_override("font_size", 12)
-	_body_hint.add_theme_color_override("font_color", PrologueTheme.COL_MUTED)
+	V2MetaUiChrome.style_cyber_label(_body_hint, 12, Color("#A8C8DC"), false)
 	root_vb.add_child(_body_hint)
 
 	# Collapsible Global Bonus Summary Drawer
-	_summary_drawer = PanelContainer.new()
+	_summary_drawer = V2MetaUiChrome.CyberArmorPanel.new()
 	_summary_drawer.visible = false
-	_summary_drawer.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.032, 0.120, 0.132, 0.96), PrologueTheme.COL_CYAN, 1, 8, 12, 8))
+	(_summary_drawer as V2MetaUiChrome.CyberArmorPanel).configure(
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		V2MetaUiChrome.COL_COSMIC_VIOLET,
+		Color(0.028, 0.062, 0.112, 0.88),
+		12, 8, 12.0, 14.0, "// ACTIVE.BUFFS", false, false
+	)
 	root_vb.add_child(_summary_drawer)
 
 	_summary_vb = VBoxContainer.new()
@@ -795,11 +898,16 @@ func _build_ui() -> void:
 	body_hb.add_theme_constant_override("separation", 14)
 	root_vb.add_child(body_hb)
 
-	var canvas_frame: PanelContainer = PanelContainer.new()
+	var canvas_frame: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	canvas_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	canvas_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	canvas_frame.size_flags_stretch_ratio = 1.85
-	canvas_frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.014, 0.045, 0.055, 0.64), PrologueTheme.COL_GOLD_DIM, 1, 10, 6, 6))
+	canvas_frame.configure(
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		V2MetaUiChrome.COL_COSMIC_VIOLET,
+		Color(0.015, 0.032, 0.066, 0.68),
+		6, 6, 16.0, 18.0, "", false, false
+	)
 	body_hb.add_child(canvas_frame)
 
 	_canvas = ConstellationMatrixCanvas.new()
@@ -808,13 +916,18 @@ func _build_ui() -> void:
 	_canvas.node_selected.connect(select_node)
 	canvas_frame.add_child(_canvas)
 
-	# Right-Side Holographic Node Inspector
-	var insp_panel: PanelContainer = PanelContainer.new()
+	# Right-Side Asymmetric 45° Holographic Node Inspector
+	var insp_panel: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	insp_panel.custom_minimum_size = Vector2(360.0, 0.0)
 	insp_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	insp_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	insp_panel.size_flags_stretch_ratio = 1.0
-	insp_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.025, 0.088, 0.098, 0.85), PrologueTheme.COL_GOLD, 1, 10, 14, 12))
+	insp_panel.configure(
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.028, 0.054, 0.100, 0.76),
+		14, 12, 18.0, 22.0, "// NODE.TELEMETRY", true, true
+	)
 	body_hb.add_child(insp_panel)
 
 	var insp_vb: VBoxContainer = VBoxContainer.new()
@@ -828,22 +941,17 @@ func _build_ui() -> void:
 	_insp_branch_lbl = Label.new()
 	_insp_branch_lbl.text = "Ⅲ. 元素共鸣与破障"
 	_insp_branch_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_insp_branch_lbl.add_theme_font_size_override("font_size", 12)
-	_insp_branch_lbl.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
+	V2MetaUiChrome.style_cyber_telemetry(_insp_branch_lbl, 12, V2MetaUiChrome.COL_CYBER_CYAN)
 	insp_hdr.add_child(_insp_branch_lbl)
 
 	_insp_status_pill = Label.new()
 	_insp_status_pill.text = "可研发"
-	_insp_status_pill.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_insp_status_pill.add_theme_font_size_override("font_size", 12)
-	_insp_status_pill.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_title(_insp_status_pill, 12, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	insp_hdr.add_child(_insp_status_pill)
 
 	_insp_name_lbl = Label.new()
 	_insp_name_lbl.text = "静电感度"
-	_insp_name_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_insp_name_lbl.add_theme_font_size_override("font_size", 22)
-	_insp_name_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_title(_insp_name_lbl, 22, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	_insp_name_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	insp_vb.add_child(_insp_name_lbl)
 
@@ -857,27 +965,28 @@ func _build_ui() -> void:
 	detail_vb.add_theme_constant_override("separation", 8)
 	insp_scroll.add_child(detail_vb)
 
-	var eff_box: PanelContainer = PanelContainer.new()
-	eff_box.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.036, 0.130, 0.142, 0.94), PrologueTheme.COL_CYAN, 1, 8, 10, 8))
+	var eff_box: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
+	eff_box.configure(
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		Color(0.032, 0.082, 0.132, 0.86),
+		10, 8, 10.0, 12.0, "", false, false
+	)
 	detail_vb.add_child(eff_box)
 
 	_insp_effect_lbl = Label.new()
 	_insp_effect_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_insp_effect_lbl.add_theme_font_size_override("font_size", 14)
-	_insp_effect_lbl.add_theme_color_override("font_color", PrologueTheme.COL_TEXT_WARM)
+	V2MetaUiChrome.style_cyber_label(_insp_effect_lbl, 14, Color("#FFF7E4"), true)
 	eff_box.add_child(_insp_effect_lbl)
 
 	_insp_lore_lbl = Label.new()
 	_insp_lore_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_insp_lore_lbl.add_theme_font_size_override("font_size", 12)
-	_insp_lore_lbl.add_theme_color_override("font_color", PrologueTheme.COL_MUTED)
+	V2MetaUiChrome.style_cyber_label(_insp_lore_lbl, 12, Color("#9DBCD0"), false)
 	detail_vb.add_child(_insp_lore_lbl)
 
 	var req_hdr: Label = Label.new()
-	req_hdr.text = "前置节点"
-	req_hdr.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	req_hdr.add_theme_font_size_override("font_size", 13)
-	req_hdr.add_theme_color_override("font_color", PrologueTheme.COL_GOLD)
+	req_hdr.text = "◆ 前置节点"
+	V2MetaUiChrome.style_cyber_label(req_hdr, 13, V2MetaUiChrome.COL_ENTROPY_GOLD, true)
 	detail_vb.add_child(req_hdr)
 
 	_insp_reqs_vb = VBoxContainer.new()
@@ -885,10 +994,8 @@ func _build_ui() -> void:
 	detail_vb.add_child(_insp_reqs_vb)
 
 	var cost_hdr: Label = Label.new()
-	cost_hdr.text = "研发消耗（三阶资源与跨星特产）"
-	cost_hdr.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	cost_hdr.add_theme_font_size_override("font_size", 13)
-	cost_hdr.add_theme_color_override("font_color", PrologueTheme.COL_GOLD)
+	cost_hdr.text = "◆ 研发消耗（三阶资源与跨星特产）"
+	V2MetaUiChrome.style_cyber_label(cost_hdr, 13, V2MetaUiChrome.COL_ENTROPY_GOLD, true)
 	detail_vb.add_child(cost_hdr)
 
 	_insp_costs_vb = VBoxContainer.new()
@@ -899,14 +1006,14 @@ func _build_ui() -> void:
 	_insp_locate_btn.text = "星图定位产出星球"
 	_insp_locate_btn.visible = false
 	_insp_locate_btn.custom_minimum_size = Vector2(0.0, 36.0)
+	V2MetaUiChrome.style_cyber_button(_insp_locate_btn, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD)
 	_insp_locate_btn.pressed.connect(_on_locate_planet_pressed)
 	insp_vb.add_child(_insp_locate_btn)
 
 	_insp_feedback_lbl = Label.new()
 	_insp_feedback_lbl.text = ""
 	_insp_feedback_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_insp_feedback_lbl.add_theme_font_size_override("font_size", 12)
-	_insp_feedback_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GREEN)
+	V2MetaUiChrome.style_cyber_label(_insp_feedback_lbl, 12, V2MetaUiChrome.COL_EMERALD_NEON, true)
 	insp_vb.add_child(_insp_feedback_lbl)
 
 	_insp_learn_btn = Button.new()
@@ -936,9 +1043,7 @@ func _make_currency_chip(parent: HBoxContainer, kind: String, init_txt: String, 
 	var lbl: Label = Label.new()
 	lbl.text = init_txt
 	lbl.tooltip_text = tip
-	lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	lbl.add_theme_font_size_override("font_size", 13)
-	lbl.add_theme_color_override("font_color", col)
+	V2MetaUiChrome.style_cyber_title(lbl, 13, col, V2MetaUiChrome.COL_CYBER_CYAN)
 	hb.add_child(lbl)
 	return lbl
 

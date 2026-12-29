@@ -62,16 +62,22 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	var bg: V2MetaUiChrome.TitaniumAstrolabeBackdrop = V2MetaUiChrome.TitaniumAstrolabeBackdrop.new()
-	bg.setup(V2MetaUiChrome.BG_MERCHANT, PrologueTheme.COL_AMBER)
+	bg.setup(V2MetaUiChrome.BG_MERCHANT, V2MetaUiChrome.COL_ENTROPY_GOLD)
 	add_child(bg)
 
-	var frame: PanelContainer = PanelContainer.new()
+	var frame: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	frame.offset_left = 18.0
 	frame.offset_right = -18.0
 	frame.offset_top = 14.0
 	frame.offset_bottom = -14.0
-	frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.064, 0.074, 0.58), PrologueTheme.COL_GOLD, 2, 12, 14, 10))
+	frame.header_plate_enabled = true
+	frame.configure(
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.024, 0.044, 0.082, 0.68),
+		14, 10, 20.0, 24.0, "// BLACKMARKET.EXCHANGE", true, true
+	)
 	add_child(frame)
 
 	var root_vb: VBoxContainer = VBoxContainer.new()
@@ -89,40 +95,41 @@ func _build_ui() -> void:
 
 	var eye: Label = Label.new()
 	eye.text = "INTERSTELLAR BAZAAR // 星际黑市货栈与神话铸造港"
-	eye.add_theme_font_size_override("font_size", 11)
-	eye.add_theme_color_override("font_color", PrologueTheme.COL_AMBER)
+	V2MetaUiChrome.style_cyber_telemetry(eye, 11, V2MetaUiChrome.COL_ENTROPY_GOLD)
 	tvb.add_child(eye)
 
 	var title_l: Label = Label.new()
 	title_l.text = "星际商人 · 军需交易港"
-	title_l.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	title_l.add_theme_font_size_override("font_size", 22)
-	title_l.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_title(title_l, 24, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	tvb.add_child(title_l)
 
 	var sp: Control = Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(sp)
 
-	var wallet_box: PanelContainer = PanelContainer.new()
-	wallet_box.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.026, 0.092, 0.104, 0.95), PrologueTheme.COL_GOLD_DIM, 1, 8, 12, 6))
+	var wallet_box: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
+	wallet_box.configure(
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		Color(0.024, 0.050, 0.094, 0.84),
+		12, 6, 10.0, 12.0, "", false, false
+	)
 	hdr.add_child(wallet_box)
 	var whb: HBoxContainer = HBoxContainer.new()
 	whb.add_theme_constant_override("separation", 14)
 	wallet_box.add_child(whb)
 
-	_lbl_credits = _make_wallet_chip(whb, "credits", "信用点 0", PrologueTheme.COL_GOLD_BRIGHT)
-	_lbl_dust = _make_wallet_chip(whb, "dust", "晶尘 0", PrologueTheme.COL_CYAN)
-	_lbl_cores = _make_wallet_chip(whb, "core", "奇点母核 0", Color("#F5C35A"))
+	_lbl_credits = _make_wallet_chip(whb, "credits", "信用点 0", V2MetaUiChrome.COL_ENTROPY_GOLD)
+	_lbl_dust = _make_wallet_chip(whb, "dust", "晶尘 0", V2MetaUiChrome.COL_CYBER_CYAN)
+	_lbl_cores = _make_wallet_chip(whb, "core", "奇点母核 0", V2MetaUiChrome.COL_COSMIC_VIOLET)
 	_lbl_chapter = Label.new()
 	_lbl_chapter.text = "当前航程 CH00"
-	_lbl_chapter.add_theme_font_size_override("font_size", 12)
-	_lbl_chapter.add_theme_color_override("font_color", PrologueTheme.COL_MUTED)
+	V2MetaUiChrome.style_cyber_telemetry(_lbl_chapter, 12, Color("#A4C6DC"))
 	whb.add_child(_lbl_chapter)
 
 	_close_btn = Button.new()
 	_close_btn.text = "关闭 [Esc]"
-	_close_btn.custom_minimum_size = Vector2(104.0, 36.0)
+	_close_btn.custom_minimum_size = Vector2(110.0, 36.0)
 	PrologueTheme.style_primary_button(_close_btn)
 	_close_btn.pressed.connect(close_merchant)
 	hdr.add_child(_close_btn)
@@ -139,17 +146,15 @@ func _build_ui() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(150.0, 36.0)
 		b.add_theme_font_size_override("font_size", 14)
-		b.add_theme_stylebox_override("normal", PrologueTheme.make_button(Color(0.036, 0.118, 0.130, 0.94), PrologueTheme.COL_GOLD_DIM, 8, 10, 6))
-		b.add_theme_stylebox_override("pressed", PrologueTheme.make_button(Color(0.20, 0.15, 0.05, 0.96), PrologueTheme.COL_GOLD_BRIGHT, 8, 10, 6))
-		b.add_theme_color_override("font_pressed_color", PrologueTheme.COL_GOLD_BRIGHT)
+		var accent_t: Color = V2MetaUiChrome.COL_COSMIC_VIOLET if sid == "mythic" else V2MetaUiChrome.COL_CYBER_CYAN
+		V2MetaUiChrome.style_cyber_button(b, accent_t, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.034, 0.068, 0.122, 0.88), 10, 6, 11.0, 12.0, false)
 		b.pressed.connect(func() -> void: set_active_section(sid))
 		tab_hb.add_child(b)
 		_sec_btns[sid] = b
 
 	_feedback_lbl = Label.new()
 	_feedback_lbl.text = "支持星际信用点、逆熵晶尘、14 星特产与逆熵奇点母核交易；所有兑换立即可编入 5 套 30 张卡组。"
-	_feedback_lbl.add_theme_font_size_override("font_size", 12)
-	_feedback_lbl.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
+	V2MetaUiChrome.style_cyber_label(_feedback_lbl, 12, V2MetaUiChrome.COL_CYBER_CYAN, false)
 	root_vb.add_child(_feedback_lbl)
 
 	var body: Control = Control.new()
@@ -172,9 +177,7 @@ func _make_wallet_chip(parent: HBoxContainer, kind: String, txt: String, col: Co
 	hb.add_child(ic)
 	var lbl: Label = Label.new()
 	lbl.text = txt
-	lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	lbl.add_theme_font_size_override("font_size", 13)
-	lbl.add_theme_color_override("font_color", col)
+	V2MetaUiChrome.style_cyber_title(lbl, 13, col, V2MetaUiChrome.COL_CYBER_CYAN)
 	hb.add_child(lbl)
 	return lbl
 
@@ -218,9 +221,14 @@ func _build_packs_page(parent: Control) -> Control:
 	_packs_grid.add_theme_constant_override("v_separation", 8)
 	scroll.add_child(_packs_grid)
 
-	var rev_panel: PanelContainer = PanelContainer.new()
-	rev_panel.custom_minimum_size = Vector2(0.0, 128.0)
-	rev_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.025, 0.095, 0.108, 0.96), PrologueTheme.COL_GOLD_BRIGHT, 1, 8, 12, 8))
+	var rev_panel: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
+	rev_panel.custom_minimum_size = Vector2(0.0, 134.0)
+	rev_panel.configure(
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.022, 0.048, 0.092, 0.86),
+		12, 8, 14.0, 16.0, "// DECRYPT.STAGE", true, false
+	)
 	vb.add_child(rev_panel)
 
 	var rvb: VBoxContainer = VBoxContainer.new()
@@ -229,9 +237,7 @@ func _build_packs_page(parent: Control) -> Control:
 
 	_pack_reveal_lbl = Label.new()
 	_pack_reveal_lbl.text = "卡包破译展示台：选择上方任意元素加密卡包，破译 3 张对应元素卡牌（高权重优先未拥有卡牌）！"
-	_pack_reveal_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_pack_reveal_lbl.add_theme_font_size_override("font_size", 13)
-	_pack_reveal_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_title(_pack_reveal_lbl, 13, V2MetaUiChrome.COL_ENTROPY_GOLD, V2MetaUiChrome.COL_CYBER_CYAN)
 	rvb.add_child(_pack_reveal_lbl)
 
 	_pack_reveal_hb = HBoxContainer.new()
@@ -468,58 +474,112 @@ func _make_catalog_card(item_id: String, item: Dictionary, wallet: Dictionary, c
 	var bought: int = int(_p_state.merchant_bought.get(item_id, 0))
 	var rem: int = maxi(0, stock - bought)
 	var owned: int = int(_p_state.card_collection.get(cid, 0))
+	var sc: String = str(cdef.get("scope", "universal"))
+	var el: String = str(cdef.get("element", ""))
+	var el_col: Color = V2MetaUiChrome.get_element_color(el if sc == "element" else sc)
+	var cost_ep: int = int(roundf(float(cdef.get("cost", 0))))
 
-	var border: Color = Color("#F5C35A") if is_mythic else (PrologueTheme.COL_GOLD_BRIGHT if bool(chk.get("ok", false)) else PrologueTheme.COL_GOLD_DIM)
-	var bg: Color = Color(0.080, 0.055, 0.022, 0.86) if is_mythic else Color(0.026, 0.094, 0.106, 0.85)
-	var pc: PanelContainer = PanelContainer.new()
+	var accent_c: Color = V2MetaUiChrome.COL_ENTROPY_GOLD if is_mythic else (V2MetaUiChrome.COL_CYBER_CYAN if bool(chk.get("ok", false)) else Color("#3E5872"))
+	var sec_c: Color = V2MetaUiChrome.COL_COSMIC_VIOLET if is_mythic else el_col
+	var bg: Color = Color(0.068, 0.040, 0.092, 0.82) if is_mythic else Color(0.024, 0.050, 0.094, 0.82)
+	var pc: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pc.add_theme_stylebox_override("panel", PrologueTheme.make_panel(bg, border, 2 if is_mythic else 1, 10, 10, 8))
+	pc.configure(accent_c, sec_c, bg, 12, 10, 14.0, 16.0, "", is_mythic, false)
 
 	var hb: HBoxContainer = HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 10)
+	hb.add_theme_constant_override("separation", 12)
 	pc.add_child(hb)
 
+	# Framed Card Art Scanner Badge with neon corner brackets & angular EP crystal
+	var art_wrap: Control = Control.new()
+	art_wrap.custom_minimum_size = Vector2(78.0, 98.0)
+	art_wrap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	art_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(art_wrap)
+
 	var art: TextureRect = TextureRect.new()
-	art.custom_minimum_size = Vector2(68.0, 86.0)
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	art.offset_left = 3.0
+	art.offset_right = -3.0
+	art.offset_top = 3.0
+	art.offset_bottom = -3.0
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.texture = ArtRegistry.get_card_texture(cid)
-	hb.add_child(art)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art_wrap.add_child(art)
+
+	var frame_ov: Control = Control.new()
+	frame_ov.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame_ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var c_txt: String = str(cost_ep)
+	var f_col: Color = V2MetaUiChrome.COL_ENTROPY_GOLD if is_mythic else el_col
+	frame_ov.draw.connect(func() -> void:
+		var ar: Rect2 = Rect2(Vector2.ZERO, frame_ov.size)
+		frame_ov.draw_rect(ar, V2MetaUiChrome.COL_INK_DEEP, false, 2.5)
+		frame_ov.draw_rect(ar.grow(-1.0), Color(f_col.r, f_col.g, f_col.b, 0.85), false, 1.4)
+		# Neon corner scanner brackets
+		var bl: float = 11.0
+		frame_ov.draw_polyline(PackedVector2Array([Vector2(0.0, bl), Vector2.ZERO, Vector2(bl, 0.0)]), f_col, 2.2)
+		frame_ov.draw_polyline(PackedVector2Array([Vector2(ar.size.x - bl, 0.0), Vector2(ar.size.x, 0.0), Vector2(ar.size.x, bl)]), f_col, 2.2)
+		frame_ov.draw_polyline(PackedVector2Array([Vector2(0.0, ar.size.y - bl), Vector2(0.0, ar.size.y), Vector2(bl, ar.size.y)]), f_col, 2.2)
+		frame_ov.draw_polyline(PackedVector2Array([Vector2(ar.size.x - bl, ar.size.y), Vector2(ar.size.x, ar.size.y), Vector2(ar.size.x, ar.size.y - bl)]), f_col, 2.2)
+		# Angular EP Crystal top-left
+		var cc: Vector2 = Vector2(13.0, 13.0)
+		var cr: float = 11.0
+		var hex: PackedVector2Array = PackedVector2Array([
+			cc + Vector2(0.0, -cr), cc + Vector2(cr * 0.85, -cr * 0.35),
+			cc + Vector2(cr * 0.85, cr * 0.35), cc + Vector2(0.0, cr),
+			cc + Vector2(-cr * 0.85, cr * 0.35), cc + Vector2(-cr * 0.85, -cr * 0.35),
+		])
+		V2MetaUiChrome.safe_draw_poly(frame_ov, hex, f_col.darkened(0.45))
+		var hr: PackedVector2Array = hex.duplicate()
+		hr.append(hex[0])
+		frame_ov.draw_polyline(hr, V2MetaUiChrome.COL_INK_DEEP, 2.2, true)
+		frame_ov.draw_polyline(hr, f_col.lightened(0.35), 1.3, true)
+		var df: Font = V2MetaUiChrome.get_cyber_display_font()
+		if df != null:
+			var csz: Vector2 = df.get_string_size(c_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11)
+			var cp: Vector2 = Vector2(cc.x - csz.x * 0.5, cc.y + df.get_ascent(11) * 0.38)
+			frame_ov.draw_string_outline(df, cp, c_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, V2MetaUiChrome.COL_INK_DEEP)
+			frame_ov.draw_string(df, cp, c_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#FFF9E8"))
+	)
+	art_wrap.add_child(frame_ov)
 
 	var vb: VBoxContainer = VBoxContainer.new()
 	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vb.add_theme_constant_override("separation", 3)
+	vb.add_theme_constant_override("separation", 4)
 	hb.add_child(vb)
 
-	var cost_ep: int = int(roundf(float(cdef.get("cost", 0))))
 	var title_l: Label = Label.new()
 	title_l.text = "%s（%d EP%s） · 持有 %d · 库存 %d/%d" % [
 		str(cdef.get("name", cid)), cost_ep, " · 超限神话" if is_mythic else "", owned, rem, stock
 	]
 	title_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title_l.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	title_l.add_theme_font_size_override("font_size", 14)
-	title_l.add_theme_color_override("font_color", Color("#F5C35A") if is_mythic else PrologueTheme.COL_GOLD_BRIGHT)
+	V2MetaUiChrome.style_cyber_title(title_l, 15, V2MetaUiChrome.COL_ENTROPY_GOLD if is_mythic else Color("#FFE48F"), sec_c)
 	vb.add_child(title_l)
 
 	var desc_l: Label = Label.new()
 	desc_l.text = str(cdef.get("desc", ""))
 	desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_l.add_theme_font_size_override("font_size", 11)
-	desc_l.add_theme_color_override("font_color", PrologueTheme.COL_TEXT)
+	V2MetaUiChrome.style_cyber_label(desc_l, 11, Color("#E4F2FC"), false)
 	vb.add_child(desc_l)
 
-	# Cost breakdown
-	var cost_parts: Array[String] = []
+	# Glowing Price Chips breakdown
+	var price_flow: HFlowContainer = HFlowContainer.new()
+	price_flow.add_theme_constant_override("h_separation", 5)
+	price_flow.add_theme_constant_override("v_separation", 4)
+	vb.add_child(price_flow)
+
 	var c_cred: int = int(roundf(float(item.get("cost_credits", 0))))
 	var c_dust: int = int(roundf(float(item.get("cost_dust", 0))))
 	var c_core: int = int(roundf(float(item.get("cost_cores", 0))))
 	if c_cred > 0:
-		cost_parts.append("信用点 %d" % c_cred)
+		_add_price_chip(price_flow, "信用点 %d" % c_cred, V2MetaUiChrome.COL_ENTROPY_GOLD, int(wallet.get("star_credits", 0)) >= c_cred)
 	if c_dust > 0:
-		cost_parts.append("晶尘 %d" % c_dust)
+		_add_price_chip(price_flow, "晶尘 %d" % c_dust, V2MetaUiChrome.COL_CYBER_CYAN, int(wallet.get("entropy_dust", 0)) >= c_dust)
 	if c_core > 0:
-		cost_parts.append("奇点母核×%d" % c_core)
+		_add_price_chip(price_flow, "奇点母核×%d" % c_core, V2MetaUiChrome.COL_COSMIC_VIOLET, int(wallet.get("singularity_cores", 0)) >= c_core)
 	var cmats: Dictionary = item.get("cost_materials", {}) as Dictionary
 	var short_pid: String = ""
 	for mid_var: Variant in cmats.keys():
@@ -527,16 +587,10 @@ func _make_catalog_card(item_id: String, item: Dictionary, wallet: Dictionary, c
 		var need: int = int(roundf(float(cmats[mid_var])))
 		var has_q: int = EconomyEngine.get_material_qty(wallet, mid)
 		var mdef: Dictionary = _gd.get_planet_material(mid)
-		cost_parts.append("%s %d/%d" % [str(mdef.get("name", mid)), has_q, need])
+		var mcol: Color = Color(str(mdef.get("color", "#00E5FF")))
+		_add_price_chip(price_flow, "%s %d/%d" % [str(mdef.get("name", mid)), has_q, need], mcol, has_q >= need)
 		if has_q < need and short_pid == "":
 			short_pid = str(mdef.get("planet_id", ""))
-
-	var cost_l: Label = Label.new()
-	cost_l.text = "消耗：" + " · ".join(cost_parts)
-	cost_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	cost_l.add_theme_font_size_override("font_size", 11)
-	cost_l.add_theme_color_override("font_color", PrologueTheme.COL_CYAN)
-	vb.add_child(cost_l)
 
 	var act_hb: HBoxContainer = HBoxContainer.new()
 	act_hb.add_theme_constant_override("separation", 6)
@@ -546,6 +600,7 @@ func _make_catalog_card(item_id: String, item: Dictionary, wallet: Dictionary, c
 		var lb: Button = Button.new()
 		lb.text = "定位 %s" % V2MetaUiChrome.get_planet_display_name(short_pid, ch)
 		lb.add_theme_font_size_override("font_size", 11)
+		V2MetaUiChrome.style_cyber_button(lb, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.032, 0.068, 0.122, 0.90), 8, 3, 7.0, 7.0, false)
 		var pid_local: String = short_pid
 		lb.pressed.connect(func() -> void: planet_locate_requested.emit(pid_local))
 		act_hb.add_child(lb)
@@ -555,10 +610,11 @@ func _make_catalog_card(item_id: String, item: Dictionary, wallet: Dictionary, c
 	act_hb.add_child(sp)
 
 	var btn: Button = Button.new()
-	btn.custom_minimum_size = Vector2(128.0, 32.0)
+	btn.custom_minimum_size = Vector2(134.0, 34.0)
 	if rem <= 0:
 		btn.text = "已售罄"
 		btn.disabled = true
+		V2MetaUiChrome.style_cyber_button(btn, Color("#34465C"), Color("#687B90"))
 	elif bool(chk.get("ok", false)):
 		btn.text = "锻造神话王牌" if is_mythic else "定向兑换"
 		PrologueTheme.style_primary_button(btn)
@@ -567,8 +623,20 @@ func _make_catalog_card(item_id: String, item: Dictionary, wallet: Dictionary, c
 	else:
 		btn.text = _format_purchase_reason(chk)
 		btn.disabled = true
+		V2MetaUiChrome.style_cyber_button(btn, Color("#34465C"), Color("#687B90"))
 	act_hb.add_child(btn)
 	return pc
+
+
+func _add_price_chip(parent: Container, txt: String, col: Color, affordable: bool) -> void:
+	var chip: PanelContainer = PanelContainer.new()
+	var bd: Color = col if affordable else V2MetaUiChrome.COL_CRIMSON_NEON
+	chip.add_theme_stylebox_override("panel", PrologueTheme.make_pill(Color(bd.r * 0.14, bd.g * 0.16, bd.b * 0.22, 0.88), bd, 8, 2))
+	var l: Label = Label.new()
+	l.text = txt
+	V2MetaUiChrome.style_cyber_label(l, 11, col.lightened(0.22) if affordable else Color("#FF8EA8"), true)
+	chip.add_child(l)
+	parent.add_child(chip)
 
 
 func _refresh_packs() -> void:
@@ -585,33 +653,39 @@ func _refresh_packs() -> void:
 		var owned_m: int = EconomyEngine.get_material_qty(wallet, mid)
 		var can_buy: bool = is_un and int(wallet.get("star_credits", 0)) >= int(pd["cost_credits"]) and int(wallet.get("entropy_dust", 0)) >= int(pd["cost_dust"]) and owned_m >= mqty
 
-		var pc: PanelContainer = PanelContainer.new()
+		var pc: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pc.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.026, 0.092, 0.104, 0.95), el_col if is_un else Color("#2C4044"), 1, 8, 12, 8))
+		pc.configure(
+			el_col if is_un else Color("#2C3E54"),
+			V2MetaUiChrome.COL_ENTROPY_GOLD if is_un else Color("#2A3B4E"),
+			Color(0.024, 0.050, 0.094, 0.84),
+			12, 10, 14.0, 16.0, "", false, false
+		)
 		_packs_grid.add_child(pc)
 
 		var vb: VBoxContainer = VBoxContainer.new()
-		vb.add_theme_constant_override("separation", 4)
+		vb.add_theme_constant_override("separation", 6)
 		pc.add_child(vb)
 
 		var t: Label = Label.new()
 		t.text = "%s（3 张 · 优先未收集）" % str(pd["name"])
-		t.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-		t.add_theme_font_size_override("font_size", 14)
-		t.add_theme_color_override("font_color", el_col if is_un else PrologueTheme.COL_MUTED)
+		V2MetaUiChrome.style_cyber_title(t, 15, el_col if is_un else Color("#7A90A4"), el_col)
 		vb.add_child(t)
 
-		var c_l: Label = Label.new()
-		c_l.text = "消耗：信用点 %d · 晶尘 %d · %s %d/%d" % [int(pd["cost_credits"]), int(pd["cost_dust"]), mname, owned_m, mqty]
-		c_l.add_theme_font_size_override("font_size", 12)
-		c_l.add_theme_color_override("font_color", PrologueTheme.COL_TEXT)
-		vb.add_child(c_l)
+		var pf: HFlowContainer = HFlowContainer.new()
+		pf.add_theme_constant_override("h_separation", 5)
+		pf.add_theme_constant_override("v_separation", 4)
+		vb.add_child(pf)
+		_add_price_chip(pf, "信用点 %d" % int(pd["cost_credits"]), V2MetaUiChrome.COL_ENTROPY_GOLD, int(wallet.get("star_credits", 0)) >= int(pd["cost_credits"]))
+		_add_price_chip(pf, "晶尘 %d" % int(pd["cost_dust"]), V2MetaUiChrome.COL_CYBER_CYAN, int(wallet.get("entropy_dust", 0)) >= int(pd["cost_dust"]))
+		_add_price_chip(pf, "%s %d/%d" % [mname, owned_m, mqty], el_col, owned_m >= mqty)
 
 		var btn: Button = Button.new()
-		btn.custom_minimum_size = Vector2(140.0, 32.0)
+		btn.custom_minimum_size = Vector2(146.0, 34.0)
 		if not is_un:
 			btn.text = "需先觉醒%s元素" % V2MetaUiChrome.get_element_name(el)
 			btn.disabled = true
+			V2MetaUiChrome.style_cyber_button(btn, Color("#34465C"), Color("#687B90"))
 		elif can_buy:
 			btn.text = "破译加密卡包"
 			PrologueTheme.style_primary_button(btn)
@@ -620,30 +694,31 @@ func _refresh_packs() -> void:
 		else:
 			btn.text = "资源不足"
 			btn.disabled = true
+			V2MetaUiChrome.style_cyber_button(btn, Color("#34465C"), Color("#687B90"))
 		vb.add_child(btn)
 
 
 func _show_pack_reveal(element_id: String, cards: Array[String]) -> void:
 	_clear_children(_pack_reveal_hb)
 	_pack_reveal_lbl.text = "破译结果（%s 加密包）：" % V2MetaUiChrome.get_element_name(element_id)
+	var el_col: Color = V2MetaUiChrome.get_element_color(element_id)
 	for cid: String in cards:
 		var cdef: Dictionary = _gd.get_card(cid)
-		var pill: PanelContainer = PanelContainer.new()
+		var pill: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
 		pill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pill.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.036, 0.132, 0.146, 0.96), PrologueTheme.COL_GOLD_BRIGHT, 1, 8, 8, 6))
+		pill.configure(V2MetaUiChrome.COL_ENTROPY_GOLD, el_col, Color(0.032, 0.070, 0.122, 0.92), 8, 6, 10.0, 10.0, "", false, false)
 		var hb: HBoxContainer = HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 8)
 		pill.add_child(hb)
 		var tr: TextureRect = TextureRect.new()
-		tr.custom_minimum_size = Vector2(44.0, 56.0)
+		tr.custom_minimum_size = Vector2(46.0, 58.0)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.texture = ArtRegistry.get_card_texture(cid)
 		hb.add_child(tr)
 		var lbl: Label = Label.new()
 		lbl.text = "%s\n%d EP · %s" % [str(cdef.get("name", cid)), int(roundf(float(cdef.get("cost", 0)))), V2MetaUiChrome.get_rarity_name(str(cdef.get("rarity", "common")))]
-		lbl.add_theme_font_size_override("font_size", 12)
-		lbl.add_theme_color_override("font_color", PrologueTheme.COL_TEXT_WARM)
+		V2MetaUiChrome.style_cyber_label(lbl, 12, Color("#FFF7E4"), true)
 		hb.add_child(lbl)
 		_pack_reveal_hb.add_child(pill)
 
