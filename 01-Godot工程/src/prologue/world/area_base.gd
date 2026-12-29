@@ -201,10 +201,42 @@ func _init_nav_mesh_and_calibrate() -> void:
 		var hid: String = str(hs_key)
 		var new_pos: Vector2 = nav_pathfinder.hotspot_overrides[hs_key] as Vector2
 		_relocate_hotspot_and_actor(hid, new_pos)
+	_maybe_mount_chapter_deep_portal()
 	if portal_floor_layer != null:
 		portal_floor_layer.queue_redraw()
 	if portal_label_layer != null:
 		portal_label_layer.queue_redraw()
+
+
+## Automatically mounts the v3.0 Deep-Sector Stage A portal on every CH01-CH14 planetary landing hub
+## (leaving CH00 Night City Prologue untouched as the crisp tutorial chapter).
+func _maybe_mount_chapter_deep_portal() -> void:
+	var ch_num: int = DeepCampaignSectorArea.get_chapter_num_for_hub(area_id)
+	if ch_num < 1 or ch_num > 14:
+		return
+	var deep_id: String = DeepCampaignSectorArea.make_area_id(ch_num, "a")
+	var pid_portal: String = "DEEP_GATE_CH%02d" % ch_num
+	if not get_portal(pid_portal).is_empty():
+		return
+	var sp: Vector2 = get_spawn_position("start")
+	var cand: Vector2 = sp + Vector2(150.0, 92.0)
+	if nav_pathfinder != null and nav_pathfinder.is_loaded():
+		cand = nav_pathfinder.find_nearest_walkable(cand, sp)
+		if cand.distance_to(sp) < 42.0:
+			cand = nav_pathfinder.find_nearest_walkable(sp + Vector2(-150.0, 72.0), sp)
+	var ch_d: Dictionary = ChapterCampaignDirector.get_chapter(ch_num)
+	var lbl: String = "深入纵深战区：%s" % str((ch_d.get("stage_a", {}) as Dictionary).get("title", "Stage A"))
+	var act: PrologueMapActor = PrologueMapActor.new()
+	act.setup_marker_only(pid_portal, "exit", lbl)
+	add_actor(pid_portal, cand, act)
+	add_portal(pid_portal, cand, deep_id, "from_hub", lbl, "right", "", 50.0, 98.0, act)
+	var p_entry: Dictionary = get_portal(pid_portal)
+	if not p_entry.is_empty():
+		var m: Dictionary = p_entry["meta"] as Dictionary
+		m["deep_portal"] = true
+		m["chapter_num"] = ch_num
+		m["deep_area_id"] = deep_id
+	set_portal_state(pid_portal, true)
 
 
 func _relocate_hotspot_and_actor(hid: String, new_pos: Vector2) -> void:

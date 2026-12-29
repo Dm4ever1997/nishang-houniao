@@ -4,6 +4,18 @@ extends Node2D
 # Visual actor for NPCs, optional visible enemies, props, and POI ground markers.
 # Marker kinds: "none" | "main" (gold) | "clue" (cyan) | "event" (amber) | "enemy" (red) | "exit" (green) | "npc" (soft gold)
 
+const MATURE_NPC_PATHS: Dictionary = {
+	"417": "res://assets/art/v3_flagship/actors/actor_417_mature.png",
+	"418": "res://assets/art/v3_flagship/actors/actor_418_mature.png",
+	"chen": "res://assets/art/v3_flagship/actors/actor_chen_mature.png",
+	"ines": "res://assets/art/v3_flagship/actors/actor_ines_mature.png",
+	"toma": "res://assets/art/v3_flagship/actors/actor_ines_mature.png",
+	"miao": "res://assets/art/v3_flagship/actors/actor_miao_mature.png",
+	"qi": "res://assets/art/v3_flagship/actors/actor_qi_mature.png",
+	"seven": "res://assets/art/v3_flagship/actors/actor_qi_mature.png",
+}
+const TARGET_NPC_MATURE_HEIGHT: float = 114.0
+
 var actor_id: String = ""
 var marker_kind: String = "none"
 var marker_active: bool = true
@@ -14,6 +26,11 @@ var sprite_tex: Texture2D = null
 
 var _anim_sprite: AnimatedSprite2D = null
 var _static_sprite: Sprite2D = null
+var _mature_npc_sprite: Sprite2D = null
+var _using_mature_cutout: bool = false
+var _use_seinen_npc_fallback: bool = false
+var _seinen_npc_role: String = ""
+var _npc_facing_left: bool = false
 var _shadow_rx: float = 20.0
 var _shadow_ry: float = 8.5
 var _marker_y: float = -108.0
@@ -72,7 +89,40 @@ func setup_npc_sheet(
 	_anim_sprite.sprite_frames = sf
 	add_child(_anim_sprite)
 	_anim_sprite.play("idle")
-	if sprite_tex != null:
+
+	# v3.0 Mature 6-Head-Tall Seinen Character Upgrade (for non-enemy NPCs):
+	# Guard-binds Track 1D 512x768 cutouts; falls back to sleek 6-head-tall adult Seinen silhouette (0 Chibi dolls!).
+	_using_mature_cutout = false
+	_use_seinen_npc_fallback = false
+	_seinen_npc_role = _infer_mature_role(id, sprite_file, tag)
+	if mkind != "enemy":
+		var mature_path: String = str(MATURE_NPC_PATHS.get(_seinen_npc_role, ""))
+		if mature_path != "" and ResourceLoader.exists(mature_path):
+			var mtex: Texture2D = ResourceLoader.load(mature_path) as Texture2D
+			if mtex != null and mtex.get_size().y > 0.0:
+				_mature_npc_sprite = Sprite2D.new()
+				_mature_npc_sprite.name = "MatureNpcSprite"
+				_mature_npc_sprite.texture = mtex
+				_mature_npc_sprite.centered = true
+				var mscale: float = TARGET_NPC_MATURE_HEIGHT / mtex.get_size().y
+				_mature_npc_sprite.scale = Vector2(mscale, mscale)
+				_mature_npc_sprite.offset = Vector2(0.0, -mtex.get_size().y * 0.48)
+				add_child(_mature_npc_sprite)
+				_using_mature_cutout = true
+		if not _using_mature_cutout and sprite_tex != null:
+			_use_seinen_npc_fallback = true
+		if _using_mature_cutout or _use_seinen_npc_fallback:
+			# Hide Chibi 2.5-head legacy sheet in favor of mature 6-head-tall Seinen rendering
+			_anim_sprite.visible = false
+			_shadow_rx = 21.0
+			_shadow_ry = 8.8
+			_marker_y = -TARGET_NPC_MATURE_HEIGHT - 10.0
+		else:
+			# Preserve Batch 4 P2-1 empty-texture shadow guard when neither sprite_tex nor mature cutout exists
+			_shadow_rx = 0.0
+			_shadow_ry = 0.0
+			_marker_y = -32.0
+	elif sprite_tex != null:
 		_shadow_rx = float(frame_w) * 0.24
 		_shadow_ry = float(frame_w) * 0.10
 		_marker_y = -float(anchor_y) - 6.0
@@ -81,6 +131,29 @@ func setup_npc_sheet(
 		_shadow_ry = 0.0
 		_marker_y = -32.0
 	queue_redraw()
+
+
+static func _infer_mature_role(id: String, sprite_file: String, tag: String) -> String:
+	var joined: String = (id + " " + sprite_file + " " + tag).to_lower()
+	if joined.contains("417"): return "417"
+	if joined.contains("418"): return "418"
+	if joined.contains("chen") or tag.contains("老陈"): return "chen"
+	if joined.contains("ines") or tag.contains("伊内斯"): return "ines"
+	if joined.contains("toma") or tag.contains("托马"): return "toma"
+	if joined.contains("miao") or tag.contains("苗岚"): return "miao"
+	if joined.contains("seven") or joined.contains("qi") or tag.contains("7") or tag.contains("七"): return "qi"
+	return "generic_adult"
+
+
+func set_npc_facing_left(face_left: bool) -> void:
+	_npc_facing_left = face_left
+	if _mature_npc_sprite != null and is_instance_valid(_mature_npc_sprite):
+		_mature_npc_sprite.flip_h = face_left
+	queue_redraw()
+
+
+func is_using_mature_seinen_visual() -> bool:
+	return _using_mature_cutout or _use_seinen_npc_fallback
 
 
 func setup_enemy_sprite(id: String, sprite_file: String, radius: float = 95.0, tag: String = "") -> void:
@@ -240,6 +313,8 @@ func set_highlighted(is_hi: bool) -> void:
 		_static_sprite.modulate = Color(1.18, 1.14, 1.04, 1.0) if highlighted else Color.WHITE
 	if _anim_sprite != null:
 		_anim_sprite.modulate = Color(1.15, 1.12, 1.04, 1.0) if highlighted else Color.WHITE
+	if _mature_npc_sprite != null:
+		_mature_npc_sprite.modulate = Color(1.15, 1.12, 1.04, 1.0) if highlighted else Color.WHITE
 	queue_redraw()
 
 
@@ -250,14 +325,22 @@ func _clear_visuals() -> void:
 	if _static_sprite != null and is_instance_valid(_static_sprite):
 		_static_sprite.queue_free()
 		_static_sprite = null
+	if _mature_npc_sprite != null and is_instance_valid(_mature_npc_sprite):
+		_mature_npc_sprite.queue_free()
+		_mature_npc_sprite = null
+	_using_mature_cutout = false
+	_use_seinen_npc_fallback = false
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _anim_sprite != null:
-		var breathe: float = 1.0 + sin(_t * 2.6 + float(actor_id.hash() % 17)) * 0.014
+	var breathe: float = 1.0 + sin(_t * 2.6 + float(actor_id.hash() % 17)) * 0.014
+	if _anim_sprite != null and _anim_sprite.visible:
 		_anim_sprite.scale = Vector2(1.0, breathe)
-	if marker_active or alert_radius > 0.0 or steam_active or highlighted or _diegetic_kind != "":
+	if _mature_npc_sprite != null and _mature_npc_sprite.texture != null:
+		var base_s: float = TARGET_NPC_MATURE_HEIGHT / maxf(1.0, _mature_npc_sprite.texture.get_size().y)
+		_mature_npc_sprite.scale = Vector2(base_s, base_s * breathe)
+	if marker_active or alert_radius > 0.0 or steam_active or highlighted or _diegetic_kind != "" or _use_seinen_npc_fallback:
 		queue_redraw()
 
 
@@ -319,6 +402,10 @@ func _draw() -> void:
 	# 2c. Bespoke high-craft diegetic vector emblems for v2.0 Wild Expedition & Quest nodes
 	if _diegetic_kind != "":
 		_draw_diegetic_emblem()
+
+	# 2d. Crisp 6-head-tall adult hard-sci-fi Seinen NPC silhouette (when Track 1D cutout not yet merged)
+	if _use_seinen_npc_fallback:
+		_draw_seinen_npc_silhouette()
 
 	# 3. Ground POI halo + floating beacon (or bespoke warm-brass + cool-cyan coiled-rope anchor decal!)
 	if marker_active and marker_kind != "none":
@@ -494,3 +581,60 @@ func _draw_diegetic_emblem() -> void:
 			var srim: PackedVector2Array = star_pts.duplicate()
 			srim.append(star_pts[0])
 			draw_polyline(srim, Color("#FFFDF5", 0.92), 1.2, true)
+
+
+func _draw_seinen_npc_silhouette() -> void:
+	var sx: float = -1.0 if _npc_facing_left else 1.0
+	var breathe_y: float = sin(_t * 2.4 + float(actor_id.hash() % 11)) * 1.4
+	var h: float = TARGET_NPC_MATURE_HEIGHT # 114px total height; head = 15% (~17px)
+	var coat_col: Color = Color("#202D3E")
+	var accent_col: Color = Color("#6CE6F0")
+	match _seinen_npc_role:
+		"418":
+			coat_col = Color("#1B2D3C")
+			accent_col = Color("#6EE7F8")
+		"chen":
+			coat_col = Color("#342A24")
+			accent_col = Color("#E8A852")
+		"ines", "toma":
+			coat_col = Color("#2B2632")
+			accent_col = Color("#F0B866")
+		"miao":
+			coat_col = Color("#243640")
+			accent_col = Color("#72F0C8")
+		"qi":
+			coat_col = Color("#1C1D2A")
+			accent_col = Color("#C47CFF")
+		_:
+			coat_col = Color("#25303D")
+			accent_col = Color("#B8C8D8")
+	if highlighted:
+		coat_col = coat_col.lightened(0.16)
+	# Adult legs (y = -50..0)
+	draw_line(Vector2(-5.0 * sx, -48.0 - breathe_y), Vector2(-5.5 * sx, -1.0), Color("#111822"), 5.5, true)
+	draw_line(Vector2(5.0 * sx, -48.0 - breathe_y), Vector2(5.5 * sx, -1.0), Color("#17212E"), 5.5, true)
+	# Tailored sci-fi jacket / coat torso (y = -93..-38)
+	var coat: PackedVector2Array = PackedVector2Array([
+		Vector2(-11.5 * sx, -92.0 - breathe_y),
+		Vector2(11.5 * sx, -92.0 - breathe_y),
+		Vector2(14.0 * sx, -38.0 - breathe_y),
+		Vector2(-13.5 * sx, -38.0 - breathe_y),
+	])
+	draw_colored_polygon(coat, coat_col)
+	var rim: PackedVector2Array = coat.duplicate()
+	rim.append(coat[0])
+	draw_polyline(rim, accent_col.darkened(0.15), 1.6, true)
+	draw_line(Vector2(-11.0 * sx, -88.0 - breathe_y), Vector2(-14.0 * sx, -56.0 - breathe_y), coat_col.lightened(0.08), 4.2, true)
+	draw_line(Vector2(11.0 * sx, -88.0 - breathe_y), Vector2(14.0 * sx, -56.0 - breathe_y), coat_col.lightened(0.08), 4.2, true)
+	draw_line(Vector2(-8.0 * sx, -84.0 - breathe_y), Vector2(8.0 * sx, -66.0 - breathe_y), accent_col, 1.8, true)
+	# Head (15% of 114px = 17.1px -> radius 8.4px)
+	var head_c: Vector2 = Vector2(0.0, -h + 8.6 - breathe_y)
+	draw_circle(head_c, 8.2, Color("#E2C2A8"))
+	var hair: PackedVector2Array = PackedVector2Array([
+		head_c + Vector2(-8.6 * sx, -1.0),
+		head_c + Vector2(-6.5 * sx, -9.0),
+		head_c + Vector2(5.5 * sx, -9.2),
+		head_c + Vector2(8.8 * sx, -2.0),
+		head_c + Vector2(2.0 * sx, -4.0),
+	])
+	draw_colored_polygon(hair, Color("#1D2430"))

@@ -10,9 +10,11 @@ extends Control
 signal closed
 signal item_purchased(item_id: String, card_id: String)
 signal pack_decrypted(element_id: String, cards: Array[String])
+signal medical_supply_purchased(item_id: String, used_immediately: bool)
 signal planet_locate_requested(planet_id: String)
 
 const SECTION_DEFS: Array[Dictionary] = [
+	{ "id": "medical", "label": "医疗与战术补给" },
 	{ "id": "singles", "label": "定向单卡直购" },
 	{ "id": "packs", "label": "元素加密卡包破译" },
 	{ "id": "mythic", "label": "突破熵限 · 神话王牌锻造" },
@@ -44,6 +46,8 @@ var _sec_btns: Dictionary = {}
 var _sec_pages: Dictionary = {}
 
 var _singles_grid: GridContainer = null
+var _medical_grid: GridContainer = null
+var _medical_status_lbl: Label = null
 var _packs_grid: GridContainer = null
 var _pack_reveal_lbl: Label = null
 var _pack_reveal_hb: HBoxContainer = null
@@ -162,10 +166,52 @@ func _build_ui() -> void:
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_vb.add_child(body)
 
+	_sec_pages["medical"] = _build_medical_page(body)
 	_sec_pages["singles"] = _build_singles_page(body)
 	_sec_pages["packs"] = _build_packs_page(body)
 	_sec_pages["mythic"] = _build_mythic_page(body)
 	_sec_pages["commissions"] = _build_commissions_page(body)
+
+
+func _build_medical_page(parent: Control) -> Control:
+	var vb: VBoxContainer = VBoxContainer.new()
+	vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	vb.add_theme_constant_override("separation", 10)
+	parent.add_child(vb)
+
+	var status_bar: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
+	status_bar.configure(
+		V2MetaUiChrome.COL_EMERALD_NEON,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.022, 0.056, 0.088, 0.88),
+		14, 8, 12.0, 14.0, "// MEDBAY.VITALS", false, false
+	)
+	vb.add_child(status_bar)
+
+	_medical_status_lbl = Label.new()
+	_medical_status_lbl.text = "当前机体状态：生命 100% ｜ 熵蚀虚弱 0 层 ｜ 战前强化：无"
+	_medical_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	V2MetaUiChrome.style_cyber_title(_medical_status_lbl, 14, V2MetaUiChrome.COL_EMERALD_NEON, V2MetaUiChrome.COL_CYBER_CYAN)
+	status_bar.add_child(_medical_status_lbl)
+
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb.add_child(scroll)
+
+	var m_margin: MarginContainer = MarginContainer.new()
+	m_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	m_margin.add_theme_constant_override("margin_right", 6)
+	m_margin.add_theme_constant_override("margin_bottom", 18)
+	scroll.add_child(m_margin)
+
+	_medical_grid = GridContainer.new()
+	_medical_grid.columns = 2
+	_medical_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_medical_grid.add_theme_constant_override("h_separation", 10)
+	_medical_grid.add_theme_constant_override("v_separation", 10)
+	m_margin.add_child(_medical_grid)
+	return vb
 
 
 func _make_wallet_chip(parent: HBoxContainer, kind: String, txt: String, col: Color) -> Label:
@@ -324,6 +370,52 @@ func get_singles_listing_count() -> int:
 	return _singles_grid.get_child_count() if _singles_grid != null else 0
 
 
+func get_medical_listing_count() -> int:
+	return _medical_grid.get_child_count() if _medical_grid != null else 0
+
+
+func purchase_medical_item(item_id: String, use_immediately: bool = false, planet_id: String = "") -> Dictionary:
+	if _p_state == null:
+		return { "ok": false, "reason": "no_state" }
+	var buy_res: Dictionary = _p_state.buy_medical_supply(item_id, _gd, planet_id)
+	if not bool(buy_res.get("ok", false)):
+		_feedback_lbl.text = "无法购买补给：%s" % _format_purchase_reason(buy_res)
+		_feedback_lbl.add_theme_color_override("font_color", PrologueTheme.COL_RED)
+		refresh_all()
+		return buy_res
+	var item_name: String = str(buy_res.get("name", item_id))
+	var use_res: Dictionary = {}
+	var actually_used: bool = false
+	if use_immediately:
+		use_res = _p_state.use_consumable(item_id)
+		actually_used = bool(use_res.get("ok", false))
+	_p_state.save_game()
+	if actually_used:
+		_feedback_lbl.text = "已购买并立即使用《%s》！（当前虚弱：%d 层 · 生命 %d%%）" % [
+			item_name,
+			_p_state.weakness_stacks,
+			int(roundf(float(_p_state.current_hp_ratio_permille) / 10.0)),
+		]
+		_feedback_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GREEN)
+	elif use_immediately:
+		_feedback_lbl.text = "已购买《%s》并存入军需背包（当前机体状态已满，待需要时在军需背包使用）。" % item_name
+		_feedback_lbl.add_theme_color_override("font_color", V2MetaUiChrome.COL_CYBER_CYAN)
+	else:
+		_feedback_lbl.text = "已购买《%s》存入候鸟号军需背包（当前库存 ×%d）。" % [item_name, _p_state.get_consumable_qty(item_id)]
+		_feedback_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GREEN)
+	medical_supply_purchased.emit(item_id, actually_used)
+	refresh_all()
+	return {
+		"ok": true,
+		"item_id": item_id,
+		"name": item_name,
+		"used_immediately": actually_used,
+		"use_result": use_res,
+		"weakness_stacks": _p_state.weakness_stacks,
+		"current_hp_ratio_permille": _p_state.current_hp_ratio_permille,
+	}
+
+
 func get_mythic_listing_count() -> int:
 	return _mythic_grid.get_child_count() if _mythic_grid != null else 0
 
@@ -428,11 +520,116 @@ func refresh_all() -> void:
 	if _p_state == null or _gd == null:
 		return
 	_refresh_wallet()
+	_refresh_medical()
 	_refresh_singles()
 	_refresh_packs()
 	_refresh_mythic()
 	if _active_section == "commissions" and _commissions_ui != null:
 		_commissions_ui.open_commissions(_p_state, _gd, _chapter_override)
+
+
+func _refresh_medical() -> void:
+	if _medical_grid == null or _p_state == null:
+		return
+	_clear_children(_medical_grid)
+	var hp_pct: int = int(roundf(float(_p_state.current_hp_ratio_permille) / 10.0))
+	var w_cnt: int = _p_state.weakness_stacks
+	var pen_pct: int = _p_state.get_weakness_max_hp_penalty_pct()
+	var stim: Dictionary = _p_state.active_prebattle_stimulants
+	var stim_txt: String = "无"
+	var st_parts: Array[String] = []
+	if int(stim.get("stored_ep", 0)) > 0:
+		st_parts.append("开局 +%d 超容EP" % int(stim.get("stored_ep", 0)))
+	if int(stim.get("starting_shield", 0)) > 0:
+		st_parts.append("开局 +%d 护盾" % int(stim.get("starting_shield", 0)))
+	if not st_parts.is_empty():
+		stim_txt = " / ".join(st_parts)
+	if _medical_status_lbl != null:
+		if w_cnt > 0:
+			_medical_status_lbl.text = "【熵蚀虚弱警告 ×%d · 生命上限 -%d%%】当前生命 %d%% ｜ 战前强化：%s" % [w_cnt, pen_pct, hp_pct, stim_txt]
+			_medical_status_lbl.add_theme_color_override("font_color", Color("#FF6A88"))
+		else:
+			_medical_status_lbl.text = "机体健康 · 生命 %d%% ｜ 熵蚀虚弱 0 层 ｜ 战前强化：%s" % [hp_pct, stim_txt]
+			_medical_status_lbl.add_theme_color_override("font_color", V2MetaUiChrome.COL_EMERALD_NEON)
+
+	var wallet: Dictionary = _p_state.get_v2_wallet()
+	var ch: int = _effective_chapter()
+	var catalog: Array[Dictionary] = EconomyEngine.get_medical_supplies_catalog()
+	for item: Dictionary in catalog:
+		var iid: String = str(item.get("id", ""))
+		var iname: String = str(item.get("name", iid))
+		var idesc: String = str(item.get("desc", ""))
+		var ikind: String = str(item.get("kind", "consumable_medical"))
+		var owned_q: int = _p_state.get_consumable_qty(iid)
+		var chk: Dictionary = EconomyEngine.can_purchase_medical_supply(_gd, iid, wallet, ch)
+		var can_buy: bool = bool(chk.get("ok", false))
+		var is_med: bool = (ikind == "consumable_medical")
+		var acc_c: Color = V2MetaUiChrome.COL_EMERALD_NEON if is_med else V2MetaUiChrome.COL_CYBER_CYAN
+
+		var pc: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
+		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pc.configure(acc_c if can_buy else Color("#3E5872"), V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.024, 0.052, 0.094, 0.86), 14, 10, 14.0, 16.0, "", is_med and w_cnt > 0, false)
+		_medical_grid.add_child(pc)
+
+		var vb: VBoxContainer = VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 6)
+		pc.add_child(vb)
+
+		var tl: Label = Label.new()
+		tl.text = "%s · 背包持有 ×%d" % [iname, owned_q]
+		V2MetaUiChrome.style_cyber_title(tl, 16, acc_c, V2MetaUiChrome.COL_ENTROPY_GOLD)
+		vb.add_child(tl)
+
+		var dl: Label = Label.new()
+		dl.text = idesc
+		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		V2MetaUiChrome.style_cyber_label(dl, 12, Color("#EAF5FF"), false)
+		vb.add_child(dl)
+
+		var pf: HFlowContainer = HFlowContainer.new()
+		pf.add_theme_constant_override("h_separation", 6)
+		pf.add_theme_constant_override("v_separation", 4)
+		vb.add_child(pf)
+		var c_cred: int = int(roundf(float(item.get("cost_credits", 0))))
+		var c_dust: int = int(roundf(float(item.get("cost_dust", 0))))
+		var req_sp: int = int(roundf(float(item.get("requires_any_planet_specialty", 0))))
+		if c_cred > 0:
+			_add_price_chip(pf, "信用点 %d" % c_cred, V2MetaUiChrome.COL_ENTROPY_GOLD, int(wallet.get("star_credits", 0)) >= c_cred)
+		if c_dust > 0:
+			_add_price_chip(pf, "晶尘 %d" % c_dust, V2MetaUiChrome.COL_CYBER_CYAN, int(wallet.get("entropy_dust", 0)) >= c_dust)
+		if req_sp > 0:
+			var has_any_sp: bool = str(chk.get("reason", "")) != "insufficient_planet_specialty"
+			_add_price_chip(pf, "任意行星特产 ×%d" % req_sp, V2MetaUiChrome.COL_COSMIC_VIOLET, has_any_sp)
+
+		var btn_hb: HBoxContainer = HBoxContainer.new()
+		btn_hb.add_theme_constant_override("separation", 8)
+		vb.add_child(btn_hb)
+
+		var btn_use: Button = Button.new()
+		btn_use.text = "购买并立即使用"
+		btn_use.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn_use.custom_minimum_size = Vector2(140.0, 34.0)
+		btn_use.disabled = not can_buy
+		if can_buy:
+			PrologueTheme.style_primary_button(btn_use)
+			var iid_local: String = iid
+			btn_use.pressed.connect(func() -> void: purchase_medical_item(iid_local, true))
+		else:
+			V2MetaUiChrome.style_cyber_button(btn_use, Color("#34465C"), Color("#687B90"))
+		btn_hb.add_child(btn_use)
+
+		var btn_store: Button = Button.new()
+		btn_store.text = "购买存入军需背包"
+		btn_store.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn_store.custom_minimum_size = Vector2(140.0, 34.0)
+		btn_store.disabled = not can_buy
+		if can_buy:
+			V2MetaUiChrome.style_cyber_button(btn_store, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.036, 0.082, 0.138, 0.92), 10, 4, 9.0, 10.0, false)
+			var iid_local2: String = iid
+			btn_store.pressed.connect(func() -> void: purchase_medical_item(iid_local2, false))
+		else:
+			V2MetaUiChrome.style_cyber_button(btn_store, Color("#34465C"), Color("#687B90"))
+		btn_hb.add_child(btn_store)
 
 
 func _refresh_wallet() -> void:
@@ -739,6 +936,8 @@ func _format_purchase_reason(chk: Dictionary) -> String:
 			var mid: String = str(chk.get("material_id", ""))
 			var mname: String = str(_gd.get_planet_material(mid).get("name", mid)) if _gd != null else mid
 			return "缺 %s" % mname
+		"insufficient_planet_specialty":
+			return "需任意行星特产 ×1"
 		_:
 			return "暂不可兑换"
 

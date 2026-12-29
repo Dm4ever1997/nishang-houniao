@@ -135,8 +135,8 @@
             "slot_index": 0,
             "id": "ps_earth_0",
             "pos": [
-              1360,
-              560
+              1296,
+              739
             ],
             "encounter_id": "v3_ch13_wild_pack",
             "label": "周期野怪：穹顶外环游荡队"
@@ -145,8 +145,8 @@
             "slot_index": 1,
             "id": "ps_earth_1",
             "pos": [
-              1940,
-              820
+              2184,
+              811
             ],
             "encounter_id": "v3_ch13_vanguard",
             "label": "周期野怪：禁卫尖兵巡逻"
@@ -266,8 +266,8 @@
             "slot_index": 0,
             "id": "ps_ch01_0",
             "pos": [
-              1360,
-              560
+              1368,
+              955
             ],
             "encounter_id": "v3_ch01_wild_pack",
             "label": "周期野怪：火星游荡野群"
@@ -276,8 +276,8 @@
             "slot_index": 1,
             "id": "ps_ch01_1",
             "pos": [
-              1940,
-              820
+              1848,
+              979
             ],
             "encounter_id": "v3_ch01_vanguard",
             "label": "周期野怪：火星前线尖兵"
@@ -528,8 +528,8 @@
             "slot_index": 0,
             "id": "ps_ch03_0",
             "pos": [
-              1360,
-              560
+              1368,
+              619
             ],
             "encounter_id": "v3_ch03_wild_pack",
             "label": "周期野怪：比邻星 b游荡野群"
@@ -659,8 +659,8 @@
             "slot_index": 0,
             "id": "ps_ch04_0",
             "pos": [
-              1360,
-              560
+              1368,
+              715
             ],
             "encounter_id": "v3_ch04_wild_pack",
             "label": "周期野怪：天仓五 e游荡野群"
@@ -790,8 +790,8 @@
             "slot_index": 0,
             "id": "ps_ch05_0",
             "pos": [
-              1360,
-              560
+              1368,
+              715
             ],
             "encounter_id": "v3_ch05_wild_pack",
             "label": "周期野怪：蒂加登星 b游荡野群"
@@ -921,8 +921,8 @@
             "slot_index": 0,
             "id": "ps_ch06_0",
             "pos": [
-              1360,
-              560
+              1128,
+              715
             ],
             "encounter_id": "v3_ch06_wild_pack",
             "label": "周期野怪：TRAPPIST-1e游荡野群"
@@ -941,8 +941,8 @@
             "slot_index": 2,
             "id": "ps_ch06_2",
             "pos": [
-              1180,
-              1020
+              1152,
+              1027
             ],
             "encounter_id": "v3_ch06_anomaly",
             "label": "周期野怪：TRAPPIST-1e异常群落"
@@ -1052,8 +1052,8 @@
             "slot_index": 0,
             "id": "ps_ch07_0",
             "pos": [
-              1360,
-              560
+              1560,
+              931
             ],
             "encounter_id": "v3_ch07_wild_pack",
             "label": "周期野怪：LHS 1140 b游荡野群"
@@ -1072,8 +1072,8 @@
             "slot_index": 2,
             "id": "ps_ch07_2",
             "pos": [
-              1180,
-              1020
+              1224,
+              1099
             ],
             "encounter_id": "v3_ch07_anomaly",
             "label": "周期野怪：LHS 1140 b异常群落"
@@ -1338,8 +1338,8 @@
             "slot_index": 0,
             "id": "ps_ch09_0",
             "pos": [
-              1360,
-              560
+              1392,
+              811
             ],
             "encounter_id": "v3_ch09_wild_pack",
             "label": "周期野怪：K2-18b游荡野群"
@@ -1348,8 +1348,8 @@
             "slot_index": 1,
             "id": "ps_ch09_1",
             "pos": [
-              1940,
-              820
+              1992,
+              691
             ],
             "encounter_id": "v3_ch09_vanguard",
             "label": "周期野怪：K2-18b前线尖兵"
@@ -1469,8 +1469,8 @@
             "slot_index": 0,
             "id": "ps_ch10_0",
             "pos": [
-              1360,
-              560
+              1392,
+              691
             ],
             "encounter_id": "v3_ch10_wild_pack",
             "label": "周期野怪：Kepler-186f游荡野群"
@@ -1479,8 +1479,8 @@
             "slot_index": 1,
             "id": "ps_ch10_1",
             "pos": [
-              1940,
-              820
+              1992,
+              667
             ],
             "encounter_id": "v3_ch10_vanguard",
             "label": "周期野怪：Kepler-186f前线尖兵"
@@ -1489,8 +1489,8 @@
             "slot_index": 2,
             "id": "ps_ch10_2",
             "pos": [
-              1180,
-              1020
+              1104,
+              859
             ],
             "encounter_id": "v3_ch10_anomaly",
             "label": "周期野怪：Kepler-186f异常群落"
@@ -1620,8 +1620,8 @@
             "slot_index": 2,
             "id": "ps_ch11_2",
             "pos": [
-              1180,
-              1020
+              1224,
+              1075
             ],
             "encounter_id": "v3_ch11_anomaly",
             "label": "周期野怪：Kepler-442b异常群落"
@@ -1731,8 +1731,8 @@
             "slot_index": 0,
             "id": "ps_ch12_0",
             "pos": [
-              1360,
-              560
+              1368,
+              619
             ],
             "encounter_id": "v3_ch12_wild_pack",
             "label": "周期野怪：Kepler-452b游荡野群"
@@ -1862,8 +1862,8 @@
             "slot_index": 0,
             "id": "ps_ch14_0",
             "pos": [
-              1360,
-              560
+              1344,
+              595
             ],
             "encounter_id": "v3_ch14_wild_pack",
             "label": "周期野怪：归巢游荡野群"
@@ -1882,8 +1882,8 @@
             "slot_index": 2,
             "id": "ps_ch14_2",
             "pos": [
-              1180,
-              1020
+              1056,
+              763
             ],
             "encounter_id": "v3_ch14_anomaly",
             "label": "周期野怪：归巢异常群落"

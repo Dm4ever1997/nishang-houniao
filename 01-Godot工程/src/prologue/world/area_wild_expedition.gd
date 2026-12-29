@@ -17,6 +17,7 @@ var _biome_glow: Color = Color("#96F2D7")
 var _is_pink_showcase: bool = false
 var _vein_nodes: Array[Dictionary] = []
 var _quest_nodes: Array[Dictionary] = []
+var roaming_actors: Array[RoamingWildActor] = []
 var _has_painted_bg: bool = false
 
 
@@ -105,6 +106,105 @@ func build_area() -> void:
 		_terrain_layer.draw.connect(_draw_wild_terrain)
 		add_child(_terrain_layer)
 	_terrain_layer.queue_redraw()
+	_spawn_periodic_roaming_monsters()
+
+
+func _spawn_periodic_roaming_monsters() -> void:
+	for ra_old: RoamingWildActor in roaming_actors:
+		if is_instance_valid(ra_old):
+			ra_old.queue_free()
+	roaming_actors.clear()
+	var ps_cfg: Variant = sector_def.get("periodic_spawns", null)
+	if typeof(ps_cfg) != TYPE_DICTIONARY:
+		ps_cfg = sector_def.get("return_periodic_spawns", null)
+	if typeof(ps_cfg) != TYPE_DICTIONARY:
+		return
+	var slots_arr: Array = (ps_cfg as Dictionary).get("spawn_slots", []) as Array
+	var respawn_sec: float = float((ps_cfg as Dictionary).get("respawn_seconds", PeriodicWildSpawner.DEFAULT_RESPAWN_SECONDS))
+	var sp_start: Vector2 = get_spawn_position("start")
+	for i: int in range(slots_arr.size()):
+		if typeof(slots_arr[i]) != TYPE_DICTIONARY:
+			continue
+		var sl_raw: Dictionary = slots_arr[i] as Dictionary
+		var sidx: int = int(roundf(float(sl_raw.get("slot_index", i))))
+		var hid: String = "ROAM_SLOT_%d" % sidx
+		var rpos: Vector2 = _vec2_from_json(sl_raw.get("pos", [1360 + i * 240, 560]), Vector2(1360.0 + float(i) * 240.0, 560.0))
+		if nav_pathfinder != null and nav_pathfinder.is_loaded():
+			if not nav_pathfinder.is_point_walkable(rpos) or not nav_pathfinder.has_path(sp_start, rpos, 84.0, true):
+				rpos = nav_pathfinder.find_nearest_walkable(rpos, sp_start)
+		var slot_data: Dictionary = {
+			"slot_index": sidx,
+			"id": str(sl_raw.get("id", hid)),
+			"pos": rpos,
+			"encounter_id": str(sl_raw.get("encounter_id", "")),
+			"label": str(sl_raw.get("label", "周期游荡野怪")),
+			"active": true,
+			"is_apex": false,
+			"cooldown_remaining_sec": 0.0,
+			"respawn_seconds": respawn_sec,
+		}
+		var ra: RoamingWildActor = RoamingWildActor.new()
+		ra.name = "RoamingWild_%d" % sidx
+		y_sort_layer.add_child(ra)
+		ra.setup_slot(hid, wild_area_id, planet_id, slot_data, nav_pathfinder)
+		roaming_actors.append(ra)
+		add_interactable(
+			hid,
+			ra.position,
+			104.0,
+			"interact",
+			"迎击巡游野怪：%s" % ra.display_label,
+			{
+				"hotspot_id": hid,
+				"type": "periodic_wild_slot",
+				"wild_area_id": wild_area_id,
+				"planet_id": planet_id,
+				"slot_index": sidx,
+				"encounter_id": ra.encounter_id,
+				"is_apex": false,
+			},
+			null
+		)
+
+
+func sync_roaming_from_spawner(spawner: PeriodicWildSpawner) -> void:
+	if spawner == null or roaming_actors.is_empty():
+		return
+	var slots: Array[Dictionary] = spawner.get_slots(wild_area_id)
+	for i: int in range(mini(roaming_actors.size(), slots.size())):
+		var ra: RoamingWildActor = roaming_actors[i]
+		if not is_instance_valid(ra):
+			continue
+		var sl: Dictionary = slots[i].duplicate(true)
+		sl["pos"] = ra.home_pos
+		ra.sync_from_slot(sl)
+		var hid: String = ra.actor_id
+		for item: Dictionary in interactables:
+			if str(item.get("id", "")) == hid:
+				item["pos"] = ra.position
+				item["active"] = ra.is_active
+				var m: Dictionary = item["meta"] as Dictionary
+				m["encounter_id"] = ra.encounter_id
+				m["is_apex"] = ra.is_apex
+				item["prompt"] = ("【异变霸主野怪】挑战：%s" % ra.display_label) if ra.is_apex else ("迎击巡游野怪：%s" % ra.display_label)
+				break
+
+
+func get_roaming_actors() -> Array[RoamingWildActor]:
+	return roaming_actors
+
+
+func _process(_delta: float) -> void:
+	for ra: RoamingWildActor in roaming_actors:
+		if not is_instance_valid(ra):
+			continue
+		var hid: String = ra.actor_id
+		for item: Dictionary in interactables:
+			if str(item.get("id", "")) == hid:
+				item["pos"] = ra.position
+				item["active"] = ra.is_active
+				ra.set_highlighted(hid == _nearest_id and ra.is_active)
+				break
 
 
 func _build_area_collisions() -> void:
@@ -406,6 +506,10 @@ func refresh_visual_state(p_state: PrologueStateManager) -> void:
 		e_act.visible = is_bounty
 		e_act.set_marker_state(is_bounty, "enemy")
 	set_interactable_active("WILD_ELITE_BOUNTY", is_bounty)
+
+	# Sync periodic roaming wild monsters if PrologueState has spawner
+	if p_state.has_method("get_wild_spawner"):
+		sync_roaming_from_spawner(p_state.get_wild_spawner())
 
 	# Crew Side-Quest stages: show active/pending stages whose prerequisite stage & story flags are satisfied
 	for qn: Dictionary in _quest_nodes:

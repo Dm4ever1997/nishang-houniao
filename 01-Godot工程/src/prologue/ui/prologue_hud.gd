@@ -6,6 +6,7 @@ signal pause_menu_requested
 signal world_map_requested
 signal armory_requested
 signal skill_tree_requested
+signal weakness_pill_clicked
 
 var minimap: PrologueMinimapWidget = null
 
@@ -19,6 +20,10 @@ var _oxy_lbl: Label = null
 var _fuel_lbl: Label = null
 var _bio_lbl: Label = null
 var _supplies_box: HBoxContainer = null
+var _hp_status_lbl: Label = null
+var _weakness_btn: Button = null
+var _weakness_pulse_t: float = 0.0
+var _weakness_stacks_cached: int = 0
 
 var _interact_pill: PanelContainer = null
 var _interact_lbl: Label = null
@@ -88,6 +93,37 @@ func _build_hud() -> void:
 	_obj_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_obj_lbl.clip_text = false
 	tl_vb.add_child(_obj_lbl)
+
+	# v3.0 Persistent HP Ratio & Pulsing Entropic Weakness Status Row
+	var vitals_hb: HBoxContainer = HBoxContainer.new()
+	vitals_hb.add_theme_constant_override("separation", 8)
+	tl_vb.add_child(vitals_hb)
+
+	_hp_status_lbl = Label.new()
+	_hp_status_lbl.name = "HudHpStatusLabel"
+	_hp_status_lbl.text = "417 生命 100%"
+	V2MetaUiChrome.style_cyber_telemetry(_hp_status_lbl, 11, V2MetaUiChrome.COL_EMERALD_NEON)
+	vitals_hb.add_child(_hp_status_lbl)
+
+	_weakness_btn = Button.new()
+	_weakness_btn.name = "HudWeaknessPill"
+	_weakness_btn.text = "【熵蚀虚弱 ×1 · 生命 -20%】"
+	_weakness_btn.visible = false
+	_weakness_btn.focus_mode = Control.FOCUS_NONE
+	_weakness_btn.tooltip_text = "点击查看最近星际商人位置，前往【医疗与战术补给】解除虚弱"
+	_weakness_btn.add_theme_font_size_override("font_size", 11)
+	V2MetaUiChrome.style_cyber_button(
+		_weakness_btn,
+		Color("#FF4A6E"),
+		Color("#FFB830"),
+		Color(0.24, 0.04, 0.08, 0.92),
+		8, 2, 6.0, 6.0, false, Color("#FF4A6E")
+	)
+	_weakness_btn.pressed.connect(func() -> void:
+		show_toast("【熵蚀虚弱】请打开星图 [M] 点击「行商军需」或前往野外/纵深区行商信标购买《逆熵活性修复剂》！", 4.6)
+		weakness_pill_clicked.emit()
+	)
+	vitals_hb.add_child(_weakness_btn)
 
 	# 418 Communication Bubble Visor (below top-left objective box, completely clear of top-right minimap!)
 	_comm_panel = V2MetaUiChrome.CyberArmorPanel.new()
@@ -363,6 +399,26 @@ func sync_state(p_state: PrologueStateManager, area_name: String, objective_text
 	if _clue_lbl != null:
 		var prog: Dictionary = p_state.get_clue_progress()
 		_clue_lbl.text = "线索 %d/%d" % [int(prog.get("total_found", 0)), int(prog.get("total", 12))]
+	var hp_pct: int = clampi(int(roundf(float(p_state.current_hp_ratio_permille) / 10.0)), 20, 100)
+	var w_stacks: int = clampi(p_state.weakness_stacks, 0, 3)
+	var pen_pct: int = p_state.get_weakness_max_hp_penalty_pct()
+	_weakness_stacks_cached = w_stacks
+	if _hp_status_lbl != null:
+		_hp_status_lbl.text = "%s 生命 %d%%" % [p_state.display_speaker_name("417"), hp_pct]
+		var hp_col: Color = V2MetaUiChrome.COL_EMERALD_NEON if (hp_pct >= 80 and w_stacks == 0) else (Color("#FFB830") if hp_pct >= 55 else Color("#FF5A78"))
+		_hp_status_lbl.add_theme_color_override("font_color", hp_col)
+	if _weakness_btn != null:
+		_weakness_btn.visible = (w_stacks > 0)
+		if w_stacks > 0:
+			_weakness_btn.text = "【熵蚀虚弱 ×%d · 生命 -%d%%】" % [w_stacks, pen_pct]
+
+
+func is_weakness_pill_visible() -> bool:
+	return _weakness_btn != null and _weakness_btn.visible
+
+
+func get_weakness_pill_text() -> String:
+	return _weakness_btn.text if _weakness_btn != null else ""
 
 
 func sync_minimap_snapshot(snapshot: Dictionary, short_title: String) -> void:
@@ -456,6 +512,10 @@ func set_objective_direction(dir_vec: Vector2, should_show: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	if _weakness_stacks_cached > 0 and _weakness_btn != null and _weakness_btn.visible:
+		_weakness_pulse_t += delta
+		var p: float = 0.78 + 0.22 * sin(_weakness_pulse_t * 5.2)
+		_weakness_btn.modulate = Color(1.0, p, p * 0.92, 1.0)
 	if _toast_timer > 0.0:
 		_toast_timer -= delta
 		if _toast_timer <= 0.0 and _toast_pill != null:

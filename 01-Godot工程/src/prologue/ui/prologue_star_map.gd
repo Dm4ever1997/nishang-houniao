@@ -6,6 +6,7 @@ extends Control
 signal closed
 signal world_enter_requested(world_id: String)
 signal wild_sector_requested(planet_id: String)
+signal deep_sector_requested(deep_area_id: String)
 signal merchant_requested(planet_id: String)
 signal commission_requested(planet_id: String)
 signal arcade_requested(planet_id: String)
@@ -28,6 +29,7 @@ var _desc_lbl: Label = null
 var _status_lbl: Label = null
 var _alert_pills_vb: VBoxContainer = null
 var _wild_btn: Button = null
+var _deep_btn: Button = null
 var _action_btn: Button = null
 var _back_btn: Button = null
 var _bridge_bar: BoxContainer = null
@@ -160,6 +162,15 @@ func _build_ui() -> void:
 	V2MetaUiChrome.style_cyber_button(_wild_btn, V2MetaUiChrome.COL_EMERALD_NEON, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.036, 0.110, 0.130, 0.94), 12, 6, 10.0, 12.0, false, V2MetaUiChrome.COL_EMERALD_NEON)
 	_wild_btn.pressed.connect(_on_wild_sector_pressed)
 	vb.add_child(_wild_btn)
+
+	_deep_btn = Button.new()
+	_deep_btn.name = "StarMapDeepSectorButton"
+	_deep_btn.text = "深入纵深战区（Stage A/B · 副首领）"
+	_deep_btn.custom_minimum_size = Vector2(0.0, 38.0)
+	_deep_btn.visible = false
+	V2MetaUiChrome.style_cyber_button(_deep_btn, V2MetaUiChrome.COL_COSMIC_VIOLET, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.068, 0.042, 0.118, 0.94), 12, 6, 10.0, 12.0, false, V2MetaUiChrome.COL_COSMIC_VIOLET)
+	_deep_btn.pressed.connect(_on_deep_sector_pressed)
+	vb.add_child(_deep_btn)
 
 	_action_btn = Button.new()
 	_action_btn.text = "返回夜城地图"
@@ -476,6 +487,8 @@ func _refresh_panel() -> void:
 		_action_btn.text = "返回"
 		if _wild_btn != null:
 			_wild_btn.visible = false
+		if _deep_btn != null:
+			_deep_btn.visible = false
 		_refresh_alert_pills()
 		return
 	var w: Dictionary = _world_by_id(_selected_id)
@@ -575,7 +588,24 @@ func _refresh_panel() -> void:
 	if _wild_btn != null:
 		var has_wild: bool = unlocked and not WorldExpansionRegistry.get_sector_for_planet(_selected_id).is_empty()
 		_wild_btn.visible = has_wild
+	if _deep_btn != null:
+		var deep_ch: Dictionary = ChapterCampaignDirector.get_chapter_by_planet(_selected_id)
+		var show_deep: bool = unlocked and not deep_ch.is_empty() and (_selected_id != "earth" or earth_return_ready)
+		_deep_btn.visible = show_deep
 	_refresh_alert_pills()
+
+
+func _on_deep_sector_pressed() -> void:
+	if _selected_id == "" or not _world_unlocked(_world_by_id(_selected_id)):
+		return
+	var deep_ch: Dictionary = ChapterCampaignDirector.get_chapter_by_planet(_selected_id)
+	if deep_ch.is_empty():
+		return
+	var ch_num: int = int(deep_ch.get("chapter_num", 1))
+	var deep_id: String = DeepCampaignSectorArea.make_area_id(ch_num, "a")
+	visible = false
+	closed.emit()
+	deep_sector_requested.emit(deep_id)
 
 
 func _on_wild_sector_pressed() -> void:

@@ -115,6 +115,7 @@ var commission_ui: CrewCommissionUI = null
 var arcade_hub: MinigameArcadeHub = null
 var pre_battle_ui: PreBattleLoadoutUI = null
 var ep_ceremony_ui: EpBreakthroughCeremonyUI = null
+var dilemma_modal: ExpeditionDilemmaModal = null
 var retry_modal: PrologueBattleRetryModal = null
 var confirm_modal: PrologueConfirmModal = null
 var pause_settings: ProloguePauseSettingsModal = null
@@ -139,6 +140,8 @@ var _in_battle: bool = false
 var skip_prebattle: bool = false
 var force_prebattle_ui: bool = false
 var _active_wild_battle_payload: Dictionary = {}
+var _active_deep_battle_payload: Dictionary = {}
+var _active_periodic_wild_payload: Dictionary = {}
 var _prebattle_pending_context: Dictionary = {}
 var _pending_battle_to_start: String = ""
 var _pending_puzzle_to_open: String = ""
@@ -166,6 +169,7 @@ func _ready() -> void:
 		push_error("PrologueMain: Core DataLoader failed: %s" % str(core_res.get("errors", [])))
 		return
 	gd = core_res.get("data") as GameData
+	ChapterCampaignDirector.inject_v3_content_into_game_data(gd)
 
 	p_state = get_node_or_null("/root/PrologueState") as PrologueStateManager
 	if p_state == null:
@@ -177,14 +181,17 @@ func _ready() -> void:
 		return
 	p_data = p_state.data
 
-	# Load & apply persisted display/quality/VSync/FPS/audio settings
+	# Load & apply persisted display/quality/VSync/FPS/audio settings (v2 + v3.0)
 	GameSettings.load_settings()
+	GameSettingsV3.ensure_loaded()
+	GameSettingsV3.ensure_audio_buses()
 	GameSettings.apply_fps_and_vsync()
 	GameSettings.apply_quality(get_viewport(), null)
 	if DisplayServer.get_name() != "headless":
 		(func() -> void:
 			if is_inside_tree() and get_tree().current_scene == self:
 				GameSettings.apply_all(get_viewport(), get_window(), null, audio, null, true)
+				GameSettingsV3.apply_all(get_viewport(), get_window(), null)
 		).call_deferred()
 
 	# 2. Build Core Nodes
@@ -200,6 +207,7 @@ func _ready() -> void:
 	battle_bridge.name = "PrologueBattleBridge"
 	battle_bridge.layer = 20
 	battle_bridge.battle_finished.connect(_on_battle_finished)
+	battle_bridge.battle_retreated.connect(_on_battle_bridge_retreated)
 	battle_bridge.return_to_menu_requested.connect(_on_battle_return_requested)
 	add_child(battle_bridge)
 
@@ -243,6 +251,7 @@ func _build_ui_layers() -> void:
 	title_overlay.z_index = Z_TITLE
 	title_overlay.new_game_pressed.connect(_on_title_new_game)
 	title_overlay.continue_pressed.connect(_on_title_continue)
+	title_overlay.slot_load_requested.connect(_on_load_save_slot_requested)
 	title_overlay.free_battle_pressed.connect(open_free_battle_demo)
 	title_overlay.settings_pressed.connect(func() -> void: _open_pause_settings(false))
 	title_overlay.quit_pressed.connect(func() -> void: get_tree().quit())
@@ -276,6 +285,7 @@ func _build_ui_layers() -> void:
 	star_map.closed.connect(_on_star_map_closed)
 	star_map.world_enter_requested.connect(_on_star_map_world_enter)
 	star_map.wild_sector_requested.connect(_on_star_map_wild_sector_enter)
+	star_map.deep_sector_requested.connect(_on_star_map_deep_sector_enter)
 	star_map.merchant_requested.connect(func(pid: String) -> void: open_merchant_ui(pid, "singles"))
 	star_map.commission_requested.connect(func(_pid: String) -> void: open_commission_ui(""))
 	star_map.arcade_requested.connect(func(pid: String) -> void: open_arcade_hub(pid))
@@ -453,6 +463,13 @@ func _build_ui_layers() -> void:
 		if p_state != null:
 			p_state.save_game()
 	)
+	armory_ui.consumable_used.connect(func(iid: String, _res: Dictionary) -> void:
+		audio.play_sfx("synth_ok", -7.0)
+		var iname: String = str(EconomyEngine.get_medical_supply_item(iid).get("name", iid))
+		if hud != null:
+			hud.show_toast("已使用《%s》（熵蚀虚弱：%d 层）" % [iname, p_state.weakness_stacks], 3.5)
+		_refresh_hud()
+	)
 	ui_layer.add_child(armory_ui)
 
 	merchant_ui = InterstellarMerchantUI.new()
@@ -473,6 +490,16 @@ func _build_ui_layers() -> void:
 		if hud != null:
 			hud.show_toast("加密卡包破译完成：获得 %d 张新卡！" % cards.size())
 		p_state.save_game()
+		_refresh_hud()
+	)
+	merchant_ui.medical_supply_purchased.connect(func(iid: String, used_now: bool) -> void:
+		audio.play_sfx("synth_ok" if used_now else "clue_get", -6.0)
+		var iname: String = str(EconomyEngine.get_medical_supply_item(iid).get("name", iid))
+		if hud != null:
+			if used_now:
+				hud.show_toast("医疗补给生效：《%s》已使用（当前虚弱：%d 层）" % [iname, p_state.weakness_stacks], 3.8)
+			else:
+				hud.show_toast("已购买《%s》存入候鸟号军需背包。" % iname, 3.2)
 		_refresh_hud()
 	)
 	ui_layer.add_child(merchant_ui)
@@ -512,6 +539,16 @@ func _build_ui_layers() -> void:
 	ep_ceremony_ui.ceremony_completed.connect(_on_ep_ceremony_completed)
 	ui_layer.add_child(ep_ceremony_ui)
 
+	dilemma_modal = ExpeditionDilemmaModal.new()
+	dilemma_modal.name = "ExpeditionDilemmaModal"
+	dilemma_modal.z_index = Z_SHOP
+	dilemma_modal.dilemma_resolved.connect(func(_evid: String, _cid: String, _res: Dictionary) -> void:
+		audio.play_sfx("synth_ok", -7.0)
+		_refresh_area_and_hud()
+	)
+	dilemma_modal.closed.connect(_on_modal_closed)
+	ui_layer.add_child(dilemma_modal)
+
 	crafting_modal = PrologueCraftingModal.new()
 	crafting_modal.name = "CraftingModal"
 	crafting_modal.z_index = Z_SHOP
@@ -546,6 +583,8 @@ func _build_ui_layers() -> void:
 	pause_settings.bind_audio(audio)
 	pause_settings.text_speed_changed.connect(func(rate: float) -> void: dialogue_box.chars_per_sec = rate)
 	pause_settings.arrow_toggled.connect(func(en: bool) -> void: hud.arrow_enabled = en)
+	pause_settings.save_slot_requested.connect(_on_save_slot_requested)
+	pause_settings.load_slot_requested.connect(_on_load_save_slot_requested)
 	pause_settings.return_to_title_requested.connect(_on_pause_return_to_title)
 	pause_settings.closed.connect(_on_modal_closed)
 	ui_layer.add_child(pause_settings)
@@ -697,6 +736,7 @@ func show_title() -> void:
 	_return_to_grand_finale_after_starmap = false
 	title_overlay.visible = true
 	title_overlay.set_has_save(p_state.has_save())
+	title_overlay.refresh_save_slots(p_state.get_all_slot_summaries())
 	title_overlay.grab_default_focus()
 	audio.set_area_ambience("title")
 
@@ -838,7 +878,8 @@ func _clear_world() -> void:
 func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vector2 = Vector2(-1.0, -1.0)) -> bool:
 	var wild_sec: Dictionary = WorldExpansionRegistry.get_sector_by_id(area_id)
 	var is_wild_area: bool = not wild_sec.is_empty()
-	if not AREA_SCENES.has(area_id) and not is_wild_area:
+	var is_deep_area: bool = DeepCampaignSectorArea.is_deep_sector_id(area_id)
+	if not AREA_SCENES.has(area_id) and not is_wild_area and not is_deep_area:
 		push_error("PrologueMain: unknown area '%s'" % area_id)
 		return false
 	_hide_all_modals()
@@ -849,6 +890,8 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	var area_inst: PrologueAreaBase = null
 	if is_wild_area:
 		area_inst = AreaWildExpedition.create_by_id(area_id)
+	elif is_deep_area:
+		area_inst = DeepCampaignSectorArea.create_by_id(area_id)
 	else:
 		var scene_path: String = str(AREA_SCENES[area_id])
 		var packed: PackedScene = load(scene_path) as PackedScene
@@ -864,7 +907,7 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	area_inst.proximity_triggered.connect(_on_area_proximity)
 	area_inst.portal_walked_in.connect(_on_portal_walked_in)
 	area_inst.portal_locked_bumped.connect(_on_portal_locked_bumped)
-	area_inst.merchant_terminal_activated.connect(func(pid: String) -> void: open_merchant_ui(pid, "singles"))
+	area_inst.merchant_terminal_activated.connect(func(pid: String) -> void: open_merchant_ui(pid, "medical" if p_state.weakness_stacks > 0 else "singles"))
 	area_inst.arcade_terminal_activated.connect(func(pid: String) -> void: open_arcade_hub(pid))
 	area_inst.crew_commission_activated.connect(func(cid: String) -> void: open_commission_ui(cid))
 	area_inst.wild_expedition_requested.connect(func(_pid: String, wid: String, _ret_id: String) -> void:
@@ -877,9 +920,14 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 
 	var chosen_spawn: String = sp_id
 	if chosen_spawn == "":
-		chosen_spawn = "from_hub" if is_wild_area else str(p_data.get_area(area_id).get("default_spawn", "start"))
+		chosen_spawn = "from_hub" if (is_wild_area or is_deep_area) else str(p_data.get_area(area_id).get("default_spawn", "start"))
 	var spawn_pos: Vector2 = pos_override if (pos_override.x > 0.0 and pos_override.y > 0.0) else area_inst.get_spawn_position(chosen_spawn)
 	p_state.enter_area(area_id, chosen_spawn, spawn_pos)
+	if p_state.has_method("get_wild_spawner"):
+		var ws: PeriodicWildSpawner = p_state.get_wild_spawner()
+		ws.on_zone_transition()
+		if area_inst.has_method("sync_roaming_from_spawner"):
+			area_inst.call("sync_roaming_from_spawner", ws)
 
 	# Spawn Hero 417 inside Area's YSortLayer + strictly clamped Camera2D (supports 1920x1080 & 2560x1440 wild zones!)
 	player = ProloguePlayerController.new()
@@ -1019,6 +1067,17 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	if area_id == "home_tower" and not p_state.is_flag_true("ch14_s2_intro_shown"):
 		p_state.set_flag("ch14_s2_intro_shown", true)
 		_play_dialogue_id("d_h14_tower_start")
+	if is_deep_area:
+		var deep_flag: String = "deep_intro_" + area_id
+		if not p_state.is_flag_true(deep_flag):
+			p_state.set_flag(deep_flag, true)
+			var dp: Dictionary = DeepCampaignSectorArea.parse_deep_sector_id(area_id)
+			var ch_d: Dictionary = ChapterCampaignDirector.get_chapter(int(dp.get("chapter_num", 1)))
+			var sk: String = str(dp.get("stage_key", "a"))
+			var intro_nodes: Array = (ch_d.get("stage_a", {}) as Dictionary).get("briefing", []) as Array if sk == "a" else (ch_d.get("stage_b", {}) as Dictionary).get("pre_battle", []) as Array
+			if not intro_nodes.is_empty():
+				p_state.set_busy(true)
+				dialogue_box.start_dialogue("camp_" + area_id, intro_nodes, [])
 	return true
 
 
@@ -1034,6 +1093,16 @@ func _process(delta: float) -> void:
 		return
 	if p_state != null:
 		p_state.playtime_seconds += delta
+		var ws_tick: PeriodicWildSpawner = p_state.get_wild_spawner()
+		var respawned_slots: Array[Dictionary] = ws_tick.tick(delta)
+		if current_area != null and current_area.has_method("sync_roaming_from_spawner"):
+			current_area.call("sync_roaming_from_spawner", ws_tick)
+			if not respawned_slots.is_empty() and hud != null:
+				var any_apex: bool = false
+				for rs: Dictionary in respawned_slots:
+					if bool(rs.get("is_apex", false)):
+						any_apex = true
+				hud.show_toast("【异变霸主野怪】已在野外苏醒！击败必掉稀有卡牌与奇点母核！" if any_apex else "野外周期野怪已重新刷新，可前往巡猎获取蓝图与资源！", 4.0)
 	if _portal_cooldown > 0.0:
 		_portal_cooldown = maxf(0.0, _portal_cooldown - delta)
 	if _locked_portal_toast_cd > 0.0:
@@ -1116,7 +1185,12 @@ func _unhandled_input(ev: InputEvent) -> void:
 		var ke: InputEventKey = ev as InputEventKey
 		if not ke.pressed or ke.echo:
 			return
-		if ke.keycode == KEY_E or ke.keycode == KEY_SPACE:
+		var k_inter: int = GameSettingsV3.get_keybind("interact")
+		var k_arm: int = GameSettingsV3.get_keybind("open_armory")
+		var k_tech: int = GameSettingsV3.get_keybind("open_tech")
+		var k_map: int = GameSettingsV3.get_keybind("open_map")
+		var k_clue: int = GameSettingsV3.get_keybind("open_clues")
+		if ke.keycode == KEY_E or ke.keycode == KEY_SPACE or (k_inter > 0 and ke.keycode == k_inter):
 			if _interact_debounce > 0.0:
 				return
 			var interacted: bool = false
@@ -1130,16 +1204,16 @@ func _unhandled_input(ev: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				if player != null:
 					player.low_gravity_jump()
-		elif ke.keycode == KEY_M:
+		elif ke.keycode == KEY_M or (k_map > 0 and ke.keycode == k_map):
 			get_viewport().set_input_as_handled()
 			_on_hud_world_map_requested()
-		elif ke.keycode == KEY_B or ke.keycode == KEY_I:
+		elif ke.keycode == KEY_B or ke.keycode == KEY_I or (k_arm > 0 and ke.keycode == k_arm):
 			get_viewport().set_input_as_handled()
 			open_armory_ui("materials")
-		elif ke.keycode == KEY_TAB or ke.keycode == KEY_C or ke.keycode == KEY_J:
+		elif ke.keycode == KEY_TAB or ke.keycode == KEY_C or ke.keycode == KEY_J or (k_clue > 0 and ke.keycode == k_clue):
 			get_viewport().set_input_as_handled()
 			_on_hud_clue_board_requested()
-		elif ke.keycode == KEY_T or ke.keycode == KEY_K:
+		elif ke.keycode == KEY_T or ke.keycode == KEY_K or (k_tech > 0 and ke.keycode == k_tech):
 			get_viewport().set_input_as_handled()
 			_open_skill_tree()
 		elif ke.keycode == KEY_ESCAPE:
@@ -1480,7 +1554,101 @@ func _handle_hotspot(hotspot_id: String, meta: Dictionary) -> void:
 			_handle_h14_gate_launch()
 		"merchant_beacon", "arcade_terminal", "crew_commission", "specialty_vein", "sealed_vein", "wild_patrol", "elite_bounty", "crew_quest":
 			_handle_expansion_hotspot(hotspot_id, meta)
+		"deep_encounter":
+			_handle_deep_encounter_hotspot(meta)
+		"deep_dilemma":
+			_handle_deep_dilemma_hotspot(meta)
+		"deep_subboss":
+			_handle_deep_subboss_hotspot(meta)
+		"periodic_wild_slot":
+			_handle_periodic_wild_slot_hotspot(meta)
 	_refresh_area_and_hud()
+
+
+func _handle_deep_dilemma_hotspot(meta: Dictionary) -> void:
+	if dilemma_modal == null or p_state == null:
+		return
+	var evid: String = str(meta.get("event_id", ""))
+	if evid == "":
+		return
+	var ev_eng: ExpeditionEventEngine = p_state.get_expedition_event_engine()
+	if ev_eng.is_event_completed(evid):
+		if hud != null:
+			hud.show_toast("该纵深抉择终端已完成记录。", 2.6)
+		return
+	p_state.set_busy(true)
+	if not dilemma_modal.open_dilemma(evid, ev_eng, p_state, gd, p_state.get_wild_spawner()):
+		p_state.set_busy(false)
+
+
+func _handle_deep_encounter_hotspot(meta: Dictionary) -> void:
+	var ch_n: int = int(meta.get("chapter_num", 1))
+	var eid: String = str(meta.get("encounter_id", ""))
+	if eid == "":
+		return
+	var ch_d: Dictionary = ChapterCampaignDirector.get_chapter(ch_n)
+	var payload: Dictionary = {
+		"kind": "deep_encounter",
+		"chapter_num": ch_n,
+		"stage_key": str(meta.get("stage_key", "a")),
+		"encounter_id": eid,
+		"title": str(meta.get("label", "纵深遭遇战")),
+		"start_weather": str(ch_d.get("start_weather", "calm")),
+		"is_sub_boss": false,
+	}
+	_start_deep_campaign_battle(payload)
+
+
+func _handle_deep_subboss_hotspot(meta: Dictionary) -> void:
+	var ch_n: int = int(meta.get("chapter_num", 1))
+	var eid: String = str(meta.get("encounter_id", ""))
+	var sb_en: String = str(meta.get("sub_boss_enemy_id", ""))
+	if eid == "":
+		return
+	# Play Sub-Boss voice bark immediately on confrontation!
+	var bark: Dictionary = ChapterCampaignDirector.get_sub_boss_bark(sb_en)
+	if not bark.is_empty() and audio != null:
+		audio.play_voice_clip(str(bark.get("voice", "")), -3.0)
+	var ch_d: Dictionary = ChapterCampaignDirector.get_chapter(ch_n)
+	var payload: Dictionary = {
+		"kind": "deep_subboss",
+		"chapter_num": ch_n,
+		"stage_key": "b",
+		"encounter_id": eid,
+		"sub_boss_enemy_id": sb_en,
+		"title": "【副首领】%s" % str(meta.get("sub_boss_name", "深层守卫")),
+		"start_weather": str(ch_d.get("start_weather", "calm")),
+		"is_sub_boss": true,
+	}
+	_start_deep_campaign_battle(payload)
+
+
+func _handle_periodic_wild_slot_hotspot(meta: Dictionary) -> void:
+	var wid: String = str(meta.get("wild_area_id", ""))
+	var sidx: int = int(meta.get("slot_index", 0))
+	var ws: PeriodicWildSpawner = p_state.get_wild_spawner()
+	var slots: Array[Dictionary] = ws.get_slots(wid)
+	if sidx < 0 or sidx >= slots.size():
+		return
+	var sl: Dictionary = slots[sidx]
+	if not bool(sl.get("active", false)):
+		if hud != null:
+			hud.show_toast("该野怪群正在周期刷新中（剩余 %ds）。" % maxi(1, int(ceilf(float(sl.get("cooldown_remaining_sec", 0.0))))), 2.8)
+		return
+	var bopts: Dictionary = ws.get_battle_opts_for_slot(wid, sidx)
+	var payload: Dictionary = {
+		"kind": "periodic_wild_slot",
+		"wild_area_id": wid,
+		"planet_id": str(meta.get("planet_id", "")),
+		"slot_index": sidx,
+		"encounter_id": str(sl.get("encounter_id", meta.get("encounter_id", ""))),
+		"is_apex": bool(sl.get("is_apex", false)),
+		"title": ("【异变霸主野怪】%s" % str(sl.get("label", ""))) if bool(sl.get("is_apex", false)) else ("野外巡猎：%s" % str(sl.get("label", ""))),
+		"start_weather": str(bopts.get("start_weather", "calm")),
+		"enemy_hp_mult_pct": int(bopts.get("enemy_hp_mult_pct", 100)),
+		"enemy_dmg_mult_pct": int(bopts.get("enemy_dmg_mult_pct", 100)),
+	}
+	_start_periodic_wild_battle(payload)
 
 
 func _handle_expansion_hotspot(hotspot_id: String, meta: Dictionary) -> void:
@@ -3812,7 +3980,9 @@ func _handle_area_exit(meta: Dictionary) -> void:
 	var target_spawn: String = str(meta.get("target_spawn", "start"))
 	var target_is_wild: bool = not WorldExpansionRegistry.get_sector_by_id(target_area).is_empty()
 	var current_is_wild: bool = not WorldExpansionRegistry.get_sector_by_id(p_state.current_area).is_empty()
-	if bool(meta.get("wild_portal", false)) or target_is_wild or current_is_wild:
+	var target_is_deep: bool = DeepCampaignSectorArea.is_deep_sector_id(target_area)
+	var current_is_deep: bool = DeepCampaignSectorArea.is_deep_sector_id(p_state.current_area)
+	if bool(meta.get("wild_portal", false)) or bool(meta.get("deep_portal", false)) or target_is_wild or current_is_wild or target_is_deep or current_is_deep:
 		_transition_to_area_smooth(target_area, target_spawn)
 		return
 	if not p_state.can_transition(p_state.current_area, target_area):
@@ -5138,20 +5308,54 @@ func _on_star_map_closed() -> void:
 	if p_state == null or p_data == null:
 		return
 	var in_wild: bool = not WorldExpansionRegistry.get_sector_by_id(p_state.current_area).is_empty()
-	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d / K2-18b / Kepler-186f / Kepler-442b / Kepler-452b / 地球终局 / 归巢 / 野外勘探区：星图关闭后不回夜城 6 区图
-	if in_wild or p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_") or p_state.current_area.begins_with("k186_") or p_state.current_area.begins_with("k442_") or p_state.current_area.begins_with("k452_") or p_state.current_area.begins_with("earth_") or p_state.current_area.begins_with("home_"):
+	var in_deep: bool = DeepCampaignSectorArea.is_deep_sector_id(p_state.current_area)
+	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d / K2-18b / Kepler-186f / Kepler-442b / Kepler-452b / 地球终局 / 归巢 / 野外勘探区 / 纵深战区：星图关闭后不回夜城 6 区图
+	if in_wild or in_deep or p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_") or p_state.current_area.begins_with("k186_") or p_state.current_area.begins_with("k442_") or p_state.current_area.begins_with("k452_") or p_state.current_area.begins_with("earth_") or p_state.current_area.begins_with("home_"):
 		_release_world_interaction_state()
 		return
 	var obj_pos: Vector2 = current_area.get_active_objective_target(p_state) if current_area != null else Vector2(-1.0, -1.0)
 	world_map.open_map(p_state, p_data, _compute_objective_text(), obj_pos, false)
 
 
+func _on_star_map_deep_sector_enter(deep_area_id: String) -> void:
+	if not DeepCampaignSectorArea.is_deep_sector_id(deep_area_id):
+		return
+	_transition_to_area_smooth(deep_area_id, "from_hub")
+
+
+func _on_save_slot_requested(slot_idx: int) -> void:
+	if p_state == null:
+		return
+	var area_label: String = p_state.current_area
+	if DeepCampaignSectorArea.is_deep_sector_id(area_label):
+		area_label = "纵深战区 " + area_label
+	var err: Error = p_state.save_to_slot(slot_idx, "手动档位 %d · %s" % [slot_idx, area_label] if slot_idx > 0 else "自动存档")
+	if pause_settings != null and pause_settings.visible and pause_settings.settings_content != null:
+		pause_settings.settings_content.set_context(false, p_state, p_state.weakness_stacks)
+	if hud != null:
+		hud.show_toast("已保存至槽位 %d！" % slot_idx if err == OK else "保存存档失败！", 2.8)
+
+
+func _on_load_save_slot_requested(slot_idx: int) -> void:
+	if p_state == null:
+		return
+	if not p_state.load_from_slot(slot_idx):
+		if hud != null:
+			hud.show_toast("槽位 %d 无有效存档。" % slot_idx, 2.5)
+		return
+	_hide_all_modals()
+	_enter_gameplay_area(p_state.current_area, p_state.spawn_id, p_state.player_pos)
+	if hud != null:
+		hud.show_toast("已读取存档槽位 %d！" % slot_idx, 2.8)
+
+
 func _on_hud_world_map_requested() -> void:
 	if _in_battle or _is_transitioning:
 		return
 	var in_wild: bool = p_state != null and not WorldExpansionRegistry.get_sector_by_id(p_state.current_area).is_empty()
-	# 非序章夜城区域（含全部星球主区与 14 星野外勘探区）：按 M 打开星域总图，自由回访与查看动态星象警报
-	if p_state != null and (in_wild or p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_") or p_state.current_area.begins_with("k186_") or p_state.current_area.begins_with("k442_") or p_state.current_area.begins_with("k452_") or p_state.current_area.begins_with("earth_") or p_state.current_area.begins_with("home_")):
+	var in_deep: bool = p_state != null and DeepCampaignSectorArea.is_deep_sector_id(p_state.current_area)
+	# 非序章夜城区域（含全部星球主区、14 星野外勘探区、28 张纵深战区）：按 M 打开星域总图，自由回访与查看动态星象警报
+	if p_state != null and (in_wild or in_deep or p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_") or p_state.current_area.begins_with("k186_") or p_state.current_area.begins_with("k442_") or p_state.current_area.begins_with("k452_") or p_state.current_area.begins_with("earth_") or p_state.current_area.begins_with("home_")):
 		if star_map != null and star_map.visible:
 			star_map.close_map()
 		elif not _is_any_modal_open():
@@ -5349,11 +5553,139 @@ func _on_prebattle_loadout_confirmed(equipped_elements: Array, deck_cards: Array
 		await _begin_story_battle_now(str(ctx.get("battle_id", "")), override)
 	elif kind == "wild":
 		await _begin_wild_battle_now(str(ctx.get("planet_id", "")), ctx.get("payload", {}) as Dictionary, override)
+	elif kind == "deep":
+		await _begin_deep_battle_now(ctx.get("payload", {}) as Dictionary, override)
+	elif kind == "periodic_wild":
+		await _begin_periodic_wild_battle_now(ctx.get("payload", {}) as Dictionary, override)
 	else:
 		if hud != null and _in_gameplay:
 			hud.visible = true
 		if p_state != null:
 			p_state.set_busy(false)
+
+
+func _start_deep_campaign_battle(payload: Dictionary, loadout_override: Dictionary = {}) -> void:
+	if _in_battle or payload.is_empty():
+		return
+	var enc_id: String = str(payload.get("encounter_id", ""))
+	if loadout_override.is_empty() and _should_show_prebattle_ui() and pre_battle_ui != null:
+		p_state.ensure_v2_presets_initialized(gd)
+		_prebattle_pending_context = {
+			"kind": "deep",
+			"payload": payload.duplicate(true),
+		}
+		p_state.set_busy(true)
+		if hud != null:
+			hud.visible = false
+		if player != null:
+			player.input_locked = true
+		audio.set_overlay_music("warroom")
+		pre_battle_ui.open_briefing(
+			gd,
+			enc_id,
+			p_state.get_unlocked_elements(),
+			p_state.card_collection,
+			p_state.deck_presets,
+			p_state.active_preset_index,
+			{ "start_weather": str(payload.get("start_weather", "calm")) },
+			null,
+			p_state
+		)
+		return
+	await _begin_deep_battle_now(payload, loadout_override)
+
+
+func _begin_deep_battle_now(payload: Dictionary, loadout_override: Dictionary = {}) -> void:
+	if _in_battle or payload.is_empty():
+		return
+	_active_wild_battle_payload = {}
+	_active_periodic_wild_payload = {}
+	_active_deep_battle_payload = payload.duplicate(true)
+	_in_battle = true
+	p_state.set_busy(true)
+	p_state.save_game()
+	hud.visible = false
+	if player != null:
+		player.input_locked = true
+	audio.set_battle_ducked(true, bool(payload.get("is_sub_boss", false)))
+	await battle_bridge.start_deep_campaign_battle(payload, p_state, gd, null, loadout_override)
+
+
+func _start_periodic_wild_battle(payload: Dictionary, loadout_override: Dictionary = {}) -> void:
+	if _in_battle or payload.is_empty():
+		return
+	var enc_id: String = str(payload.get("encounter_id", ""))
+	if loadout_override.is_empty() and _should_show_prebattle_ui() and pre_battle_ui != null:
+		p_state.ensure_v2_presets_initialized(gd)
+		_prebattle_pending_context = {
+			"kind": "periodic_wild",
+			"payload": payload.duplicate(true),
+		}
+		p_state.set_busy(true)
+		if hud != null:
+			hud.visible = false
+		if player != null:
+			player.input_locked = true
+		audio.set_overlay_music("warroom")
+		pre_battle_ui.open_briefing(
+			gd,
+			enc_id,
+			p_state.get_unlocked_elements(),
+			p_state.card_collection,
+			p_state.deck_presets,
+			p_state.active_preset_index,
+			{ "start_weather": str(payload.get("start_weather", "calm")) },
+			null,
+			p_state
+		)
+		return
+	await _begin_periodic_wild_battle_now(payload, loadout_override)
+
+
+func _begin_periodic_wild_battle_now(payload: Dictionary, loadout_override: Dictionary = {}) -> void:
+	if _in_battle or payload.is_empty():
+		return
+	_active_wild_battle_payload = {}
+	_active_deep_battle_payload = {}
+	_active_periodic_wild_payload = payload.duplicate(true)
+	_in_battle = true
+	p_state.set_busy(true)
+	p_state.save_game()
+	hud.visible = false
+	if player != null:
+		player.input_locked = true
+	audio.set_battle_ducked(true, bool(payload.get("is_apex", false)))
+	await battle_bridge.start_deep_campaign_battle(payload, p_state, gd, null, loadout_override)
+
+
+func _on_battle_bridge_retreated(_battle_id: String, payload: Dictionary) -> void:
+	on_battle_retreated(payload)
+
+
+## v3.0 Tactical Retreat -> Exploration Return (Zero Freeze + Entropic Weakness Toast + Enemy Preserved!)
+func on_battle_retreated(_payload: Dictionary = {}) -> Dictionary:
+	if tutorial_overlay != null and tutorial_overlay.is_active():
+		tutorial_overlay.finish()
+	if battle_bridge != null:
+		battle_bridge.close_battle()
+	_in_battle = false
+	_active_wild_battle_payload = {}
+	_active_deep_battle_payload = {}
+	_active_periodic_wild_payload = {}
+	if _battle_hint_panel != null:
+		_battle_hint_panel.visible = false
+	var pen_res: Dictionary = p_state.apply_tactical_retreat_penalty() if p_state != null else {}
+	if audio != null:
+		audio.set_battle_ducked(false)
+	if hud != null:
+		hud.visible = true
+	_release_world_interaction_state()
+	_refresh_area_and_hud()
+	if p_state != null:
+		p_state.save_game()
+	if hud != null:
+		hud.show_toast("紧急撤退：承受【熵蚀虚弱】（生命上限降低），请前往星际商人【医疗与战术补给】购买恢复药剂。", 5.2)
+	return pen_res
 
 
 func _on_prebattle_cancelled() -> void:
@@ -5500,17 +5832,110 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 	audio.set_battle_ducked(false)
 	hud.visible = true
 
+	if outcome == "retreat":
+		on_battle_retreated({})
+		return
+
 	if outcome != "victory":
-		if not _active_wild_battle_payload.is_empty():
+		if not _active_wild_battle_payload.is_empty() or not _active_deep_battle_payload.is_empty() or not _active_periodic_wild_payload.is_empty():
 			_active_wild_battle_payload = {}
-			p_state.set_busy(false)
+			_active_deep_battle_payload = {}
+			_active_periodic_wild_payload = {}
+			_release_world_interaction_state()
 			if hud != null:
-				hud.show_toast("野区巡猎撤退：可在整备配卡后再次发起挑战。", 3.5)
+				hud.show_toast("遭遇战失利撤回：可在整备配卡或购买补给后再次挑战。", 3.5)
 			_refresh_area_and_hud()
 			return
 		var bdef: Dictionary = p_data.get_battle(battle_id)
 		p_state.set_busy(true)
 		retry_modal.open_for_battle(battle_id, str(bdef.get("name", battle_id)))
+		return
+
+	# v3.0 Periodic Roaming Wild Monster Victory Settlement (Combo Rewards + Blueprint Card Assembly + Apex Respawn)
+	if not _active_periodic_wild_payload.is_empty():
+		var pp: Dictionary = _active_periodic_wild_payload.duplicate(true)
+		_active_periodic_wild_payload = {}
+		var wid: String = str(pp.get("wild_area_id", ""))
+		var sidx: int = int(pp.get("slot_index", 0))
+		var ws: PeriodicWildSpawner = p_state.get_wild_spawner()
+		var owned_ids: Array[String] = []
+		for ck: Variant in p_state.card_collection.keys():
+			if int(p_state.card_collection[ck]) > 0:
+				owned_ids.append(str(ck))
+		var wv: Dictionary = ws.record_slot_victory(wid, sidx, owned_ids)
+		ws.on_battle_completed(wid)
+		if bool(wv.get("ok", false)):
+			p_state.add_shards(int(wv.get("star_credits", 0)))
+			p_state.entropy_dust += int(wv.get("entropy_dust", 0))
+			var mat_id: String = str(wv.get("material_id", ""))
+			if mat_id != "" and int(wv.get("material_qty", 0)) > 0:
+				p_state.add_planet_material(mat_id, int(wv.get("material_qty", 0)))
+			var asm_c: String = str(wv.get("assembled_card_id", ""))
+			if asm_c != "":
+				p_state.grant_collection_card(asm_c, 1)
+			var apex_c: String = str(wv.get("apex_rare_card_id", ""))
+			if apex_c != "":
+				p_state.grant_collection_card(apex_c, 1)
+			p_state.singularity_cores += int(wv.get("singularity_cores", 0))
+			p_state.save_game()
+			if current_area != null and current_area.has_method("sync_roaming_from_spawner"):
+				current_area.call("sync_roaming_from_spawner", ws)
+			if hud != null:
+				var msg_p: String = "野怪清剿大捷（连狩 ×%d）！信用点 +%d · 晶尘 +%d" % [
+					int(wv.get("combo_streak", 1)), int(wv.get("star_credits", 0)), int(wv.get("entropy_dust", 0))
+				]
+				if asm_c != "":
+					msg_p += " · 蓝图合成新卡《%s》" % str(gd.get_card(asm_c).get("name", asm_c))
+				if apex_c != "":
+					msg_p += " · 霸主掉落《%s》+ 奇点母核" % str(gd.get_card(apex_c).get("name", apex_c))
+				hud.show_toast(msg_p, 5.0)
+		_release_world_interaction_state()
+		_refresh_area_and_hud()
+		return
+
+	# v3.0 Deep-Sector Stage A Encounter / Stage B Sub-Boss Warden Victory Settlement
+	if not _active_deep_battle_payload.is_empty():
+		var dp: Dictionary = _active_deep_battle_payload.duplicate(true)
+		_active_deep_battle_payload = {}
+		var ch_n: int = int(dp.get("chapter_num", 1))
+		var enc_id: String = str(dp.get("encounter_id", ""))
+		var dir: ChapterCampaignDirector = p_state.get_campaign_director()
+		var dres: Dictionary = dir.record_encounter_victory(ch_n, enc_id)
+		var rew: Dictionary = dres.get("rewards", {}) as Dictionary
+		if not rew.is_empty():
+			p_state.add_shards(int(rew.get("credits", 0)))
+			p_state.entropy_dust += int(rew.get("entropy_dust", 0))
+			var dm_id: String = str(rew.get("material_id", ""))
+			if dm_id != "" and int(rew.get("material_qty", 0)) > 0:
+				p_state.add_planet_material(dm_id, int(rew.get("material_qty", 0)))
+			var g_card: String = str(rew.get("guaranteed_card_id", ""))
+			if g_card != "":
+				p_state.grant_collection_card(g_card, 1)
+			p_state.singularity_cores += int(rew.get("singularity_cores", 0))
+		else:
+			p_state.add_shards(55 + ch_n * 8)
+			p_state.entropy_dust += 25 + ch_n * 4
+		p_state.get_wild_spawner().on_battle_completed()
+		p_state.save_game()
+		_release_world_interaction_state()
+		_refresh_area_and_hud()
+		var ch_doc: Dictionary = ChapterCampaignDirector.get_chapter(ch_n)
+		if bool(dres.get("stage_b_newly_cleared", false)):
+			var post_b: Array = (ch_doc.get("stage_b", {}) as Dictionary).get("post_battle", []) as Array
+			if not post_b.is_empty():
+				p_state.set_busy(true)
+				dialogue_box.start_dialogue("camp_ch%02d_stage_b_post_battle" % ch_n, post_b, [])
+			if hud != null:
+				hud.show_toast("副首领守卫已击溃！章节首领核心区通道已彻底解封！", 4.8)
+		elif bool(dres.get("stage_a_newly_cleared", false)):
+			var deb_a: Array = (ch_doc.get("stage_a", {}) as Dictionary).get("debrief", []) as Array
+			if not deb_a.is_empty():
+				p_state.set_busy(true)
+				dialogue_box.start_dialogue("camp_ch%02d_stage_a_debrief" % ch_n, deb_a, [])
+			if hud != null:
+				hud.show_toast("前线封锁突破完成！深层守卫禁区 (Stage B) 通道已开启！", 4.6)
+		elif hud != null:
+			hud.show_toast("纵深遭遇战胜利！已推进战区封锁进度。", 3.2)
 		return
 
 	# Repeatable Wild Patrol / Elite Bounty Victory Settlement
@@ -5811,8 +6236,15 @@ func _refresh_hud() -> void:
 	if hud == null or p_state == null or p_data == null:
 		return
 	var wild_sec: Dictionary = WorldExpansionRegistry.get_sector_by_id(p_state.current_area)
+	var is_deep: bool = DeepCampaignSectorArea.is_deep_sector_id(p_state.current_area)
 	var area_def: Dictionary = p_data.get_area(p_state.current_area)
-	var area_title: String = str(wild_sec.get("name", p_state.current_area)) if not wild_sec.is_empty() else str(area_def.get("name", p_state.current_area))
+	var area_title: String = ""
+	if is_deep and current_area is DeepCampaignSectorArea:
+		area_title = (current_area as DeepCampaignSectorArea).get_display_title()
+	elif not wild_sec.is_empty():
+		area_title = str(wild_sec.get("name", p_state.current_area))
+	else:
+		area_title = str(area_def.get("name", p_state.current_area))
 	var obj_txt: String = _compute_objective_text()
 	hud.sync_state(p_state, area_title, obj_txt)
 	if p_state.is_flag_true("guide_named"):
@@ -6222,7 +6654,20 @@ func _compute_objective_text() -> String:
 			return "目标：终章《候鸟》完成 · 全体夜城居民已抵达归巢"
 	var wsec: Dictionary = WorldExpansionRegistry.get_sector_by_id(p_state.current_area)
 	if not wsec.is_empty():
-		return "野外勘探：采集星域特产、破障封锁矿脉或发起巡猎（按 B 配卡 / 按 M 返回星图）"
+		return "野外勘探：采集星域特产、破障封锁矿脉或迎击周期游荡野怪（按 B 配卡 / 按 M 返回星图）"
+	if DeepCampaignSectorArea.is_deep_sector_id(p_state.current_area):
+		var dp: Dictionary = DeepCampaignSectorArea.parse_deep_sector_id(p_state.current_area)
+		var ch_n: int = int(dp.get("chapter_num", 1))
+		var sk: String = str(dp.get("stage_key", "a"))
+		var dir: ChapterCampaignDirector = p_state.get_campaign_director()
+		if sk == "a":
+			if dir.is_stage_b_unlocked(ch_n):
+				return "纵深战区：前线封锁已突破，前往右侧通道进入守卫禁区 (Stage B)"
+			return "纵深战区：击溃三道前线封锁编队并处理硬科幻抉择终端"
+		else:
+			if dir.is_stage_b_cleared(ch_n):
+				return "纵深战区：副首领已击溃，前往右侧通道突入章节首领核心区"
+			return "纵深战区：击败本章节独有副首领守卫，解锁章节首领核心区"
 	return "目标：探索夜城"
 
 
@@ -6236,7 +6681,7 @@ func _get_all_blocking_modal_nodes() -> Array[Control]:
 		k186_thermal_puzzle, k442_lens_puzzle, k452_well_puzzle,
 		earth_receiver_puzzle, home_beacon_puzzle,
 		shop_recovery, skill_tree, crafting_modal, armory_ui, merchant_ui,
-		commission_ui, arcade_hub, pre_battle_ui, ep_ceremony_ui,
+		commission_ui, arcade_hub, pre_battle_ui, ep_ceremony_ui, dilemma_modal,
 		retry_modal, confirm_modal, pause_settings,
 		ending_overlay, chapter_end_overlay, grand_finale_overlay,
 		title_overlay, battle_transition, comic_player,

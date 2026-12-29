@@ -84,6 +84,30 @@ var consumable_inventory: Dictionary = {}
 var active_prebattle_stimulants: Dictionary = { "stored_ep": 0, "starting_shield": 0, "items": [] }
 var last_saved_slot_label: String = ""
 var last_saved_timestamp: String = ""
+var _campaign_director: ChapterCampaignDirector = null
+var _expedition_events: ExpeditionEventEngine = null
+var _wild_spawner: PeriodicWildSpawner = null
+
+
+func get_campaign_director() -> ChapterCampaignDirector:
+	if _campaign_director == null:
+		_campaign_director = ChapterCampaignDirector.new()
+		ChapterCampaignDirector.ensure_loaded()
+	return _campaign_director
+
+
+func get_expedition_event_engine() -> ExpeditionEventEngine:
+	if _expedition_events == null:
+		_expedition_events = ExpeditionEventEngine.new()
+		_expedition_events.ensure_loaded()
+	return _expedition_events
+
+
+func get_wild_spawner() -> PeriodicWildSpawner:
+	if _wild_spawner == null:
+		_wild_spawner = PeriodicWildSpawner.new()
+		_wild_spawner.ensure_loaded()
+	return _wild_spawner
 
 
 func _ready() -> void:
@@ -190,6 +214,9 @@ func new_game(seed_override: int = 0) -> void:
 	active_prebattle_stimulants = { "stored_ep": 0, "starting_shield": 0, "items": [] }
 	last_saved_slot_label = ""
 	last_saved_timestamp = ""
+	_campaign_director = ChapterCampaignDirector.new()
+	_expedition_events = ExpeditionEventEngine.new()
+	_wild_spawner = PeriodicWildSpawner.new()
 	busy = false
 
 	variation_seed = seed_override if seed_override > 0 else DEFAULT_VARIATION_SEED
@@ -331,7 +358,8 @@ func get_transition_lock_reason(from_area: String, to_area: String) -> String:
 func enter_area(area_id: String, sp_id: String = "", pos_override: Vector2 = Vector2(-1.0, -1.0)) -> bool:
 	ensure_data_loaded()
 	var is_wild: bool = not WorldExpansionRegistry.get_sector_by_id(area_id).is_empty()
-	if data != null and not data.areas.has(area_id) and not is_wild:
+	var is_deep: bool = DeepCampaignSectorArea.is_deep_sector_id(area_id)
+	if data != null and not data.areas.has(area_id) and not is_wild and not is_deep:
 		return false
 	var chosen_spawn: String = sp_id
 	if chosen_spawn == "" and data != null and data.areas.has(area_id):
@@ -344,6 +372,8 @@ func enter_area(area_id: String, sp_id: String = "", pos_override: Vector2 = Vec
 		player_pos = pos_override
 	elif is_wild:
 		player_pos = Vector2(340.0, 740.0)
+	elif is_deep:
+		player_pos = Vector2(240.0, 640.0)
 	else:
 		player_pos = _resolve_spawn_pos(area_id, chosen_spawn)
 	area_changed.emit(current_area, spawn_id)
@@ -2041,6 +2071,9 @@ func to_save_dict() -> Dictionary:
 		"active_prebattle_stimulants": active_prebattle_stimulants.duplicate(true),
 		"slot_label": last_saved_slot_label,
 		"saved_at": last_saved_timestamp,
+		"campaign_director": get_campaign_director().to_dict(),
+		"expedition_events": get_expedition_event_engine().to_dict(),
+		"wild_spawner": get_wild_spawner().to_dict(),
 	}
 
 
@@ -2059,7 +2092,8 @@ func apply_save_dict(raw: Dictionary) -> bool:
 	guide_name = str(raw.get("guide_name", cfg.get("default_guide_name", "苏未晞")))
 	current_area = str(raw.get("current_area", cfg.get("start_area", "p1_pipe")))
 	var area_is_wild: bool = not WorldExpansionRegistry.get_sector_by_id(current_area).is_empty()
-	if data != null and not data.areas.has(current_area) and not area_is_wild:
+	var area_is_deep: bool = DeepCampaignSectorArea.is_deep_sector_id(current_area)
+	if data != null and not data.areas.has(current_area) and not area_is_wild and not area_is_deep:
 		current_area = str(cfg.get("start_area", "p1_pipe"))
 	spawn_id = str(raw.get("spawn_id", "start"))
 	var pos_raw: Variant = raw.get("player_pos", null)
@@ -2071,9 +2105,9 @@ func apply_save_dict(raw: Dictionary) -> bool:
 		if loaded_pos.x > 0.0 and loaded_pos.y > 0.0 and loaded_pos.x < max_x and loaded_pos.y < max_y:
 			player_pos = loaded_pos
 		else:
-			player_pos = Vector2(340.0, 740.0) if area_is_wild else _resolve_spawn_pos(current_area, spawn_id)
+			player_pos = Vector2(340.0, 740.0) if area_is_wild else (Vector2(240.0, 640.0) if area_is_deep else _resolve_spawn_pos(current_area, spawn_id))
 	else:
-		player_pos = Vector2(340.0, 740.0) if area_is_wild else _resolve_spawn_pos(current_area, spawn_id)
+		player_pos = Vector2(340.0, 740.0) if area_is_wild else (Vector2(240.0, 640.0) if area_is_deep else _resolve_spawn_pos(current_area, spawn_id))
 
 	core_id = str(raw.get("core_id", cfg.get("start_core", "furnace")))
 	modules = _to_string_array(raw.get("modules", []))
@@ -2193,6 +2227,15 @@ func apply_save_dict(raw: Dictionary) -> bool:
 		active_prebattle_stimulants["items"] = _to_string_array(sd.get("items", []))
 	last_saved_slot_label = str(raw.get("slot_label", ""))
 	last_saved_timestamp = str(raw.get("saved_at", ""))
+	_campaign_director = ChapterCampaignDirector.new()
+	if typeof(raw.get("campaign_director", null)) == TYPE_DICTIONARY:
+		_campaign_director.from_dict(raw.get("campaign_director") as Dictionary)
+	_expedition_events = ExpeditionEventEngine.new()
+	if typeof(raw.get("expedition_events", null)) == TYPE_DICTIONARY:
+		_expedition_events.from_dict(raw.get("expedition_events") as Dictionary)
+	_wild_spawner = PeriodicWildSpawner.new()
+	if typeof(raw.get("wild_spawner", null)) == TYPE_DICTIONARY:
+		_wild_spawner.from_dict(raw.get("wild_spawner") as Dictionary)
 
 	event_anchors = {}
 	var ea_raw: Variant = raw.get("event_anchors", {})

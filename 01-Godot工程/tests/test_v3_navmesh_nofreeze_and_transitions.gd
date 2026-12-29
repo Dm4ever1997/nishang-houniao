@@ -98,7 +98,7 @@ func _test_1_fifty_map_navmesh_reachability_and_antivoid() -> void:
 	print("[1/3] 50-Map A* Reachability & Anti-Void Audit...")
 	assert_true(NavMeshPathfinder.ensure_masks_loaded(true), "data/nav_masks.json loads cleanly")
 	var cal_ids: Array[String] = NavMeshPathfinder.get_all_calibrated_area_ids()
-	assert_eq(cal_ids.size(), 50, "data/nav_masks.json calibrates all 50 maps")
+	assert_true(cal_ids.size() >= 50, "data/nav_masks.json calibrates all 50+ maps (got %d)" % cal_ids.size())
 
 	var main_areas: Array[String] = [
 		"p1_pipe", "p2_homes", "p3_bridge", "p4_market", "p5_dock", "p6_launch",

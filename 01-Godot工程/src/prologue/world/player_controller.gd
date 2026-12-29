@@ -4,6 +4,8 @@ extends CharacterBody2D
 signal step_tick
 
 const SHEET_PATH: String = "res://assets/prologue/sprites/hero_417_sheet.png"
+const MATURE_417_PATH: String = "res://assets/art/v3_flagship/actors/actor_417_mature.png"
+const TARGET_MATURE_HEIGHT: float = 118.0
 const FRAME_W: int = 96
 const FRAME_H: int = 128
 const COLS: int = 4
@@ -19,6 +21,13 @@ var input_locked: bool = false
 var mouse_walk_enabled: bool = true
 var nav_pathfinder: NavMeshPathfinder = null
 var sprite: AnimatedSprite2D = null
+var mature_sprite: Sprite2D = null
+var _seinen_node: Node2D = null
+var _using_mature_cutout: bool = false
+var _walk_phase: float = 0.0
+var _is_moving: bool = false
+var _facing_left: bool = false
+var _jump_y_offset: float = 0.0
 var _shadow_node: Node2D = null
 var _dust_node: Node2D = null
 var _dust_particles: Array[Dictionary] = []
@@ -79,8 +88,103 @@ func _ensure_visuals_and_collision() -> void:
 	sprite.centered = true
 	sprite.offset = FOOT_OFFSET
 	sprite.sprite_frames = build_hero_sprite_frames()
+	# Keep AnimatedSprite2D built for backwards-compatible queries, hidden in favor of mature 6-head Seinen visual!
+	sprite.visible = false
 	add_child(sprite)
 	sprite.play("idle_down")
+
+	# v3.0 Mature 6-Head-Tall Seinen 417 Cutout (512x768 RGBA, ResourceLoader-guarded)
+	if ResourceLoader.exists(MATURE_417_PATH):
+		var mtex: Texture2D = ResourceLoader.load(MATURE_417_PATH) as Texture2D
+		if mtex != null and mtex.get_size().y > 0.0:
+			mature_sprite = Sprite2D.new()
+			mature_sprite.name = "HeroMatureSprite"
+			mature_sprite.texture = mtex
+			mature_sprite.centered = true
+			var sc: float = TARGET_MATURE_HEIGHT / mtex.get_size().y
+			mature_sprite.scale = Vector2(sc, sc)
+			# Anchor feet precisely at NavMesh collision origin (0, 0)
+			mature_sprite.offset = Vector2(0.0, -mtex.get_size().y * 0.48)
+			add_child(mature_sprite)
+			_using_mature_cutout = true
+
+	# Crisp 6-Head-Tall Adult Hard-Sci-Fi Seinen Silhouette Fallback (head = 15% height, ZERO Chibi dolls!)
+	_seinen_node = Node2D.new()
+	_seinen_node.name = "HeroSeinenSilhouette"
+	_seinen_node.visible = not _using_mature_cutout
+	_seinen_node.draw.connect(_draw_seinen_hero)
+	add_child(_seinen_node)
+	_seinen_node.queue_redraw()
+
+
+func is_using_mature_cutout() -> bool:
+	return _using_mature_cutout
+
+
+func get_visual_height_px() -> float:
+	return TARGET_MATURE_HEIGHT
+
+
+func get_head_height_ratio() -> float:
+	# 6-head-tall mature Seinen proportion: head = 15% of total height (<= 17%)
+	return 0.15
+
+
+func _draw_seinen_hero() -> void:
+	if _seinen_node == null or _using_mature_cutout:
+		return
+	var sx: float = -1.0 if _facing_left else 1.0
+	var stride: float = sin(_walk_phase * 9.5) * (7.5 if _is_moving else 0.0)
+	var bob: float = absf(sin(_walk_phase * 9.5)) * (3.2 if _is_moving else 0.0) + _jump_y_offset
+	var h: float = TARGET_MATURE_HEIGHT # 118px total height
+	# Head = 15% height (~17.7px, radius ~8.8px) -> sleek 6-head-tall adult proportions!
+	var coat_dark: Color = Color("#16212E")
+	var coat_mid: Color = Color("#243648")
+	var coat_rim: Color = Color("#6CE6F0")
+	var arm_gold: Color = Color("#F5C35A")
+	var arm_cyan: Color = Color("#3AF2FF")
+
+	# Legs (48% height: y = -56..0)
+	_seinen_node.draw_line(Vector2(-5.5 * sx, -52.0 - bob), Vector2((-6.5 + stride) * sx, -2.0 - _jump_y_offset), Color("#101720"), 6.0, true)
+	_seinen_node.draw_line(Vector2(5.5 * sx, -52.0 - bob), Vector2((6.5 - stride) * sx, -2.0 - _jump_y_offset), Color("#182330"), 6.0, true)
+	# Combat boots
+	_seinen_node.draw_line(Vector2((-8.5 + stride) * sx, -2.0 - _jump_y_offset), Vector2((-1.5 + stride) * sx, -2.0 - _jump_y_offset), Color("#34495E"), 4.2, true)
+	_seinen_node.draw_line(Vector2((3.5 - stride) * sx, -2.0 - _jump_y_offset), Vector2((10.5 - stride) * sx, -2.0 - _jump_y_offset), Color("#34495E"), 4.2, true)
+
+	# Long tactical expedition coat + torso (y = -98..-42)
+	var coat: PackedVector2Array = PackedVector2Array([
+		Vector2(-12.5 * sx, -96.0 - bob),
+		Vector2(12.5 * sx, -96.0 - bob),
+		Vector2(15.5 * sx, -42.0 - bob),
+		Vector2(-14.5 * sx, -40.0 - bob),
+	])
+	_seinen_node.draw_colored_polygon(coat, coat_dark)
+	var trim: PackedVector2Array = coat.duplicate()
+	trim.append(coat[0])
+	_seinen_node.draw_polyline(trim, coat_mid, 1.8, true)
+	# Shoulder harness & cyan chest telemetry stripe
+	_seinen_node.draw_line(Vector2(-11.0 * sx, -92.0 - bob), Vector2(11.0 * sx, -70.0 - bob), coat_rim, 2.0, true)
+
+	# Left organic arm + Right glowing negentropy prosthetic arm!
+	_seinen_node.draw_line(Vector2(-12.5 * sx, -92.0 - bob), Vector2((-15.0 - stride * 0.6) * sx, -60.0 - bob), coat_mid, 4.6, true)
+	_seinen_node.draw_line(Vector2(12.5 * sx, -92.0 - bob), Vector2((16.5 + stride * 0.6) * sx, -60.0 - bob), arm_gold, 5.0, true)
+	_seinen_node.draw_circle(Vector2((16.5 + stride * 0.6) * sx, -60.0 - bob), 3.6, arm_cyan)
+
+	# Neck & Adult 6-head proportioned head (head_h = 17.7px = 15% of 118px, y = -h..-100.3)
+	_seinen_node.draw_line(Vector2(0.0, -96.0 - bob), Vector2(0.0, -101.0 - bob), Color("#D8B89E"), 4.2, true)
+	var head_c: Vector2 = Vector2(0.5 * sx, -h + 9.0 - bob)
+	_seinen_node.draw_circle(head_c, 8.6, Color("#E6C6AC"))
+	# Sharp dark hair crown & visor highlight
+	var hair: PackedVector2Array = PackedVector2Array([
+		head_c + Vector2(-9.2 * sx, -1.0),
+		head_c + Vector2(-7.0 * sx, -9.6),
+		head_c + Vector2(5.0 * sx, -9.8),
+		head_c + Vector2(9.4 * sx, -2.5),
+		head_c + Vector2(4.0 * sx, -4.2),
+		head_c + Vector2(-4.5 * sx, -3.5),
+	])
+	_seinen_node.draw_colored_polygon(hair, Color("#1A222E"))
+	_seinen_node.draw_line(head_c + Vector2(2.0 * sx, -0.5), head_c + Vector2(7.5 * sx, -0.5), Color("#5CE6FF", 0.85), 1.8, true)
 
 
 static func build_hero_sprite_frames() -> SpriteFrames:
@@ -362,13 +466,17 @@ func teleport_to(world_pos: Vector2, face_dir: String = "") -> void:
 func _read_move_input() -> Vector2:
 	var vx: float = 0.0
 	var vy: float = 0.0
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+	var k_up: int = GameSettingsV3.get_keybind("move_up")
+	var k_down: int = GameSettingsV3.get_keybind("move_down")
+	var k_left: int = GameSettingsV3.get_keybind("move_left")
+	var k_right: int = GameSettingsV3.get_keybind("move_right")
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT) or (k_left > 0 and Input.is_key_pressed(k_left as Key)):
 		vx -= 1.0
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT) or (k_right > 0 and Input.is_key_pressed(k_right as Key)):
 		vx += 1.0
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP) or (k_up > 0 and Input.is_key_pressed(k_up as Key)):
 		vy -= 1.0
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN) or (k_down > 0 and Input.is_key_pressed(k_down as Key)):
 		vy += 1.0
 	var v: Vector2 = Vector2(vx, vy)
 	if v.length_squared() > 0.001:
@@ -434,6 +542,19 @@ func _physics_process(delta: float) -> void:
 
 
 func _play_anim(moving: bool) -> void:
+	_is_moving = moving
+	if facing == "left":
+		_facing_left = true
+	elif facing == "right":
+		_facing_left = false
+	if moving:
+		_walk_phase += 0.016
+	if mature_sprite != null and is_instance_valid(mature_sprite):
+		mature_sprite.flip_h = _facing_left
+		var bob_y: float = -absf(sin(_walk_phase * 9.5)) * (3.5 if moving else 0.0)
+		mature_sprite.position = Vector2(0.0, bob_y)
+	if _seinen_node != null and is_instance_valid(_seinen_node) and _seinen_node.visible:
+		_seinen_node.queue_redraw()
 	if sprite == null or sprite.sprite_frames == null:
 		return
 	var target: String = ("walk_" if moving else "idle_") + facing

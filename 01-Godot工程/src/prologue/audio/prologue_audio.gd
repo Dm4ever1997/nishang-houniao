@@ -78,6 +78,7 @@ var _bgm_active_is_a: bool = true
 var _amb_a: AudioStreamPlayer = null
 var _amb_b: AudioStreamPlayer = null
 var _amb_active_is_a: bool = true
+var _voice_player: AudioStreamPlayer = null
 var _bgm_xfade_tw: Tween = null
 var _xfade_tw: Tween = null
 var _noise_state: int = 20261224
@@ -106,6 +107,7 @@ func _ensure_buses() -> void:
 			var idx: int = AudioServer.bus_count - 1
 			AudioServer.set_bus_name(idx, bname)
 			AudioServer.set_bus_send(idx, &"Master")
+	GameSettingsV3.ensure_audio_buses()
 
 
 func _build_players() -> void:
@@ -130,6 +132,30 @@ func _build_players() -> void:
 	_amb_b = AudioStreamPlayer.new()
 	_amb_b.bus = BUS_PROLOGUE_AMB
 	add_child(_amb_b)
+
+	_voice_player = AudioStreamPlayer.new()
+	_voice_player.name = "BarkVoicePlayer"
+	_voice_player.bus = GameSettingsV3.BUS_VOICE
+	_voice_player.volume_db = -4.0
+	add_child(_voice_player)
+
+
+func play_voice_clip(res_path: String, volume_db: float = -4.0) -> bool:
+	if muted or _voice_player == null or res_path == "":
+		return false
+	var st: AudioStream = PrologueDialogueBox.load_audio_stream_from_path(res_path)
+	if st == null:
+		return false
+	_voice_player.stop()
+	_voice_player.stream = st
+	_voice_player.volume_db = volume_db
+	_voice_player.play()
+	return true
+
+
+func stop_voice_clip() -> void:
+	if _voice_player != null:
+		_voice_player.stop()
 
 
 func _load_original_bgm_tracks() -> void:
@@ -313,6 +339,29 @@ func _desired_mode() -> String:
 
 
 func _explore_bgm_for_area(area_id: String) -> String:
+	if area_id.begins_with("deep_ch"):
+		var parts: PackedStringArray = area_id.split("_")
+		if parts.size() >= 2:
+			var ch_str: String = parts[1].replace("ch", "")
+			var ch_n: int = int(ch_str)
+			match ch_n:
+				2: return "venus_ambient" if _bgm_streams.has("venus_ambient") else "planet_ambient"
+				3: return "proxima_ambient" if _bgm_streams.has("proxima_ambient") else "planet_ambient"
+				4: return "tauceti_ambient" if _bgm_streams.has("tauceti_ambient") else "planet_ambient"
+				5: return "teegarden_ambient" if _bgm_streams.has("teegarden_ambient") else "planet_ambient"
+				6: return "trappist_ambient" if _bgm_streams.has("trappist_ambient") else "planet_ambient"
+				7: return "lhs1140_ambient" if _bgm_streams.has("lhs1140_ambient") else "planet_ambient"
+				8:
+					if _bgm_streams.has("pink_purple_twilight_ambient"):
+						return "pink_purple_twilight_ambient"
+					return "toi700_ambient" if _bgm_streams.has("toi700_ambient") else "planet_ambient"
+				9: return "k218b_ambient" if _bgm_streams.has("k218b_ambient") else "planet_ambient"
+				10: return "kepler186_ambient" if _bgm_streams.has("kepler186_ambient") else "planet_ambient"
+				11: return "kepler442_ambient" if _bgm_streams.has("kepler442_ambient") else "planet_ambient"
+				12: return "kepler452_ambient" if _bgm_streams.has("kepler452_ambient") else "planet_ambient"
+				13: return "earth_final_ambient" if _bgm_streams.has("earth_final_ambient") else "planet_ambient"
+				14: return "homecoming_theme" if _bgm_streams.has("homecoming_theme") else "planet_ambient"
+				_: return "planet_ambient"
 	if (area_id == "venus_cloud" or area_id == "venus_anchor" or area_id == "venus_wild") and _bgm_streams.has("venus_ambient"):
 		return "venus_ambient"
 	if (area_id == "proxima_term" or area_id == "proxima_base" or area_id == "proxima_wild") and _bgm_streams.has("proxima_ambient"):

@@ -5,6 +5,7 @@ extends Control
 signal closed
 signal planet_locate_requested(planet_id: String)
 signal preset_saved(slot_index: int)
+signal consumable_used(item_id: String, result: Dictionary)
 
 const TAB_DEFS: Array[Dictionary] = [
 	{ "id": "materials", "label": "星球特产与勘探物资" },
@@ -235,8 +236,10 @@ var _lbl_cores: Label = null
 var _lbl_codex_prog: Label = null
 var _close_btn: Button = null
 
-# Tab 1: 14-Planet Specialty Vault
+# Tab 1: 14-Planet Specialty Vault + v3.0 Medical/Stimulant Consumables
 var _mat_grid: GridContainer = null
+var _consumables_box: HFlowContainer = null
+var _consumable_feedback_lbl: Label = null
 var _selected_mat_id: String = ""
 var _mat_det_prism: V2MetaUiChrome.SpecimenPrismBadge = null
 var _mat_det_title: Label = null
@@ -332,7 +335,7 @@ func _build_ui() -> void:
 	top_hb.add_child(title_vb)
 
 	var eye: Label = Label.new()
-	eye.text = "MIGRATORY ARK // 候鸟号军需库 · 192 卡图鉴与构筑中枢"
+	eye.text = "MIGRATORY ARK // 候鸟号军需库 · 全卡池图鉴与构筑中枢"
 	V2MetaUiChrome.style_cyber_telemetry(eye, 11, V2MetaUiChrome.COL_CYBER_CYAN)
 	title_vb.add_child(eye)
 
@@ -361,7 +364,7 @@ func _build_ui() -> void:
 	_lbl_credits = _make_res_pill(res_hb, "credits", "星际信用点 0", V2MetaUiChrome.COL_ENTROPY_GOLD, "Tier 1 航行基础通货（兼容光铸点），用于常规兑换与卡组微调")
 	_lbl_dust = _make_res_pill(res_hb, "dust", "逆熵晶尘 0", V2MetaUiChrome.COL_CYBER_CYAN, "Tier 1 战斗副产物，用于卡牌铸造与星轨科技升级")
 	_lbl_cores = _make_res_pill(res_hb, "core", "奇点母核 0", V2MetaUiChrome.COL_COSMIC_VIOLET, "Tier 3 稀缺母核，用于合成 11-14 EP 神话超限终极卡与终阶科技")
-	_lbl_codex_prog = _make_res_pill(res_hb, "cards", "已收集 0 / 192", Color("#FFF7E4"), "全卡池 192 张卡牌收藏进度")
+	_lbl_codex_prog = _make_res_pill(res_hb, "cards", "已收集 0 / 224", Color("#FFF7E4"), "全卡池 224 张卡牌收藏进度")
 
 	_close_btn = Button.new()
 	_close_btn.text = "关闭 [B / Esc]"
@@ -421,10 +424,39 @@ func _make_res_pill(parent: HBoxContainer, kind: String, init_txt: String, col: 
 # ---------------------------------------------------------------------------
 
 func _build_materials_tab(parent: Control) -> Control:
+	var outer_vb: VBoxContainer = VBoxContainer.new()
+	outer_vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	outer_vb.add_theme_constant_override("separation", 8)
+	parent.add_child(outer_vb)
+
+	# v3.0 Medical Recovery Potions & Pre-Battle Stimulants Quick-Use Strip
+	var cons_panel: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
+	cons_panel.configure(
+		V2MetaUiChrome.COL_EMERALD_NEON,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.020, 0.052, 0.088, 0.84),
+		12, 6, 10.0, 12.0, "// MED.STIM.STOCK", false, false
+	)
+	outer_vb.add_child(cons_panel)
+
+	var cvb: VBoxContainer = VBoxContainer.new()
+	cvb.add_theme_constant_override("separation", 4)
+	cons_panel.add_child(cvb)
+
+	_consumable_feedback_lbl = Label.new()
+	_consumable_feedback_lbl.text = "医疗修复剂与战前补给（可直接使用以解除【熵蚀虚弱】或激活战前增益）"
+	V2MetaUiChrome.style_cyber_telemetry(_consumable_feedback_lbl, 11, V2MetaUiChrome.COL_EMERALD_NEON)
+	cvb.add_child(_consumable_feedback_lbl)
+
+	_consumables_box = HFlowContainer.new()
+	_consumables_box.add_theme_constant_override("h_separation", 8)
+	_consumables_box.add_theme_constant_override("v_separation", 4)
+	cvb.add_child(_consumables_box)
+
 	var hb: HBoxContainer = HBoxContainer.new()
-	hb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hb.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hb.add_theme_constant_override("separation", 12)
-	parent.add_child(hb)
+	outer_vb.add_child(hb)
 
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -529,7 +561,7 @@ func _build_materials_tab(parent: Control) -> Control:
 	PrologueTheme.style_primary_button(_mat_locate_btn)
 	_mat_locate_btn.pressed.connect(_on_locate_selected_material_planet)
 	dvb.add_child(_mat_locate_btn)
-	return hb
+	return outer_vb
 
 
 # ---------------------------------------------------------------------------
@@ -575,7 +607,7 @@ func _build_codex_tab(parent: Control) -> Control:
 		_own_filter_btns[oid] = b
 
 	_codex_count_lbl = Label.new()
-	_codex_count_lbl.text = "匹配：192 / 192"
+	_codex_count_lbl.text = "匹配：224 / 224"
 	V2MetaUiChrome.style_cyber_telemetry(_codex_count_lbl, 12, V2MetaUiChrome.COL_CYBER_CYAN)
 	f2.add_child(_codex_count_lbl)
 
@@ -614,7 +646,7 @@ func _build_codex_tab(parent: Control) -> Control:
 		V2MetaUiChrome.COL_CYBER_CYAN,
 		V2MetaUiChrome.COL_ENTROPY_GOLD,
 		Color(0.024, 0.048, 0.092, 0.78),
-		14, 12, 18.0, 22.0, "// CODEX.DOSSIER.192", true, true
+		14, 12, 18.0, 22.0, "// CODEX.DOSSIER.224", true, true
 	)
 	body.add_child(dossier)
 
@@ -1008,9 +1040,60 @@ func select_material(mat_id: String) -> void:
 	_refresh_material_detail()
 
 
+func use_stored_consumable(item_id: String) -> Dictionary:
+	if _p_state == null:
+		return { "ok": false, "reason": "no_state" }
+	var res: Dictionary = _p_state.use_consumable(item_id)
+	if bool(res.get("ok", false)):
+		_p_state.save_game()
+		var item_def: Dictionary = EconomyEngine.get_medical_supply_item(item_id)
+		if _consumable_feedback_lbl != null:
+			_consumable_feedback_lbl.text = "已使用《%s》！（熵蚀虚弱：%d 层 · 生命 %d%%）" % [
+				str(item_def.get("name", item_id)),
+				_p_state.weakness_stacks,
+				int(roundf(float(_p_state.current_hp_ratio_permille) / 10.0)),
+			]
+			_consumable_feedback_lbl.add_theme_color_override("font_color", V2MetaUiChrome.COL_EMERALD_NEON)
+		consumable_used.emit(item_id, res)
+	elif _consumable_feedback_lbl != null:
+		var rsn: String = str(res.get("reason", ""))
+		_consumable_feedback_lbl.text = "当前机体状态已满，无需使用修复药剂。" if rsn == "already_healthy" else "无法使用该补给品。"
+		_consumable_feedback_lbl.add_theme_color_override("font_color", Color("#FFB830"))
+	_refresh_consumables_strip()
+	return res
+
+
+func _refresh_consumables_strip() -> void:
+	if _consumables_box == null or _p_state == null:
+		return
+	_clear_children(_consumables_box)
+	var any_owned: bool = false
+	for item: Dictionary in EconomyEngine.get_medical_supplies_catalog():
+		var iid: String = str(item.get("id", ""))
+		var qty: int = _p_state.get_consumable_qty(iid)
+		if qty <= 0:
+			continue
+		any_owned = true
+		var b: Button = Button.new()
+		b.text = "使用 %s (×%d)" % [str(item.get("name", iid)), qty]
+		b.tooltip_text = str(item.get("desc", ""))
+		b.add_theme_font_size_override("font_size", 12)
+		var acc: Color = V2MetaUiChrome.COL_EMERALD_NEON if str(item.get("kind", "")) == "consumable_medical" else V2MetaUiChrome.COL_CYBER_CYAN
+		V2MetaUiChrome.style_cyber_button(b, acc, V2MetaUiChrome.COL_ENTROPY_GOLD, Color(0.032, 0.084, 0.120, 0.92), 10, 4, 8.0, 8.0, false)
+		var iid_local: String = iid
+		b.pressed.connect(func() -> void: use_stored_consumable(iid_local))
+		_consumables_box.add_child(b)
+	if not any_owned:
+		var empty_l: Label = Label.new()
+		empty_l.text = "暂无库存医疗/战前补给（可前往星际商人【医疗与战术补给】购买）"
+		V2MetaUiChrome.style_cyber_label(empty_l, 12, Color("#8EAAC0"), false)
+		_consumables_box.add_child(empty_l)
+
+
 func _refresh_materials_tab() -> void:
 	if _mat_grid == null or _gd == null or _p_state == null:
 		return
+	_refresh_consumables_strip()
 	_clear_children(_mat_grid)
 	var wallet: Dictionary = _p_state.get_v2_wallet()
 	var ch_now: int = V2MetaUiChrome.infer_chapter_num(_p_state)

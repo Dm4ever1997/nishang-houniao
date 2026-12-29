@@ -5,6 +5,9 @@ signal closed
 signal return_to_title_requested
 signal text_speed_changed(chars_per_sec: float)
 signal arrow_toggled(enabled: bool)
+signal save_slot_requested(slot_idx: int)
+signal load_slot_requested(slot_idx: int)
+signal keybinds_changed
 
 var _audio: PrologueAudio = null
 var _show_pause_section: bool = true
@@ -137,6 +140,9 @@ func _build_ui() -> void:
 	settings_content.name = "SettingsPanelContent"
 	settings_content.text_speed_changed.connect(func(rate: float) -> void: text_speed_changed.emit(rate))
 	settings_content.arrow_toggled.connect(func(en: bool) -> void: arrow_toggled.emit(en))
+	settings_content.save_slot_requested.connect(func(slot_idx: int) -> void: save_slot_requested.emit(slot_idx))
+	settings_content.load_slot_requested.connect(func(slot_idx: int) -> void: load_slot_requested.emit(slot_idx))
+	settings_content.keybinds_changed.connect(func() -> void: keybinds_changed.emit())
 	set_panel.add_child(settings_content)
 	_master_pct_lbl = settings_content._pct_lbls.get("master", null) as Label
 
@@ -248,6 +254,8 @@ func open_menu(p_state: PrologueStateManager, gd: GameData, in_game: bool) -> vo
 			var cdef: Dictionary = gd.get_card(cid3) if gd != null else {}
 			lines.append(" · %s ×%d" % [str(cdef.get("name", cid3)), int(counts[cid3])])
 		_deck_lbl.text = "\n".join(lines)
+	if settings_content != null:
+		settings_content.set_context(false, p_state, p_state.weakness_stacks if p_state != null else 0)
 	sync_from_settings()
 	visible = true
 

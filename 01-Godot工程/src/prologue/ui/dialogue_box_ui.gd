@@ -31,6 +31,8 @@ var _hint_lbl: Label = null
 var _choices_box: HBoxContainer = null
 var _voice_player: AudioStreamPlayer = null
 var _has_voice_line: bool = false
+var last_resolved_voice_path: String = ""
+var last_resolved_voice_stream: AudioStream = null
 var _left_pid: String = ""
 var _right_pid: String = ""
 var _fit_token: int = 0
@@ -149,12 +151,14 @@ func _build_ui() -> void:
 	_choices_box.visible = false
 	vb.add_child(_choices_box)
 
-	# Full-sentence character voice (per dialogue node). Absent files fall back to a short bank line.
+	# Full-sentence character voice (per dialogue node).
+	# Routes through GameSettingsV3 5-channel audio buses so Voice volume works everywhere.
 	GameSettings.ensure_audio_buses()
+	GameSettingsV3.ensure_audio_buses()
 	_voice_player = AudioStreamPlayer.new()
 	_voice_player.name = "DialogueVoice"
-	_voice_player.bus = GameSettings.BUS_VOICE
-	_voice_player.volume_db = -6.0
+	_voice_player.bus = GameSettingsV3.BUS_VOICE
+	_voice_player.volume_db = -5.0
 	add_child(_voice_player)
 
 
@@ -264,29 +268,77 @@ func _show_current_node() -> void:
 	_text_lbl.text = _display_text if _typing_done else ""
 	_refresh_choices_visibility()
 	_fit_box_to_text()
-	_play_line_voice(raw_speaker, pid, bool(nd.get("bank_fallback", true)))
+	_play_line_voice(nd, raw_speaker, pid, bool(nd.get("bank_fallback", true)))
 	node_event_triggered.emit(nd)
 
 
-func _voice_for_node(raw_speaker: String, pid: String, allow_bank: bool = true) -> AudioStream:
-	# 1. Per-line recording generated from dialogues.json: lines/<dialogue>_<node_index>.mp3
-	var line_path: String = "res://assets/prologue/voice/lines/%s_%d.mp3" % [_dialogue_id, _node_idx]
-	if _dialogue_id != "" and ResourceLoader.exists(line_path):
-		var s: AudioStream = load(line_path) as AudioStream
+static func load_audio_stream_from_path(res_path: String) -> AudioStream:
+	if res_path == "":
+		return null
+	if ResourceLoader.exists(res_path):
+		var s: AudioStream = ResourceLoader.load(res_path) as AudioStream
 		if s != null:
 			return s
+	if FileAccess.file_exists(res_path):
+		var abs_p: String = ProjectSettings.globalize_path(res_path)
+		if res_path.ends_with(".wav"):
+			return AudioStreamWAV.load_from_file(abs_p)
+		if res_path.ends_with(".mp3"):
+			return AudioStreamMP3.load_from_file(abs_p)
+		if res_path.ends_with(".ogg"):
+			return AudioStreamOggVorbis.load_from_file(abs_p)
+	return null
+
+
+static func resolve_voice_path_for_node(dialogue_id: String, node_index: int, nd: Dictionary = {}) -> String:
+	# 1. Direct "voice" / "voice_path" field on the dialogue line dictionary
+	var explicit_v: String = str(nd.get("voice", nd.get("voice_path", ""))).strip_edges()
+	if explicit_v != "" and (FileAccess.file_exists(explicit_v) or ResourceLoader.exists(explicit_v)):
+		return explicit_v
+	# 2. voice_manifest.json v3_index / voices_v3 / legacy lines lookup via ChapterCampaignDirector
+	if dialogue_id != "":
+		var resolved_v3: String = ChapterCampaignDirector.resolve_voice_path(dialogue_id, node_index, explicit_v)
+		if resolved_v3 != "":
+			return resolved_v3
+	# 3. Direct legacy MP3 path check
+	if dialogue_id != "":
+		var line_path: String = "res://assets/prologue/voice/lines/%s_%d.mp3" % [dialogue_id, node_index]
+		if ResourceLoader.exists(line_path) or FileAccess.file_exists(line_path):
+			return line_path
+	return ""
+
+
+func resolve_voice_stream_for_node(
+	dialogue_id: String,
+	node_index: int,
+	nd: Dictionary = {},
+	allow_bank: bool = true
+) -> AudioStream:
+	var vpath: String = resolve_voice_path_for_node(dialogue_id, node_index, nd)
+	if vpath != "":
+		var st: AudioStream = load_audio_stream_from_path(vpath)
+		if st != null:
+			return st
 	if not allow_bank:
 		return null
-	# 2. Fallback: short fixed voice bank for this character (for lines added later or missings)
+	var raw_speaker: String = str(nd.get("speaker", ""))
+	var pid: String = str(nd.get("portrait_id", ""))
+	if pid == "" and raw_speaker != "":
+		pid = _infer_portrait_id(raw_speaker)
 	var bank_id: String = _voice_bank_id(raw_speaker, pid)
 	if bank_id != "":
 		for i: int in range(3):
 			var p: String = "res://assets/prologue/voice/banks/%s_%d.mp3" % [bank_id, i]
-			if ResourceLoader.exists(p):
-				var s2: AudioStream = load(p) as AudioStream
+			if ResourceLoader.exists(p) or FileAccess.file_exists(p):
+				var s2: AudioStream = load_audio_stream_from_path(p)
 				if s2 != null:
 					return s2
 	return null
+
+
+func _voice_for_node(raw_speaker: String, pid: String, allow_bank: bool = true) -> AudioStream:
+	var nd: Dictionary = _nodes[_node_idx] if (_node_idx >= 0 and _node_idx < _nodes.size()) else { "speaker": raw_speaker, "portrait_id": pid }
+	return resolve_voice_stream_for_node(_dialogue_id, _node_idx, nd, allow_bank)
 
 
 func _voice_bank_id(raw_speaker: String, pid: String) -> String:
@@ -299,17 +351,26 @@ func _voice_bank_id(raw_speaker: String, pid: String) -> String:
 	return ""
 
 
-func _play_line_voice(raw_speaker: String, pid: String, allow_bank: bool = true) -> void:
+func stop_voice() -> void:
+	if _voice_player != null:
+		_voice_player.stop()
+
+
+func _play_line_voice(nd: Dictionary, raw_speaker: String, pid: String, allow_bank: bool = true) -> void:
 	_has_voice_line = false
+	last_resolved_voice_path = ""
+	last_resolved_voice_stream = null
 	if _voice_player == null:
 		return
 	_voice_player.stop()
-	if DisplayServer.get_name() == "headless":
-		return
-	var stream: AudioStream = _voice_for_node(raw_speaker, pid, allow_bank)
+	var vpath: String = resolve_voice_path_for_node(_dialogue_id, _node_idx, nd)
+	var stream: AudioStream = resolve_voice_stream_for_node(_dialogue_id, _node_idx, nd, allow_bank)
 	if stream == null:
+		var _unused_sp: String = raw_speaker + pid
 		return
 	_has_voice_line = true
+	last_resolved_voice_path = vpath
+	last_resolved_voice_stream = stream
 	_voice_player.stream = stream
 	_voice_player.play()
 
