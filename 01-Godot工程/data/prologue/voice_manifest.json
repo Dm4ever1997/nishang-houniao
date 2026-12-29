@@ -544,7 +544,7 @@
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】意外见到对方，惊讶但压着，短促疑问。",
       "tone": "意外见到对方，惊讶但压着，短促疑问。",
-      "duration_s": 1.24
+      "duration_s": 1.046
     },
     {
       "id": "d_p3_bridge_meet_3",
@@ -582,7 +582,7 @@
       "breeze_voice_id": "voc_rw3gy8k6ea72",
       "breeze_instructions": "十七岁少女，冷静、专注、可靠。语速平稳，带一点疲惫。不要甜，不要卖萌，不要播音腔，不要刻意压低做作。 【这一句的语气】先报自己的名字，再认真地说出后半句；语气克制、不煽情。",
       "tone": "先报自己的名字，再认真地说出后半句；语气克制、不煽情。",
-      "duration_s": 1.47
+      "duration_s": 1.92
     },
     {
       "id": "d_p3_bridge_meet_5",
@@ -620,7 +620,7 @@
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】短促否认，声音更低更硬，像把话咬断；不要喊。",
       "tone": "短促否认，声音更低更硬，像把话咬断；不要喊。",
-      "duration_s": 1.84
+      "duration_s": 0.967
     },
     {
       "id": "d_p3_bridge_meet_7",
@@ -677,7 +677,7 @@
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】迟疑、发虚，像问自己，最后微微放慢。",
       "tone": "迟疑、发虚，像问自己，最后微微放慢。",
-      "duration_s": 2.87
+      "duration_s": 1.731
     },
     {
       "id": "d_p3_bridge_meet_10",
@@ -734,7 +734,7 @@
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】仰头看天，很轻的两个字，带一点惊叹。",
       "tone": "仰头看天，很轻的两个字，带一点惊叹。",
-      "duration_s": 1.67
+      "duration_s": 0.695
     },
     {
       "id": "d_p3_sky_observation_2",
@@ -772,7 +772,7 @@
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】警觉起来，压低声音发问。",
       "tone": "警觉起来，压低声音发问。",
-      "duration_s": 2.16
+      "duration_s": 1.384
     },
     {
       "id": "d_p3_sky_observation_4",
@@ -945,7 +945,7 @@
       "edge_pitch": "-4Hz",
       "tone": "",
       "edge_instructions": "三十多岁的黑市地头蛇，粗鲁、不耐烦、带点嘲讽。",
-      "duration_s": 5.96
+      "duration_s": 5.169
     },
     {
       "id": "d_p4_ambush_1",
@@ -1114,7 +1114,7 @@
       "provider": "breeze",
       "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 2.16,
+      "duration_s": 2.448,
       "breeze_voice_id": "voc_dmygncacknrm",
       "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
@@ -1477,7 +1477,7 @@
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】面对凡恩，警惕、克制，声音压着不示弱。",
       "tone": "面对凡恩，警惕、克制，声音压着不示弱。",
-      "duration_s": 1.43
+      "duration_s": 1.41
     },
     {
       "id": "d_p6_fann_showdown_3",
@@ -1572,7 +1572,7 @@
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】短促、压低，追问，带最后一点硬气。",
       "tone": "短促、压低，追问，带最后一点硬气。",
-      "duration_s": 1.67
+      "duration_s": 0.958
     },
     {
       "id": "d_p6_fann_showdown_8",
@@ -1783,7 +1783,7 @@
       "edge_pitch": "+0Hz",
       "tone": "",
       "edge_instructions": "十岁上下的小孩，声音细、怯，短句。",
-      "duration_s": 4.42
+      "duration_s": 3.585
     },
     {
       "id": "d_b1_child_1",
@@ -1823,7 +1823,7 @@
       "edge_pitch": "+0Hz",
       "tone": "",
       "edge_instructions": "十岁上下的小孩，声音细、怯，短句。",
-      "duration_s": 8.81
+      "duration_s": 7.978
     },
     {
       "id": "d_b1_child_3",
@@ -1842,7 +1842,7 @@
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】追问，警惕，压低。",
       "tone": "追问，警惕，压低。",
-      "duration_s": 2.09
+      "duration_s": 0.981
     },
     {
       "id": "d_b1_child_4",
@@ -1863,7 +1863,7 @@
       "edge_pitch": "+0Hz",
       "tone": "",
       "edge_instructions": "十岁上下的小孩，声音细、怯，短句。",
-      "duration_s": 5.62
+      "duration_s": 4.788
     },
     {
       "id": "d_b1_radio_0",
@@ -1901,7 +1901,7 @@
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】迟疑地重复这个词，声音轻，带不确定。",
       "tone": "迟疑地重复这个词，声音轻，带不确定。",
-      "duration_s": 2.77
+      "duration_s": 1.86
     },
     {
       "id": "d_b1_radio_2",
@@ -1977,7 +1977,7 @@
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】随口追问，轻微疑惑。",
       "tone": "随口追问，轻微疑惑。",
-      "duration_s": 2.5
+      "duration_s": 1.479
     },
     {
       "id": "d_c1_meteor_3",
@@ -2017,7 +2017,7 @@
       "edge_pitch": "-8Hz",
       "tone": "",
       "edge_instructions": "三十多岁的维修工，随意、粗糙一点。",
-      "duration_s": 4.64
+      "duration_s": 3.856
     },
     {
       "id": "d_c1_worker_1",
@@ -2057,7 +2057,7 @@
       "edge_pitch": "-8Hz",
       "tone": "",
       "edge_instructions": "三十多岁的维修工，随意、粗糙一点。",
-      "duration_s": 3.58
+      "duration_s": 2.71
     },
     {
       "id": "d_c1_worker_3",
@@ -2097,7 +2097,7 @@
       "edge_pitch": "-4Hz",
       "tone": "",
       "edge_instructions": "三十多岁的黑市情报商，油滑、压低声音、话里有话。",
-      "duration_s": 3.51
+      "duration_s": 2.559
     },
     {
       "id": "d_d1_broker_1",
@@ -2137,7 +2137,7 @@
       "edge_pitch": "-4Hz",
       "tone": "",
       "edge_instructions": "三十多岁的黑市情报商，油滑、压低声音、话里有话。",
-      "duration_s": 5.43
+      "duration_s": 4.519
     },
     {
       "id": "d_d1_broker_3",
@@ -2156,7 +2156,7 @@
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】追问，压低，警惕。",
       "tone": "追问，压低，警惕。",
-      "duration_s": 1.73
+      "duration_s": 0.911
     },
     {
       "id": "d_d1_broker_4",
@@ -2177,7 +2177,7 @@
       "edge_pitch": "-4Hz",
       "tone": "",
       "edge_instructions": "三十多岁的黑市情报商，油滑、压低声音、话里有话。",
-      "duration_s": 7.32
+      "duration_s": 6.405
     },
     {
       "id": "d_d1_terminal_0",
@@ -2234,7 +2234,7 @@
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】被屏幕上的东西惊到，声音发轻、发疑。",
       "tone": "被屏幕上的东西惊到，声音发轻、发疑。",
-      "duration_s": 1.59
+      "duration_s": 1.29
     },
     {
       "id": "d_e1_log_0",
@@ -2312,7 +2312,7 @@
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】没听清，追问，稍急。",
       "tone": "没听清，追问，稍急。",
-      "duration_s": 2.0
+      "duration_s": 0.836
     },
     {
       "id": "d_e1_dockhand_2",
@@ -2350,7 +2350,7 @@
       "breeze_instructions": "冷静、克制的系统播报，语速平稳，像深夜回忆往事，不要播音腔，不要激昂。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 14.04
+      "duration_s": 13.914
     },
     {
       "id": "d_m1_start_1",
@@ -2367,7 +2367,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】刚踩上沙地，脚下一轻，压低声音，意外但克制。",
       "tone": "刚踩上沙地，脚下一轻，压低声音，意外但克制。",
       "pitch_factor": 0.97,
-      "duration_s": 1.34
+      "duration_s": 1.356
     },
     {
       "id": "d_m1_start_2",
@@ -2486,7 +2486,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】被老陈呛了一句，有点不服又心虚，压低嘟囔。",
       "tone": "被老陈呛了一句，有点不服又心虚，压低嘟囔。",
       "pitch_factor": 0.97,
-      "duration_s": 1.26
+      "duration_s": 1.263
     },
     {
       "id": "d_m1_intake_0",
@@ -2537,7 +2537,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】被沙喷了一脸，先愣一下再无奈地自嘲。",
       "tone": "被沙喷了一脸，先愣一下再无奈地自嘲。",
       "pitch_factor": 0.97,
-      "duration_s": 4.59
+      "duration_s": 3.295
     },
     {
       "id": "d_m1_intake_ok_1",
@@ -2622,7 +2622,7 @@
       "breeze_instructions": "十七岁少女，冷静、专注、可靠。语速平稳，带一点疲惫。不要甜，不要卖萌，不要播音腔，不要刻意压低做作。 【这一句的语气】提醒，平静、干脆。",
       "tone": "提醒，平静、干脆。",
       "pitch_factor": 0.98,
-      "duration_s": 2.38
+      "duration_s": 2.361
     },
     {
       "id": "d_m1_ice_ok_2",
@@ -2673,7 +2673,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】听到 7 的话，疑惑，低声追问。",
       "tone": "听到 7 的话，疑惑，低声追问。",
       "pitch_factor": 0.97,
-      "duration_s": 1.4
+      "duration_s": 0.692
     },
     {
       "id": "d_m1_antenna_2",
@@ -2775,12 +2775,12 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】安静下来，像给自己定了个目标，轻声、坚定。",
       "tone": "安静下来，像给自己定了个目标，轻声、坚定。",
       "pitch_factor": 0.97,
-      "duration_s": 2.27
+      "duration_s": 2.247
     },
     {
       "id": "d_m1_s1_end_0",
       "path": "res://assets/prologue/voice/lines/d_m1_s1_end_0.mp3",
-      "text": "第一章 · 赤沙 / S1 乌托邦平原 完成。下一段：水手谷 · 阿瑞斯-1（待续）。",
+      "text": "第一章 · 赤沙 / S1 乌托邦平原 完成。下一段：水手谷 · 阿瑞斯-1。",
       "spoken_text": "",
       "speaker": "系统",
       "portrait_id": "",
@@ -2792,7 +2792,7 @@
       "breeze_instructions": "冷静、克制的系统播报，语速平稳，像深夜回忆往事，不要播音腔，不要激昂。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 7.3
+      "duration_s": 7.307
     },
     {
       "id": "d_m1_s1_end_1",
@@ -2809,7 +2809,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】轻声重复自己的话，疲惫但坚定。",
       "tone": "轻声重复自己的话，疲惫但坚定。",
       "pitch_factor": 0.97,
-      "duration_s": 1.32
+      "duration_s": 1.284
     },
     {
       "id": "d_m2_start_0",
@@ -3110,7 +3110,7 @@
       "voice": "七·黑客少年",
       "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 1.46,
+      "duration_s": 1.713,
       "breeze_voice_id": "voc_dmygncacknrm",
       "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
@@ -3216,7 +3216,7 @@
       "breeze_instructions": "冷静、克制的系统播报，语速平稳，像深夜回忆往事，不要播音腔，不要激昂。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 7.21
+      "duration_s": 7.184
     },
     {
       "id": "d_m2_briefing_3",
@@ -3267,7 +3267,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 3.1
+      "duration_s": 2.446
     },
     {
       "id": "d_m2_briefing_6",
@@ -3335,7 +3335,7 @@
       "breeze_instructions": "冷静、克制的系统播报，语速平稳，像深夜回忆往事，不要播音腔，不要激昂。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 4.71
+      "duration_s": 4.713
     },
     {
       "id": "d_m2_coil_2",
@@ -3386,7 +3386,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 1.4
+      "duration_s": 0.646
     },
     {
       "id": "d_m2_gardener_2_0",
@@ -3456,7 +3456,7 @@
       "voice": "七·黑客少年",
       "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 1.86,
+      "duration_s": 0.855,
       "breeze_voice_id": "voc_dmygncacknrm",
       "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
@@ -3566,12 +3566,12 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 3.39
+      "duration_s": 3.397
     },
     {
       "id": "d_m2_s2_end_0",
       "path": "res://assets/prologue/voice/lines/d_m2_s2_end_0.mp3",
-      "text": "第一章 · 赤沙 / S2 水手谷 · 阿瑞斯-1 完成。下一段：北极冰盖（待续）。",
+      "text": "第一章 · 赤沙 / S2 水手谷 · 阿瑞斯-1 完成。下一段：北极冰盖。",
       "spoken_text": "",
       "speaker": "系统",
       "portrait_id": "",
@@ -3666,7 +3666,7 @@
       "voice": "七·黑客少年",
       "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 3.02,
+      "duration_s": 3.004,
       "breeze_voice_id": "voc_dmygncacknrm",
       "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
@@ -3702,7 +3702,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 2.79
+      "duration_s": 2.774
     },
     {
       "id": "d_m3_bridge_0",
@@ -3889,7 +3889,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 1.41
+      "duration_s": 0.677
     },
     {
       "id": "d_m3_seeder_0",
@@ -3997,7 +3997,7 @@
       "pitch_factor": 0.8,
       "tone": "",
       "edge_instructions": "老式环境控制主机的合成语音：声音很慢、很平，像放了很久的唱片，没有情绪起伏，不要播音腔。",
-      "duration_s": 1.98
+      "duration_s": 1.148
     },
     {
       "id": "d_m3_after_battle_2",
@@ -4084,7 +4084,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 1.59
+      "duration_s": 1.569
     },
     {
       "id": "d_m3_s3_end_0",
@@ -4205,7 +4205,7 @@
       "pitch_factor": 0.8,
       "tone": "",
       "edge_instructions": "老式环境控制主机的合成语音：声音很慢、很平，像放了很久的唱片，没有情绪起伏，不要播音腔。",
-      "duration_s": 4.26
+      "duration_s": 3.397
     },
     {
       "id": "d_m4_decide_5",
@@ -4275,7 +4275,7 @@
       "breeze_instructions": "冷静、克制的系统播报，语速平稳，像深夜回忆往事，不要播音腔，不要激昂。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 4.53
+      "duration_s": 3.027
     },
     {
       "id": "d_m4_stay_0",
@@ -4379,7 +4379,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 2.5
+      "duration_s": 1.649
     },
     {
       "id": "d_m4_leave_2",
@@ -4536,7 +4536,7 @@
       "voice": "男主·417",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 2.77,
+      "duration_s": 1.832,
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。"
     },
@@ -4589,7 +4589,7 @@
       "voice": "七·黑客少年",
       "pitch_factor": 1.0,
       "tone": "",
-      "duration_s": 2.39,
+      "duration_s": 2.001,
       "breeze_voice_id": "voc_dmygncacknrm",
       "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
@@ -4625,7 +4625,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 1.41
+      "duration_s": 0.675
     },
     {
       "id": "d_m4_after_12",
@@ -4659,7 +4659,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 1.19
+      "duration_s": 1.159
     },
     {
       "id": "d_m4_after_14",
@@ -4727,7 +4727,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 2.26
+      "duration_s": 1.23
     },
     {
       "id": "d_m5_k7_3",
@@ -4812,7 +4812,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 1.06
+      "duration_s": 0.932
     },
     {
       "id": "d_m5_k7_8",
@@ -4903,7 +4903,7 @@
       "breeze_instructions": "十七岁少女，冷静、专注、可靠。语速平稳，带一点疲惫。不要甜，不要卖萌，不要播音腔，不要刻意压低做作。 【这一句的语气】讲解操作，清楚、耐心但不啰嗦；Tab 顺口带过。",
       "tone": "讲解操作，清楚、耐心但不啰嗦；Tab 顺口带过。",
       "pitch_factor": 0.98,
-      "duration_s": 6.56
+      "duration_s": 5.175
     },
     {
       "id": "tut_p1_clue_1",
@@ -5146,7 +5146,7 @@
       "chapter": "ch02_venus",
       "pitch_factor": 1.0,
       "tone": "耳机里捕捉到周期性信号，带点惊喜但迅速压稳。",
-      "duration_s": 5.85,
+      "duration_s": 5.866,
       "breeze_voice_id": "voc_dmygncacknrm",
       "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。 【这一句的语气】耳机里捕捉到周期性信号，带点惊喜但迅速压稳。"
     },
@@ -5488,7 +5488,7 @@
       "chapter": "ch02_venus",
       "pitch_factor": 0.97,
       "tone": "",
-      "duration_s": 7.65,
+      "duration_s": 7.64,
       "breeze_voice_id": "voc_dbcqe5r7ua5a",
       "breeze_instructions": "冷静、克制的系统播报，语速平稳，像深夜回忆往事，不要播音腔，不要激昂。"
     },
@@ -5704,7 +5704,7 @@
       "chapter": "ch02_venus",
       "pitch_factor": 0.97,
       "tone": "迎战前平静的一句，坚定不喊。",
-      "duration_s": 3.3,
+      "duration_s": 3.301,
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】迎战前平静的一句，坚定不喊。"
     },
@@ -5740,7 +5740,7 @@
       "chapter": "ch02_venus",
       "pitch_factor": 0.97,
       "tone": "低声感叹，轻、克制、有余韵。",
-      "duration_s": 3.37,
+      "duration_s": 3.339,
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】低声感叹，轻、克制、有余韵。"
     },
@@ -5886,7 +5886,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 11.45
+      "duration_s": 11.37
     },
     {
       "id": "d_p3_start_2",
@@ -5992,7 +5992,7 @@
       "chapter": "ch03_proxima",
       "tone": "",
       "pitch_factor": 1.0,
-      "duration_s": 5.7,
+      "duration_s": 4.753,
       "breeze_voice_id": "voc_dmygncacknrm",
       "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。"
     },
@@ -6570,7 +6570,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】带着第八名船员启程，低沉、干脆、有分量。",
       "tone": "带着第八名船员启程，低沉、干脆、有分量。",
       "pitch_factor": 0.97,
-      "duration_s": 9.82
+      "duration_s": 9.77
     },
     {
       "id": "d_c4_start_0",
@@ -6650,7 +6650,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 6.87
+      "duration_s": 6.799
     },
     {
       "id": "d_c4_chen_0",
@@ -6792,7 +6792,7 @@
       "voice": "伊内斯·厨娘",
       "tone": "",
       "pitch_factor": 1.0,
-      "duration_s": 10.27,
+      "duration_s": 9.795,
       "breeze_voice_id": "voc_gfnujayzu94r",
       "breeze_instructions": "五十五岁白发硬朗的底层食堂厨娘，低沉温厚的年长女中低音，带生活烟火气与踏实母性暖意，说话直爽利落、嘴硬心软，不要年轻娇气，不要播音腔。"
     },
@@ -7082,7 +7082,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】压着冷怒，声音低而硬，干脆利落。",
       "tone": "压着冷怒，声音低而硬，干脆利落。",
       "pitch_factor": 0.97,
-      "duration_s": 7.78
+      "duration_s": 7.762
     },
     {
       "id": "d_c4_boss_pre_0",
@@ -7416,7 +7416,7 @@
       "voice": "托马·机械师",
       "tone": "",
       "pitch_factor": 1.0,
-      "duration_s": 8.02,
+      "duration_s": 7.399,
       "breeze_voice_id": "voc_fknycf4tmgsc",
       "breeze_instructions": "三十五岁脸带刀疤的前安保机械师，硬朗干燥的壮年中低男声，略带烟嗓与戒备感，习惯压低音量、简洁直白有力量，不要激昂，不要播音腔。"
     },
@@ -7896,7 +7896,7 @@
       "voice": "男主·417",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 4.05,
+      "duration_s": 4.016,
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。"
     },
@@ -8152,7 +8152,7 @@
       "voice": "男主·417",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 11.24,
+      "duration_s": 10.132,
       "breeze_voice_id": "voc_548ttgz4v6pd",
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。"
     },
@@ -8258,7 +8258,7 @@
       "dialogue_id": "d_tp6_after_boss",
       "node_index": 1,
       "speaker": "418",
-      "text": "第五段星图也导出来了，下一个跃迁坐标指向四十九光年外的致密超级地球——LHS 1140 b。",
+      "text": "第六段星图也导出来了，下一个跃迁坐标指向四十九光年外的致密超级地球——LHS 1140 b。",
       "path": "res://assets/prologue/voice/lines/d_tp6_after_boss_1.mp3",
       "provider": "breeze",
       "voice": "女主·418",
@@ -8746,7 +8746,7 @@
       "breeze_instructions": "五十五岁白发硬朗的底层食堂厨娘，低沉温厚的年长女中低音，带生活烟火气与踏实母性暖意，说话直爽利落、嘴硬心软，不要年轻娇气，不要播音腔。 【这一句的语气】嘴硬心软，声音发紧像在忍眼泪，最后「先吃」放软。",
       "tone": "嘴硬心软，声音发紧像在忍眼泪，最后「先吃」放软。",
       "pitch_factor": 1.0,
-      "duration_s": 3.47
+      "duration_s": 3.453
     },
     {
       "id": "d_l7_miao_truth_0",
@@ -8762,7 +8762,7 @@
       "breeze_instructions": "三十五岁短发戴细框眼镜的知性女医生，清澈稳重偏冷的成年女中音，语调平缓冷静、吐字清晰干脆、呼吸自然平稳，理性克制，不要甜腻，不要夸张叹气，不要播音腔。 【这一句的语气】临床医生第一次当众点破真相，冷静、清晰、一字一顿但不冷漠。",
       "tone": "临床医生第一次当众点破真相，冷静、清晰、一字一顿但不冷漠。",
       "pitch_factor": 1.0,
-      "duration_s": 8.22
+      "duration_s": 7.161
     },
     {
       "id": "d_l7_miao_truth_1",
@@ -8866,7 +8866,7 @@
       "dialogue_id": "d_l7_after_boss",
       "node_index": 1,
       "speaker": "418",
-      "text": "第六段星图也导出来了，下一站指向约一百光年外的潮汐锁定行星——TOI-700 d。",
+      "text": "第七段星图也导出来了，下一站指向约一百光年外的潮汐锁定行星——TOI-700 d。",
       "path": "res://assets/prologue/voice/lines/d_l7_after_boss_1.mp3",
       "provider": "breeze",
       "voice": "女主·418",
@@ -9018,7 +9018,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 7.82
+      "duration_s": 7.799
     },
     {
       "id": "d_n8_ice_cliff_0",
@@ -9442,7 +9442,7 @@
       "dialogue_id": "d_n8_after_boss",
       "node_index": 0,
       "speaker": "418",
-      "text": "N-1 停机了，黑匣子里留着一句旧导航注释——「星座不是我们的」。风切模组和第七段星图都已回收。",
+      "text": "N-1 停机了，黑匣子里留着一句旧导航注释——「星座不是我们的」。风切模组和第八段星图都已回收。",
       "path": "res://assets/prologue/voice/lines/d_n8_after_boss_0.mp3",
       "provider": "breeze",
       "voice": "女主·418",
@@ -9458,7 +9458,7 @@
       "dialogue_id": "d_n8_s4_decide",
       "node_index": 0,
       "speaker": "418",
-      "text": "TOI-700 d 综合宜居度 20%，前八站最高；可永夜盐冰没有阳光与耕土，养不活夜城。第七段星图指向下一站 K2-18b，{hero}，留下还是启程？",
+      "text": "TOI-700 d 综合宜居度 20%，前八站最高；可永夜盐冰没有阳光与耕土，养不活夜城。第八段星图指向下一站 K2-18b，{hero}，留下还是启程？",
       "path": "res://assets/prologue/voice/lines/d_n8_s4_decide_0.mp3",
       "provider": "breeze",
       "voice": "女主·418",
@@ -10050,7 +10050,7 @@
       "dialogue_id": "d_k9_after_boss",
       "node_index": 0,
       "speaker": "深海主机 D-1",
-      "text": "融合核心停转。第八段星图与生物护甲模组已解除封存……祝你们找到能靠岸的陆地。",
+      "text": "融合核心停转。第九段星图与生物护甲模组已解除封存……祝你们找到能靠岸的陆地。",
       "path": "res://assets/prologue/voice/lines/d_k9_after_boss_0.mp3",
       "provider": "breeze",
       "voice": "夜城旁白·男声",
@@ -10082,7 +10082,7 @@
       "dialogue_id": "d_k9_s4_decide",
       "node_index": 0,
       "speaker": "418",
-      "text": "K2-18b 综合宜居度 12%。有液态水、有温和的 1.27 g 重力和生化线索，却没有一寸陆地，头顶全是高压富氢毒气。第八段星图指向下一站 Kepler-186f，{hero}，留下还是启程？",
+      "text": "K2-18b 综合宜居度 12%。有液态水、有温和的 1.27 g 重力和生化线索，却没有一寸陆地，头顶全是高压富氢毒气。第九段星图指向下一站 Kepler-186f，{hero}，留下还是启程？",
       "path": "res://assets/prologue/voice/lines/d_k9_s4_decide_0.mp3",
       "provider": "breeze",
       "voice": "女主·418",
@@ -10442,7 +10442,7 @@
       "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。",
       "tone": "",
       "pitch_factor": 1.0,
-      "duration_s": 11.98
+      "duration_s": 11.059
     },
     {
       "id": "d_k10_puzzle_done_0",
@@ -10490,7 +10490,7 @@
       "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。 【这一句的语气】挖出第十三颗文件头哈希时的急促警觉，语速稍快但字字清楚。",
       "tone": "挖出第十三颗文件头哈希时的急促警觉，语速稍快但字字清楚。",
       "pitch_factor": 1.0,
-      "duration_s": 9.95
+      "duration_s": 9.099
     },
     {
       "id": "d_k10_hash_log_1",
@@ -10546,7 +10546,7 @@
       "node_index": 0,
       "chapter": "ch10_kepler186",
       "speaker": "寒岸守炉者",
-      "text": "主炉重燃。守炉指令唤醒——外来者须通过熔火检定，方可接管炉心与第九段星图。",
+      "text": "主炉重燃。守炉指令唤醒——外来者须通过熔火检定，方可接管炉心与第十段星图。",
       "path": "res://assets/prologue/voice/lines/d_k10_boss_pre_0.mp3",
       "provider": "breeze",
       "voice": "夜城旁白·男声",
@@ -10874,7 +10874,7 @@
       "breeze_instructions": "十七岁少女，冷静、专注、可靠。语速平稳，带一点疲惫。不要甜，不要卖萌，不要播音腔，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.98,
-      "duration_s": 11.41
+      "duration_s": 10.693
     },
     {
       "id": "d_k11_after_guards_0",
@@ -11098,7 +11098,7 @@
       "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。",
       "tone": "",
       "pitch_factor": 1.0,
-      "duration_s": 9.21
+      "duration_s": 9.191
     },
     {
       "id": "d_k11_312_seg10_0",
@@ -11130,7 +11130,7 @@
       "breeze_instructions": "十七岁少女，冷静、专注、可靠。语速平稳，带一点疲惫。不要甜，不要卖萌，不要播音腔，不要刻意压低做作。 【这一句的语气】全作核心追问：极短极轻的一个字「井？」，带着骤然屏息的震动与困惑。",
       "tone": "全作核心追问：极短极轻的一个字「井？」，带着骤然屏息的震动与困惑。",
       "pitch_factor": 0.98,
-      "duration_s": 1.52
+      "duration_s": 0.815
     },
     {
       "id": "d_k11_312_seg10_2",
@@ -11178,7 +11178,7 @@
       "breeze_instructions": "十七岁少女，冷静、专注、可靠。语速平稳，带一点疲惫。不要甜，不要卖萌，不要播音腔，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.98,
-      "duration_s": 11.75
+      "duration_s": 10.711
     },
     {
       "id": "d_k11_after_boss_0",
@@ -11186,7 +11186,7 @@
       "node_index": 0,
       "chapter": "ch11_kepler442",
       "speaker": "长庚台 K-11",
-      "text": "引力检定通过。长门空间折跃模组与第十段星图权限已移交——前方航标指向 Kepler-452b。",
+      "text": "引力检定通过。长门空间折跃模组与第十一段星图权限已移交——前方航标指向 Kepler-452b。",
       "path": "res://assets/prologue/voice/lines/d_k11_after_boss_0.mp3",
       "provider": "breeze",
       "voice": "夜城旁白·男声",
@@ -11242,7 +11242,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】直视第十二颗星时的决断命令，低沉稳健、义无反顾。",
       "tone": "直视第十二颗星时的决断命令，低沉稳健、义无反顾。",
       "pitch_factor": 0.97,
-      "duration_s": 8.05
+      "duration_s": 8.043
     },
     {
       "id": "d_k12_start_0",
@@ -11302,7 +11302,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 4.4
+      "duration_s": 4.368
     },
     {
       "id": "d_k12_lander_0",
@@ -11377,7 +11377,7 @@
       "breeze_instructions": "六十二岁白发老修船工，低沉厚实略带烟嗓与岁月沧桑，吐字实在干脆、呼吸平稳自然，语速偏慢稳当，倔强可靠又藏着护短暖意，不要夸张喘气，不要播音腔。 【这一句的语气】抚摸防松焊缝时的沉重沧桑，藏着老工匠对同行者的沉默敬意。",
       "tone": "抚摸防松焊缝时的沉重沧桑，藏着老工匠对同行者的沉默敬意。",
       "pitch_factor": 1.0,
-      "duration_s": 12.51
+      "duration_s": 10.973
     },
     {
       "id": "d_k12_chen_chairs_1",
@@ -11857,7 +11857,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 15.19
+      "duration_s": 14.507
     },
     {
       "id": "d_k12_s4_stay_0",
@@ -11902,7 +11902,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。 【这一句的语气】装配相位沉井后的全员回航号令，沉稳笃定、掷地有声。",
       "tone": "装配相位沉井后的全员回航号令，沉稳笃定、掷地有声。",
       "pitch_factor": 0.97,
-      "duration_s": 8.65
+      "duration_s": 8.651
     },
     {
       "id": "d_e13_start_0",
@@ -12854,7 +12854,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 13.56
+      "duration_s": 12.667
     },
     {
       "id": "d_h14_start_0",
@@ -13064,7 +13064,7 @@
       "breeze_instructions": "古老候鸟文明留下的温和庄严守门构造体，清澈沉静而遥远的中性柔和声线，语速偏缓稳重，带轻微古白石塔厅空灵回响与长者的慈悲试探，绝不凶狠，不要播音腔。",
       "tone": "",
       "pitch_factor": 0.98,
-      "duration_s": 13.03
+      "duration_s": 13.04
     },
     {
       "id": "d_h14_keeper_pre_0",
@@ -13079,7 +13079,7 @@
       "breeze_instructions": "古老候鸟文明留下的温和庄严守门构造体，清澈沉静而遥远的中性柔和声线，语速偏缓稳重，带轻微古白石塔厅空灵回响与长者的慈悲试探，绝不凶狠，不要播音腔。",
       "tone": "",
       "pitch_factor": 0.98,
-      "duration_s": 11.71
+      "duration_s": 11.726
     },
     {
       "id": "d_h14_keeper_choice_0",
@@ -13094,7 +13094,7 @@
       "breeze_instructions": "古老候鸟文明留下的温和庄严守门构造体，清澈沉静而遥远的中性柔和声线，语速偏缓稳重，带轻微古白石塔厅空灵回响与长者的慈悲试探，绝不凶狠，不要播音腔。",
       "tone": "",
       "pitch_factor": 0.98,
-      "duration_s": 19.1
+      "duration_s": 18.296
     },
     {
       "id": "d_h14_keeper_reject_0",
@@ -13109,7 +13109,7 @@
       "breeze_instructions": "古老候鸟文明留下的温和庄严守门构造体，清澈沉静而遥远的中性柔和声线，语速偏缓稳重，带轻微古白石塔厅空灵回响与长者的慈悲试探，绝不凶狠，不要播音腔。",
       "tone": "",
       "pitch_factor": 0.98,
-      "duration_s": 13.32
+      "duration_s": 13.339
     },
     {
       "id": "d_h14_keeper_accept_0",
@@ -13124,7 +13124,7 @@
       "breeze_instructions": "古老候鸟文明留下的温和庄严守门构造体，清澈沉静而遥远的中性柔和声线，语速偏缓稳重，带轻微古白石塔厅空灵回响与长者的慈悲试探，绝不凶狠，不要播音腔。",
       "tone": "",
       "pitch_factor": 0.98,
-      "duration_s": 10.9
+      "duration_s": 10.916
     },
     {
       "id": "d_h14_keeper_accept_1",
@@ -13169,7 +13169,7 @@
       "breeze_instructions": "古老候鸟文明留下的温和庄严守门构造体，清澈沉静而遥远的中性柔和声线，语速偏缓稳重，带轻微古白石塔厅空灵回响与长者的慈悲试探，绝不凶狠，不要播音腔。",
       "tone": "",
       "pitch_factor": 0.98,
-      "duration_s": 13.22
+      "duration_s": 13.275
     },
     {
       "id": "d_h14_puzzle_done_1",
@@ -13379,7 +13379,7 @@
       "breeze_instructions": "十九岁精瘦机敏的街头男黑客，清朗干脆的青年男声，语速稍快利落，带年轻人的冲劲、轻微沙哑与防备心，阳刚自然，不要播音腔。",
       "tone": "",
       "pitch_factor": 1.0,
-      "duration_s": 6.19
+      "duration_s": 6.102
     },
     {
       "id": "d_h14_epilogue_linyan_0",
@@ -13529,7 +13529,7 @@
       "breeze_voice_id": "voc_dbcqe5r7ua5a",
       "breeze_instructions": "沉稳、克制的男声旁白，像深夜回忆往事。语速中等偏慢，停顿自然，不要拖长音，不要播音腔，不要激昂。",
       "tone": "",
-      "duration_s": 1.16
+      "duration_s": 1.151
     },
     {
       "id": "opening_07",
@@ -13662,7 +13662,7 @@
       "breeze_voice_id": "voc_dbcqe5r7ua5a",
       "breeze_instructions": "沉稳、克制的男声旁白，像深夜回忆往事。语速中等偏慢，停顿自然，不要拖长音，不要播音腔，不要激昂。",
       "tone": "",
-      "duration_s": 1.44
+      "duration_s": 1.442
     },
     {
       "id": "departure_06",
@@ -13681,7 +13681,7 @@
       "breeze_voice_id": "voc_dbcqe5r7ua5a",
       "breeze_instructions": "沉稳、克制的男声旁白，像深夜回忆往事。语速中等偏慢，停顿自然，不要拖长音，不要播音腔，不要激昂。",
       "tone": "",
-      "duration_s": 1.96
+      "duration_s": 1.963
     },
     {
       "id": "departure_07",
@@ -13921,7 +13921,7 @@
       "breeze_voice_id": "voc_dbcqe5r7ua5a",
       "breeze_instructions": "沉稳、克制的男声旁白，像深夜回忆往事。语速中等偏慢，停顿自然，不要拖长音，不要播音腔，不要激昂。",
       "tone": "",
-      "duration_s": 3.71
+      "duration_s": 3.708
     },
     {
       "id": "mars_13",
@@ -14023,7 +14023,7 @@
       "breeze_voice_id": "voc_dbcqe5r7ua5a",
       "breeze_instructions": "沉稳、克制的男声旁白，像深夜回忆往事。语速中等偏慢，停顿自然，不要拖长音，不要播音腔，不要激昂。",
       "tone": "",
-      "duration_s": 6.48
+      "duration_s": 6.479
     },
     {
       "id": "mars_19",
@@ -14266,7 +14266,7 @@
       "chapter": "ch02_venus",
       "pitch_factor": 0.97,
       "tone": "",
-      "duration_s": 2.79,
+      "duration_s": 2.795,
       "breeze_voice_id": "voc_dbcqe5r7ua5a",
       "breeze_instructions": "沉稳、克制的男声旁白，像深夜回忆往事。语速中等偏慢，停顿自然，不要拖长音，不要播音腔，不要激昂。"
     },
@@ -14692,7 +14692,7 @@
       "chapter": "ch06_trappist",
       "comic_id": "trappist_arrival",
       "speaker": "418",
-      "text": "先稳住三组线圈，拿到第五段星图和共振电容。电在这儿留得住，可人留不住——下一站，LHS 1140 b。",
+      "text": "先稳住三组线圈，拿到第六段星图和共振电容。电在这儿留得住，可人留不住——下一站，LHS 1140 b。",
       "path": "res://assets/prologue/voice/comic/trappist_06.mp3",
       "provider": "breeze",
       "voice": "女主·418",
@@ -15582,7 +15582,7 @@
       "breeze_instructions": "十七岁少年，疲惫、克制、话少。声音不高，带一点没睡够的沙哑。语速偏慢但自然，按意思停顿，不要一字一顿，不要播音腔，不要激昂，不要刻意压低做作。",
       "tone": "",
       "pitch_factor": 0.97,
-      "duration_s": 7.79
+      "duration_s": 7.775
     },
     {
       "id": "homecoming_migrant_01",
@@ -15638,7 +15638,7 @@
       "breeze_instructions": "古老候鸟文明留下的温和庄严守门构造体，清澈沉静而遥远的中性柔和声线，语速偏缓稳重，带轻微古白石塔厅空灵回响与长者的慈悲试探，绝不凶狠，不要播音腔。",
       "tone": "",
       "pitch_factor": 0.98,
-      "duration_s": 15.5
+      "duration_s": 15.532
     },
     {
       "id": "homecoming_migrant_05",
@@ -16467,7 +16467,7 @@
       "edge_pitch": "+0Hz",
       "tone": "",
       "edge_instructions": "十岁上下的小孩，声音细、怯，短句。",
-      "duration_s": 4.73
+      "duration_s": 3.908
     },
     {
       "id": "child_1",
@@ -16490,7 +16490,7 @@
       "edge_pitch": "+0Hz",
       "tone": "",
       "edge_instructions": "十岁上下的小孩，声音细、怯，短句。",
-      "duration_s": 4.2
+      "duration_s": 3.36
     },
     {
       "id": "child_2",
@@ -16513,7 +16513,7 @@
       "edge_pitch": "+0Hz",
       "tone": "",
       "edge_instructions": "十岁上下的小孩，声音细、怯，短句。",
-      "duration_s": 5.69
+      "duration_s": 4.868
     },
     {
       "id": "worker_0",
@@ -16537,7 +16537,7 @@
       "edge_pitch": "-8Hz",
       "tone": "",
       "edge_instructions": "三十多岁的维修工，随意、粗糙一点。",
-      "duration_s": 3.22
+      "duration_s": 2.43
     },
     {
       "id": "worker_1",
@@ -16561,7 +16561,7 @@
       "edge_pitch": "-8Hz",
       "tone": "",
       "edge_instructions": "三十多岁的维修工，随意、粗糙一点。",
-      "duration_s": 4.68
+      "duration_s": 3.784
     },
     {
       "id": "worker_2",
@@ -16585,7 +16585,7 @@
       "edge_pitch": "-8Hz",
       "tone": "",
       "edge_instructions": "三十多岁的维修工，随意、粗糙一点。",
-      "duration_s": 4.76
+      "duration_s": 3.956
     }
   ],
   "engine_note": "v1.0 11独占音色肖像重构方案（Phase 0-B）：417=voc_548ttgz4v6pd；418=voc_rw3gy8k6ea72；旁白/系统/旧锚AI=voc_dbcqe5r7ua5a；老陈=voc_mvhtw9vnmsz8；托马=voc_fknycf4tmgsc；伊内斯=voc_gfnujayzu94r；苗岚=voc_vbgpgayg9rmb；7=voc_dmygncacknrm；312/顾长明=voc_37rfhedn863n；凡恩=voc_z62npu3sytxz；林砚=voc_mbxnyzdjwqv9；井主/天幕·牧者=voc_hbnv799kc7bz（槽位13/20）；普通杂兵/回收机兵通讯用 BreezeBlue 中文非独占预设（voc_cc9mhfrqw4z2/voc_b86bfwct4cjn）与 edge-tts 中文预设（云健/云扬/云希/晓晓/云夏），详见 speakers 与 tools/voice/generate_voice_breeze.py。",

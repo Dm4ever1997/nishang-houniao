@@ -65,7 +65,7 @@
       "bg": "res://assets/prologue/comic/trappist_arrival/panel_06.png",
       "lines": [
         {
-          "text": "先稳住三组线圈，拿到第五段星图和共振电容。电在这儿留得住，可人留不住——下一站，LHS 1140 b。",
+          "text": "先稳住三组线圈，拿到第六段星图和共振电容。电在这儿留得住，可人留不住——下一站，LHS 1140 b。",
           "voice": "res://assets/prologue/voice/comic/trappist_06.mp3",
           "hold": 1.0,
           "speaker": "418"
