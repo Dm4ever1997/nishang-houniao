@@ -229,6 +229,7 @@ func start_deep_campaign_battle(
 	var stims_d: Dictionary = p_state.active_prebattle_stimulants
 	var bopts: Dictionary = {
 		"start_weather": str(payload.get("start_weather", "calm")),
+		"backdrop_override": str(payload.get("backdrop_override", payload.get("battle_bg", ""))),
 		"skills": p_state.skills.duplicate(),
 		"unlocked_elements": p_state.get_unlocked_elements(),
 		"ep_flags": p_state.flags.duplicate(true),

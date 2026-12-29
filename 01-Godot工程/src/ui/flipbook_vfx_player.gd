@@ -56,6 +56,56 @@ static func are_shaders_compiled() -> bool:
 	return _flipbook_shader != null and _shockwave_shader != null
 
 
+static func get_quadrant_rect(frame_idx: int, sheet_size: Vector2 = Vector2(1024.0, 1024.0)) -> Rect2:
+	var f: int = clampi(frame_idx, 0, 3)
+	var col: int = f % 2
+	var row: int = int(f / 2)
+	var cell: Vector2 = sheet_size * 0.5
+	return Rect2(Vector2(float(col) * cell.x, float(row) * cell.y), cell)
+
+
+## Spawns a deterministic peak freeze-frame flipbook (+ optional shockwave ring) for GPU QA captures.
+func play_flipbook_frozen(
+	vfx_key: String,
+	caster_global: Vector2,
+	target_global: Vector2,
+	freeze_frame_idx: int = 2,
+	scale_mult: float = 1.35,
+	with_shockwave: bool = true,
+	shock_progress: float = 0.42
+) -> Dictionary:
+	var res: Dictionary = play_flipbook(vfx_key, caster_global, target_global, Color.TRANSPARENT, scale_mult, with_shockwave, 22.0)
+	if not _instances.is_empty():
+		var inst: Dictionary = _instances[_instances.size() - 1]
+		inst["frozen"] = true
+		var fi: int = clampi(freeze_frame_idx, 0, 3)
+		var flip_mat: ShaderMaterial = inst.get("flip_mat", null) as ShaderMaterial
+		var flip_rect: TextureRect = inst.get("flip_rect", null) as TextureRect
+		if flip_mat != null:
+			flip_mat.set_shader_parameter("frame_index", fi)
+			flip_mat.set_shader_parameter("alpha_mul", 1.0)
+		if flip_rect != null and is_instance_valid(flip_rect):
+			flip_rect.visible = true
+			flip_rect.scale = Vector2(1.12, 1.12)
+		var beam_mat: ShaderMaterial = inst.get("beam_mat", null) as ShaderMaterial
+		var beam_rect: TextureRect = inst.get("beam_rect", null) as TextureRect
+		if beam_mat != null:
+			beam_mat.set_shader_parameter("frame_index", 1)
+			beam_mat.set_shader_parameter("alpha_mul", 0.90)
+		if beam_rect != null and is_instance_valid(beam_rect):
+			beam_rect.visible = true
+		var shock_mat: ShaderMaterial = inst.get("shock_mat", null) as ShaderMaterial
+		var shock_rect: ColorRect = inst.get("shock_rect", null) as ColorRect
+		if shock_mat != null:
+			shock_mat.set_shader_parameter("progress", clampf(shock_progress, 0.05, 0.90))
+			shock_mat.set_shader_parameter("alpha_mul", 0.92)
+		if shock_rect != null and is_instance_valid(shock_rect):
+			shock_rect.visible = true
+	res["frozen"] = true
+	res["frame_index"] = clampi(freeze_frame_idx, 0, 3)
+	return res
+
+
 static func get_particle_quality_multiplier() -> float:
 	match GameSettingsV3.particle_quality:
 		"low":
@@ -369,6 +419,8 @@ func _process(_delta: float) -> void:
 func _advance_instances(dt: float) -> void:
 	for i: int in range(_instances.size() - 1, -1, -1):
 		var inst: Dictionary = _instances[i]
+		if bool(inst.get("frozen", false)):
+			continue
 		var nt: float = float(inst["t"]) + dt
 		var dur: float = maxf(0.05, float(inst["dur"]))
 		if nt >= dur + 0.18:

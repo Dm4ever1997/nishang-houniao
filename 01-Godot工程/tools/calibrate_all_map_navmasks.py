@@ -1024,13 +1024,94 @@ def _make_ellipse_poly(cx: float, cy: float, rx: float, ry: float, sides: int = 
     return pts
 
 
-def calibrate_deep_v3_maps(project_root: str, nav_masks_path: str) -> int:
-    """Pixel-accurate NavMesh recalibration for the 3 newly merged v3_expansion Deep-Sector painted maps."""
+def calibrate_deep_v3_maps(project_root: str, nav_masks_path: str, overlay_dir: str = "") -> int:
+    """Pixel-accurate NavMesh recalibration for ALL 5 painted v3 Deep-Sector explore maps (Track 1D + Track 2C)."""
     with open(nav_masks_path, "r", encoding="utf-8") as f:
         doc = json.load(f)
     maps = doc.get("maps", {})
 
     deep_specs = {
+        "res://assets/art/v3_flagship/maps/deep_sector_industrial_ruin_explore.png": {
+            "walkable_polygons": [
+                # Left Octagonal Junction Deck
+                [[240.0, 480.0], [340.0, 408.0], [565.0, 408.0], [665.0, 478.0], [665.0, 565.0], [560.0, 636.0], [340.0, 636.0], [240.0, 565.0]],
+                # West entry catwalk into octagon
+                [[72.0, 648.0], [268.0, 540.0], [330.0, 595.0], [116.0, 725.0]],
+                # Central Spine: Octagon East -> Mid Bridge -> Center Junction Hub
+                [[585.0, 415.0], [720.0, 350.0], [1160.0, 530.0], [1070.0, 645.0], [615.0, 465.0]],
+                # Lower-Mid connecting walkway (Octagon SE -> SW-to-Center bridge -> Center Hub)
+                [[525.0, 608.0], [648.0, 562.0], [888.0, 668.0], [785.0, 760.0]],
+                [[450.0, 885.0], [995.0, 565.0], [1125.0, 640.0], [595.0, 980.0]],
+                # Center Junction Platform
+                [[940.0, 520.0], [1145.0, 445.0], [1280.0, 545.0], [1110.0, 660.0]],
+                # Stairs up NE + Upper-Right Ruined Relay Deck
+                [[1105.0, 465.0], [1265.0, 345.0], [1375.0, 405.0], [1215.0, 525.0]],
+                [[1155.0, 295.0], [1345.0, 232.0], [1635.0, 338.0], [1480.0, 455.0], [1230.0, 378.0]],
+                # SE Bridge + SE Industrial Deck
+                [[1115.0, 615.0], [1225.0, 555.0], [1615.0, 755.0], [1515.0, 845.0]],
+                [[1410.0, 830.0], [1665.0, 725.0], [1875.0, 835.0], [1875.0, 995.0], [1565.0, 1020.0]],
+            ],
+            "spawns": {
+                "start": [450.0, 525.0], "from_hub": [450.0, 525.0],
+                "from_stage_a": [450.0, 525.0], "from_stage_b": [1585.0, 875.0],
+            },
+            "hotspots_a": {
+                "DEEP_RETURN": [205.0, 635.0],
+                "DEEP_A_ENC_1": [775.0, 455.0],
+                "DEEP_A_ENC_2": [1095.0, 555.0],
+                "DEEP_A_ENC_3": [1385.0, 705.0],
+                "DEEP_A_ENC_4": [760.0, 775.0],
+                "DEEP_DILEMMA": [1395.0, 345.0],
+                "DEEP_TO_STAGE_B": [1735.0, 895.0],
+                "DEEP_ROAM_0": [945.0, 635.0],
+            },
+            "hotspots_b": {
+                "DEEP_RETURN": [205.0, 635.0],
+                "DEEP_MERCHANT": [520.0, 525.0],
+                "DEEP_DILEMMA": [1395.0, 345.0],
+                "DEEP_SUBBOSS": [1105.0, 555.0],
+                "DEEP_TO_BOSS_AREA": [1735.0, 895.0],
+                "DEEP_ROAM_0": [1465.0, 775.0],
+            },
+        },
+        "res://assets/art/v3_flagship/maps/deep_sector_crystalline_abyss_explore.png": {
+            "walkable_polygons": [
+                # SW Basalt Cliff Ledge
+                [[195.0, 825.0], [450.0, 715.0], [670.0, 815.0], [585.0, 995.0], [285.0, 995.0]],
+                # SW Alloy Bridge crossing glowing teal chasm
+                [[455.0, 725.0], [875.0, 540.0], [975.0, 635.0], [580.0, 825.0]],
+                # Central Carved Stone Island + Sunken Circular Relay Dais
+                [[760.0, 445.0], [945.0, 345.0], [1165.0, 295.0], [1480.0, 325.0], [1565.0, 445.0], [1390.0, 600.0], [1075.0, 645.0], [835.0, 575.0]],
+                # NW Alloy Bridge + Upper-Left Cliff Excavation Trail
+                [[605.0, 275.0], [745.0, 235.0], [965.0, 355.0], [845.0, 435.0]],
+                [[465.0, 225.0], [665.0, 195.0], [735.0, 285.0], [525.0, 315.0]],
+                # SE Alloy Bridge + SE Crystal Ledge
+                [[1245.0, 595.0], [1385.0, 555.0], [1655.0, 725.0], [1525.0, 815.0]],
+                [[1475.0, 745.0], [1735.0, 685.0], [1845.0, 825.0], [1665.0, 935.0]],
+            ],
+            "spawns": {
+                "start": [435.0, 855.0], "from_hub": [435.0, 855.0],
+                "from_stage_a": [435.0, 855.0], "from_stage_b": [1635.0, 795.0],
+            },
+            "hotspots_a": {
+                "DEEP_RETURN": [315.0, 895.0],
+                "DEEP_A_ENC_1": [715.0, 685.0],
+                "DEEP_A_ENC_2": [1035.0, 505.0],
+                "DEEP_A_ENC_3": [1340.0, 450.0],
+                "DEEP_A_ENC_4": [635.0, 265.0],
+                "DEEP_DILEMMA": [1270.0, 415.0],
+                "DEEP_TO_STAGE_B": [1715.0, 815.0],
+                "DEEP_ROAM_0": [1465.0, 665.0],
+            },
+            "hotspots_b": {
+                "DEEP_RETURN": [315.0, 895.0],
+                "DEEP_MERCHANT": [725.0, 685.0],
+                "DEEP_DILEMMA": [655.0, 275.0],
+                "DEEP_SUBBOSS": [1275.0, 425.0],
+                "DEEP_TO_BOSS_AREA": [1715.0, 815.0],
+                "DEEP_ROAM_0": [1015.0, 535.0],
+            },
+        },
         "res://assets/art/v3_expansion/maps/deep_mars_foundry_explore.png": {
             "walkable_polygons": [
                 [[24.0, 488.0], [172.0, 438.0], [356.0, 438.0], [448.0, 502.0], [448.0, 636.0], [356.0, 692.0], [172.0, 692.0], [24.0, 636.0]],
@@ -1153,7 +1234,50 @@ def calibrate_deep_v3_maps(project_root: str, nav_masks_path: str) -> int:
 
     with open(nav_masks_path, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"Recalibrated {updated} v3_expansion Deep-Sector maps in {nav_masks_path} (total maps={len(maps)})")
+    print(f"Recalibrated {updated} v3 Deep-Sector maps in {nav_masks_path} (total maps={len(maps)})")
+
+    if overlay_dir:
+        os.makedirs(overlay_dir, exist_ok=True)
+        sample_pairs = [
+            ("cal_v3_deep_1d_and_2c.png", ["deep_ch04_a", "deep_ch09_a", "deep_ch01_a", "deep_ch08_a"]),
+        ]
+        TW, TH = 960, 540
+        for fname, batch in sample_pairs:
+            sheet = Image.new("RGBA", (TW * 2, TH * 2), (10, 14, 20, 255))
+            for i, aid in enumerate(batch):
+                if aid not in maps:
+                    continue
+                cal = maps[aid]
+                W_m, H_m = cal["map_size"]
+                gw_m, gh_m = W_m // CELL_SIZE, H_m // CELL_SIZE
+                bg_abs = os.path.join(project_root, cal["bg_path"].replace("res://", ""))
+                im = Image.open(bg_abs).convert("RGBA").resize((TW, TH), Image.LANCZOS)
+                ov = Image.new("RGBA", (TW, TH), (0, 0, 0, 0))
+                d = ImageDraw.Draw(ov)
+                sx_sc, sy_sc = TW / W_m, TH / H_m
+                grid_m = build_grid_from_polys(W_m, H_m, cal["walkable_polygons"], cal["obstacle_polygons"], H_m * SKY_FRAC)
+                sp_m = cal["spawn_overrides"]["start"]
+                vis_m = bfs_reachable(grid_m, gw_m, gh_m, sp_m)
+                for gy in range(gh_m):
+                    for gx in range(gw_m):
+                        if vis_m[gy][gx]:
+                            d.rectangle(
+                                (gx * CELL_SIZE * sx_sc, gy * CELL_SIZE * sy_sc, (gx + 1) * CELL_SIZE * sx_sc, (gy + 1) * CELL_SIZE * sy_sc),
+                                fill=(40, 230, 130, 68),
+                            )
+                for hid, hp in cal["hotspot_overrides"].items():
+                    hx, hy = hp[0] * sx_sc, hp[1] * sy_sc
+                    d.ellipse((hx - 6, hy - 6, hx + 6, hy + 6), fill=(0, 240, 255, 245), outline=(0, 0, 0, 255))
+                spx, spy = sp_m[0] * sx_sc, sp_m[1] * sy_sc
+                d.rectangle((spx - 7, spy - 7, spx + 7, spy + 7), fill=(110, 255, 90, 255), outline=(0, 0, 0, 255))
+                d.rectangle((0, 0, 440, 24), fill=(0, 0, 0, 200))
+                v = cal["verification"]
+                d.text((6, 5), f"{aid} ({os.path.basename(cal['bg_path'])}) | HS {v['hotspots_reachable']}/{v['hotspots_total']} | sky={v['sky_walkable_cells']}", fill=(160, 255, 180, 255))
+                comp = Image.alpha_composite(im, ov)
+                sheet.paste(comp, ((i % 2) * TW, (i // 2) * TH))
+            out_p = os.path.join(overlay_dir, fname)
+            sheet.convert("RGB").save(out_p, quality=92)
+            print("Rendered deep overlay:", out_p)
     return 0
 
 
@@ -1163,10 +1287,10 @@ def main() -> int:
     parser.add_argument("--project-root", default="01-Godot工程", help="Path to Godot project root")
     parser.add_argument("--output", default="01-Godot工程/data/nav_masks.json", help="Output nav_masks.json path")
     parser.add_argument("--overlay-dir", default="", help="Optional directory for diagnostic composite PNGs")
-    parser.add_argument("--calibrate-deep-v3", action="store_true", help="Recalibrate merged v3_expansion Deep-Sector maps in existing nav_masks.json")
+    parser.add_argument("--calibrate-deep-v3", action="store_true", help="Recalibrate merged v3 Deep-Sector maps in existing nav_masks.json")
     args = parser.parse_args()
     if args.calibrate_deep_v3:
-        return calibrate_deep_v3_maps(args.project_root, args.output)
+        return calibrate_deep_v3_maps(args.project_root, args.output, args.overlay_dir)
     if not args.maps_dump:
         parser.error("--maps-dump is required unless --calibrate-deep-v3 is set")
     return calibrate_all(args.maps_dump, args.project_root, args.output, args.overlay_dir or None)

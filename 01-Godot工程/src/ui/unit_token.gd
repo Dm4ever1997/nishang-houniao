@@ -433,23 +433,18 @@ func _layout_children() -> void:
 		return
 	var foot_y: float = size.y - _strip_h()
 	var avail_h: float = maxf(48.0, foot_y - 22.0)
-	var avail_w: float = maxf(48.0, size.x + 28.0)
+	var avail_w: float = maxf(48.0, size.x)
 
-	# Aspect-correct fit anchored squarely onto foot_y
+	# Aspect-correct fit anchored squarely onto foot_y (never squashes width against size.x)
 	var draw_h: float = avail_h
 	var draw_w: float = draw_h * _sprite_aspect
 	if draw_w > avail_w:
 		draw_w = avail_w
 		draw_h = draw_w / maxf(0.15, _sprite_aspect)
-	# Clamp mesh box horizontally so UnitToken stays strictly neat on screen
 	var mx: float = clampf((size.x - draw_w) * 0.5, 0.0, maxf(0.0, size.x - draw_w))
 	var my: float = maxf(0.0, foot_y - draw_h * _foot_norm)
-	if draw_w > size.x:
-		mx = (size.x - draw_w) * 0.5
-		if global_position.x + mx < 2.0:
-			mx = 2.0 - global_position.x
-	_mesh_view.position = Vector2(clampf(mx, 0.0, maxf(0.0, size.x - 10.0)), my)
-	_mesh_view.size = Vector2(minf(draw_w, size.x), minf(draw_h, maxf(24.0, foot_y - my + 6.0)))
+	_mesh_view.position = Vector2(mx, my)
+	_mesh_view.size = Vector2(draw_w, minf(draw_h, maxf(24.0, foot_y - my + 6.0)))
 	if _sprite_mat != null:
 		_sprite_mat.set_shader_parameter("sprite_size", _mesh_view.size)
 

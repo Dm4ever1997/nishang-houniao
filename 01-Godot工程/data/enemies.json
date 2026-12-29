@@ -3631,7 +3631,7 @@
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 215,
       "drop_dust": 95,
-      "art_path": "res://assets/art/v3_expansion/units/warden_venus_furnace.png"
+      "art_path": "res://assets/art/v3_expansion_b2/units/warden_teegarden_spore.png"
     },
     {
       "id": "v3_trappist_arc_pylon",
@@ -3784,7 +3784,7 @@
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 230,
       "drop_dust": 103,
-      "art_path": "res://assets/art/v3_expansion/units/warden_tau_corsair.png"
+      "art_path": "res://assets/art/v3_expansion_b2/units/warden_trappist_tidal.png"
     },
     {
       "id": "v3_lhs_grav_crusher",
@@ -3932,7 +3932,7 @@
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 245,
       "drop_dust": 111,
-      "art_path": "res://assets/art/v3_expansion/units/warden_mars_siege.png"
+      "art_path": "res://assets/art/v3_expansion_b2/units/warden_lhs1140_drill.png"
     },
     {
       "id": "v3_toi700_frost_blade",
@@ -4218,7 +4218,7 @@
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 275,
       "drop_dust": 127,
-      "art_path": "res://assets/art/v3_expansion/units/warden_proxima_cryo.png"
+      "art_path": "res://assets/art/v3_expansion_b2/units/warden_k218_leviathan.png"
     },
     {
       "id": "v3_k186_frost_sentinel",
@@ -4363,7 +4363,7 @@
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 290,
       "drop_dust": 135,
-      "art_path": "res://assets/art/v3_expansion/units/warden_proxima_cryo.png"
+      "art_path": "res://assets/art/v3_expansion_b2/units/warden_kepler186_crimson.png"
     },
     {
       "id": "v3_k442_tide_lancer",
@@ -4510,7 +4510,7 @@
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 305,
       "drop_dust": 143,
-      "art_path": "res://assets/art/v3_expansion/units/warden_toi700_crystal_archon.png"
+      "art_path": "res://assets/art/v3_expansion_b2/units/warden_kepler442_relic.png"
     },
     {
       "id": "v3_k452_chrono_warden",
@@ -4657,7 +4657,7 @@
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 320,
       "drop_dust": 151,
-      "art_path": "res://assets/art/v3_expansion/units/warden_earth_aegis.png"
+      "art_path": "res://assets/art/v3_expansion_b2/units/warden_kepler452_chronos.png"
     },
     {
       "id": "v3_earth_dome_praetorian",
@@ -4942,7 +4942,7 @@
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 350,
       "drop_dust": 167,
-      "art_path": "res://assets/art/v3_expansion/units/warden_toi700_crystal_archon.png"
+      "art_path": "res://assets/art/v3_expansion_b2/units/warden_ross128_flare.png"
     }
   ]
 }

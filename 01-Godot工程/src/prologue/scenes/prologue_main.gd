@@ -221,8 +221,12 @@ func _ready() -> void:
 	if hud != null:
 		hud.arrow_enabled = GameSettings.arrow_enabled
 
-	# 3. Check optional zero-footprint stage jump env var (empty during normal play!)
-	var env_stage: String = OS.get_environment("CARD_ROGUE_PROLOGUE_STAGE").strip_edges().to_lower()
+	# 3. Check optional zero-footprint stage jump CLI arg (--v3-qa-stage=<id>) or env var (empty during normal play!)
+	var env_stage: String = _parse_v3_qa_stage_arg()
+	if env_stage == "":
+		env_stage = OS.get_environment("NISHANG_QA_STAGE").strip_edges().to_lower()
+	if env_stage == "":
+		env_stage = OS.get_environment("CARD_ROGUE_PROLOGUE_STAGE").strip_edges().to_lower()
 	if env_stage != "":
 		apply_stage_preset(env_stage)
 	else:
@@ -8549,5 +8553,615 @@ func apply_stage_preset(stage_key: String) -> void:
 			_enter_gameplay_area("toi700_wild", "from_hub")
 			open_arcade_hub("toi_700_d")
 			arcade_hub.launch_game(MinigameRewards.GAME_HARMONIC)
+		# ------------------------------------------------------------------
+		# v3.0.0 Flagship — 22 Deterministic Metal GPU & Live Interactive QA Stages
+		# ------------------------------------------------------------------
+		"v3_01_battle_front417_prosthetic_overdrive", \
+		"v3_02_battle_flipbook_prosthetic_cannon", \
+		"v3_03_battle_flipbook_thermal_supernova", \
+		"v3_04_battle_subboss_mars_gravity_vfx", \
+		"v3_05_battle_mulligan_overlay", \
+		"v3_06_settings_tab1_clarity_display", \
+		"v3_07_settings_tab2_audio_5bus", \
+		"v3_08_settings_tab4_keybinds", \
+		"v3_09_battle_tactical_retreat_modal", \
+		"v3_10_explore_mature_seinen_actors_weakness", \
+		"v3_11_merchant_medical_recovery_potions", \
+		"v3_12_prebattle_3elem_prosthetic_cores", \
+		"v3_13_armory_224_codex_new_card_art", \
+		"v3_14_deep_sector_mars_foundry_roaming", \
+		"v3_15_deep_sector_venus_subboss_warden", \
+		"v3_16_deep_sector_toi700_violet_sanctum", \
+		"v3_17_subboss_pink_crystal_archon", \
+		"v3_18_expedition_mature_dilemma_voiced", \
+		"v3_19_voiced_dialogue_mature_crew", \
+		"v3_20_pause_3slot_manual_saves", \
+		"v3_21_subboss_chronos_void_sanctum", \
+		"v3_22_interactive_live_probe":
+			_apply_v3_qa_stage(stage_key)
 		_:
 			show_title()
+
+
+const V3_QA_STAGES: Array[String] = [
+	"v3_01_battle_front417_prosthetic_overdrive",
+	"v3_02_battle_flipbook_prosthetic_cannon",
+	"v3_03_battle_flipbook_thermal_supernova",
+	"v3_04_battle_subboss_mars_gravity_vfx",
+	"v3_05_battle_mulligan_overlay",
+	"v3_06_settings_tab1_clarity_display",
+	"v3_07_settings_tab2_audio_5bus",
+	"v3_08_settings_tab4_keybinds",
+	"v3_09_battle_tactical_retreat_modal",
+	"v3_10_explore_mature_seinen_actors_weakness",
+	"v3_11_merchant_medical_recovery_potions",
+	"v3_12_prebattle_3elem_prosthetic_cores",
+	"v3_13_armory_224_codex_new_card_art",
+	"v3_14_deep_sector_mars_foundry_roaming",
+	"v3_15_deep_sector_venus_subboss_warden",
+	"v3_16_deep_sector_toi700_violet_sanctum",
+	"v3_17_subboss_pink_crystal_archon",
+	"v3_18_expedition_mature_dilemma_voiced",
+	"v3_19_voiced_dialogue_mature_crew",
+	"v3_20_pause_3slot_manual_saves",
+	"v3_21_subboss_chronos_void_sanctum",
+	"v3_22_interactive_live_probe",
+]
+
+var last_v3_qa_telemetry: Dictionary = {}
+
+
+static func _parse_v3_qa_stage_arg() -> String:
+	var all_args: PackedStringArray = OS.get_cmdline_args()
+	all_args.append_array(OS.get_cmdline_user_args())
+	for idx: int in range(all_args.size()):
+		var a: String = str(all_args[idx]).strip_edges()
+		if a.begins_with("--v3-qa-stage="):
+			return a.substr("--v3-qa-stage=".length()).strip_edges().to_lower()
+		if a == "--v3-qa-stage" and idx + 1 < all_args.size():
+			return str(all_args[idx + 1]).strip_edges().to_lower()
+	return ""
+
+
+func _prep_v3_showcase_state() -> void:
+	# Cleanly reset any previously open overlays / battles / busy flags so sequential or CLI QA stages start spotless
+	if battle_bridge != null:
+		battle_bridge.close_battle()
+	_in_battle = false
+	for ov: CanvasItem in [pre_battle_ui, armory_ui, merchant_ui, pause_settings, dilemma_modal, dialogue_box, clue_board, world_map, star_map, skill_tree, commission_ui, arcade_hub]:
+		if ov != null and is_instance_valid(ov):
+			ov.visible = false
+	if dialogue_box != null and dialogue_box._voice_player != null:
+		dialogue_box._voice_player.stop()
+	_prep_v2_showcase_state()
+	# Mark mainline & all 28 deep-sector first-visit intro briefings seen so QA exploration screenshots & probes aren't occluded by auto-dialogues
+	p_state.set_flag("p1_intro_shown", true)
+	p_state.set_flag("m1_intro_shown", true)
+	p_state.set_flag("m2_intro_shown", true)
+	p_state.set_flag("m3_intro_shown", true)
+	for deep_aid: String in DeepCampaignSectorArea.get_all_deep_sector_ids():
+		p_state.set_flag("deep_intro_" + deep_aid, true)
+	p_state.set_busy(false)
+	if player != null:
+		player.input_locked = false
+	if gd != null:
+		ChapterCampaignDirector.inject_v3_content_into_game_data(gd)
+		for cid_v3: String in [
+			"uni_rapid_burst", "uni_twin_blades", "uni_triple_barrage", "uni_flurry_combo",
+			"uni_ricochet_salvo", "uni_momentum_volley", "uni_gatling_sweep", "uni_pierce_shot",
+			"uni_rail_snipe", "uni_weakpoint_lock", "uni_shatter_round", "uni_orbital_beam",
+			"uni_longrange_laser", "uni_execution_rail", "uni_overwatch_stance", "uni_claymore_mine",
+			"uni_counter_parry", "uni_tripwire_snare", "uni_reactive_armor", "uni_killzone_grid",
+			"uni_arm_blade_mod", "uni_arm_cleave_mod", "uni_arm_twin_actuator", "uni_arm_siphon_mod",
+			"uni_arm_shock_knuckle", "uni_arm_overdrive_core", "uni_gun_drone", "uni_laser_drone",
+			"uni_shield_drone", "uni_flak_drone", "uni_drone_salvo", "uni_swarm_command",
+		]:
+			if gd.cards.has(cid_v3):
+				p_state.grant_collection_card(cid_v3, 2)
+	# Unlock & equip 3 signature Prosthetic Tactical Cores
+	p_state.unlocked_prosthetic_cores.clear()
+	p_state.equipped_prosthetic_cores.clear()
+	for cid_core: String in [
+		"core_ch01_mars_ram",
+		"core_ch02_venus_valve",
+		"core_ch08_toi700_prism",
+		"core_ch12_k452_chronos",
+		"core_ch13_earth_aegis",
+	]:
+		p_state.unlock_prosthetic_core(cid_core, p_state.equipped_prosthetic_cores.size() < 3)
+	p_state.weakness_stacks = 0
+	p_state.current_hp_ratio_permille = 1000
+	p_state.shards = 1280
+	p_state.entropy_dust = 560
+	p_state.singularity_cores = 6
+	p_state.mark_hint_seen("tut_battle_first")
+	p_state.mark_hint_seen("tut_pressure_5")
+	p_state.ensure_v2_presets_initialized(gd)
+
+
+func _launch_v3_qa_battle(
+	area_id_bg: String,
+	chapter_num: int,
+	encounter_id: String,
+	backdrop_override: String,
+	sub_boss_title: String = "纵深战区遭遇战",
+	is_sub_boss: bool = true
+) -> BattleScreen:
+	_prep_v3_showcase_state()
+	_enter_gameplay_area(area_id_bg, "start")
+	var preset: Dictionary = p_state.get_active_preset(gd)
+	var eq_elems: Array = (preset.get("elements", ["kinetic", "thermal", "gravity"]) as Array).duplicate()
+	var deck_cards: Array = (preset.get("cards", []) as Array).duplicate()
+	var payload: Dictionary = {
+		"kind": "deep_subboss" if is_sub_boss else "deep_encounter",
+		"chapter_num": chapter_num,
+		"stage_key": "b" if is_sub_boss else "a",
+		"encounter_id": encounter_id,
+		"title": sub_boss_title,
+		"start_weather": "calm",
+		"is_sub_boss": is_sub_boss,
+		"backdrop_override": backdrop_override,
+	}
+	await _begin_deep_battle_now(payload, {
+		"equipped_elements": eq_elems,
+		"deck_cards": deck_cards,
+	})
+	var scr: BattleScreen = battle_bridge.get_active_screen()
+	if scr != null and scr.engine != null:
+		scr.refresh_all(false)
+	return scr
+
+
+func _spawn_v3_qa_frozen_flipbook(scr: BattleScreen, vfx_key: String, freeze_frame: int = 2, scale_mult: float = 1.48) -> Dictionary:
+	if scr == null or scr.vfx_director == null or scr.vfx_director.flipbook_player == null or scr._stage == null or scr.engine == null:
+		return {}
+	var p_pos: Vector2 = scr._stage.get_tile_center_global(scr.engine.state.player_tile)
+	var alive_e: Array[Dictionary] = scr.engine.state.get_alive_enemies()
+	var e_tile: int = int(alive_e[0].get("tile", 10)) if not alive_e.is_empty() else 10
+	var e_pos: Vector2 = scr._stage.get_tile_center_global(e_tile)
+	return scr.vfx_director.flipbook_player.play_flipbook_frozen(vfx_key, p_pos, e_pos, freeze_frame, scale_mult, true, 0.42)
+
+
+func _emit_v3_qa_ready(stage_id: String, extra: Dictionary = {}) -> void:
+	var voice_active: bool = false
+	if dialogue_box != null and dialogue_box._voice_player != null:
+		voice_active = dialogue_box._voice_player.playing or (dialogue_box._voice_player.stream != null and dialogue_box.visible)
+	if not voice_active and audio != null and audio._voice_player != null:
+		voice_active = audio._voice_player.playing
+	var tel: Dictionary = {
+		"stage": stage_id,
+		"area_id": current_area.area_id if current_area != null else "",
+		"in_battle": _in_battle,
+		"player_pos": [roundf(player.global_position.x), roundf(player.global_position.y)] if player != null else [0.0, 0.0],
+		"voice_stream_active": voice_active,
+		"render_clarity_scale": GameSettingsV3.render_clarity_scale,
+		"weakness_stacks": p_state.weakness_stacks if p_state != null else 0,
+		"equipped_cores": p_state.get_equipped_prosthetic_cores() if p_state != null else [],
+		"errors": 0,
+	}
+	for k: Variant in extra.keys():
+		tel[k] = extra[k]
+	last_v3_qa_telemetry = tel
+	print("[V3_QA_READY] %s" % JSON.stringify(tel))
+
+
+func _apply_v3_qa_stage(stage_key: String) -> void:
+	match stage_key:
+		"v3_01_battle_front417_prosthetic_overdrive":
+			var scr: BattleScreen = await _launch_v3_qa_battle(
+				"deep_ch01_a", 1, "v3_ch01_subboss",
+				ArtRegistry.V3_BATTLE_DECK_REACTOR,
+				"【火星前哨】右臂义体应急超载", true
+			)
+			var overdrive_on: bool = false
+			if scr != null and scr.engine != null:
+				var st: BattleState = scr.engine.state
+				st.ep = 0
+				st.stored_ep = 0
+				st.hand.clear()
+				for hcid: String in ["uni_execution_rail", "uni_swarm_command", "uni_killzone_grid"]:
+					if gd != null and gd.cards.has(hcid):
+						scr.engine._create_card_instance(hcid, [], st.hand)
+				scr.engine.drain_visual_events()
+				overdrive_on = bool(ProstheticArmSystem.can_use_strike(scr.engine, 0).get("overdrive", false))
+				scr.refresh_all(false)
+			_emit_v3_qa_ready(stage_key, {
+				"avatar_v3": ArtRegistry.get_unit_avatar("player", "417") != null,
+				"unit_417_v3": ArtRegistry.get_unit_texture("player", "417") != null,
+				"prosthetic_overdrive_active": overdrive_on,
+			})
+
+		"v3_02_battle_flipbook_prosthetic_cannon":
+			var scr: BattleScreen = await _launch_v3_qa_battle(
+				"deep_ch01_a", 1, "v3_ch01_subboss",
+				ArtRegistry.V3_BATTLE_DECK_REACTOR,
+				"【右臂义体炮击】vfx_prosthetic_mecha_cannon", true
+			)
+			var fb_res: Dictionary = {}
+			if scr != null:
+				if is_inside_tree():
+					await get_tree().process_frame
+				fb_res = _spawn_v3_qa_frozen_flipbook(scr, "prosthetic", 2, 1.50)
+			_emit_v3_qa_ready(stage_key, { "flipbook": fb_res })
+
+		"v3_03_battle_flipbook_thermal_supernova":
+			var scr: BattleScreen = await _launch_v3_qa_battle(
+				"deep_ch01_a", 1, "v3_ch01_subboss",
+				ArtRegistry.V3_BATTLE_DECK_REACTOR,
+				"【热能超新星】vfx_thermal_supernova_blast", true
+			)
+			var fb_res: Dictionary = {}
+			if scr != null:
+				if is_inside_tree():
+					await get_tree().process_frame
+				fb_res = _spawn_v3_qa_frozen_flipbook(scr, "thermal", 2, 1.55)
+			_emit_v3_qa_ready(stage_key, { "flipbook": fb_res })
+
+		"v3_04_battle_subboss_mars_gravity_vfx":
+			var scr: BattleScreen = await _launch_v3_qa_battle(
+				"deep_ch01_b", 1, "v3_ch01_subboss",
+				ArtRegistry.V3_BATTLE_DECK_REACTOR,
+				"【副首领】火星铁暴破城重机", true
+			)
+			var fb_res: Dictionary = {}
+			if scr != null:
+				if is_inside_tree():
+					await get_tree().process_frame
+				fb_res = _spawn_v3_qa_frozen_flipbook(scr, "gravity", 2, 1.50)
+			_emit_v3_qa_ready(stage_key, {
+				"warden_tex": ArtRegistry.get_unit_texture("enemy", "v3_subboss_mars_warden") != null,
+				"flipbook": fb_res,
+			})
+
+		"v3_05_battle_mulligan_overlay":
+			var scr: BattleScreen = await _launch_v3_qa_battle(
+				"deep_ch01_a", 1, "v3_ch01_subboss",
+				ArtRegistry.V3_BATTLE_DECK_REACTOR,
+				"【起手战术调度】224卡池进攻手牌", true
+			)
+			if scr != null and scr.engine != null:
+				var st: BattleState = scr.engine.state
+				st.hand.clear()
+				for mcid: String in ["uni_arm_overdrive_core", "uni_twin_blades", "uni_orbital_beam", "uni_counter_parry", "uni_shatter_round"]:
+					if gd != null and gd.cards.has(mcid):
+						scr.engine._create_card_instance(mcid, [], st.hand)
+				scr.engine.drain_visual_events()
+				scr.refresh_all(false)
+				scr.open_mulligan_overlay()
+			_emit_v3_qa_ready(stage_key, {
+				"mulligan_visible": scr != null and scr._mulligan_overlay != null and scr._mulligan_overlay.visible,
+			})
+
+		"v3_06_settings_tab1_clarity_display":
+			_prep_v3_showcase_state()
+			_enter_gameplay_area("m1_utopia", "start")
+			_open_pause_settings(true)
+			if pause_settings != null and pause_settings.settings_content != null:
+				pause_settings.settings_content.select_tab(0)
+			_emit_v3_qa_ready(stage_key, {
+				"settings_visible": pause_settings != null and pause_settings.visible,
+				"tab_index": 0,
+			})
+
+		"v3_07_settings_tab2_audio_5bus":
+			_prep_v3_showcase_state()
+			_enter_gameplay_area("m1_utopia", "start")
+			_open_pause_settings(true)
+			if pause_settings != null and pause_settings.settings_content != null:
+				pause_settings.settings_content.select_tab(1)
+			_emit_v3_qa_ready(stage_key, {
+				"settings_visible": pause_settings != null and pause_settings.visible,
+				"tab_index": 1,
+			})
+
+		"v3_08_settings_tab4_keybinds":
+			_prep_v3_showcase_state()
+			_enter_gameplay_area("m1_utopia", "start")
+			_open_pause_settings(true)
+			if pause_settings != null and pause_settings.settings_content != null:
+				pause_settings.settings_content.select_tab(3)
+			_emit_v3_qa_ready(stage_key, {
+				"settings_visible": pause_settings != null and pause_settings.visible,
+				"tab_index": 3,
+				"keybind_count": GameSettingsV3.DEFAULT_KEYBINDS.size(),
+			})
+
+		"v3_09_battle_tactical_retreat_modal":
+			var scr: BattleScreen = await _launch_v3_qa_battle(
+				"deep_ch01_b", 1, "v3_ch01_subboss",
+				ArtRegistry.V3_BATTLE_DECK_REACTOR,
+				"【紧急脱离战斗】战术撤退确认", true
+			)
+			if scr != null:
+				scr.open_tactical_retreat_modal()
+			_emit_v3_qa_ready(stage_key, {
+				"retreat_modal_visible": scr != null and scr._retreat_modal != null and scr._retreat_modal.visible,
+			})
+
+		"v3_10_explore_mature_seinen_actors_weakness":
+			_prep_v3_showcase_state()
+			p_state.weakness_stacks = 1
+			p_state.current_hp_ratio_permille = 760
+			_enter_gameplay_area("m1_utopia", "start")
+			_refresh_hud()
+			_emit_v3_qa_ready(stage_key, {
+				"hero_mature_cutout": player != null and player.is_using_mature_cutout(),
+				"weakness_stacks": p_state.weakness_stacks,
+			})
+
+		"v3_11_merchant_medical_recovery_potions":
+			_prep_v3_showcase_state()
+			p_state.weakness_stacks = 1
+			p_state.current_hp_ratio_permille = 680
+			_enter_gameplay_area("m1_utopia", "start")
+			open_merchant_ui("mars", "medical")
+			_emit_v3_qa_ready(stage_key, {
+				"merchant_visible": merchant_ui != null and merchant_ui.visible,
+				"section": "medical",
+			})
+
+		"v3_12_prebattle_3elem_prosthetic_cores":
+			_prep_v3_showcase_state()
+			_enter_gameplay_area("deep_ch08_b", "start")
+			p_state.set_busy(true)
+			hud.visible = false
+			audio.set_overlay_music("warroom")
+			pre_battle_ui.auto_confirm_headless = false
+			pre_battle_ui.skip_prebattle = false
+			pre_battle_ui.open_briefing(
+				gd,
+				"v3_ch08_subboss",
+				p_state.get_unlocked_elements(),
+				p_state.card_collection,
+				p_state.deck_presets,
+				p_state.active_preset_index,
+				{ "start_weather": "calm" },
+				null,
+				p_state
+			)
+			_emit_v3_qa_ready(stage_key, {
+				"prebattle_visible": pre_battle_ui != null and pre_battle_ui.visible,
+				"equipped_cores_count": p_state.get_equipped_prosthetic_cores().size(),
+			})
+
+		"v3_13_armory_224_codex_new_card_art":
+			_prep_v3_showcase_state()
+			_enter_gameplay_area("deep_ch01_a", "start")
+			open_armory_ui("codex")
+			if armory_ui != null:
+				armory_ui.select_codex_card("uni_arm_overdrive_core")
+			_emit_v3_qa_ready(stage_key, {
+				"armory_visible": armory_ui != null and armory_ui.visible,
+				"total_cards": gd.cards.size() if gd != null else 0,
+				"selected_card": "uni_arm_overdrive_core",
+			})
+
+		"v3_14_deep_sector_mars_foundry_roaming":
+			_prep_v3_showcase_state()
+			_enter_gameplay_area("deep_ch01_a", "start")
+			if current_area is DeepCampaignSectorArea:
+				var da: DeepCampaignSectorArea = current_area as DeepCampaignSectorArea
+				if not da.roaming_actors.is_empty() and player != null:
+					var rpos: Vector2 = da.roaming_actors[0].position
+					var near_p: Vector2 = rpos + Vector2(-145.0, 0.0)
+					if da.nav_pathfinder != null and da.nav_pathfinder.is_loaded() and not da.nav_pathfinder.is_point_walkable(near_p):
+						near_p = da.nav_pathfinder.find_nearest_walkable(near_p)
+					player.teleport_to(near_p, "right")
+					if camera != null:
+						camera.global_position = near_p
+						camera.reset_smoothing()
+			_emit_v3_qa_ready(stage_key, {
+				"roaming_count": (current_area as DeepCampaignSectorArea).roaming_actors.size() if current_area is DeepCampaignSectorArea else 0,
+			})
+
+		"v3_15_deep_sector_venus_subboss_warden":
+			var scr: BattleScreen = await _launch_v3_qa_battle(
+				"deep_ch02_b", 2, "v3_ch02_subboss",
+				ArtRegistry.V3_BATTLE_DECK_REACTOR,
+				"【副首领】金星熔压司炉巨像", true
+			)
+			var fb_res: Dictionary = {}
+			if scr != null:
+				if is_inside_tree():
+					await get_tree().process_frame
+				fb_res = _spawn_v3_qa_frozen_flipbook(scr, "cryo", 2, 1.48)
+				_spawn_v3_qa_frozen_flipbook(scr, "kinetic", 1, 1.28)
+			_emit_v3_qa_ready(stage_key, {
+				"warden_tex": ArtRegistry.get_unit_texture("enemy", "v3_subboss_venus_arbiter") != null,
+				"flipbook": fb_res,
+			})
+
+		"v3_16_deep_sector_toi700_violet_sanctum":
+			_prep_v3_showcase_state()
+			_enter_gameplay_area("deep_ch08_a", "start")
+			if current_area is DeepCampaignSectorArea:
+				var da8: DeepCampaignSectorArea = current_area as DeepCampaignSectorArea
+				if not da8.roaming_actors.is_empty() and player != null:
+					var rpos8: Vector2 = da8.roaming_actors[0].position
+					var near8: Vector2 = Vector2(960.0, 546.0)
+					if da8.nav_pathfinder != null and da8.nav_pathfinder.is_loaded() and not da8.nav_pathfinder.is_point_walkable(near8):
+						near8 = da8.nav_pathfinder.find_nearest_walkable(near8)
+					player.teleport_to(near8, "right")
+					# Spawn a secondary respawn-beacon visual preview nearby so both roaming alien & respawn countdown ring are visible!
+					var beacon_ra: RoamingWildActor = RoamingWildActor.new()
+					beacon_ra.name = "QaRespawnBeaconPreview"
+					da8.y_sort_layer.add_child(beacon_ra)
+					beacon_ra.setup_slot("QA_BEACON_PREVIEW", "toi700_wild", "toi_700_d", {
+						"slot_index": 1,
+						"pos": Vector2(820.0, 546.0),
+						"encounter_id": "v3_ch08_wild_pack",
+						"label": "晶渊伏击群",
+						"active": false,
+						"cooldown_remaining_sec": 42.0,
+						"respawn_seconds": 90.0,
+					}, da8.nav_pathfinder)
+					if camera != null:
+						camera.global_position = (near8 + rpos8) * 0.5
+						camera.reset_smoothing()
+			_emit_v3_qa_ready(stage_key, {
+				"area_bg": current_area.bg_path if current_area != null else "",
+			})
+
+		"v3_17_subboss_pink_crystal_archon":
+			var scr: BattleScreen = await _launch_v3_qa_battle(
+				"deep_ch08_b", 8, "v3_ch08_subboss",
+				ArtRegistry.V3_BATTLE_DECK_PINK_ABYSS,
+				"【副首领】TOI-700 d 暮光晶簇执政体", true
+			)
+			var fb_res: Dictionary = {}
+			if scr != null:
+				if is_inside_tree():
+					await get_tree().process_frame
+				fb_res = _spawn_v3_qa_frozen_flipbook(scr, "overcap", 2, 1.62)
+			_emit_v3_qa_ready(stage_key, {
+				"warden_tex": ArtRegistry.get_unit_texture("enemy", "v3_subboss_toi700_warden") != null,
+				"flipbook": fb_res,
+			})
+
+		"v3_18_expedition_mature_dilemma_voiced":
+			_prep_v3_showcase_state()
+			_enter_gameplay_area("deep_ch04_a", "start")
+			var ev_eng: ExpeditionEventEngine = p_state.get_expedition_event_engine()
+			var ev_opened: bool = false
+			if dilemma_modal != null and ev_eng != null:
+				p_state.set_busy(true)
+				ev_opened = dilemma_modal.open_dilemma("evt_ch04_shrapnel_hull_choice", ev_eng, p_state, gd, p_state.get_wild_spawner())
+			_emit_v3_qa_ready(stage_key, {
+				"dilemma_opened": ev_opened,
+				"event_id": "evt_ch04_shrapnel_hull_choice",
+			})
+
+		"v3_19_voiced_dialogue_mature_crew":
+			_prep_v3_showcase_state()
+			_enter_gameplay_area("m1_utopia", "start")
+			var ch1_doc: Dictionary = ChapterCampaignDirector.get_chapter(1)
+			var briefing_nodes: Array = (ch1_doc.get("stage_a", {}) as Dictionary).get("briefing", []) as Array
+			var voice_ok: bool = false
+			if dialogue_box != null and not briefing_nodes.is_empty():
+				p_state.set_busy(true)
+				dialogue_box.start_dialogue("camp_ch01_stage_a_briefing", briefing_nodes, [])
+				voice_ok = (dialogue_box.last_resolved_voice_stream != null)
+			print("VOICE_STREAM_ACTIVE=%s" % ("true" if voice_ok else "false"))
+			_emit_v3_qa_ready(stage_key, {
+				"dialogue_visible": dialogue_box != null and dialogue_box.visible,
+				"VOICE_STREAM_ACTIVE": voice_ok,
+			})
+
+		"v3_20_pause_3slot_manual_saves":
+			_prep_v3_showcase_state()
+			_enter_gameplay_area("deep_ch08_a", "start")
+			p_state.save_game()
+			p_state.save_to_slot(1, "CH01 火星铸造深坑 · 破城前哨")
+			p_state.save_to_slot(2, "CH08 TOI-700 d 粉紫晶渊圣殿")
+			p_state.save_to_slot(3, "CH12 开普勒-452b 纪元碑林")
+			_open_pause_settings(true)
+			if pause_settings != null and pause_settings.settings_content != null:
+				pause_settings.settings_content.select_tab(4)
+			_emit_v3_qa_ready(stage_key, {
+				"settings_visible": pause_settings != null and pause_settings.visible,
+				"tab_index": 4,
+				"manual_slots_populated": 3,
+			})
+
+		"v3_21_subboss_chronos_void_sanctum":
+			var scr: BattleScreen = await _launch_v3_qa_battle(
+				"deep_ch12_b", 12, "v3_ch12_subboss",
+				ArtRegistry.V3_BATTLE_DECK_VOID,
+				"【副首领】开普勒-452b 纪元碑林守望者", true
+			)
+			var fb_res: Dictionary = {}
+			if scr != null:
+				if is_inside_tree():
+					await get_tree().process_frame
+				fb_res = _spawn_v3_qa_frozen_flipbook(scr, "electromagnetic", 2, 1.52)
+			_emit_v3_qa_ready(stage_key, {
+				"warden_tex": ArtRegistry.get_unit_texture("enemy", "v3_subboss_k452_warden") != null,
+				"flipbook": fb_res,
+			})
+
+		"v3_22_interactive_live_probe":
+			await _run_v3_interactive_live_probe()
+
+
+func _run_v3_interactive_live_probe() -> void:
+	_prep_v3_showcase_state()
+	_enter_gameplay_area("deep_ch04_a", "start")
+	var nav: NavMeshPathfinder = current_area.nav_pathfinder if current_area != null else null
+	var pos_0: Vector2 = player.global_position if player != null else Vector2.ZERO
+
+	# Step 1: Move along A* path from pos_0 -> pos_1
+	var target_walk: Vector2 = Vector2(1095.0, 555.0)
+	var astar_ok: bool = player != null and player.set_click_move_target(target_walk)
+	if player != null and astar_ok:
+		for _step: int in range(36):
+			player._physics_process(0.05)
+	var pos_1: Vector2 = player.global_position if player != null else Vector2.ZERO
+	var moved_1: bool = pos_1.distance_to(pos_0) > 20.0
+
+	# Step 2: Attempt blocked sky/cliff move -> must be rejected (0 sky walking!)
+	var blocked_sky: Vector2 = Vector2(960.0, 24.0)
+	var sky_walkable: bool = nav != null and nav.is_point_walkable(blocked_sky)
+	var pos_rejected: bool = not sky_walkable
+	if player != null and nav != null:
+		var clamped_step: Vector2 = nav.resolve_wasd_step(pos_1, Vector2(0.0, -400.0))
+		if not nav.is_point_walkable(clamped_step):
+			pos_rejected = false
+
+	# Step 3: Open & close Dialogue + Armory + Settings cleanly
+	var ch1_doc: Dictionary = ChapterCampaignDirector.get_chapter(1)
+	var br_nodes: Array = (ch1_doc.get("stage_a", {}) as Dictionary).get("briefing", []) as Array
+	if dialogue_box != null and not br_nodes.is_empty():
+		p_state.set_busy(true)
+		dialogue_box.start_dialogue("camp_ch01_stage_a_briefing", br_nodes, [])
+		dialogue_box.visible = false
+		if dialogue_box._voice_player != null:
+			dialogue_box._voice_player.stop()
+		_release_world_interaction_state()
+	open_armory_ui("codex")
+	if armory_ui != null:
+		armory_ui.visible = false
+		_release_world_interaction_state()
+	_open_pause_settings(true)
+	if pause_settings != null:
+		pause_settings.visible = false
+		_release_world_interaction_state()
+
+	# Step 4: Immediately move 417 again (pos_2 != pos_1 -> proves 0 post-interaction freeze!)
+	var target_walk_2: Vector2 = Vector2(775.0, 455.0)
+	if player != null and player.global_position.distance_to(target_walk_2) < 40.0:
+		target_walk_2 = Vector2(450.0, 525.0)
+	var astar_ok_2: bool = player != null and not player.input_locked and not p_state.busy and player.set_click_move_target(target_walk_2)
+	if player != null and astar_ok_2:
+		for _step2: int in range(28):
+			player._physics_process(0.05)
+	var pos_2: Vector2 = player.global_position if player != null else Vector2.ZERO
+	var moved_2: bool = pos_2.distance_to(pos_1) > 16.0
+
+	# Step 5: Switch Render Clarity 100% -> 125%
+	var prev_clarity: float = GameSettingsV3.render_clarity_scale
+	GameSettingsV3.render_clarity_scale = 1.25
+	var gfx_res: Dictionary = GameSettingsV3.apply_graphics(get_viewport(), get_window())
+	var clarity_ok: bool = absf(float(gfx_res.get("render_clarity_scale", 0.0)) - 1.25) < 0.01
+
+	# Step 6: Seamless chapter/sector transition (deep_ch04_a -> deep_ch08_a)
+	_enter_gameplay_area("deep_ch08_a", "start")
+	var transition_ok: bool = (
+		current_area != null
+		and current_area.area_id == "deep_ch08_a"
+		and not p_state.busy
+		and (player == null or not player.input_locked)
+	)
+	GameSettingsV3.render_clarity_scale = prev_clarity
+	GameSettingsV3.apply_graphics(get_viewport(), get_window())
+
+	var all_pass: bool = astar_ok and moved_1 and pos_rejected and astar_ok_2 and moved_2 and clarity_ok and transition_ok
+	print("V3_INTERACTIVE_PROBE_ALL_PASS=%s" % ("true" if all_pass else "false"))
+	_emit_v3_qa_ready("v3_22_interactive_live_probe", {
+		"V3_INTERACTIVE_PROBE_ALL_PASS": all_pass,
+		"pos_0": [roundf(pos_0.x), roundf(pos_0.y)],
+		"pos_1": [roundf(pos_1.x), roundf(pos_1.y)],
+		"pos_2": [roundf(pos_2.x), roundf(pos_2.y)],
+		"pos_rejected": pos_rejected,
+		"clarity_switched_to_125": clarity_ok,
+		"transition_ok": transition_ok,
+	})

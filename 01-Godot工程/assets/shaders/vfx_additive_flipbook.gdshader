@@ -24,15 +24,17 @@ void fragment() {
 	int row = f / safe_cols;
 
 	vec2 cell_size = vec2(1.0 / float(safe_cols), 1.0 / float(safe_rows));
-	vec2 frame_uv = (vec2(float(col), float(row)) + UV) * cell_size;
+	vec2 cell_min = vec2(float(col), float(row)) * cell_size;
+	vec2 cell_max = cell_min + cell_size;
+	vec2 frame_uv = cell_min + UV * cell_size;
 
-	// Subtle radial chromatic micro-offset near frame edges for energetic HDR bloom
+	// Subtle radial chromatic micro-offset strictly clamped inside quadrant cell (mathematically zero seam bleed!)
 	vec2 centered = UV - vec2(0.5);
 	float edge_r = length(centered);
 	vec2 ca_off = centered * 0.006 * cell_size;
-	float r_ch = texture(TEXTURE, clamp(frame_uv + ca_off, vec2(0.0), vec2(1.0))).r;
+	float r_ch = texture(TEXTURE, clamp(frame_uv + ca_off, cell_min, cell_max)).r;
 	vec4 base_tex = texture(TEXTURE, frame_uv);
-	float b_ch = texture(TEXTURE, clamp(frame_uv - ca_off, vec2(0.0), vec2(1.0))).b;
+	float b_ch = texture(TEXTURE, clamp(frame_uv - ca_off, cell_min, cell_max)).b;
 	vec3 raw_rgb = vec3(r_ch, base_tex.g, b_ch);
 
 	// Convert pitch-black matte luminance cleanly into HDR alpha

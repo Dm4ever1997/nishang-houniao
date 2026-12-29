@@ -9,7 +9,7 @@ const MATURE_NPC_PATHS: Dictionary = {
 	"418": "res://assets/art/v3_flagship/actors/actor_418_mature.png",
 	"chen": "res://assets/art/v3_flagship/actors/actor_chen_mature.png",
 	"ines": "res://assets/art/v3_flagship/actors/actor_ines_mature.png",
-	"toma": "res://assets/art/v3_flagship/actors/actor_ines_mature.png",
+	"toma": "res://assets/art/v3_flagship/actors/actor_toma_mature.png",
 	"miao": "res://assets/art/v3_flagship/actors/actor_miao_mature.png",
 	"qi": "res://assets/art/v3_flagship/actors/actor_qi_mature.png",
 	"seven": "res://assets/art/v3_flagship/actors/actor_qi_mature.png",

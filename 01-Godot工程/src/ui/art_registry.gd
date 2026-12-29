@@ -99,16 +99,21 @@ const V3_VFX_FLIPBOOKS: Dictionary = {
 	"overcap": "res://assets/art/v3_flagship/vfx/vfx_overcap_cosmic_cataclysm.png",
 }
 
-# v3.0 Expansion B2 (Track 2E, ResourceLoader.exists-guarded until Wave 3 merge)
+# v3.0 Expansion B2 (Track 2E — 8 bespoke paintings merged in assets/art/v3_expansion_b2/cards/)
 const V3_CARD_B2_ART_MAP: Dictionary = {
-	"uni_twin_blades": "res://assets/art/v3_expansion_b2/cards/v3_card_twin_blades.png",
-	"uni_flurry_combo": "res://assets/art/v3_expansion_b2/cards/v3_card_flurry_combo.png",
-	"uni_orbital_beam": "res://assets/art/v3_expansion_b2/cards/v3_card_orbital_beam.png",
-	"uni_execution_rail": "res://assets/art/v3_expansion_b2/cards/v3_card_execution_rail.png",
-	"uni_counter_parry": "res://assets/art/v3_expansion_b2/cards/v3_card_counter_parry.png",
-	"uni_reactive_armor": "res://assets/art/v3_expansion_b2/cards/v3_card_reactive_armor.png",
-	"uni_arm_blade_mod": "res://assets/art/v3_expansion_b2/cards/v3_card_arm_blade_mod.png",
-	"uni_swarm_command": "res://assets/art/v3_expansion_b2/cards/v3_card_swarm_command.png",
+	"uni_twin_blades": "res://assets/art/v3_expansion_b2/cards/v3_card_universal_blade_flurry.png",
+	"uni_flurry_combo": "res://assets/art/v3_expansion_b2/cards/v3_card_universal_blade_flurry.png",
+	"uni_arm_blade_mod": "res://assets/art/v3_expansion_b2/cards/v3_card_prosthetic_chain_hook.png",
+	"uni_counter_parry": "res://assets/art/v3_expansion_b2/cards/v3_card_counter_aegis_slam.png",
+	"uni_reactive_armor": "res://assets/art/v3_expansion_b2/cards/v3_card_counter_aegis_slam.png",
+	"uni_laser_drone": "res://assets/art/v3_expansion_b2/cards/v3_card_drone_orbital_laser.png",
+	"uni_orbital_beam": "res://assets/art/v3_expansion_b2/cards/v3_card_drone_orbital_laser.png",
+	"uni_swarm_command": "res://assets/art/v3_expansion_b2/cards/v3_card_overcap_reactor_surge.png",
+	"uni_killzone_grid": "res://assets/art/v3_expansion_b2/cards/v3_card_overcap_reactor_surge.png",
+	"uni_shatter_round": "res://assets/art/v3_expansion_b2/cards/v3_card_cryo_shatter_shot.png",
+	"uni_ricochet_salvo": "res://assets/art/v3_expansion_b2/cards/v3_card_rad_isotope_volley.png",
+	"uni_gatling_sweep": "res://assets/art/v3_expansion_b2/cards/v3_card_rad_isotope_volley.png",
+	"uni_rail_snipe": "res://assets/art/v3_expansion_b2/cards/v3_card_pressure_sonic_lance.png",
 }
 
 # v3.0 Expansion 10 Bespoke Card Paintings (Track 2C — merged in assets/art/v3_expansion/cards/)
@@ -356,20 +361,21 @@ static func get_backdrop_for_encounter(gd: GameData, encounter_id: String, backd
 	var edef: Dictionary = gd.get_encounter(encounter_id) if gd != null else {}
 	var zone: int = int(roundf(float(edef.get("zone", 1))))
 	var pool: String = str(edef.get("weather_pool", ""))
-	if zone == 1:
-		return _load_tex("res://assets/art/backgrounds/bg_zone1_dock_2d.png")
-	if zone == 2 and pool == "zone_2_thermal":
+	if encounter_id.begins_with("v3_"):
+		if (zone >= 3 or encounter_id.begins_with("v3_ch11_") or encounter_id.begins_with("v3_ch12_") or encounter_id.begins_with("v3_ch13_") or encounter_id.begins_with("v3_ch14_")) and ResourceLoader.exists(V3_BATTLE_DECK_VOID):
+			var v3_v: Texture2D = _load_tex(V3_BATTLE_DECK_VOID)
+			if v3_v != null:
+				return v3_v
 		if ResourceLoader.exists(V3_BATTLE_DECK_REACTOR):
 			var v3_r: Texture2D = _load_tex(V3_BATTLE_DECK_REACTOR)
 			if v3_r != null:
 				return v3_r
+	if zone == 1:
+		return _load_tex("res://assets/art/backgrounds/bg_zone1_dock_2d.png")
+	if zone == 2 and pool == "zone_2_thermal":
 		return _load_tex("res://assets/art/backgrounds/bg_zone2_smelter_2d.png")
 	if zone == 2:
 		return _load_tex("res://assets/art/backgrounds/bg_zone2_gale_shaft_2d.png")
-	if ResourceLoader.exists(V3_BATTLE_DECK_VOID):
-		var v3_v: Texture2D = _load_tex(V3_BATTLE_DECK_VOID)
-		if v3_v != null:
-			return v3_v
 	return _load_tex("res://assets/art/backgrounds/bg_zone3_arbiter_2d.png")
 
 
@@ -420,6 +426,11 @@ static func get_unit_texture(kind: String, def_id: String) -> Texture2D:
 
 
 static func get_unit_meta(kind: String, def_id: String) -> Dictionary:
+	# v3.0 Flagship 1024x1024 Hero 417 & 14/14 Sub-Boss Wardens: exact 1:1 aspect & bottom-center foot anchor!
+	if kind == "player" and ResourceLoader.exists(HERO_417_BATTLE_V3):
+		return { "aspect": 1.0, "foot_row_norm": 0.970, "width": 1024, "height": 1024 }
+	if kind == "enemy" and (V3_WARDEN_B2_UNIT_PATHS.has(def_id) or V3_WARDEN_UNIT_PATHS.has(def_id)):
+		return { "aspect": 1.0, "foot_row_norm": 0.971, "width": 1024, "height": 1024 }
 	if not _unit_layout_loaded:
 		_unit_layout_loaded = true
 		var path: String = "res://assets/art/units/unit_layout.json"
