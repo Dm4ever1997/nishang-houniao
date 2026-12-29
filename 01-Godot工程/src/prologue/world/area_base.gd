@@ -45,6 +45,7 @@ var actors: Dictionary[String, PrologueMapActor] = {}
 var interactables: Array[Dictionary] = []
 var portals: Array[Dictionary] = []
 var spawn_points: Dictionary[String, Vector2] = {}
+var nav_pathfinder: NavMeshPathfinder = null
 var _fg_occluders: Array[Dictionary] = []
 var _particles: Array[Dictionary] = []
 var _atmo_t: float = 0.0
@@ -107,6 +108,7 @@ func build_area() -> void:
 	add_child(y_sort_layer)
 
 	_build_area_entities()
+	_init_nav_mesh_and_calibrate()
 
 	foreground_layer = Node2D.new()
 	foreground_layer.name = "ForegroundLayer"
@@ -160,6 +162,61 @@ func _build_outer_frame_walls() -> void:
 
 func get_map_size() -> Vector2:
 	return Vector2(map_width, map_height)
+
+
+func get_nav_pathfinder() -> NavMeshPathfinder:
+	return nav_pathfinder
+
+
+func is_point_walkable(world_pos: Vector2) -> bool:
+	if nav_pathfinder != null and nav_pathfinder.is_loaded():
+		return nav_pathfinder.is_point_walkable(world_pos)
+	return world_pos.x >= 20.0 and world_pos.x <= map_width - 20.0 and world_pos.y >= 40.0 and world_pos.y <= map_height - 20.0
+
+
+func _init_nav_mesh_and_calibrate() -> void:
+	nav_pathfinder = NavMeshPathfinder.new()
+	nav_pathfinder.load_for_area(area_id, Vector2(map_width, map_height), get_wall_polygons())
+	if wall_body != null and nav_pathfinder.is_loaded():
+		if nav_pathfinder.replace_walls and not nav_pathfinder.wall_polygons.is_empty():
+			for ch: Node in wall_body.get_children():
+				wall_body.remove_child(ch)
+				ch.queue_free()
+			for wp: PackedVector2Array in nav_pathfinder.wall_polygons:
+				add_wall_polygon(wp)
+		elif not nav_pathfinder.obstacle_polygons.is_empty():
+			for op: PackedVector2Array in nav_pathfinder.obstacle_polygons:
+				add_wall_polygon(op)
+	# Apply calibrated spawn overrides so every spawn sits on painted walkable floor
+	for sp_key: Variant in nav_pathfinder.spawn_overrides.keys():
+		var sk: String = str(sp_key)
+		var sv: Vector2 = nav_pathfinder.spawn_overrides[sp_key] as Vector2
+		spawn_points[sk] = sv
+	for sk_existing: String in spawn_points.keys():
+		var cur_sp: Vector2 = spawn_points[sk_existing]
+		if not nav_pathfinder.is_point_walkable(cur_sp):
+			spawn_points[sk_existing] = nav_pathfinder.find_nearest_walkable(cur_sp)
+	# Apply calibrated hotspot / portal / actor coordinate overrides
+	for hs_key: Variant in nav_pathfinder.hotspot_overrides.keys():
+		var hid: String = str(hs_key)
+		var new_pos: Vector2 = nav_pathfinder.hotspot_overrides[hs_key] as Vector2
+		_relocate_hotspot_and_actor(hid, new_pos)
+	if portal_floor_layer != null:
+		portal_floor_layer.queue_redraw()
+	if portal_label_layer != null:
+		portal_label_layer.queue_redraw()
+
+
+func _relocate_hotspot_and_actor(hid: String, new_pos: Vector2) -> void:
+	for item: Dictionary in interactables:
+		if str(item.get("id", "")) == hid:
+			item["pos"] = new_pos
+	for p: Dictionary in portals:
+		if str(p.get("id", "")) == hid:
+			p["pos"] = new_pos
+	var act: PrologueMapActor = actors.get(hid, null)
+	if act != null and is_instance_valid(act):
+		act.position = new_pos
 
 
 ## Safely upgrades area background to a Wave 1/2 painted art asset when present, preserving fallback cleanly.
@@ -309,7 +366,13 @@ func place_player_at_spawn(
 	override_pos: Vector2 = Vector2(-1.0, -1.0)
 ) -> Vector2:
 	var target_pos: Vector2 = override_pos if override_pos.x >= 0.0 else get_spawn_position(sp_id)
+	if nav_pathfinder != null and nav_pathfinder.is_loaded() and not nav_pathfinder.is_point_walkable(target_pos):
+		target_pos = nav_pathfinder.find_nearest_walkable(target_pos)
 	if player_node != null and is_instance_valid(player_node):
+		if player_node.has_method("set_nav_pathfinder"):
+			player_node.call("set_nav_pathfinder", nav_pathfinder)
+		if player_node.has_method("set_map_bounds"):
+			player_node.call("set_map_bounds", Vector2(map_width, map_height))
 		if player_node.has_method("teleport_to"):
 			player_node.call("teleport_to", target_pos, facing)
 		else:

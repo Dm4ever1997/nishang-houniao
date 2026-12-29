@@ -17,6 +17,7 @@ var map_bounds: Vector2 = Vector2(1920.0, 1080.0)
 var facing: String = "down"
 var input_locked: bool = false
 var mouse_walk_enabled: bool = true
+var nav_pathfinder: NavMeshPathfinder = null
 var sprite: AnimatedSprite2D = null
 var _shadow_node: Node2D = null
 var _dust_node: Node2D = null
@@ -31,6 +32,10 @@ var _mouse_walk_test_override: bool = false
 var _mouse_walk_test_pos: Vector2 = Vector2.ZERO
 var _mouse_walk_screen_test_override: bool = false
 var _mouse_walk_screen_test_pos: Vector2 = Vector2.ZERO
+var _click_move_active: bool = false
+var _nav_path: PackedVector2Array = PackedVector2Array()
+var _nav_path_idx: int = 0
+var _mouse_repath_accum: float = 0.0
 var _jump_cd: float = 0.0
 var _jump_tw: Tween = null
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -185,6 +190,47 @@ func screen_to_world(screen_pos: Vector2) -> Vector2:
 	return get_canvas_transform().affine_inverse() * screen_pos
 
 
+func set_nav_pathfinder(pf: NavMeshPathfinder) -> void:
+	nav_pathfinder = pf
+	clear_move_targets()
+
+
+func clear_move_targets() -> void:
+	_mouse_walk_active = false
+	_mouse_walk_has_screen_pos = false
+	_click_move_active = false
+	_nav_path = PackedVector2Array()
+	_nav_path_idx = 0
+	_mouse_repath_accum = 0.0
+	velocity = Vector2.ZERO
+
+
+func get_active_nav_path() -> PackedVector2Array:
+	return _nav_path
+
+
+func set_click_move_target(world_pos: Vector2) -> bool:
+	if input_locked:
+		return false
+	if nav_pathfinder != null and nav_pathfinder.is_loaded():
+		var path: PackedVector2Array = nav_pathfinder.find_path(global_position, world_pos)
+		if path.is_empty():
+			_click_move_active = false
+			_nav_path = PackedVector2Array()
+			_nav_path_idx = 0
+			return false
+		_nav_path = path
+		_nav_path_idx = 0
+		_click_move_active = true
+		return true
+	if world_pos.distance_to(global_position) <= 14.0:
+		return false
+	_nav_path = PackedVector2Array([world_pos])
+	_nav_path_idx = 0
+	_click_move_active = true
+	return true
+
+
 func _unhandled_input(ev: InputEvent) -> void:
 	if not mouse_walk_enabled or input_locked:
 		return
@@ -196,6 +242,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 				_mouse_walk_active = true
 				_mouse_walk_has_screen_pos = true
 				_mouse_walk_screen_pos = mb.position
+				_mouse_repath_accum = 0.0
+				var world_dest: Vector2 = screen_to_world(mb.position)
+				set_click_move_target(world_dest)
 
 
 func _input(ev: InputEvent) -> void:
@@ -215,6 +264,9 @@ func compute_move_direction(kb_dir: Vector2) -> Vector2:
 	if kb_dir.length_squared() > 0.001:
 		_mouse_walk_active = false
 		_mouse_walk_has_screen_pos = false
+		_click_move_active = false
+		_nav_path = PackedVector2Array()
+		_nav_path_idx = 0
 		return kb_dir
 	if not mouse_walk_enabled:
 		return Vector2.ZERO
@@ -225,6 +277,16 @@ func compute_move_direction(kb_dir: Vector2) -> Vector2:
 		var world_st: Vector2 = screen_to_world(_mouse_walk_screen_test_pos)
 		var diff_st: Vector2 = world_st - global_position
 		return diff_st.normalized() if diff_st.length() > 14.0 else Vector2.ZERO
+	if _click_move_active and _nav_path_idx < _nav_path.size():
+		while _nav_path_idx < _nav_path.size() and global_position.distance_to(_nav_path[_nav_path_idx]) <= 12.0:
+			_nav_path_idx += 1
+		if _nav_path_idx >= _nav_path.size():
+			_click_move_active = false
+			_nav_path = PackedVector2Array()
+			_nav_path_idx = 0
+			return Vector2.ZERO
+		var diff_wp: Vector2 = _nav_path[_nav_path_idx] - global_position
+		return diff_wp.normalized() if diff_wp.length() > 2.0 else Vector2.ZERO
 	if _mouse_walk_active:
 		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			_mouse_walk_active = false
@@ -261,8 +323,18 @@ func low_gravity_jump() -> void:
 		_:
 			dir = Vector2(0.0, 1.0)
 	_jump_cd = 0.5
-	# 低重力：跳得比地球远一些；碰到碰撞停住（不会穿墙）
-	move_and_collide(dir * 96.0)
+	# 低重力：跳得比地球远一些；碰到导航边界或碰撞停住（不会穿墙/悬空）
+	if nav_pathfinder != null and nav_pathfinder.is_loaded():
+		var step_pos: Vector2 = global_position
+		for _s: int in range(12):
+			var cand: Vector2 = step_pos + dir * 8.0
+			if nav_pathfinder.is_point_walkable(cand):
+				step_pos = cand
+			else:
+				break
+		global_position = step_pos
+	else:
+		move_and_collide(dir * 96.0)
 	position.x = clampf(position.x, 28.0, map_bounds.x - 28.0)
 	position.y = clampf(position.y, 48.0, map_bounds.y - 28.0)
 	_spawn_foot_dust(dir)
@@ -279,6 +351,7 @@ func low_gravity_jump() -> void:
 
 
 func teleport_to(world_pos: Vector2, face_dir: String = "") -> void:
+	clear_move_targets()
 	global_position = world_pos
 	velocity = Vector2.ZERO
 	if face_dir != "" and ROW_NAMES.has(face_dir):
@@ -310,11 +383,20 @@ func _physics_process(delta: float) -> void:
 	var ps: PrologueStateManager = get_node_or_null("/root/PrologueState") as PrologueStateManager
 	var st_busy: bool = ps.busy if ps != null else false
 	if input_locked or st_busy:
-		_mouse_walk_active = false
-		velocity = Vector2.ZERO
+		clear_move_targets()
 		_dust_accum = 0.0
 		_play_anim(false)
 		return
+	if _mouse_walk_active:
+		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			_mouse_walk_active = false
+			_mouse_walk_has_screen_pos = false
+		else:
+			_mouse_repath_accum += delta
+			if _mouse_repath_accum >= 0.12:
+				_mouse_repath_accum = 0.0
+				var drag_world: Vector2 = screen_to_world(_mouse_walk_screen_pos) if _mouse_walk_has_screen_pos else get_global_mouse_position()
+				set_click_move_target(drag_world)
 	var dir: Vector2 = compute_move_direction(_read_move_input())
 	velocity = dir * move_speed
 	if dir.length_squared() > 0.001:
@@ -322,7 +404,16 @@ func _physics_process(delta: float) -> void:
 			facing = "right" if dir.x > 0.0 else "left"
 		else:
 			facing = "down" if dir.y > 0.0 else "up"
-		move_and_slide()
+		if nav_pathfinder != null and nav_pathfinder.is_loaded():
+			var prev_pos: Vector2 = global_position
+			var next_pos: Vector2 = nav_pathfinder.resolve_wasd_step(prev_pos, velocity * delta)
+			global_position = next_pos
+			if _click_move_active and next_pos.distance_to(prev_pos) < 0.2:
+				_nav_path_idx += 1
+				if _nav_path_idx >= _nav_path.size():
+					clear_move_targets()
+		else:
+			move_and_slide()
 		position.x = clampf(position.x, 28.0, map_bounds.x - 28.0)
 		position.y = clampf(position.y, 48.0, map_bounds.y - 28.0)
 		_play_anim(true)

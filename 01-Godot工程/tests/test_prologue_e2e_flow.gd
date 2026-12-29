@@ -335,14 +335,21 @@ func _run_e2e() -> void:
 	await _drain_dialogue(main_node)
 	assert_true(main_node.p_state.is_battle_won("B04"), "B04 won after surviving 8 turns")
 
-	# Board K-7 -> Takeoff -> Ending Overlay
+	# Board K-7 -> Takeoff -> v3.0 Seamless Departure + Mars Prelude Comic -> CH01 m1_utopia
 	main_node._handle_hotspot("P6-05", { "type": "ending_board" })
 	await _drain_dialogue(main_node)
 	await process_frame
 	await _drain_dialogue(main_node)
+	var guard_e: int = 0
+	while (main_node.comic_player.is_playing() or main_node._seamless_chapter_transitioning) and guard_e < 260:
+		main_node.comic_player._process(0.05)
+		await process_frame
+		guard_e += 1
 	await process_frame
 	assert_true(main_node.p_state.prologue_complete, "prologue_complete == true")
-	assert_true(main_node.ending_overlay.visible, "Ending overlay visible at completion")
+	assert_eq(main_node.ending_overlay.visible, false, "v3.0 seamless transition skips intermediate prologue ending overlay")
+	assert_true(main_node.last_transition_comic_path.contains("mars_prelude"), "CH00 departure plays Mars prelude dynamic comic")
+	assert_eq(main_node.p_state.current_area, "m1_utopia", "CH00 departure lands directly in CH01 m1_utopia")
 
 	main_node.queue_free()
 	await process_frame

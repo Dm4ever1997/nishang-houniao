@@ -15,6 +15,7 @@ func _configure_area_meta() -> void:
 	particle_mode = "warm_dust"
 
 	register_spawn("start", Vector2(1180.0, 700.0))
+	register_spawn("from_s2", Vector2(1300.0, 735.0))
 
 
 func _build_area_collisions() -> void:
@@ -50,8 +51,8 @@ func _build_area_entities() -> void:
 	# M1-04 冰层
 	var ice: PrologueMapActor = PrologueMapActor.new()
 	ice.setup_prop("M1-04", "mars_ice.png", "main", 0.62, 0.82, "冰层")
-	add_actor("M1-04", Vector2(1580.0, 760.0), ice)
-	add_interactable("M1-04", Vector2(1580.0, 790.0), 100.0, "interact", "处理岩架下的冰层", { "hotspot_id": "M1-04", "type": "mars_repair", "repair_kind": "ice", "requires_element": "thermal", "label": "冰层", "dialogue_id": "d_m1_ice" }, ice)
+	add_actor("M1-04", Vector2(1485.0, 780.0), ice)
+	add_interactable("M1-04", Vector2(1485.0, 800.0), 100.0, "interact", "处理岩架下的冰层", { "hotspot_id": "M1-04", "type": "mars_repair", "repair_kind": "ice", "requires_element": "thermal", "label": "冰层", "dialogue_id": "d_m1_ice" }, ice)
 
 	# M1-05 7 号 + 旧天线（旧太阳能板残骸旁）
 	var seven: PrologueMapActor = PrologueMapActor.new()
@@ -81,9 +82,9 @@ func _build_area_entities() -> void:
 
 	# 采集点：氧化铁粉尘 ×2、旧电池 ×1
 	for g in [
-		["M1-09", "氧化铁粉尘", Vector2(640.0, 1000.0), "iron_dust"],
-		["M1-10", "氧化铁粉尘", Vector2(1560.0, 1000.0), "iron_dust"],
-		["M1-11", "旧电池", Vector2(600.0, 760.0), "old_battery"],
+		["M1-09", "氧化铁粉尘", Vector2(640.0, 995.0), "iron_dust"],
+		["M1-10", "氧化铁粉尘", Vector2(1390.0, 885.0), "iron_dust"],
+		["M1-11", "旧电池", Vector2(605.0, 760.0), "old_battery"],
 	]:
 		var g_mark: PrologueMapActor = PrologueMapActor.new()
 		g_mark.setup_marker_only(str(g[0]), "clue", str(g[1]))
@@ -176,7 +177,7 @@ func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 	if not p_state.is_flag_true("m1_intake_fixed"):
 		return Vector2(1000.0, 700.0)
 	if not p_state.is_flag_true("m1_ice_fixed"):
-		return Vector2(1580.0, 790.0)
+		return Vector2(1485.0, 800.0)
 	if not p_state.is_flag_true("m1_antenna_found"):
 		return Vector2(650.0, 800.0)
 	if not p_state.is_battle_won("M1-01"):

@@ -512,14 +512,22 @@ func _run_all() -> void:
 	assert_eq(main_node.p_state.is_flag_true("ch2_venus_complete"), false, "S4 stay does not end chapter")
 	assert_eq(main_node.chapter_end_overlay.visible, false, "S4 stay is non-blocking")
 
-	# S4 启程：完成第二章、解锁 proxima_b、展示章末黑屏
+	# S4 启程：完成第二章、解锁 proxima_b、v3.0 无缝播比邻星开场动态漫直达 proxima_term
 	main_node._handle_hotspot("V2-07", { "type": "venus_decide", "dialogue_id": "d_v4_decide" })
 	await process_frame
 	assert_true(await _click_choice(main_node, 1), "S4 leave choice clickable")
 	await _drain_dialogue(main_node)
+	var guard_v: int = 0
+	while (main_node.comic_player.is_playing() or main_node._seamless_chapter_transitioning) and guard_v < 180:
+		main_node.comic_player._process(0.05)
+		await process_frame
+		guard_v += 1
+	await process_frame
 	assert_true(main_node.p_state.is_flag_true("ch2_venus_complete"), "S4 leave sets ch2_venus_complete")
-	assert_true(main_node.chapter_end_overlay.visible, "Chapter 2 end overlay visible")
-	assert_true(main_node.chapter_end_overlay._lines_lbl.text.contains("比邻星 b"), "Chapter 2 end overlay mentions proxima_b")
+	assert_eq(main_node.chapter_end_overlay.visible, false, "v3.0 seamless transition skips intermediate Chapter 2 end overlay")
+	assert_true(main_node.last_transition_comic_path.contains("proxima_arrival"), "CH02 departure plays Proxima arrival dynamic comic")
+	assert_eq(main_node.p_state.current_area, "proxima_term", "CH02 departure lands directly in proxima_term")
+	await _drain_dialogue(main_node)
 
 	main_node._on_star_map_requested()
 	await process_frame

@@ -151,6 +151,12 @@ var _active_battle_id: String = ""
 var _portal_cooldown: float = 0.0
 var _locked_portal_toast_cd: float = 0.0
 var _is_transitioning: bool = false
+var _interact_debounce: float = 0.0
+var _stale_busy_timer: float = 0.0
+var _modal_orig_mouse_filters: Dictionary = {}
+var _seamless_chapter_transitioning: bool = false
+var last_transition_comic_path: String = ""
+var last_transition_target_area: String = ""
 
 
 func _ready() -> void:
@@ -198,6 +204,8 @@ func _ready() -> void:
 	add_child(battle_bridge)
 
 	_build_ui_layers()
+	_cache_modal_mouse_filters()
+	_sync_hidden_modal_mouse_filters()
 	_connect_state_signals()
 	GameSettings.apply_audio_buses(audio, null)
 	if dialogue_box != null:
@@ -730,8 +738,9 @@ func _start_new_game_with_opening_comic() -> void:
 
 
 func _play_comic_file(data_path: String, keep_external_music: bool = false) -> void:
-	if comic_player == null or not ResourceLoader.exists(data_path):
+	if comic_player == null or data_path == "" or not FileAccess.file_exists(data_path):
 		return
+	last_transition_comic_path = data_path
 	# Mute PrologueAudio music so the comic's own BGM (main_bgm) is the only track playing.
 	audio.set_external_music_active(true, 0.35)
 	comic_player.play_data(data_path)
@@ -745,26 +754,7 @@ func _play_comic_file(data_path: String, keep_external_music: bool = false) -> v
 
 func _on_ending_next_stage_pressed() -> void:
 	audio.play_sfx("ui_click", -8.0)
-	_hide_all_modals()
-	ending_overlay.visible = false
-	if p_state != null:
-		p_state.set_busy(true)
-	# Prologue gate: leave Earth → next chapter (Mars) arrival prelude. The Mars segment is reused
-	# at the actual Chapter 1 opening once that chapter enters production.
-	await _play_comic_file("res://data/prologue/comics/departure.json", true)
-	if not is_inside_tree():
-		return
-	await _play_comic_file("res://data/prologue/comics/mars_prelude.json", true)
-	if not is_inside_tree():
-		return
-	if p_state != null:
-		p_state.set_busy(false)
-	# 第一章《赤沙》S1：序章结局 → 离地 → 火星开场动态漫 → 乌托邦平原迫降点
-	if p_state != null:
-		p_state.set_flag("mars_chapter_started", true)
-		p_state.save_game()
-	_enter_gameplay_area("m1_utopia", "start")
-	audio.set_external_music_active(false, 0.5)
+	await _seamless_depart_to_next_chapter("ch00")
 
 
 func _on_title_continue() -> void:
@@ -896,9 +886,13 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	player.name = "Hero417"
 	player.step_tick.connect(func() -> void: audio.play_sfx("footstep", -15.0))
 	area_inst.y_sort_layer.add_child(player)
+	var map_sz: Vector2 = area_inst.get_map_size()
+	player.set_map_bounds(map_sz)
+	player.set_nav_pathfinder(area_inst.get_nav_pathfinder())
+	if area_inst.nav_pathfinder != null and area_inst.nav_pathfinder.is_loaded() and not area_inst.nav_pathfinder.is_point_walkable(spawn_pos):
+		spawn_pos = area_inst.nav_pathfinder.find_nearest_walkable(spawn_pos)
 	player.teleport_to(spawn_pos, "right")
 
-	var map_sz: Vector2 = area_inst.get_map_size()
 	camera = Camera2D.new()
 	camera.name = "PlayerCamera"
 	camera.limit_left = 0
@@ -913,8 +907,10 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 
 	_in_gameplay = true
 	_portal_cooldown = 0.65
+	_interact_debounce = 0.0
+	_stale_busy_timer = 0.0
 	hud.visible = true
-	p_state.set_busy(false)
+	_release_world_interaction_state()
 	area_inst.refresh_visual_state(p_state)
 	audio.set_area_ambience(area_id)
 	_refresh_hud()
@@ -1032,6 +1028,8 @@ func _process(delta: float) -> void:
 		if _battle_hint_timer <= 0.0 and _battle_hint_panel != null:
 			_battle_hint_panel.visible = false
 
+	_sync_hidden_modal_mouse_filters()
+
 	if not _in_gameplay or _in_battle:
 		return
 	if p_state != null:
@@ -1040,21 +1038,48 @@ func _process(delta: float) -> void:
 		_portal_cooldown = maxf(0.0, _portal_cooldown - delta)
 	if _locked_portal_toast_cd > 0.0:
 		_locked_portal_toast_cd = maxf(0.0, _locked_portal_toast_cd - delta)
+	if _interact_debounce > 0.0:
+		_interact_debounce = maxf(0.0, _interact_debounce - delta)
 
-	var modal_open: bool = _is_any_modal_open() or _is_transitioning
-	var tutorial_locks_move: bool = tutorial_overlay != null and tutorial_overlay.is_active() and not tutorial_overlay.allows_movement()
+	# Single Computed Truth: movement is blocked ONLY when a live blocking overlay/battle/transition/tutorial is active
+	var modal_open: bool = _is_any_modal_open() or _is_transitioning or _seamless_chapter_transitioning
+	if dialogue_box != null and is_instance_valid(dialogue_box) and not dialogue_box.visible:
+		dialogue_box._is_open = false
+		dialogue_box._paused_for_modal = false
+		if dialogue_box._voice_player != null:
+			dialogue_box._voice_player.stop()
+	var blocked: bool = is_world_movement_blocked()
+
+	# Self-Healing Anti-Freeze Watchdog: if nothing blocks movement yet stale flags remain true > 0.2s, auto-clear!
+	if not blocked:
+		var has_stale_lock: bool = (
+			(p_state != null and p_state.busy)
+			or (player != null and player.input_locked)
+			or (not _pending_mars_repair.is_empty())
+			or _pending_event_anchor_id != ""
+		)
+		if has_stale_lock:
+			_stale_busy_timer += delta
+			if _stale_busy_timer >= 0.2:
+				_stale_busy_timer = 0.0
+				force_unstuck_world_input()
+		else:
+			_stale_busy_timer = 0.0
+	else:
+		_stale_busy_timer = 0.0
+
 	if hud != null:
 		hud.set_explore_controls_visible(not modal_open)
-		hud.set_dialogue_focus(dialogue_box != null and dialogue_box.visible)
+		hud.set_dialogue_focus(_is_node_actively_visible(dialogue_box))
 	if player != null:
-		player.input_locked = modal_open or tutorial_locks_move
+		player.input_locked = blocked
 		p_state.player_pos = player.position
 		if hud != null:
 			hud.update_minimap_player(player.position, player.facing)
 
 	if current_area != null and player != null:
 		current_area.set_world_markers_visible(not modal_open)
-		var allow_auto: bool = (not modal_open and not p_state.busy and not tutorial_locks_move)
+		var allow_auto: bool = (not blocked and not p_state.busy)
 		var allow_walkin: bool = (allow_auto and _portal_cooldown <= 0.0)
 		var nearest: Dictionary = current_area.update_player_proximity(player.position, allow_auto, allow_walkin)
 		hud.set_interact_prompt("" if modal_open else str(nearest.get("prompt", "")))
@@ -1075,17 +1100,30 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if pause_settings != null and pause_settings.visible:
 			pause_settings.sync_from_settings()
 		return
-	if not _in_gameplay or _in_battle or _is_transitioning or _is_any_modal_open():
+	if not _in_gameplay or _in_battle:
+		return
+	# Universal [Esc] Safety Unstuck: if any stale lock froze input with no active cinematic/title/battle, recover immediately!
+	if ev is InputEventKey:
+		var ke_esc: InputEventKey = ev as InputEventKey
+		if ke_esc.pressed and not ke_esc.echo and ke_esc.keycode == KEY_ESCAPE:
+			if not is_world_movement_blocked() and ((p_state != null and p_state.busy) or (player != null and player.input_locked)):
+				get_viewport().set_input_as_handled()
+				force_unstuck_world_input()
+				return
+	if is_world_movement_blocked():
 		return
 	if ev is InputEventKey:
 		var ke: InputEventKey = ev as InputEventKey
 		if not ke.pressed or ke.echo:
 			return
 		if ke.keycode == KEY_E or ke.keycode == KEY_SPACE:
+			if _interact_debounce > 0.0:
+				return
 			var interacted: bool = false
 			if current_area != null and player != null:
 				interacted = current_area.trigger_nearest_interact(player.position)
 			if interacted:
+				_interact_debounce = 0.10
 				get_viewport().set_input_as_handled()
 			elif ke.keycode == KEY_SPACE and p_state != null and p_state.current_area == "m1_utopia":
 				# 火星低重力：空格跳一下（仅 S1 区域）
@@ -1127,14 +1165,14 @@ func _on_portal_locked_bumped(_portal_id: String, lock_hint: String) -> void:
 # ---------------------------------------------------------------------------
 
 func _on_area_interact(hotspot_id: String, meta: Dictionary) -> void:
-	if p_state.busy or _is_any_modal_open():
+	if is_world_movement_blocked() or p_state.busy:
 		return
 	audio.play_sfx("ui_click", -10.0)
 	_handle_hotspot(hotspot_id, meta)
 
 
 func _on_area_proximity(hotspot_id: String, meta: Dictionary) -> void:
-	if p_state.busy or _is_any_modal_open():
+	if is_world_movement_blocked() or p_state.busy:
 		return
 	_handle_hotspot(hotspot_id, meta)
 
@@ -1623,36 +1661,254 @@ func _on_chapter_end_return_title() -> void:
 	show_title()
 
 
+func _ensure_transition_comic_path(comic_key: String, title: String, subtitle: String, bg_res: String, lines: Array[String]) -> String:
+	var static_path: String = "res://data/prologue/comics/%s.json" % comic_key
+	if FileAccess.file_exists(static_path):
+		return static_path
+	var synth_path: String = "user://v3_transition_comic_%s.json" % comic_key
+	var scenes_arr: Array = []
+	for line_txt: String in lines:
+		scenes_arr.append({
+			"bg": bg_res,
+			"lines": [{ "text": line_txt, "voice": "", "hold": 0.45 }],
+		})
+	var payload: Dictionary = {
+		"id": comic_key,
+		"title": title,
+		"subtitle": subtitle,
+		"bm": "res://assets/prologue/bgm/main_bgm.wav",
+		"scenes": scenes_arr,
+	}
+	var f: FileAccess = FileAccess.open(synth_path, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(payload, "  "))
+		f.close()
+		return synth_path
+	return ""
+
+
+## v3.0 需求⑨：全 14 章无缝启程管线（CH00->CH01 至 CH13->CH14）。
+## 点完「启程」后零中转弹窗：刷新星域警报 →（如达双章节点先播 EP 突破仪式）→ 直播下一章开场动态漫 → 直落下一章着陆探索区。
+func _seamless_depart_to_next_chapter(completed_ch_id: String, force_ep_ceremony_headless: bool = false) -> void:
+	if _seamless_chapter_transitioning:
+		return
+	_seamless_chapter_transitioning = true
+	_hide_all_modals()
+	if ending_overlay != null:
+		ending_overlay.visible = false
+	if chapter_end_overlay != null:
+		chapter_end_overlay.visible = false
+	if title_overlay != null:
+		title_overlay.visible = false
+	if hud != null:
+		hud.visible = false
+	if p_state != null:
+		p_state.set_busy(true)
+	if player != null:
+		player.clear_move_targets()
+
+	# 1. Unlock next chapter/planet & refresh sector alerts + optional 2-chapter EP Max Breakthrough Ceremony
+	_check_and_trigger_chapter_progression(completed_ch_id, force_ep_ceremony_headless)
+	if ep_ceremony_ui != null and _is_node_actively_visible(ep_ceremony_ui):
+		await ep_ceremony_ui.ceremony_completed
+		if not is_inside_tree():
+			_seamless_chapter_transitioning = false
+			return
+
+	# 2. Resolve Next Chapter Opening Dynamic Comic(s), started flag, inherited modules, and landing zone
+	var comic_paths: Array[String] = []
+	var target_area: String = ""
+	var start_flag: String = ""
+	match completed_ch_id:
+		"ch00":
+			comic_paths = ["res://data/prologue/comics/departure.json", "res://data/prologue/comics/mars_prelude.json"]
+			target_area = "m1_utopia"
+			start_flag = "mars_chapter_started"
+		"ch01":
+			comic_paths = ["res://data/prologue/comics/venus_arrival.json"]
+			target_area = "venus_cloud"
+			start_flag = "ch2_venus_started"
+		"ch02":
+			comic_paths = ["res://data/prologue/comics/proxima_arrival.json"]
+			target_area = "proxima_term"
+			start_flag = "ch3_proxima_started"
+		"ch03":
+			comic_paths = ["res://data/prologue/comics/tauceti_arrival.json"]
+			target_area = "tauceti_ring"
+			start_flag = "ch4_tauceti_started"
+		"ch04":
+			comic_paths = ["res://data/prologue/comics/teegarden_arrival.json"]
+			target_area = "teegarden_hot"
+			start_flag = "ch5_teegarden_started"
+		"ch05":
+			comic_paths = ["res://data/prologue/comics/trappist_arrival.json"]
+			target_area = "trappist_plain"
+			start_flag = "ch6_trappist_started"
+		"ch06":
+			var p7: String = _ensure_transition_comic_path(
+				"lhs1140_arrival",
+				"第七章 · 高重",
+				"CHAPTER 7 // LHS 1140 b",
+				"res://assets/prologue/map/lhs_canyon/background.png",
+				[
+					"新历 400 年，冬。离开 TRAPPIST-1e 磁暴原野，共振电容已并网完毕。",
+					"下一站：LHS 1140 b。重力翻倍的铁矿峡谷，旧矿站里沉睡着初航队的第六段记录。",
+				]
+			)
+			if p7 != "":
+				comic_paths = [p7]
+			target_area = "lhs_canyon"
+			start_flag = "ch7_lhs1140_started"
+		"ch07":
+			comic_paths = ["res://data/prologue/comics/toi700_arrival.json"]
+			target_area = "toi700_night"
+			start_flag = "ch8_toi700_started"
+		"ch08":
+			var p9: String = _ensure_transition_comic_path(
+				"k218b_arrival",
+				"第九章 · 深蓝",
+				"CHAPTER 9 // K2-18b",
+				"res://assets/prologue/map/k218b_sea/background.png",
+				[
+					"新历 401 年，冬。离开 TOI-700 d 永夜晶谷——档案里原来有十三颗星。",
+					"下一站：K2-18b 全海洋星域。在无边深蓝之下，找齐最后的生化要素与真相。",
+				]
+			)
+			if p9 != "":
+				comic_paths = [p9]
+			target_area = "k218b_sea"
+			start_flag = "ch9_k218b_started"
+		"ch09":
+			comic_paths = ["res://data/prologue/comics/kepler186_arrival.json"]
+			target_area = "k186_coast"
+			start_flag = "ch10_kepler186_started"
+		"ch10":
+			comic_paths = ["res://data/prologue/comics/kepler442_arrival.json"]
+			target_area = "k442_plateau"
+			start_flag = "ch11_kepler442_started"
+		"ch11":
+			var p12: String = _ensure_transition_comic_path(
+				"kepler452_arrival",
+				"第十二章 · 古表",
+				"CHAPTER 12 // KEPLER-452b",
+				"res://assets/prologue/map/k452_plain/background.png",
+				[
+					"新历 403 年，春。离开 Kepler-442b 长庚高原，312 的第十段录音指向横在归途前的相位井。",
+					"下一站：第十二颗 · Kepler-452b 古表平原。四百年的井主交易，就在前方揭晓。",
+				]
+			)
+			if p12 != "":
+				comic_paths = [p12]
+			target_area = "k452_plain"
+			start_flag = "ch12_kepler452_started"
+		"ch12":
+			var p13: String = _ensure_transition_comic_path(
+				"earth_arrival",
+				"第十三章 · 逆潮",
+				"CHAPTER 13 // EARTH RETURN",
+				"res://assets/prologue/map/earth_return/background.png",
+				[
+					"新历 403 年，冬。离开 Kepler-452b 古表相位井，四百年的夜城货款真相已全部入账。",
+					"K-7 调转船头回航地球——拆掉寂光穹顶，把真实的太阳还给夜城所有人。",
+				]
+			)
+			if p13 != "":
+				comic_paths = [p13]
+			target_area = "earth_return"
+			start_flag = "ch13_earth_started"
+		"ch13":
+			var p14: String = _ensure_transition_comic_path(
+				"homecoming_arrival",
+				"第十四章 · 候鸟",
+				"CHAPTER 14 // HOMECOMING",
+				"res://assets/prologue/map/home_coast/background.png",
+				[
+					"新历 404 年，春。寂光穹顶崩裂，四百零四年来第一束真太阳照亮夜城。",
+					"第 13 颗逆熵静区「归巢」完整坐标已锁定——全城启航，向真正的家飞去。",
+				]
+			)
+			if p14 != "":
+				comic_paths = [p14]
+			target_area = "home_coast"
+			start_flag = "ch14_homecoming_started"
+		_:
+			_seamless_chapter_transitioning = false
+			_release_world_interaction_state()
+			return
+
+	# 3. Play Opening Dynamic Comic(s) immediately
+	for cpath: String in comic_paths:
+		await _play_comic_file(cpath, true)
+		if not is_inside_tree():
+			_seamless_chapter_transitioning = false
+			return
+
+	# 4. Apply chapter-start flags & inherited progression modules, then land directly in next chapter's starting map!
+	if p_state != null:
+		if start_flag != "":
+			p_state.set_flag(start_flag, true)
+		match completed_ch_id:
+			"ch03", "ch04", "ch05":
+				p_state.claim_ch3_phase_battery()
+			"ch06", "ch07", "ch08":
+				p_state.claim_ch3_phase_battery()
+				p_state.claim_ch6_resonance_capacitor()
+			"ch09", "ch10", "ch11":
+				p_state.claim_ch3_phase_battery()
+				p_state.claim_ch6_resonance_capacitor()
+				p_state.claim_ch9_biochemical_unlock()
+				p_state.claim_ch9_bio_reactor()
+			"ch12":
+				p_state.claim_ch3_phase_battery()
+				p_state.claim_ch6_resonance_capacitor()
+				p_state.claim_ch9_biochemical_unlock()
+				p_state.claim_ch9_bio_reactor()
+				p_state.claim_ch12_phase_sink()
+			"ch13":
+				p_state.set_flag("ch14_guichao_named", true)
+				p_state.claim_ch3_phase_battery()
+				p_state.claim_ch6_resonance_capacitor()
+				p_state.claim_ch9_biochemical_unlock()
+				p_state.claim_ch9_bio_reactor()
+				p_state.claim_ch12_phase_sink()
+		p_state.save_game()
+
+	last_transition_target_area = target_area
+	_seamless_chapter_transitioning = false
+	_enter_gameplay_area(target_area, "start")
+	audio.set_external_music_active(false, 0.5)
+
+
 func _on_chapter_end_next_chapter() -> void:
 	audio.play_sfx("ui_click", -8.0)
 	if chapter_end_overlay != null:
 		chapter_end_overlay.visible = false
 	if p_state != null and p_state.is_flag_true("ch13_earth_complete") and not p_state.is_flag_true("ending_migrant"):
-		_enter_homecoming_chapter()
+		await _seamless_depart_to_next_chapter("ch13")
 	elif p_state != null and p_state.is_flag_true("ch12_kepler452_complete") and not p_state.is_flag_true("ch13_earth_complete"):
-		_enter_earth_final_chapter()
+		await _seamless_depart_to_next_chapter("ch12")
 	elif p_state != null and p_state.is_flag_true("ch11_kepler442_complete") and not p_state.is_flag_true("ch12_kepler452_complete"):
-		_enter_kepler452_chapter()
+		await _seamless_depart_to_next_chapter("ch11")
 	elif p_state != null and p_state.is_flag_true("ch10_kepler186_complete") and not p_state.is_flag_true("ch11_kepler442_complete"):
-		await _enter_kepler442_chapter_with_comic()
+		await _seamless_depart_to_next_chapter("ch10")
 	elif p_state != null and p_state.is_flag_true("ch9_k218b_complete") and not p_state.is_flag_true("ch10_kepler186_complete"):
-		await _enter_kepler186_chapter_with_comic()
+		await _seamless_depart_to_next_chapter("ch09")
 	elif p_state != null and p_state.is_flag_true("ch8_toi700_complete") and not p_state.is_flag_true("ch9_k218b_complete"):
-		_enter_k218b_chapter()
+		await _seamless_depart_to_next_chapter("ch08")
 	elif p_state != null and p_state.is_flag_true("ch7_lhs1140_complete") and not p_state.is_flag_true("ch8_toi700_complete"):
-		await _enter_toi700_chapter_with_comic()
+		await _seamless_depart_to_next_chapter("ch07")
 	elif p_state != null and p_state.is_flag_true("ch6_trappist_complete") and not p_state.is_flag_true("ch7_lhs1140_complete"):
-		_enter_lhs1140_chapter()
+		await _seamless_depart_to_next_chapter("ch06")
 	elif p_state != null and p_state.is_flag_true("ch5_teegarden_complete") and not p_state.is_flag_true("ch6_trappist_complete"):
-		await _enter_trappist_chapter_with_comic()
+		await _seamless_depart_to_next_chapter("ch05")
 	elif p_state != null and p_state.is_flag_true("ch4_tauceti_complete") and not p_state.is_flag_true("ch5_teegarden_complete"):
-		await _enter_teegarden_chapter_with_comic()
+		await _seamless_depart_to_next_chapter("ch04")
 	elif p_state != null and p_state.is_flag_true("ch3_proxima_complete") and not p_state.is_flag_true("ch4_tauceti_complete"):
-		await _enter_tauceti_chapter_with_comic()
+		await _seamless_depart_to_next_chapter("ch03")
 	elif p_state != null and p_state.is_flag_true("ch2_venus_complete") and not p_state.is_flag_true("ch3_proxima_complete"):
-		await _enter_proxima_chapter_with_comic()
+		await _seamless_depart_to_next_chapter("ch02")
 	elif p_state != null and p_state.is_flag_true("m5_complete") and not p_state.is_flag_true("ch2_venus_complete"):
-		await _enter_venus_chapter_with_comic()
+		await _seamless_depart_to_next_chapter("ch01")
 	else:
 		show_title()
 
@@ -3500,15 +3756,22 @@ func _handle_event_anchor(anchor_id: String) -> void:
 	var vdef: Dictionary = p_data.get_event_variant(anchor_id, vid)
 	if vdef.is_empty():
 		return
-	_pending_event_anchor_id = anchor_id
 	var dlg_id: String = str(vdef.get("dialog_id", ""))
 	var dlg: Dictionary = p_data.get_dialogue(dlg_id)
+	var nodes: Array = dlg.get("nodes", []) as Array
+	if dlg.is_empty() or nodes.is_empty():
+		_release_world_interaction_state()
+		return
+	_pending_event_anchor_id = anchor_id
 	var choices: Array = vdef.get("choices", []) as Array
 	p_state.set_busy(true)
 	if hud != null:
 		hud.set_explore_controls_visible(false)
 		hud.set_dialogue_focus(true)
-	dialogue_box.start_dialogue(dlg_id, dlg.get("nodes", []) as Array, choices)
+	dialogue_box.start_dialogue(dlg_id, nodes, choices)
+	if not _is_node_actively_visible(dialogue_box):
+		_pending_event_anchor_id = ""
+		_release_world_interaction_state()
 
 
 func _handle_story_battle(hotspot_id: String, battle_id: String) -> void:
@@ -3606,15 +3869,22 @@ func _transition_to_area_smooth(target_area: String, target_spawn: String) -> vo
 
 func _play_dialogue_id(dialogue_id: String) -> void:
 	if dialogue_id == "" or p_data == null:
+		_release_world_interaction_state()
 		return
 	var dlg: Dictionary = p_data.get_dialogue(dialogue_id)
-	if dlg.is_empty():
+	var nodes: Array = dlg.get("nodes", []) as Array
+	if dlg.is_empty() or nodes.is_empty():
+		_release_world_interaction_state()
 		return
 	p_state.set_busy(true)
+	if player != null:
+		player.clear_move_targets()
 	if hud != null:
 		hud.set_explore_controls_visible(false)
 		hud.set_dialogue_focus(true)
-	dialogue_box.start_dialogue(dialogue_id, dlg.get("nodes", []) as Array, dlg.get("choices", []) as Array)
+	dialogue_box.start_dialogue(dialogue_id, nodes, dlg.get("choices", []) as Array)
+	if not _is_node_actively_visible(dialogue_box):
+		_release_world_interaction_state()
 
 
 func _on_dialogue_node_event(node_data: Dictionary) -> void:
@@ -3744,9 +4014,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 	elif dialogue_id == "d_m5_k7":
 		p_state.set_flag("m5_complete", true)
 		p_state.set_flag("chapter1_done", true)
-		_check_and_trigger_chapter_progression("ch01")
 		p_state.save_game()
-		_open_chapter_end_overlay()
+		await _seamless_depart_to_next_chapter("ch01")
+		return
 	elif dialogue_id == "d_v4_decide":
 		if choice_id == "stay":
 			p_state.set_flag("ch2_stay_seen", true)
@@ -3760,7 +4030,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			_play_dialogue_id("d_v4_decide")
 		return
 	elif dialogue_id == "d_v4_stay":
-		p_state.set_busy(false)
+		_release_world_interaction_state()
 		if hud != null:
 			hud.set_dialogue_focus(false)
 			hud.show_toast("云上定居点日志已记录。主线仍需返回主控台选择「启程」。", 3.6)
@@ -3768,9 +4038,8 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif dialogue_id == "d_v4_leave":
 		p_state.set_flag("ch2_venus_complete", true)
-		_check_and_trigger_chapter_progression("ch02")
 		p_state.save_game()
-		_open_venus_chapter_end_overlay()
+		await _seamless_depart_to_next_chapter("ch02")
 		return
 	elif dialogue_id == "d_p3_s4_decide":
 		if choice_id == "stay":
@@ -3785,7 +4054,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			_play_dialogue_id("d_p3_s4_decide")
 		return
 	elif dialogue_id == "d_p3_s4_stay":
-		p_state.set_busy(false)
+		_release_world_interaction_state()
 		if hud != null:
 			hud.set_dialogue_focus(false)
 			hud.show_toast("晨昏带避难记录已存档。主线仍需返回主控台选择「启程」。", 3.6)
@@ -3794,10 +4063,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 	elif dialogue_id == "d_p3_s4_leave":
 		p_state.claim_ch3_phase_battery()
 		p_state.set_flag("ch3_proxima_complete", true)
-		_check_and_trigger_chapter_progression("ch03")
 		p_state.save_game()
 		hud.show_toast("获得永久模块：相位电池！星图已解锁 Tau Ceti e。", 4.5)
-		_open_proxima_chapter_end_overlay()
+		await _seamless_depart_to_next_chapter("ch03")
 		return
 	elif dialogue_id == "d_c4_s4_decide":
 		if choice_id == "stay":
@@ -3812,7 +4080,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			_play_dialogue_id("d_c4_s4_decide")
 		return
 	elif dialogue_id == "d_c4_s4_stay":
-		p_state.set_busy(false)
+		_release_world_interaction_state()
 		if hud != null:
 			hud.set_dialogue_focus(false)
 			hud.show_toast("碎环驻留记录已存档。主线仍需返回结算台选择「启程」。", 3.6)
@@ -3820,10 +4088,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif dialogue_id == "d_c4_s4_leave":
 		p_state.set_flag("ch4_tauceti_complete", true)
-		_check_and_trigger_chapter_progression("ch04")
 		p_state.save_game()
 		hud.show_toast("带走弹射站质量数据与第四段星图！星图已解锁蒂加登星 b。", 4.5)
-		_open_tauceti_chapter_end_overlay()
+		await _seamless_depart_to_next_chapter("ch04")
 		return
 	elif dialogue_id == "d_t5_s4_decide":
 		if choice_id == "stay":
@@ -3838,7 +4105,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			_play_dialogue_id("d_t5_s4_decide")
 		return
 	elif dialogue_id == "d_t5_s4_stay":
-		p_state.set_busy(false)
+		_release_world_interaction_state()
 		if hud != null:
 			hud.set_dialogue_focus(false)
 			hud.show_toast("阴影边缘短结局已存档。主线仍需返回结算台选择「启程」。", 3.6)
@@ -3846,10 +4113,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif dialogue_id == "d_t5_s4_leave":
 		p_state.set_flag("ch5_teegarden_complete", true)
-		_check_and_trigger_chapter_progression("ch05")
 		p_state.save_game()
 		hud.show_toast("第五段星图已入库！星图已解锁 TRAPPIST-1e。", 4.5)
-		_open_teegarden_chapter_end_overlay()
+		await _seamless_depart_to_next_chapter("ch05")
 		return
 	elif dialogue_id == "d_tp6_s4_decide":
 		if choice_id == "stay":
@@ -3864,7 +4130,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			_play_dialogue_id("d_tp6_s4_decide")
 		return
 	elif dialogue_id == "d_tp6_s4_stay":
-		p_state.set_busy(false)
+		_release_world_interaction_state()
 		if hud != null:
 			hud.set_dialogue_focus(false)
 			hud.show_toast("静默电弧短结局已存档。主线仍需返回结算台选择「启程」。", 3.6)
@@ -3873,10 +4139,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 	elif dialogue_id == "d_tp6_s4_leave":
 		p_state.claim_ch6_resonance_capacitor()
 		p_state.set_flag("ch6_trappist_complete", true)
-		_check_and_trigger_chapter_progression("ch06")
 		p_state.save_game()
 		hud.show_toast("第六段星图与「共振电容」已入库！星图已解锁 LHS 1140 b。", 4.5)
-		_open_trappist_chapter_end_overlay()
+		await _seamless_depart_to_next_chapter("ch06")
 		return
 	elif dialogue_id == "d_l7_bus":
 		_on_lhs_core_bus_handshake()
@@ -3897,7 +4162,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			_play_dialogue_id("d_l7_s4_decide")
 		return
 	elif dialogue_id == "d_l7_s4_stay":
-		p_state.set_busy(false)
+		_release_world_interaction_state()
 		if hud != null:
 			hud.set_dialogue_focus(false)
 			hud.show_toast("沉重的春天短结局已存档。主线仍需返回结算台选择「启程」。", 3.6)
@@ -3905,10 +4170,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif dialogue_id == "d_l7_s4_leave":
 		p_state.set_flag("ch7_lhs1140_complete", true)
-		_check_and_trigger_chapter_progression("ch07")
 		p_state.save_game()
 		hud.show_toast("第七段星图已入库！星图已解锁 TOI-700 d。", 4.5)
-		_open_lhs1140_chapter_end_overlay()
+		await _seamless_depart_to_next_chapter("ch07")
 		return
 	elif dialogue_id == "d_n8_s4_decide":
 		if choice_id == "stay":
@@ -3923,7 +4187,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			_play_dialogue_id("d_n8_s4_decide")
 		return
 	elif dialogue_id == "d_n8_s4_stay":
-		p_state.set_busy(false)
+		_release_world_interaction_state()
 		if hud != null:
 			hud.set_dialogue_focus(false)
 			hud.show_toast("极光冰窖短结局已存档。主线仍需返回结算台选择「启程」。", 3.6)
@@ -3931,10 +4195,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif dialogue_id == "d_n8_s4_leave":
 		p_state.set_flag("ch8_toi700_complete", true)
-		_check_and_trigger_chapter_progression("ch08")
 		p_state.save_game()
 		hud.show_toast("第八段星图已入库！星图已解锁 K2-18b。", 4.5)
-		_open_toi700_chapter_end_overlay()
+		await _seamless_depart_to_next_chapter("ch08")
 		return
 	elif dialogue_id == "d_k9_312_seg8":
 		_play_k218b_split_comic()
@@ -3952,7 +4215,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			_play_dialogue_id("d_k9_s4_decide")
 		return
 	elif dialogue_id == "d_k9_s4_stay":
-		p_state.set_busy(false)
+		_release_world_interaction_state()
 		if hud != null:
 			hud.set_dialogue_focus(false)
 			hud.show_toast("漂浮环守望短结局已存档。主线仍需返回结算台选择「启程」。", 3.6)
@@ -3961,15 +4224,14 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 	elif dialogue_id == "d_k9_s4_leave":
 		p_state.claim_ch9_bio_reactor()
 		p_state.set_flag("ch9_k218b_complete", true)
-		_check_and_trigger_chapter_progression("ch09")
 		p_state.save_game()
 		hud.show_toast("第九段星图与「生物反应堆」已入库！星图已解锁 Kepler-186f。", 4.5)
-		_open_k218b_chapter_end_overlay()
+		await _seamless_depart_to_next_chapter("ch09")
 		return
 	elif dialogue_id == "d_k10_312_seg9":
 		p_state.set_flag("ch10_312_seg9", true)
 		p_state.save_game()
-		p_state.set_busy(false)
+		_release_world_interaction_state()
 		if hud != null:
 			hud.set_dialogue_focus(false)
 		_refresh_area_and_hud()
@@ -3987,7 +4249,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			_play_dialogue_id("d_k10_s4_decide")
 		return
 	elif dialogue_id == "d_k10_s4_stay":
-		p_state.set_busy(false)
+		_release_world_interaction_state()
 		if hud != null:
 			hud.set_dialogue_focus(false)
 			hud.show_toast("寒岸守炉短结局已存档。主线仍需返回结算台选择「启程」。", 3.6)
@@ -3995,10 +4257,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif dialogue_id == "d_k10_s4_leave":
 		p_state.set_flag("ch10_kepler186_complete", true)
-		_check_and_trigger_chapter_progression("ch10")
 		p_state.save_game()
 		hud.show_toast("第十段星图已入库！星图已解锁 Kepler-442b。", 4.5)
-		_open_kepler186_chapter_end_overlay()
+		await _seamless_depart_to_next_chapter("ch10")
 		return
 	elif dialogue_id == "d_k11_s4_decide":
 		if choice_id == "stay":
@@ -4013,7 +4274,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			_play_dialogue_id("d_k11_s4_decide")
 		return
 	elif dialogue_id == "d_k11_s4_stay":
-		p_state.set_busy(false)
+		_release_world_interaction_state()
 		if hud != null:
 			hud.set_dialogue_focus(false)
 			hud.show_toast("长庚高原短结局已存档。主线仍需返回结算台选择「启程」。", 3.6)
@@ -4021,10 +4282,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif dialogue_id == "d_k11_s4_leave":
 		p_state.set_flag("ch11_kepler442_complete", true)
-		_check_and_trigger_chapter_progression("ch11")
 		p_state.save_game()
 		hud.show_toast("第十一段星图已入库！星图已解锁第十二颗 Kepler-452b。", 4.5)
-		_open_kepler442_chapter_end_overlay()
+		await _seamless_depart_to_next_chapter("ch11")
 		return
 	elif dialogue_id == "d_k12_s4_decide":
 		if choice_id == "stay":
@@ -4039,7 +4299,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			_play_dialogue_id("d_k12_s4_decide")
 		return
 	elif dialogue_id == "d_k12_s4_stay":
-		p_state.set_busy(false)
+		_release_world_interaction_state()
 		if hud != null:
 			hud.set_dialogue_focus(false)
 			hud.show_toast("短结局「古表的梦」已记录。返回抉择台选择回航地球以继续主线。", 3.8)
@@ -4048,10 +4308,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 	elif dialogue_id == "d_k12_s4_leave":
 		p_state.claim_ch12_phase_sink()
 		p_state.set_flag("ch12_kepler452_complete", true)
-		_check_and_trigger_chapter_progression("ch12")
 		p_state.save_game()
 		hud.show_toast("第十二段星图与「相位沉井」已入库！星图已解锁回航地球（CH13）。", 4.5)
-		_open_kepler452_chapter_end_overlay()
+		await _seamless_depart_to_next_chapter("ch12")
 		return
 	elif dialogue_id == "d_e13_after_shepherd":
 		p_state.claim_ch13_receiver_coord()
@@ -4081,10 +4340,9 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		p_state.claim_ch13_receiver_coord()
 		p_state.set_flag("ch13_earth_complete", true)
 		p_state.set_flag("homecoming_unlocked", true)
-		_check_and_trigger_chapter_progression("ch13")
 		p_state.save_game()
 		hud.show_toast("天幕破开！星图已解锁第 13 颗逆熵静区完整坐标。", 4.5)
-		_open_earth_final_chapter_end_overlay()
+		await _seamless_depart_to_next_chapter("ch13")
 		return
 	elif dialogue_id == "d_h14_keeper_choice":
 		if choice_id == "all_people":
@@ -4116,6 +4374,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		p_state.save_game()
 		audio.play_sfx("clue_get", -6.0)
 		hud.show_toast("E-04 · 林砚已转移至 K-7 医务室康复，加入勘测与导航组。", 4.5)
+		_release_world_interaction_state()
 		_refresh_area_and_hud()
 		return
 	elif post_act == "ch3_unlock_radiation":
@@ -4124,6 +4383,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		audio.play_sfx("fission_burst", -5.0)
 		audio.play_sfx("synth_ok", -6.0)
 		hud.show_toast("解锁新元素：辐射（键 6）。获得 4 张核心辐射牌！", 4.5)
+		_release_world_interaction_state()
 		_refresh_area_and_hud()
 		return
 	elif post_act == "ch2_unlock_pressure":
@@ -4132,6 +4392,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		audio.play_sfx("pressure_thump", -5.0)
 		audio.play_sfx("synth_ok", -6.0)
 		hud.show_toast("解锁新元素：气压（键 5）。获得 4 张核心气压牌！", 4.5)
+		_release_world_interaction_state()
 		_refresh_area_and_hud()
 		return
 	elif post_act == "p3_after_bridge_meet":
@@ -4150,12 +4411,12 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		return
 	elif post_act == "show_ending_overlay":
 		p_state.set_flag("prologue_complete", true)
-		_check_and_trigger_chapter_progression("ch00")
 		p_state.save_game()
-		_open_ending_screen()
+		await _seamless_depart_to_next_chapter("ch00")
 		return
 	elif post_act == "m2_after_gardener":
 		p_state.save_game()
+		_release_world_interaction_state()
 		_refresh_area_and_hud()
 		return
 	elif post_act == "m2_unlock_em":
@@ -4163,6 +4424,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		p_state.save_game()
 		audio.play_sfx("synth_ok", -6.0)
 		hud.show_toast("解锁新元素：电磁（静电 / 磁砂）。战斗中可用 4 号键切换。按 T 打开元素树。", 4.5)
+		_release_world_interaction_state()
 		_refresh_area_and_hud()
 		return
 
@@ -4213,6 +4475,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 			return
 		elif pid == "k452_phase_well":
 			_open_k452_well_puzzle()
+			return
 		elif pid == "earth_receiver_nodes":
 			_open_earth_receiver_puzzle()
 			return
@@ -4224,7 +4487,7 @@ func _on_dialogue_finished(dialogue_id: String, choice_id: String) -> void:
 		_open_clue_board(true)
 		return
 
-	p_state.set_busy(false)
+	_release_world_interaction_state()
 	if hud != null:
 		hud.set_dialogue_focus(false)
 	_refresh_area_and_hud()
@@ -4877,8 +5140,7 @@ func _on_star_map_closed() -> void:
 	var in_wild: bool = not WorldExpansionRegistry.get_sector_by_id(p_state.current_area).is_empty()
 	# 火星 / 金星 / 比邻星 / 天仓五 / 蒂加登星 / TRAPPIST-1e / LHS 1140 b / TOI-700 d / K2-18b / Kepler-186f / Kepler-442b / Kepler-452b / 地球终局 / 归巢 / 野外勘探区：星图关闭后不回夜城 6 区图
 	if in_wild or p_state.current_area.begins_with("m1_") or p_state.current_area.begins_with("m2_") or p_state.current_area.begins_with("m3_") or p_state.current_area.begins_with("venus_") or p_state.current_area.begins_with("proxima_") or p_state.current_area.begins_with("tauceti_") or p_state.current_area.begins_with("teegarden_") or p_state.current_area.begins_with("trappist_") or p_state.current_area.begins_with("lhs_") or p_state.current_area.begins_with("toi700_") or p_state.current_area.begins_with("k218b_") or p_state.current_area.begins_with("k186_") or p_state.current_area.begins_with("k442_") or p_state.current_area.begins_with("k452_") or p_state.current_area.begins_with("earth_") or p_state.current_area.begins_with("home_"):
-		if not _is_any_modal_open() and not _in_battle:
-			p_state.set_busy(false)
+		_release_world_interaction_state()
 		return
 	var obj_pos: Vector2 = current_area.get_active_objective_target(p_state) if current_area != null else Vector2(-1.0, -1.0)
 	world_map.open_map(p_state, p_data, _compute_objective_text(), obj_pos, false)
@@ -4952,8 +5214,7 @@ func _on_pause_return_to_title() -> void:
 
 
 func _on_modal_closed() -> void:
-	if not _is_any_modal_open() and not _in_battle:
-		p_state.set_busy(false)
+	_release_world_interaction_state()
 	if hud != null:
 		hud.set_dialogue_focus(false)
 	_refresh_area_and_hud()
@@ -5097,12 +5358,13 @@ func _on_prebattle_loadout_confirmed(equipped_elements: Array, deck_cards: Array
 
 func _on_prebattle_cancelled() -> void:
 	_prebattle_pending_context = {}
+	if pre_battle_ui != null:
+		pre_battle_ui.visible = false
 	if audio != null:
 		audio.set_overlay_music("")
 	if hud != null and _in_gameplay:
 		hud.visible = true
-	if p_state != null:
-		p_state.set_busy(false)
+	_release_world_interaction_state()
 	_refresh_area_and_hud()
 
 
@@ -5964,46 +6226,103 @@ func _compute_objective_text() -> String:
 	return "目标：探索夜城"
 
 
+func _get_all_blocking_modal_nodes() -> Array[Control]:
+	var nodes: Array[Control] = []
+	for cand: Variant in [
+		dialogue_box, name_modal, world_map, star_map, clue_board,
+		wiring_puzzle, terminal_puzzle, venus_valve_puzzle, proxima_mirror_puzzle,
+		tauceti_ballistic_puzzle, teegarden_heat_puzzle, trappist_antenna_puzzle,
+		lhs_counterweight_puzzle, toi700_blade_puzzle, k218b_biovat_puzzle,
+		k186_thermal_puzzle, k442_lens_puzzle, k452_well_puzzle,
+		earth_receiver_puzzle, home_beacon_puzzle,
+		shop_recovery, skill_tree, crafting_modal, armory_ui, merchant_ui,
+		commission_ui, arcade_hub, pre_battle_ui, ep_ceremony_ui,
+		retry_modal, confirm_modal, pause_settings,
+		ending_overlay, chapter_end_overlay, grand_finale_overlay,
+		title_overlay, battle_transition, comic_player,
+	]:
+		if cand != null and is_instance_valid(cand) and cand is Control:
+			nodes.append(cand as Control)
+	return nodes
+
+
+func _is_node_actively_visible(node: Variant) -> bool:
+	return node != null and is_instance_valid(node) and (node as Node).is_inside_tree() and (node as CanvasItem).visible
+
+
+func _cache_modal_mouse_filters() -> void:
+	_modal_orig_mouse_filters.clear()
+	for node: Control in _get_all_blocking_modal_nodes():
+		_modal_orig_mouse_filters[node.get_instance_id()] = node.mouse_filter
+
+
+func _sync_hidden_modal_mouse_filters() -> void:
+	for node: Control in _get_all_blocking_modal_nodes():
+		var iid: int = node.get_instance_id()
+		if not _modal_orig_mouse_filters.has(iid):
+			_modal_orig_mouse_filters[iid] = node.mouse_filter
+		if not node.visible:
+			if node.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+				node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		else:
+			var orig_mf: Control.MouseFilter = _modal_orig_mouse_filters[iid] as Control.MouseFilter
+			if node.mouse_filter != orig_mf:
+				node.mouse_filter = orig_mf
+
+
+## Single Computed Truth: returns true ONLY when a live blocking modal, battle, transition, or movement-locking tutorial is active.
+func is_world_movement_blocked() -> bool:
+	if _in_battle or _is_transitioning or _seamless_chapter_transitioning:
+		return true
+	if _is_any_modal_open():
+		return true
+	if tutorial_overlay != null and is_instance_valid(tutorial_overlay) and tutorial_overlay.is_active() and not tutorial_overlay.allows_movement():
+		return true
+	return false
+
+
 func _is_any_modal_open() -> bool:
-	return (
-		dialogue_box.visible
-		or name_modal.visible
-		or world_map.visible
-		or clue_board.visible
-		or wiring_puzzle.visible
-		or terminal_puzzle.visible
-		or (venus_valve_puzzle != null and venus_valve_puzzle.visible)
-		or (proxima_mirror_puzzle != null and proxima_mirror_puzzle.visible)
-		or (tauceti_ballistic_puzzle != null and tauceti_ballistic_puzzle.visible)
-		or (teegarden_heat_puzzle != null and teegarden_heat_puzzle.visible)
-		or (trappist_antenna_puzzle != null and trappist_antenna_puzzle.visible)
-		or (lhs_counterweight_puzzle != null and lhs_counterweight_puzzle.visible)
-		or (toi700_blade_puzzle != null and toi700_blade_puzzle.visible)
-		or (k218b_biovat_puzzle != null and k218b_biovat_puzzle.visible)
-		or (k186_thermal_puzzle != null and k186_thermal_puzzle.visible)
-		or (k442_lens_puzzle != null and k442_lens_puzzle.visible)
-		or (k452_well_puzzle != null and k452_well_puzzle.visible)
-		or (earth_receiver_puzzle != null and earth_receiver_puzzle.visible)
-		or (home_beacon_puzzle != null and home_beacon_puzzle.visible)
-		or shop_recovery.visible
-		or skill_tree.visible
-		or crafting_modal.visible
-		or (armory_ui != null and armory_ui.visible)
-		or (merchant_ui != null and merchant_ui.visible)
-		or (commission_ui != null and commission_ui.visible)
-		or (arcade_hub != null and arcade_hub.visible)
-		or (pre_battle_ui != null and pre_battle_ui.visible)
-		or (ep_ceremony_ui != null and ep_ceremony_ui.visible)
-		or retry_modal.visible
-		or confirm_modal.visible
-		or pause_settings.visible
-		or ending_overlay.visible
-		or (grand_finale_overlay != null and grand_finale_overlay.visible)
-		or title_overlay.visible
-		or (battle_transition != null and battle_transition.visible)
-		or (comic_player != null and comic_player.visible)
-		or (star_map != null and star_map.visible)
-	)
+	for node: Control in _get_all_blocking_modal_nodes():
+		if _is_node_actively_visible(node):
+			return true
+	return false
+
+
+## Safely releases GUI focus, hidden mouse filters, click targets, debounce, and stale busy flags whenever an overlay closes.
+func _release_world_interaction_state() -> void:
+	_sync_hidden_modal_mouse_filters()
+	var vp: Viewport = get_viewport()
+	if vp != null:
+		vp.gui_release_focus()
+	_interact_debounce = 0.0
+	if player != null and is_instance_valid(player):
+		player.clear_move_targets()
+	if dialogue_box != null and is_instance_valid(dialogue_box) and not dialogue_box.visible:
+		dialogue_box._is_open = false
+		dialogue_box._paused_for_modal = false
+		if dialogue_box._voice_player != null:
+			dialogue_box._voice_player.stop()
+	var blocked: bool = is_world_movement_blocked()
+	if not blocked:
+		_stale_busy_timer = 0.0
+		if p_state != null:
+			p_state.set_busy(false)
+		if player != null and is_instance_valid(player):
+			player.input_locked = false
+
+
+## Universal self-healing unstuck routine (triggered by [Esc] or the 0.2s _process safety watchdog).
+func force_unstuck_world_input() -> void:
+	_pending_mars_repair = {}
+	_pending_event_anchor_id = ""
+	_pending_post_dialogue_action = ""
+	_pending_battle_to_start = ""
+	_pending_puzzle_to_open = ""
+	_pending_transition = {}
+	_is_transitioning = false
+	if _fade_curtain != null:
+		_fade_curtain.visible = false
+	_release_world_interaction_state()
 
 
 func _hide_all_modals() -> void:
@@ -6011,63 +6330,7 @@ func _hide_all_modals() -> void:
 		tutorial_overlay.cancel()
 	if audio != null:
 		audio.set_overlay_music("")
-	dialogue_box.visible = false
-	name_modal.visible = false
-	world_map.visible = false
-	var star_was_open: bool = star_map != null and star_map.visible
-	if star_map != null:
-		star_map.visible = false
-	if star_was_open:
-		audio.set_star_map_active(false)
-	clue_board.visible = false
-	wiring_puzzle.visible = false
-	terminal_puzzle.visible = false
-	if venus_valve_puzzle != null:
-		venus_valve_puzzle.visible = false
-	if proxima_mirror_puzzle != null:
-		proxima_mirror_puzzle.visible = false
-	if tauceti_ballistic_puzzle != null:
-		tauceti_ballistic_puzzle.visible = false
-	if teegarden_heat_puzzle != null:
-		teegarden_heat_puzzle.visible = false
-	if trappist_antenna_puzzle != null:
-		trappist_antenna_puzzle.visible = false
-	if lhs_counterweight_puzzle != null:
-		lhs_counterweight_puzzle.visible = false
-	if toi700_blade_puzzle != null:
-		toi700_blade_puzzle.visible = false
-	if k218b_biovat_puzzle != null:
-		k218b_biovat_puzzle.visible = false
-	if k186_thermal_puzzle != null:
-		k186_thermal_puzzle.visible = false
-	if k442_lens_puzzle != null:
-		k442_lens_puzzle.visible = false
-	if k452_well_puzzle != null:
-		k452_well_puzzle.visible = false
-	if earth_receiver_puzzle != null:
-		earth_receiver_puzzle.visible = false
-	if home_beacon_puzzle != null:
-		home_beacon_puzzle.visible = false
-	if grand_finale_overlay != null:
-		grand_finale_overlay.visible = false
-	shop_recovery.visible = false
-	skill_tree.visible = false
-	crafting_modal.visible = false
-	if armory_ui != null:
-		armory_ui.visible = false
-	if merchant_ui != null:
-		merchant_ui.visible = false
-	if commission_ui != null:
-		commission_ui.visible = false
-	if arcade_hub != null:
-		arcade_hub.visible = false
-	if pre_battle_ui != null:
-		pre_battle_ui.visible = false
-	if ep_ceremony_ui != null:
-		ep_ceremony_ui.visible = false
-	retry_modal.visible = false
-	confirm_modal.visible = false
-	pause_settings.visible = false
+	var star_was_open: bool = _is_node_actively_visible(star_map)
 	if battle_transition != null:
 		battle_transition.stop()
 	if comic_player != null:
@@ -6076,6 +6339,23 @@ func _hide_all_modals() -> void:
 		comic_player.visible = false
 		if comic_was_playing:
 			audio.set_external_music_active(false, 0.3)
+	if dialogue_box != null and is_instance_valid(dialogue_box):
+		dialogue_box._is_open = false
+		dialogue_box._paused_for_modal = false
+		if dialogue_box._voice_player != null:
+			dialogue_box._voice_player.stop()
+	for node: Control in _get_all_blocking_modal_nodes():
+		if node == title_overlay:
+			continue
+		node.visible = false
+		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if star_was_open and audio != null:
+		audio.set_star_map_active(false)
+	var vp: Viewport = get_viewport()
+	if vp != null:
+		vp.gui_release_focus()
+	if player != null and is_instance_valid(player):
+		player.clear_move_targets()
 
 
 # ---------------------------------------------------------------------------
