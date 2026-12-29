@@ -62,6 +62,20 @@ func _draw() -> void:
 				var a: float = float(ti) * TAU / 8.0
 				draw_line(c + Vector2(cos(a) * 6.0, sin(a) * 6.0), c + Vector2(cos(a) * 9.0, sin(a) * 9.0), fg, 2.4)
 			draw_circle(c, 2.0, bg)
+		"retreat":
+			var r_col: Color = Color("#FB7185") if not _hovered else Color("#FDA4AF")
+			draw_polyline(PackedVector2Array([
+				Vector2(c.x - 1.0, c.y - 7.5),
+				Vector2(c.x - 7.5, c.y - 7.5),
+				Vector2(c.x - 7.5, c.y + 7.5),
+				Vector2(c.x - 1.0, c.y + 7.5),
+			]), fg, 1.8, true)
+			draw_line(Vector2(c.x - 2.0, c.y), Vector2(c.x + 8.0, c.y), r_col, 2.2, true)
+			draw_polyline(PackedVector2Array([
+				Vector2(c.x + 3.5, c.y - 4.5),
+				Vector2(c.x + 8.5, c.y),
+				Vector2(c.x + 3.5, c.y + 4.5),
+			]), r_col, 2.2, true)
 		_:
 			# Return / Config sliders
 			for si: int in range(3):

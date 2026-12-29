@@ -48,6 +48,7 @@ var _last_usec: int = 0
 var _v2_sfx_player: AudioStreamPlayer = null
 var _v2_sfx_cache: Dictionary[String, AudioStream] = {}
 var _invalid_polygon_count: int = 0
+var flipbook_player: FlipbookVfxPlayer = null
 
 
 static func safe_draw_polygon(canvas: CanvasItem, pts: PackedVector2Array, colors: PackedColorArray) -> bool:
@@ -119,6 +120,8 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	z_index = BattleScreen.Z_VFX
+	flipbook_player = FlipbookVfxPlayer.new()
+	add_child(flipbook_player)
 
 
 func _ready() -> void:
@@ -130,7 +133,7 @@ static func get_supported_styles() -> Array[String]:
 
 
 func get_active_effect_count() -> int:
-	return _effects.size() + (1 if not _mythic_banner.is_empty() else 0)
+	return _effects.size() + (1 if not _mythic_banner.is_empty() else 0) + (flipbook_player.get_active_count() if flipbook_player != null else 0)
 
 
 func get_last_played_info() -> Dictionary:
@@ -140,6 +143,8 @@ func get_last_played_info() -> Dictionary:
 func clear_transient() -> void:
 	_effects.clear()
 	_mythic_banner.clear()
+	if flipbook_player != null:
+		flipbook_player.clear_all()
 	queue_redraw()
 
 
@@ -184,7 +189,16 @@ func play_card_vfx(
 		extra_locals.append(b_local)
 
 	var is_mythic: bool = (style == "mythic_timestop_burst" or card_id.begins_with("ult_"))
-	var dur: float = 0.95 if is_mythic else clampf(0.42 + intensity * 0.16, 0.40, 0.72)
+	var anim_spd: float = clampf(GameSettingsV3.battle_anim_speed, 0.5, 3.0)
+	var dur: float = (0.95 if is_mythic else clampf(0.42 + intensity * 0.16, 0.40, 0.72)) / anim_spd
+
+	# v3.0 Multi-Frame 2x2 Painted Flipbook + Shader + CPUParticles2D Primary Layer!
+	var fb_key: String = FlipbookVfxPlayer.resolve_flipbook_key(style, elem, card_id, false)
+	var fb_info: Dictionary = {}
+	if flipbook_player != null:
+		var use_shock: bool = is_mythic or intensity >= 0.85 or style in ["radial_shockwave_scatter", "orbital_mass_crush", "thermobaric_detonation", "thermobaric_shock_fracture", "event_horizon_implosion"]
+		var scale_m: float = 1.45 if is_mythic else clampf(0.82 + intensity * 0.34, 0.85, 1.45)
+		fb_info = flipbook_player.play_flipbook(fb_key, caster_global, target_global, col_a, scale_m, use_shock, 24.0 if is_mythic else 22.0)
 
 	var fx: Dictionary = {
 		"vfx_id": vfx_id,
@@ -206,6 +220,7 @@ func play_card_vfx(
 		"seed_spin": seed_spin,
 		"hash": h,
 		"is_mythic": is_mythic,
+		"flipbook_key": fb_key,
 		"t": 0.0,
 		"dur": dur,
 	}
@@ -222,19 +237,22 @@ func play_card_vfx(
 			"col_b": col_b,
 			"element": elem,
 			"t": 0.0,
-			"dur": 1.05,
+			"dur": 1.05 / anim_spd,
 		}
 		mythic_callout_started.emit()
 
-	# Camera trauma + hit-stop (15..70ms cap) + cue SFX
+	# Camera trauma (scaled by GameSettingsV3.screen_shake_scale) + hit-stop (guarded by GameSettingsV3.hitstop_enabled) + cue SFX
 	if juice != null:
-		var trauma_add: float = clampf(shake * (0.48 if is_mythic else 0.36), 0.06, 0.88)
-		juice.add_trauma(trauma_add)
-		if is_mythic:
-			juice.punch_zoom(0.048, 0.34)
-		elif intensity >= 0.85:
-			juice.punch_zoom(0.024, 0.18)
-		if hitstop_ms >= 15:
+		var shake_scale: float = clampf(GameSettingsV3.screen_shake_scale, 0.0, 1.5)
+		var trauma_add: float = clampf(shake * (0.48 if is_mythic else 0.36) * shake_scale, 0.0, 0.92)
+		if trauma_add > 0.01:
+			juice.add_trauma(trauma_add)
+		if shake_scale > 0.1:
+			if is_mythic:
+				juice.punch_zoom(0.048 * minf(1.2, shake_scale), 0.34)
+			elif intensity >= 0.85:
+				juice.punch_zoom(0.024 * minf(1.2, shake_scale), 0.18)
+		if GameSettingsV3.hitstop_enabled and hitstop_ms >= 15:
 			var hs_sec: float = clampf(float(hitstop_ms) / 1000.0, 0.015, 0.070)
 			juice.hit_stop(hs_sec, 0.08 if is_mythic else 0.14)
 
@@ -249,9 +267,69 @@ func play_card_vfx(
 		"vfx_id": vfx_id,
 		"card_id": card_id,
 		"style": style,
+		"flipbook_key": fb_key,
+		"flipbook_info": fb_info,
 		"is_mythic": is_mythic,
 		"sfx_v2_id": sfx_v2_id,
 		"active_layers": _effects.size(),
+		"played_count": _played_count,
+	}
+	queue_redraw()
+	return _last_played.duplicate(true)
+
+
+## Dedicated v3.0 Right-Arm Prosthetic Elemental Cannon Flipbook + Supersonic Shockwave Spectacle.
+func play_prosthetic_strike_vfx(
+	ev: Dictionary,
+	caster_global: Vector2,
+	target_global: Vector2,
+	juice: ArenaJuice = null,
+	sfx: SfxSynth = null
+) -> Dictionary:
+	var elem: String = str(ev.get("element", "kinetic"))
+	var is_overdrive: bool = bool(ev.get("overdrive", false))
+	var el_col: Color = UiTheme.element_color(elem)
+	var fb_info: Dictionary = {}
+	if flipbook_player != null:
+		# Primary prosthetic cannon blast + secondary elemental burst
+		fb_info = flipbook_player.play_flipbook(
+			"prosthetic",
+			caster_global,
+			target_global,
+			Color("#FDE047") if is_overdrive else el_col,
+			1.32 if is_overdrive else 1.08,
+			true,
+			26.0 if is_overdrive else 22.0
+		)
+		var sec_key: String = FlipbookVfxPlayer.resolve_flipbook_key("", elem, "", false)
+		if sec_key != "prosthetic":
+			flipbook_player.play_flipbook(sec_key, caster_global, target_global, el_col, 0.92 if is_overdrive else 0.78, false, 24.0)
+
+	if juice != null:
+		var shake_scale: float = clampf(GameSettingsV3.screen_shake_scale, 0.0, 1.5)
+		if shake_scale > 0.02:
+			juice.add_trauma(clampf((0.52 if is_overdrive else 0.34) * shake_scale, 0.0, 0.85))
+			juice.punch_zoom((0.036 if is_overdrive else 0.020) * minf(1.2, shake_scale), 0.22)
+		if GameSettingsV3.hitstop_enabled:
+			juice.hit_stop(0.044 if is_overdrive else 0.028, 0.10)
+
+	if sfx != null:
+		if is_overdrive:
+			sfx.play("heavy_hit", -4.5)
+		if elem in ["kinetic", "thermal", "gravity"]:
+			sfx.play("hit_" + elem, -5.5)
+		else:
+			sfx.play("hit_kinetic", -5.5)
+
+	_played_count += 1
+	_last_played = {
+		"vfx_id": "vfx_prosthetic_" + elem,
+		"card_id": str(ev.get("strike_id", "prosthetic_" + elem)),
+		"style": "prosthetic_mecha_cannon",
+		"flipbook_key": "prosthetic",
+		"flipbook_info": fb_info,
+		"is_mythic": false,
+		"overdrive": is_overdrive,
 		"played_count": _played_count,
 	}
 	queue_redraw()

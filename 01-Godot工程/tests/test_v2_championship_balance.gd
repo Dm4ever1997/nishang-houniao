@@ -47,7 +47,7 @@ func assert_true(cond: bool, label: String) -> void:
 
 
 func test_01_all_192_cards_desc_vs_ops_consistency() -> bool:
-	assert_eq(gd.cards.size(), 192, "exact 192 cards in data/cards.json")
+	assert_eq(gd.cards.size(), 224, "exact 224 cards in data/cards.json")
 	var mismatches: Array[String] = []
 	for cid: String in gd.card_order:
 		var cdef: Dictionary = gd.get_card(cid)
@@ -77,7 +77,7 @@ func test_01_all_192_cards_desc_vs_ops_consistency() -> bool:
 				var ov_pct: int = int(floor(float(absi(int(roundf(float(op.get("value", 0)))))) / 100.0))
 				if ov_pct >= 5 and not desc.contains("%d%%" % ov_pct):
 					mismatches.append("%s:overload=%d%%" % [cid, ov_pct])
-	assert_eq(mismatches.size(), 0, "100%% card desc-vs-ops consistency across 192 cards (mismatches=%s)" % str(mismatches))
+	assert_eq(mismatches.size(), 0, "100%% card desc-vs-ops consistency across 224 cards (mismatches=%s)" % str(mismatches))
 	return true
 
 

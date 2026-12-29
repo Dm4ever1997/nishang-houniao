@@ -1,5 +1,5 @@
 {
-  "version": "2.0",
+  "version": "3.0",
   "pricing_tiers": {
     "common_card": {
       "star_credits": 40,
@@ -705,6 +705,86 @@
       ],
       "reward_singularity_cores": 2,
       "reward_skill_points": 2
+    }
+  ],
+  "medical_supplies": [
+    {
+      "id": "med_negentropy_restorer",
+      "name": "逆熵活性修复剂",
+      "category": "medical_supplies",
+      "category_label": "医疗与战术补给",
+      "kind": "consumable_medical",
+      "unlock_chapter": 0,
+      "repeatable": true,
+      "stock": 99,
+      "cost_credits": 65,
+      "cost_dust": 25,
+      "cost_materials": {},
+      "cost_cores": 0,
+      "requires_any_planet_specialty": 0,
+      "effect": {
+        "cure_weakness": 1,
+        "restore_hp_permille": 250
+      },
+      "desc": "解除 1 层【熵蚀虚弱】，并恢复 25% 持久化生命值。"
+    },
+    {
+      "id": "med_full_neural_purge",
+      "name": "深空义体全维重构剂",
+      "category": "medical_supplies",
+      "category_label": "医疗与战术补给",
+      "kind": "consumable_medical",
+      "unlock_chapter": 0,
+      "repeatable": true,
+      "stock": 99,
+      "cost_credits": 130,
+      "cost_dust": 0,
+      "cost_materials": {},
+      "cost_cores": 0,
+      "requires_any_planet_specialty": 1,
+      "effect": {
+        "cure_weakness": 99,
+        "restore_hp_permille": 1000
+      },
+      "desc": "清空全部【熵蚀虚弱】层数，并将持久化生命值完全恢复至 100%（需消耗 1 份当地行星特产）。"
+    },
+    {
+      "id": "stim_overcap_cell",
+      "name": "战前超容蓄能针",
+      "category": "medical_supplies",
+      "category_label": "医疗与战术补给",
+      "kind": "consumable_stimulant",
+      "unlock_chapter": 0,
+      "repeatable": true,
+      "stock": 99,
+      "cost_credits": 55,
+      "cost_dust": 20,
+      "cost_materials": {},
+      "cost_cores": 0,
+      "requires_any_planet_specialty": 0,
+      "effect": {
+        "battle_stored_ep": 2
+      },
+      "desc": "战前注射：下一场战斗开局额外获得 +2 超容蓄能 EP。"
+    },
+    {
+      "id": "stim_aegis_coating",
+      "name": "纳米装甲预涂剂",
+      "category": "medical_supplies",
+      "category_label": "医疗与战术补给",
+      "kind": "consumable_stimulant",
+      "unlock_chapter": 0,
+      "repeatable": true,
+      "stock": 99,
+      "cost_credits": 50,
+      "cost_dust": 15,
+      "cost_materials": {},
+      "cost_cores": 0,
+      "requires_any_planet_specialty": 0,
+      "effect": {
+        "battle_starting_shield": 1200
+      },
+      "desc": "战前涂覆：下一场战斗开局直接获得 +1200 护盾。"
     }
   ]
 }

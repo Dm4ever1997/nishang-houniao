@@ -79,6 +79,76 @@ const V2_CARD_ART_MAP: Dictionary = {
 	"ult_uni_migratory_ark": "res://assets/art/v2_commercial/cards/ult_universal_migratory_ark.png",
 }
 
+# v3.0 Flagship Hero 417 Front-Facing Combat Avatar & Heroic 3/4 Stance (ResourceLoader-guarded until Wave 3 merge)
+const HERO_417_COMBAT_AVATAR_V3: String = "res://assets/art/v3_flagship/portraits/hero_417_combat_avatar.png"
+const HERO_417_FALLBACK_AVATAR: String = "res://assets/prologue/avatars/417.png"
+const HERO_417_FALLBACK_PORTRAIT: String = "res://assets/prologue/portraits/417.png"
+const HERO_417_BATTLE_V3: String = "res://assets/art/v3_flagship/units/hero_417_battle_v3.png"
+
+# v3.0 Flagship 10 Multi-Frame 2x2 Painted VFX Flipbooks (ResourceLoader-guarded until Wave 3 merge)
+const V3_VFX_FLIPBOOKS: Dictionary = {
+	"prosthetic": "res://assets/art/v3_flagship/vfx/vfx_prosthetic_mecha_cannon.png",
+	"kinetic": "res://assets/art/v3_flagship/vfx/vfx_kinetic_rail_slash.png",
+	"thermal": "res://assets/art/v3_flagship/vfx/vfx_thermal_supernova_blast.png",
+	"cryo": "res://assets/art/v3_flagship/vfx/vfx_cryo_frost_shatter.png",
+	"gravity": "res://assets/art/v3_flagship/vfx/vfx_gravity_singularity_hole.png",
+	"electromagnetic": "res://assets/art/v3_flagship/vfx/vfx_em_thunder_chain.png",
+	"pressure": "res://assets/art/v3_flagship/vfx/vfx_pressure_cyclone_burst.png",
+	"radiation": "res://assets/art/v3_flagship/vfx/vfx_radiation_gamma_fission.png",
+	"biochemical": "res://assets/art/v3_flagship/vfx/vfx_bio_abyssal_tendrils.png",
+	"overcap": "res://assets/art/v3_flagship/vfx/vfx_overcap_cosmic_cataclysm.png",
+}
+
+# v3.0 Expansion 10 Bespoke Card Paintings (Track 2C, ResourceLoader-guarded until Wave 3 merge)
+const V3_CARD_ART_MAP: Dictionary = {
+	"uni_rapid_burst": "res://assets/art/v3_expansion/cards/v3_card_rapid_burst.png",
+	"uni_twin_blades": "res://assets/art/v3_expansion/cards/v3_card_twin_blades.png",
+	"uni_triple_barrage": "res://assets/art/v3_expansion/cards/v3_card_triple_barrage.png",
+	"uni_flurry_combo": "res://assets/art/v3_expansion/cards/v3_card_twin_blades.png",
+	"uni_ricochet_salvo": "res://assets/art/v3_expansion/cards/v3_card_rapid_burst.png",
+	"uni_momentum_volley": "res://assets/art/v3_expansion/cards/v3_card_triple_barrage.png",
+	"uni_gatling_sweep": "res://assets/art/v3_expansion/cards/v3_card_triple_barrage.png",
+	"uni_pierce_shot": "res://assets/art/v3_expansion/cards/v3_card_rail_snipe.png",
+	"uni_rail_snipe": "res://assets/art/v3_expansion/cards/v3_card_rail_snipe.png",
+	"uni_weakpoint_lock": "res://assets/art/v3_expansion/cards/v3_card_rail_snipe.png",
+	"uni_shatter_round": "res://assets/art/v3_expansion/cards/v3_card_rail_snipe.png",
+	"uni_orbital_beam": "res://assets/art/v3_expansion/cards/v3_card_orbital_beam.png",
+	"uni_longrange_laser": "res://assets/art/v3_expansion/cards/v3_card_orbital_beam.png",
+	"uni_execution_rail": "res://assets/art/v3_expansion/cards/v3_card_orbital_beam.png",
+	"uni_overwatch_stance": "res://assets/art/v3_expansion/cards/v3_card_overwatch_trap.png",
+	"uni_claymore_mine": "res://assets/art/v3_expansion/cards/v3_card_overwatch_trap.png",
+	"uni_counter_parry": "res://assets/art/v3_expansion/cards/v3_card_counter_parry.png",
+	"uni_tripwire_snare": "res://assets/art/v3_expansion/cards/v3_card_overwatch_trap.png",
+	"uni_reactive_armor": "res://assets/art/v3_expansion/cards/v3_card_counter_parry.png",
+	"uni_killzone_grid": "res://assets/art/v3_expansion/cards/v3_card_overwatch_trap.png",
+	"uni_arm_blade_mod": "res://assets/art/v3_expansion/cards/v3_card_arm_blade_mod.png",
+	"uni_arm_cleave_mod": "res://assets/art/v3_expansion/cards/v3_card_arm_blade_mod.png",
+	"uni_arm_twin_actuator": "res://assets/art/v3_expansion/cards/v3_card_arm_overdrive.png",
+	"uni_arm_siphon_mod": "res://assets/art/v3_expansion/cards/v3_card_arm_blade_mod.png",
+	"uni_arm_shock_knuckle": "res://assets/art/v3_expansion/cards/v3_card_arm_overdrive.png",
+	"uni_arm_overdrive_core": "res://assets/art/v3_expansion/cards/v3_card_arm_overdrive.png",
+	"uni_gun_drone": "res://assets/art/v3_expansion/cards/v3_card_gun_drone.png",
+	"uni_laser_drone": "res://assets/art/v3_expansion/cards/v3_card_gun_drone.png",
+	"uni_shield_drone": "res://assets/art/v3_expansion/cards/v3_card_swarm_command.png",
+	"uni_flak_drone": "res://assets/art/v3_expansion/cards/v3_card_gun_drone.png",
+	"uni_drone_salvo": "res://assets/art/v3_expansion/cards/v3_card_swarm_command.png",
+	"uni_swarm_command": "res://assets/art/v3_expansion/cards/v3_card_swarm_command.png",
+}
+
+# v3.0 Expansion 6 Sub-Boss Warden Unit Sprites (Track 2C, ResourceLoader-guarded)
+const V3_WARDEN_UNIT_PATHS: Dictionary = {
+	"warden_mars_digger": "res://assets/art/v3_expansion/units/warden_mars_digger.png",
+	"warden_venus_press": "res://assets/art/v3_expansion/units/warden_venus_press.png",
+	"warden_proxima_flare": "res://assets/art/v3_expansion/units/warden_proxima_flare.png",
+	"warden_toi700_crystal": "res://assets/art/v3_expansion/units/warden_toi700_crystal.png",
+	"warden_k218b_leviathan": "res://assets/art/v3_expansion/units/warden_k218b_leviathan.png",
+	"warden_earth_sentinel": "res://assets/art/v3_expansion/units/warden_earth_sentinel.png",
+}
+
+const V3_BATTLE_DECK_REACTOR: String = "res://assets/art/v3_flagship/maps/battle_deck_derelict_reactor.png"
+const V3_BATTLE_DECK_VOID: String = "res://assets/art/v3_flagship/maps/battle_deck_void_sanctum.png"
+const V3_BATTLE_DECK_PINK_ABYSS: String = "res://assets/art/v3_expansion/maps/battle_deck_pink_crystal_abyss.png"
+
 const CARD_ART_ALIASES: Dictionary = {
 	"tactical_dash": "phase_blink",
 	"forward_lunge": "rocket_punch",
@@ -108,10 +178,39 @@ static var _card_art_paths: Dictionary[String, String] = {}
 
 
 ## Square portrait crop (head / upper body) of a unit cut-out, used by the top unit info bar.
+## v3.0: For player "417", ALWAYS use a genuine front-facing bust portrait (hero_417_combat_avatar.png
+## or front-facing dialogue/avatar portrait) — NEVER crop the rear-facing unit_player_417.png back-of-head sprite!
 static func get_unit_avatar(kind: String, def_id: String) -> Texture2D:
 	var key: String = "%s:%s" % [kind, def_id]
 	if _avatar_cache.has(key):
 		return _avatar_cache[key]
+	if kind == "player":
+		# Priority 1: v3.0 Flagship 896x896 front-3/4 bust portrait
+		if ResourceLoader.exists(HERO_417_COMBAT_AVATAR_V3):
+			var v3_av: Texture2D = _load_tex(HERO_417_COMBAT_AVATAR_V3)
+			if v3_av != null:
+				_avatar_cache[key] = v3_av
+				return v3_av
+		# Priority 2: Front-facing square 417 avatar in prologue/avatars
+		if ResourceLoader.exists(HERO_417_FALLBACK_AVATAR):
+			var fb_av: Texture2D = _load_tex(HERO_417_FALLBACK_AVATAR)
+			if fb_av != null:
+				_avatar_cache[key] = fb_av
+				return fb_av
+		# Priority 3: Front-facing 417 half-body portrait framed cleanly around the face
+		if ResourceLoader.exists(HERO_417_FALLBACK_PORTRAIT):
+			var fb_p: Texture2D = _load_tex(HERO_417_FALLBACK_PORTRAIT)
+			if fb_p != null:
+				var psz: Vector2 = fb_p.get_size()
+				if psz.x > 0.0 and psz.y > 0.0:
+					var pside: float = minf(psz.x, psz.y) * 0.62
+					var pat: AtlasTexture = AtlasTexture.new()
+					pat.atlas = fb_p
+					pat.region = Rect2((psz.x - pside) * 0.5, psz.y * 0.04, pside, pside)
+					_avatar_cache[key] = pat
+					return pat
+				_avatar_cache[key] = fb_p
+				return fb_p
 	var base: Texture2D = get_unit_texture(kind, def_id)
 	if base == null:
 		return null
@@ -124,6 +223,15 @@ static func get_unit_avatar(kind: String, def_id: String) -> Texture2D:
 	at.region = Rect2((sz.x - side) * 0.5, sz.y * 0.02, side, side)
 	_avatar_cache[key] = at
 	return at
+
+
+static func get_v3_vfx_flipbook(vfx_key: String) -> Texture2D:
+	if not V3_VFX_FLIPBOOKS.has(vfx_key):
+		return null
+	var p: String = str(V3_VFX_FLIPBOOKS[vfx_key])
+	if ResourceLoader.exists(p):
+		return _load_tex(p)
+	return null
 
 
 static func _load_tex(res_path: String) -> Texture2D:
@@ -174,17 +282,31 @@ static func _ensure_frame_layout_loaded() -> void:
 const PINK_PLANET_BATTLE_DECK: String = "res://assets/art/v2_commercial/pink_planet/pink_planet_battle_deck.png"
 
 static func get_backdrop_for_encounter(gd: GameData, encounter_id: String, backdrop_override: String = "") -> Texture2D:
-	# v2.0 CH08 TOI-700 d Pink-Purple Amethyst-Aurora Planet battle deck auto-binding (guarded until Wave 3B drops PNGs)
+	# v3.0 CH08 TOI-700 d Pink Crystal Abyss & v2.0 Pink Planet battle deck auto-binding (ResourceLoader-guarded)
 	var is_pink_planet_battle: bool = (
 		encounter_id.begins_with("n8_")
 		or backdrop_override.contains("toi700")
 		or backdrop_override.contains("pink_planet")
+		or backdrop_override.contains("pink_crystal")
 	)
-	if is_pink_planet_battle and ResourceLoader.exists(PINK_PLANET_BATTLE_DECK):
-		var pink_tex: Texture2D = _load_tex(PINK_PLANET_BATTLE_DECK)
-		if pink_tex != null:
-			return pink_tex
+	if is_pink_planet_battle:
+		if ResourceLoader.exists(V3_BATTLE_DECK_PINK_ABYSS):
+			var v3_pink: Texture2D = _load_tex(V3_BATTLE_DECK_PINK_ABYSS)
+			if v3_pink != null:
+				return v3_pink
+		if ResourceLoader.exists(PINK_PLANET_BATTLE_DECK):
+			var pink_tex: Texture2D = _load_tex(PINK_PLANET_BATTLE_DECK)
+			if pink_tex != null:
+				return pink_tex
 	if backdrop_override != "":
+		if backdrop_override.contains("derelict_reactor") and ResourceLoader.exists(V3_BATTLE_DECK_REACTOR):
+			var r_tex: Texture2D = _load_tex(V3_BATTLE_DECK_REACTOR)
+			if r_tex != null:
+				return r_tex
+		if backdrop_override.contains("void_sanctum") and ResourceLoader.exists(V3_BATTLE_DECK_VOID):
+			var v_tex: Texture2D = _load_tex(V3_BATTLE_DECK_VOID)
+			if v_tex != null:
+				return v_tex
 		var ov_path: String = backdrop_override if backdrop_override.begins_with("res://") else ("res://assets/prologue/battle_bg/%s.png" % backdrop_override)
 		if ResourceLoader.exists(ov_path):
 			var ov_tex: Texture2D = _load_tex(ov_path)
@@ -196,19 +318,44 @@ static func get_backdrop_for_encounter(gd: GameData, encounter_id: String, backd
 	if zone == 1:
 		return _load_tex("res://assets/art/backgrounds/bg_zone1_dock_2d.png")
 	if zone == 2 and pool == "zone_2_thermal":
+		if ResourceLoader.exists(V3_BATTLE_DECK_REACTOR):
+			var v3_r: Texture2D = _load_tex(V3_BATTLE_DECK_REACTOR)
+			if v3_r != null:
+				return v3_r
 		return _load_tex("res://assets/art/backgrounds/bg_zone2_smelter_2d.png")
 	if zone == 2:
 		return _load_tex("res://assets/art/backgrounds/bg_zone2_gale_shaft_2d.png")
+	if ResourceLoader.exists(V3_BATTLE_DECK_VOID):
+		var v3_v: Texture2D = _load_tex(V3_BATTLE_DECK_VOID)
+		if v3_v != null:
+			return v3_v
 	return _load_tex("res://assets/art/backgrounds/bg_zone3_arbiter_2d.png")
 
 
 static func get_unit_texture(kind: String, def_id: String) -> Texture2D:
 	if kind == "player":
+		# v3.0 3/4 Front-Right Heroic Stance showing 417's face & glowing mechanical right arm (guarded until Wave 3 merge)
+		if ResourceLoader.exists(HERO_417_BATTLE_V3):
+			var v3_hero: Texture2D = _load_tex(HERO_417_BATTLE_V3)
+			if v3_hero != null:
+				return v3_hero
 		return _load_tex("res://assets/art/units/unit_player_417.png")
 	if kind == "obstacle":
 		return _load_tex("res://assets/art/units/obstacle_%s.png" % def_id)
 	if kind == "summon":
 		return _load_tex("res://assets/art/units/summon_%s.png" % def_id)
+	# v3.0 Track 2C Sub-Boss Wardens (ResourceLoader-guarded)
+	if V3_WARDEN_UNIT_PATHS.has(def_id):
+		var wp: String = str(V3_WARDEN_UNIT_PATHS[def_id])
+		if ResourceLoader.exists(wp):
+			var wtex: Texture2D = _load_tex(wp)
+			if wtex != null:
+				return wtex
+	var v3_exp_unit: String = "res://assets/art/v3_expansion/units/%s.png" % def_id
+	if ResourceLoader.exists(v3_exp_unit):
+		var v3_utex: Texture2D = _load_tex(v3_exp_unit)
+		if v3_utex != null:
+			return v3_utex
 	var unit_path: String = "res://assets/art/units/%s.png" % def_id
 	if ResourceLoader.exists(unit_path):
 		var utex: Texture2D = _load_tex(unit_path)
@@ -423,6 +570,18 @@ static func _ensure_card_art_paths_loaded() -> void:
 
 
 static func get_card_texture(card_id: String) -> Texture2D:
+	# v3.0 Expansion bespoke paintings (ResourceLoader-guarded until Wave 3 merge)
+	if V3_CARD_ART_MAP.has(card_id):
+		var v3_mapped: String = str(V3_CARD_ART_MAP[card_id])
+		if ResourceLoader.exists(v3_mapped):
+			var v3_mtex: Texture2D = _load_tex(v3_mapped)
+			if v3_mtex != null:
+				return v3_mtex
+	var v3_direct: String = "res://assets/art/v3_expansion/cards/v3_card_%s.png" % card_id
+	if ResourceLoader.exists(v3_direct):
+		var v3_dtex: Texture2D = _load_tex(v3_direct)
+		if v3_dtex != null:
+			return v3_dtex
 	if V2_CARD_ART_MAP.has(card_id):
 		var mapped_p: String = str(V2_CARD_ART_MAP[card_id])
 		if ResourceLoader.exists(mapped_p):

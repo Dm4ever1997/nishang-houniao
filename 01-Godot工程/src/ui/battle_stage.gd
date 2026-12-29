@@ -69,6 +69,10 @@ const BG_GRID: Dictionary = {
 	"bg_earth_receiver_2d": { "tl": Vector2(0.11, 0.515), "tr": Vector2(0.89, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
 	# 第十四章《候鸟》第 13 颗「归巢」守巢者塔白石广场战斗底图（PIL 校准：石栏杆底座线 y=0.514，网格贴合 y=0.525..0.705）
 	"bg_home_tower_2d": { "tl": Vector2(0.10, 0.525), "tr": Vector2(0.90, 0.525), "bl": Vector2(0.03, 0.705), "br": Vector2(0.97, 0.705), "v": [0.0, 0.30, 0.63, 1.0] },
+	# v3.0 旗舰级新战斗甲板（ResourceLoader 守卫，Wave 3 合入后即刻贴合透视地面）
+	"battle_deck_derelict_reactor": { "tl": Vector2(0.10, 0.45), "tr": Vector2(0.90, 0.45), "bl": Vector2(0.03, 0.68), "br": Vector2(0.97, 0.68), "v": [0.0, 0.30, 0.63, 1.0] },
+	"battle_deck_void_sanctum": { "tl": Vector2(0.11, 0.44), "tr": Vector2(0.89, 0.44), "bl": Vector2(0.04, 0.68), "br": Vector2(0.96, 0.68), "v": [0.0, 0.30, 0.63, 1.0] },
+	"battle_deck_pink_crystal_abyss": { "tl": Vector2(0.12, 0.52), "tr": Vector2(0.88, 0.52), "bl": Vector2(0.04, 0.71), "br": Vector2(0.96, 0.71), "v": [0.0, 0.30, 0.63, 1.0] },
 }
 const BG_GRID_DEFAULT: Dictionary = { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] }
 
@@ -128,6 +132,12 @@ const UNIT_HEIGHT_SCALE: Dictionary = {
 	"boss_fann": 1.26,
 	"boss_shepherd": 1.30,
 	"boss_keeper": 1.28,
+	"warden_mars_digger": 1.16,
+	"warden_venus_press": 1.18,
+	"warden_proxima_flare": 1.16,
+	"warden_toi700_crystal": 1.18,
+	"warden_k218b_leviathan": 1.20,
+	"warden_earth_sentinel": 1.20,
 }
 
 var _state: BattleState = null
@@ -972,21 +982,38 @@ func play_visual_events(events: Array[Dictionary], vfx: VfxLayer, juice: ArenaJu
 		if is_headless or beat == 0:
 			_dispatch_single_event(ev_copy, vfx, juice, sfx, step_snap)
 		else:
-			var delay: float = minf(0.46, float(beat) * 0.072)
+			var anim_spd: float = clampf(GameSettingsV3.battle_anim_speed, 0.5, 3.0)
+			var delay: float = minf(0.46, float(beat) * 0.072) / anim_spd
 			var timer: SceneTreeTimer = get_tree().create_timer(delay, true, false, true)
 			timer.timeout.connect(func() -> void:
 				if is_instance_valid(self) and is_instance_valid(vfx) and is_instance_valid(juice) and is_instance_valid(sfx):
 					_dispatch_single_event(ev_copy, vfx, juice, sfx, step_snap)
 			)
 		var t: String = str(ev.get("type", ""))
-		if t in ["card_vfx", "damage", "collision", "barrel_explode", "reaction", "overdrive", "enemy_attack", "shift", "dodge", "enemy_dead"]:
+		if t in ["card_vfx", "prosthetic_strike", "damage", "collision", "barrel_explode", "reaction", "overdrive", "enemy_attack", "shift", "dodge", "enemy_dead"]:
 			beat += 1
-		if t in ["damage", "collision", "barrel_explode", "reaction", "enemy_dead"]:
+		if t in ["damage", "collision", "barrel_explode", "reaction", "enemy_dead", "prosthetic_strike"]:
 			_combo_step += 1
 
 
 func _dispatch_single_event(ev: Dictionary, vfx: VfxLayer, juice: ArenaJuice, sfx: SfxSynth, combo_step: int = 0) -> void:
 	var t: String = str(ev.get("type", ""))
+	if t == "prosthetic_strike":
+		var caster_t_p: int = _state.player_tile if _state != null else 7
+		var caster_g_p: Vector2 = get_tile_center_global(caster_t_p)
+		var tgt_t_p: int = int(ev.get("target_tile", 9))
+		var target_g_p: Vector2 = get_tile_center_global(tgt_t_p)
+		var p_elem: String = str(ev.get("element", "kinetic"))
+		var p_od: bool = bool(ev.get("overdrive", false))
+		var p_name: String = str(ev.get("strike_name", "义体普攻"))
+		if _tokens.has("player") and is_instance_valid(_tokens["player"]):
+			_tokens["player"].play_lunge(1.35 if p_od else 1.15, vfx)
+		if vfx_director != null and is_instance_valid(vfx_director):
+			vfx_director.play_prosthetic_strike_vfx(ev, caster_g_p, target_g_p, juice, sfx)
+		if vfx != null:
+			var p_col: Color = CommercialUiTheme.COL_GOLD_BRIGHT if p_od else UiTheme.element_color(p_elem)
+			vfx.spawn_number(target_g_p + Vector2(0.0, -34.0), "%s%s" % [p_name, " 超载!" if p_od else ""], p_col, 1.32 if p_od else 1.12)
+		return
 	if t == "card_vfx":
 		if vfx_director != null and is_instance_valid(vfx_director):
 			var caster_t: int = _state.player_tile if _state != null else 7
@@ -1153,6 +1180,8 @@ func _dispatch_single_event(ev: Dictionary, vfx: VfxLayer, juice: ArenaJuice, sf
 		sfx.play("shield", -6.0)
 	elif t == "collision":
 		var cpos: Vector2 = get_tile_center_global(int(ev.get("tile", 0)))
+		if vfx_director != null and is_instance_valid(vfx_director) and vfx_director.flipbook_player != null:
+			vfx_director.flipbook_player.play_flipbook("kinetic", cpos, cpos, UiTheme.COL_KINETIC, 0.95, true, 24.0)
 		vfx.spawn_ring(cpos, 114.0, UiTheme.COL_KINETIC, 0.34)
 		vfx.spawn_slash(cpos, 0.0, 92.0, Color("#E0F2FE"), true)
 		vfx.spawn_burst(cpos, 28, Color("#E0F2FE"), 410.0)

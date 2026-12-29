@@ -82,6 +82,15 @@ func build_battle_request(
 	if not p_state.ep_milestones_claimed.is_empty():
 		bopts["ep_flags"] = p_state.flags.duplicate(true)
 		bopts["overcap_enabled"] = true
+	# v3.0 撤退【熵蚀虚弱】生命上限折减、战前补给针剂与自动元素切换
+	bopts["weakness_stacks"] = p_state.weakness_stacks
+	bopts["hp_ratio_permille"] = p_state.current_hp_ratio_permille
+	bopts["auto_element_shift"] = GameSettingsV3.auto_element_shift
+	var stims: Dictionary = p_state.active_prebattle_stimulants
+	if int(stims.get("stored_ep", 0)) > 0:
+		bopts["prebattle_stored_ep"] = int(stims.get("stored_ep", 0))
+	if int(stims.get("starting_shield", 0)) > 0:
+		bopts["prebattle_shield"] = int(stims.get("starting_shield", 0))
 
 	var seeds_map: Dictionary = p_data.config.get("battle_seeds", {}) as Dictionary
 	var fixed_seed: int = int(roundf(float(bdef.get("seed", seeds_map.get(battle_id, 39801)))))
@@ -173,6 +182,7 @@ func start_battle(
 	var mod_arr: Array[String] = []
 	for mv: Variant in (req.get("module_ids", []) as Array):
 		mod_arr.append(str(mv))
+	p_state.consume_prebattle_stimulants()
 	var eng: BattleEngine = BattleEngine.create_battle(
 		engine_gd,
 		str(req.get("encounter_id", "")),
@@ -212,6 +222,7 @@ func start_wild_battle(
 			deck_copy = []
 			for cv: Variant in custom_cards:
 				deck_copy.append({ "card_id": str(cv), "mutations": [] as Array[String] })
+	var stims_w: Dictionary = p_state.active_prebattle_stimulants
 	var bopts: Dictionary = {
 		"start_weather": str(payload.get("start_weather", "calm")),
 		"backdrop_override": str(payload.get("battle_bg", "")),
@@ -219,6 +230,11 @@ func start_wild_battle(
 		"unlocked_elements": p_state.get_unlocked_elements(),
 		"ep_flags": p_state.flags.duplicate(true),
 		"overcap_enabled": true,
+		"weakness_stacks": p_state.weakness_stacks,
+		"hp_ratio_permille": p_state.current_hp_ratio_permille,
+		"auto_element_shift": GameSettingsV3.auto_element_shift,
+		"prebattle_stored_ep": int(stims_w.get("stored_ep", 0)),
+		"prebattle_shield": int(stims_w.get("starting_shield", 0)),
 	}
 	if loadout_override.has("equipped_elements") and typeof(loadout_override["equipped_elements"]) == TYPE_ARRAY:
 		var eq_typed: Array[String] = []
@@ -269,6 +285,7 @@ func start_wild_battle(
 
 	var engine_gd: GameData = _screen.gd if _screen.gd != null else shared_gd
 	var mod_arr: Array[String] = p_state.modules.duplicate()
+	p_state.consume_prebattle_stimulants()
 	var eng: BattleEngine = BattleEngine.create_battle(
 		engine_gd,
 		enc_id,
@@ -293,10 +310,22 @@ func finalize_battle_result(
 ) -> Dictionary:
 	var rec: Dictionary = {}
 	if p_state != null:
-		rec = p_state.record_battle_result(battle_id, outcome)
+		if outcome == "retreat":
+			rec = p_state.apply_tactical_retreat_penalty()
+		else:
+			rec = p_state.record_battle_result(battle_id, outcome)
 		p_state.set_busy(false)
 	battle_finished.emit(battle_id, outcome, final_state)
 	return rec
+
+
+func retreat_from_active_battle(p_state: PrologueStateManager = null) -> Dictionary:
+	var st_ref: PrologueStateManager = p_state if p_state != null else _active_state
+	var bid: String = _active_battle_id
+	var final_st: BattleState = _screen.engine.state if (_screen != null and is_instance_valid(_screen) and _screen.engine != null) else null
+	var res: Dictionary = finalize_battle_result(bid, "retreat", final_st, st_ref)
+	close_battle()
+	return res
 
 
 func get_active_screen() -> BattleScreen:

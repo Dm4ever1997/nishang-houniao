@@ -3,6 +3,7 @@ extends Control
 
 signal battle_completed(result: String, final_state: BattleState)
 signal external_battle_finished(outcome: String, final_state: BattleState)
+signal battle_retreated(payload: Dictionary)
 signal return_to_menu_requested
 
 const CORE_IDS: Array[String] = ["furnace", "catapult", "singularity", "phase_prism"]
@@ -21,8 +22,10 @@ const Z_TOOLTIP: int = 55
 const Z_PILE_VIEWER: int = 80
 const Z_LOG_OVERLAY: int = 85
 const Z_SETTINGS_OVERLAY: int = 90
+const Z_MULLIGAN_OVERLAY: int = 92
 const Z_SETUP_OVERLAY: int = 95
 const Z_PREBATTLE_OVERLAY: int = 96
+const Z_RETREAT_MODAL: int = 98
 const Z_RESULT_OVERLAY: int = 100
 const Z_CEREMONY_OVERLAY: int = 105
 const ENCOUNTER_IDS: Array[String] = [
@@ -106,6 +109,8 @@ var _ui_player_stats_lbl: Label = null
 var _ui_player_status_icons: HBoxContainer = null
 var _ui_player_status_flow: HFlowContainer = null
 var _ui_player_status_lbl: Label = null
+var _weakness_badge_pill: PanelContainer = null
+var _weakness_badge_lbl: Label = null
 var _ui_enemy_panel: PanelContainer = null
 var _ui_enemy_rows: VBoxContainer = null
 var _ui_enemy_row_refs: Array[Dictionary] = []
@@ -114,13 +119,16 @@ var _weather_slots: Array[WeatherAstrolabeSlot] = []
 var _weather_meta_lbl: Label = null
 
 var _ov_boiler: OverloadBoilerBar = null
+var _retreat_btn: HudIconBtn = null
 var _cfg_btn: HudIconBtn = null
 
 # Transient guidance/warning ribbon (hidden by default so scene breathes!)
 var _headline_pill: PanelContainer = null
 var _headline_lbl: Label = null
 
-# Bespoke Forged-Iron Bottom Console
+# Bespoke Forged-Iron Bottom Console & v3.0 Tactical Modules
+var _prosthetic_widget: ProstheticArmHudWidget = null
+var _mulligan_btn: Button = null
 var _left_wing: Control = null
 var _right_wing: Control = null
 var _left_wing_bg: TextureRect = null
@@ -139,6 +147,8 @@ var _cancel_btn: Button = null
 var _card_preview: CardPreviewPopup = null
 var _pile_viewer: PileViewerOverlay = null
 var _settings_overlay: SettingsOverlay = null
+var _mulligan_overlay: MulliganOverlay = null
+var _retreat_modal: TacticalRetreatConfirmModal = null
 var _tooltip_panel: PanelContainer = null
 var _tooltip_inner: Control = null
 var _tooltip_title: Label = null
@@ -174,17 +184,21 @@ func _ready() -> void:
 		gd = loaded["data"] as GameData
 
 	# Enable true 2D HDR Bloom on real GPU (skip headless so tests stay leak-free)
+	GameSettingsV3.ensure_loaded()
 	GameSettings.ensure_loaded()
 	if DisplayServer.get_name() != "headless":
 		_setup_hdr_bloom()
 		GameSettings.apply_quality(get_viewport(), _world_env.environment if _world_env != null else null)
+		GameSettingsV3.apply_graphics(get_viewport(), null, _world_env.environment if _world_env != null else null)
 		# Main-scene launch only: apply saved display/resolution or fit Retina window
 		(func() -> void:
 			if is_inside_tree() and get_tree().current_scene == self:
 				GameSettings.apply_all(get_viewport(), get_window(), _world_env.environment if _world_env != null else null, null, sfx, true)
+				GameSettingsV3.apply_all(get_viewport(), get_window(), _world_env.environment if _world_env != null else null)
 		).call_deferred()
 	else:
 		GameSettings.apply_quality(get_viewport(), null)
+		GameSettingsV3.apply_graphics(get_viewport(), null, null)
 
 	var bg: Control = Control.new()
 	bg.name = "CommercialBgCanvas"
@@ -244,9 +258,33 @@ func _ready() -> void:
 		if engine != null:
 			vfx.set_overdrive_visual(engine.state.in_overdrive, juice.reduce_flash)
 	)
+	_settings_overlay.auto_shift_toggled.connect(func(on: bool) -> void:
+		if engine != null:
+			engine.state.auto_element_shift = on
+			refresh_all(false)
+	)
+	_settings_overlay.keybinds_changed.connect(func() -> void:
+		if engine != null:
+			_refresh_hand_and_piles(false)
+	)
+	_settings_overlay.tactical_retreat_requested.connect(open_tactical_retreat_modal)
+	_settings_overlay.return_to_menu_requested.connect(_on_cfg_or_menu_pressed)
 	_settings_overlay.closed.connect(_on_sub_overlay_closed)
 	add_child(_settings_overlay)
 	GameSettings.apply_audio_buses(null, sfx)
+	GameSettingsV3.apply_audio()
+
+	_mulligan_overlay = MulliganOverlay.new()
+	_mulligan_overlay.z_index = Z_MULLIGAN_OVERLAY
+	_mulligan_overlay.mulligan_confirmed.connect(_on_mulligan_confirmed)
+	_mulligan_overlay.cancelled.connect(_on_sub_overlay_closed)
+	add_child(_mulligan_overlay)
+
+	_retreat_modal = TacticalRetreatConfirmModal.new()
+	_retreat_modal.z_index = Z_RETREAT_MODAL
+	_retreat_modal.retreat_confirmed.connect(_on_tactical_retreat_confirmed)
+	_retreat_modal.cancelled.connect(_on_sub_overlay_closed)
+	add_child(_retreat_modal)
 
 	_build_setup_overlay()
 	_build_result_overlay()
@@ -387,6 +425,45 @@ func _build_battle_layout() -> void:
 	_right_wing = _build_right_console_wing()
 	bottom_hb.add_child(_right_wing)
 
+	# v3.0 0-EP Right-Arm Mechanical Prosthetic Elemental Strike Module (cleanly docked above Left Console Wing)
+	_prosthetic_widget = ProstheticArmHudWidget.new()
+	_prosthetic_widget.z_index = Z_BOTTOM_HUD
+	_prosthetic_widget.anchor_left = 0.0
+	_prosthetic_widget.anchor_right = 0.0
+	_prosthetic_widget.anchor_top = 1.0
+	_prosthetic_widget.anchor_bottom = 1.0
+	_prosthetic_widget.offset_left = 10.0
+	_prosthetic_widget.offset_right = 236.0
+	_prosthetic_widget.offset_top = -314.0
+	_prosthetic_widget.offset_bottom = -240.0
+	_prosthetic_widget.strike_requested.connect(func() -> void: handle_prosthetic_strike())
+	_prosthetic_widget.widget_hovered.connect(func(entering: bool) -> void:
+		if entering and engine != null:
+			var tip: Dictionary = _prosthetic_widget.get_tooltip_info()
+			_show_tooltip(str(tip["title"]), str(tip["body"]), tip["color"] as Color, _prosthetic_widget.get_global_rect())
+		else:
+			_hide_tooltip()
+	)
+	_battle_root.add_child(_prosthetic_widget)
+
+	# v3.0 Turn-1 Optional Pre-Combat Mulligan Trigger (non-blocking, floats cleanly above opening hand)
+	_mulligan_btn = Button.new()
+	_mulligan_btn.name = "Turn1MulliganButton"
+	_mulligan_btn.text = "【起手战术调度 (可换最多 3 张)】"
+	_mulligan_btn.z_index = Z_BOTTOM_HUD
+	_mulligan_btn.visible = false
+	_mulligan_btn.anchor_left = 0.5
+	_mulligan_btn.anchor_right = 0.5
+	_mulligan_btn.anchor_top = 1.0
+	_mulligan_btn.anchor_bottom = 1.0
+	_mulligan_btn.offset_left = -164.0
+	_mulligan_btn.offset_right = 164.0
+	_mulligan_btn.offset_top = -276.0
+	_mulligan_btn.offset_bottom = -242.0
+	CommercialUiTheme.style_cta_button(_mulligan_btn, CommercialUiTheme.COL_CYBER_CYAN, Color("#0E3044"))
+	_mulligan_btn.pressed.connect(open_mulligan_overlay)
+	_battle_root.add_child(_mulligan_btn)
+
 
 func _build_player_strip() -> HBoxContainer:
 	var hb: HBoxContainer = HBoxContainer.new()
@@ -499,23 +576,26 @@ func _build_right_top_strip() -> HBoxContainer:
 	_ov_boiler.mouse_exited.connect(_hide_tooltip)
 	hb.add_child(_ov_boiler)
 
-	var icons: Array[String] = ["deck", "log", "settings", "config"]
-	var tips: Array[String] = ["完整牌组 (D)", "战斗日志 (L)", "音频与显示设置", "切换配置 / 菜单"]
-	var cbs: Array[Callable] = [_open_full_deck_viewer, _open_log_overlay, _open_settings_overlay, _on_cfg_or_menu_pressed]
-	for i: int in range(4):
+	var icons: Array[String] = ["deck", "log", "settings", "retreat", "config"]
+	var tips: Array[String] = ["完整牌组 (D)", "战斗日志 (L)", "系统设置 (清晰度/音频/键位)", "紧急撤退 (承受熵蚀虚弱)", "切换配置 / 菜单"]
+	var cbs: Array[Callable] = [_open_full_deck_viewer, _open_log_overlay, _open_settings_overlay, open_tactical_retreat_modal, _on_cfg_or_menu_pressed]
+	for i: int in range(icons.size()):
 		var btn: HudIconBtn = HudIconBtn.new(icons[i])
+		btn.name = "TopHudBtn_%s" % icons[i]
 		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		btn.pressed.connect(cbs[i])
 		var tip_s: String = tips[i]
 		btn.hovered_changed.connect(func(entering: bool) -> void:
 			if entering:
-				_show_tooltip(tip_s, "", UiTheme.COL_GOLD, btn.get_global_rect())
+				_show_tooltip(tip_s, "", Color("#FB7185") if icons[i] == "retreat" else UiTheme.COL_GOLD, btn.get_global_rect())
 			else:
 				_hide_tooltip()
 		)
 		hb.add_child(btn)
 		if icons[i] == "config":
 			_cfg_btn = btn
+		elif icons[i] == "retreat":
+			_retreat_btn = btn
 	return hb
 
 
@@ -1060,6 +1140,12 @@ func _open_setup_modal() -> void:
 	_log_overlay.visible = false
 	_pile_viewer.visible = false
 	_settings_overlay.visible = false
+	if _mulligan_overlay != null:
+		_mulligan_overlay.visible = false
+	if _retreat_modal != null:
+		_retreat_modal.visible = false
+	if _mulligan_btn != null:
+		_mulligan_btn.visible = false
 	_set_battle_interactive(false)
 	_on_setup_difficulty_selected(setup_difficulty)
 	_start_btn.grab_focus()
@@ -1076,7 +1162,9 @@ func _open_settings_overlay() -> void:
 	_settings_overlay.bind_world_env(_world_env.environment if _world_env != null else null)
 	_settings_overlay.sync_accessibility(juice.reduce_shake, juice.reduce_flash)
 	_set_battle_interactive(false)
-	_settings_overlay.open_overlay()
+	var in_b: bool = (engine != null and ui_mode != "setup" and ui_mode != "result")
+	var wk: int = engine.state.weakness_stacks if engine != null else 0
+	_settings_overlay.open_overlay(in_b, wk)
 
 
 func _open_pile_viewer(which: String) -> void:
@@ -1125,10 +1213,159 @@ func _open_full_deck_viewer() -> void:
 func _on_sub_overlay_closed() -> void:
 	_card_preview.z_index = Z_CARD_PREVIEW
 	_card_preview.hide_preview()
-	var blocked: bool = (_setup_overlay.visible or _result_overlay.visible or _log_overlay.visible or _pile_viewer.visible or _settings_overlay.visible)
+	var blocked: bool = (
+		_setup_overlay.visible
+		or _result_overlay.visible
+		or _log_overlay.visible
+		or _pile_viewer.visible
+		or _settings_overlay.visible
+		or (_mulligan_overlay != null and _mulligan_overlay.visible)
+		or (_retreat_modal != null and _retreat_modal.visible)
+	)
 	_set_battle_interactive(not blocked)
 	if not blocked and (ui_mode == "normal" or ui_mode == "targeting" or ui_mode == "discard"):
 		_focus_default_battle_control()
+
+
+func open_mulligan_overlay() -> void:
+	if engine == null or ui_mode != "normal" or _mulligan_overlay == null:
+		return
+	var chk: Dictionary = engine.can_mulligan()
+	if not bool(chk.get("ok", false)):
+		_show_transient_headline("无法起手调度: %s" % _reason_cn(str(chk.get("reason", ""))), 1.6)
+		return
+	_card_preview.hide_preview()
+	_hide_tooltip()
+	_set_battle_interactive(false)
+	_mulligan_overlay.open_for_engine(engine)
+
+
+func _on_mulligan_confirmed(instance_ids: Array[int]) -> void:
+	if engine == null:
+		_on_sub_overlay_closed()
+		return
+	var res: Dictionary = engine.mulligan_cards(instance_ids)
+	_on_sub_overlay_closed()
+	if not bool(res.get("ok", false)):
+		_show_transient_headline("换牌失败: %s" % _reason_cn(str(res.get("reason", ""))), 1.8)
+		refresh_all(false)
+		return
+	var redrawn: int = int(res.get("redrawn", 0))
+	if sfx != null:
+		sfx.play("card_draw", -8.0)
+	engine.drain_visual_events()
+	refresh_all(true)
+	_show_transient_headline("起手战术调度完成 · 重抽 %d 张新牌" % redrawn, 2.2)
+
+
+func open_tactical_retreat_modal() -> void:
+	if engine == null or ui_mode == "setup" or ui_mode == "result" or _retreat_modal == null:
+		return
+	_card_preview.hide_preview()
+	_hide_tooltip()
+	_set_battle_interactive(false)
+	_retreat_modal.open_modal(engine.state.weakness_stacks)
+
+
+func _on_tactical_retreat_confirmed(payload: Dictionary) -> void:
+	_playback_generation += 1
+	_skip_enemy_wait = false
+	ui_mode = "result"
+	_card_preview.z_index = Z_CARD_PREVIEW
+	_card_preview.hide_preview()
+	_hide_tooltip()
+	if _stage != null:
+		_stage.clear_hover_and_effects()
+	if _headline_pill != null:
+		_headline_pill.visible = false
+	if _mulligan_btn != null:
+		_mulligan_btn.visible = false
+	if vfx != null:
+		vfx.clear_transient()
+	if vfx_director != null:
+		vfx_director.clear_transient()
+	_set_battle_interactive(false)
+	var full_payload: Dictionary = payload.duplicate(true)
+	if engine != null:
+		full_payload["encounter_id"] = engine.state.encounter_id
+		full_payload["turn"] = engine.state.turn
+		full_payload["player_hp"] = engine.state.player_hp
+		full_payload["player_max_hp"] = engine.state.player_max_hp
+		engine.state.result = "retreated"
+	battle_retreated.emit(full_payload)
+	if not external_result and not run_mode and not _external_mode:
+		_result_title_lbl.text = "紧急撤退脱离战斗"
+		_result_title_lbl.add_theme_color_override("font_color", Color("#FDA4AF"))
+		_result_stats_lbl.text = "遭受【熵蚀虚弱 ×%d】（生命上限 -%d%%）\n可前往各星球/航站【星际商人 → 医疗与战术补给】购买《逆熵活性修复剂》解除虚弱。" % [
+			int(full_payload.get("next_weakness_stacks", 1)),
+			int(full_payload.get("next_penalty_pct", 20)),
+		]
+		_result_overlay.z_index = Z_RESULT_OVERLAY
+		_result_overlay.visible = true
+		_result_new_btn.grab_focus()
+
+
+func _resolve_prosthetic_target_idx() -> int:
+	if engine == null:
+		return 0
+	var alive: Array[Dictionary] = engine.state.get_alive_enemies()
+	if alive.is_empty():
+		return 0
+	if _hover_stage_tile >= 0:
+		var occ: Dictionary = engine.state.get_entity_at_tile(_hover_stage_tile)
+		if str(occ.get("kind", "")) == "enemy":
+			var h_uid: int = int(occ.get("uid", -1))
+			for idx: int in range(alive.size()):
+				if int(alive[idx].get("uid", -1)) == h_uid:
+					return idx
+	var best_idx: int = 0
+	var best_dist: int = 999
+	for i: int in range(alive.size()):
+		var d: int = GridSystem.enemy_distance_to_tile(engine.state, alive[i], engine.state.player_tile)
+		if d < best_dist:
+			best_dist = d
+			best_idx = i
+	return best_idx
+
+
+func handle_prosthetic_strike(target_idx: int = -1) -> Dictionary:
+	if engine == null or (ui_mode != "normal" and ui_mode != "targeting"):
+		return { "ok": false, "reason": "not_ready" }
+	var chosen: int = target_idx if target_idx >= 0 else _resolve_prosthetic_target_idx()
+	var res: Dictionary = engine.use_prosthetic_strike(chosen)
+	if not bool(res.get("ok", false)):
+		_show_transient_headline("义体普攻冷却中: %s" % _reason_cn(str(res.get("reason", ""))), 1.6)
+		refresh_all(false)
+		return res
+	selected_card_id = -1
+	_dragging_card_id = -1
+	ui_mode = "normal"
+	_card_preview.hide_preview()
+	_hide_tooltip()
+	vfx.set_aim_arrow(false, Vector2.ZERO, Vector2.ZERO, UiTheme.COL_TARGET)
+	var evs: Array[Dictionary] = engine.drain_visual_events()
+	refresh_all(true)
+	_stage.play_visual_events(evs, vfx, juice, sfx)
+	var od_tag: String = " · 应急超载 +35%!" if bool(res.get("overdrive", false)) else ""
+	_show_transient_headline("%s 命中（伤 %d%s）" % [str(res.get("strike_name", "义体普攻")), int(res.get("damage", 0)), od_tag], 2.0)
+	_notify_survive_cleared_if_any(evs)
+	_check_result_modal()
+	if ui_mode == "normal":
+		_focus_default_battle_control()
+	return res
+
+
+func _notify_auto_element_resonance(evs: Array[Dictionary]) -> void:
+	for ev: Dictionary in evs:
+		if str(ev.get("type", "")) == "element_switched" and bool(ev.get("auto", false)):
+			var to_el: String = str(ev.get("to", engine.state.current_element if engine != null else "kinetic"))
+			if _shift_console != null:
+				_shift_console.pulse_resonance(to_el)
+			var banner_txt: String = "相位自动共鸣 · %s" % UiTheme.element_cn(to_el)
+			if vfx != null:
+				vfx.show_phase_banner(banner_txt, UiTheme.element_color(to_el))
+			_show_transient_headline(banner_txt, 2.0)
+			return
 
 
 func _open_log_overlay() -> void:
@@ -1184,6 +1421,10 @@ func start_external_battle(battle_eng: BattleEngine, meta_info: Dictionary) -> v
 		_pile_viewer.visible = false
 	if _settings_overlay != null:
 		_settings_overlay.visible = false
+	if _mulligan_overlay != null:
+		_mulligan_overlay.visible = false
+	if _retreat_modal != null:
+		_retreat_modal.visible = false
 	if vfx != null:
 		vfx.clear_transient()
 	if vfx_director != null:
@@ -1237,6 +1478,10 @@ func start_new_battle(core_id: String, encounter_id: String, seed_val: int, use_
 	_log_overlay.visible = false
 	_pile_viewer.visible = false
 	_settings_overlay.visible = false
+	if _mulligan_overlay != null:
+		_mulligan_overlay.visible = false
+	if _retreat_modal != null:
+		_retreat_modal.visible = false
 	if pre_battle_ui != null:
 		pre_battle_ui.visible = false
 	vfx.clear_transient()
@@ -1332,6 +1577,7 @@ func trigger_shift(target_elem: String) -> void:
 	var evs: Array[Dictionary] = engine.drain_visual_events()
 	refresh_all(true)
 	_stage.play_visual_events(evs, vfx, juice, sfx)
+	_notify_auto_element_resonance(evs)
 	_notify_survive_cleared_if_any(evs)
 	_check_result_modal()
 
@@ -1668,6 +1914,7 @@ func _commit_play_card(instance_id: int, target_info: Dictionary) -> void:
 	var evs: Array[Dictionary] = engine.drain_visual_events()
 	refresh_all(true)
 	_stage.play_visual_events(evs, vfx, juice, sfx)
+	_notify_auto_element_resonance(evs)
 	_notify_survive_cleared_if_any(evs)
 	_check_result_modal()
 	if ui_mode == "normal":
@@ -1942,6 +2189,12 @@ func _exit_tree() -> void:
 
 
 func _on_cancel_action() -> void:
+	if _retreat_modal != null and _retreat_modal.visible:
+		_retreat_modal.close_cancel()
+		return
+	if _mulligan_overlay != null and _mulligan_overlay.visible:
+		_mulligan_overlay.close_cancel()
+		return
 	if _settings_overlay.visible:
 		_settings_overlay.close_overlay()
 		return
@@ -2063,12 +2316,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		if ek.keycode == KEY_ESCAPE:
 			_on_cancel_action()
 			get_viewport().set_input_as_handled()
-		elif not _log_overlay.visible and not _pile_viewer.visible and not _settings_overlay.visible:
-			var hk_idx: int = element_hotkey_index(ek.keycode)
+		elif not _log_overlay.visible and not _pile_viewer.visible and not _settings_overlay.visible and (_mulligan_overlay == null or not _mulligan_overlay.visible) and (_retreat_modal == null or not _retreat_modal.visible):
+			var prosthetic_kc: int = GameSettingsV3.get_keybind("prosthetic_strike")
+			var end_turn_kc: int = GameSettingsV3.get_keybind("end_turn")
+			if ek.keycode == prosthetic_kc and prosthetic_kc > 0:
+				handle_prosthetic_strike()
+				get_viewport().set_input_as_handled()
+				return
+			var custom_el_idx: int = -1
+			for ei: int in range(3):
+				var ek_bind: int = GameSettingsV3.get_keybind("elem_%d" % (ei + 1))
+				if ek_bind > 0 and ek.keycode == ek_bind:
+					custom_el_idx = ei
+					break
+			var hk_idx: int = custom_el_idx if custom_el_idx >= 0 else element_hotkey_index(ek.keycode)
 			if hk_idx >= 0 and hk_idx < gd.element_order.size():
 				hotkey_shift(hk_idx)
 				get_viewport().set_input_as_handled()
-			elif ek.keycode == KEY_E:
+			elif ek.keycode == KEY_E or (end_turn_kc > 0 and ek.keycode == end_turn_kc):
 				handle_end_turn_button()
 				get_viewport().set_input_as_handled()
 			elif ek.keycode == KEY_D:
@@ -2272,6 +2537,13 @@ func _refresh_hand_and_piles(animate: bool = true) -> void:
 		if cv.is_playable:
 			any_playable = true
 			break
+
+	if _prosthetic_widget != null:
+		_prosthetic_widget.sync_from_engine(engine, _resolve_prosthetic_target_idx())
+
+	if _mulligan_btn != null:
+		var can_mul: bool = bool(engine.can_mulligan().get("ok", false))
+		_mulligan_btn.visible = can_mul and ui_mode == "normal"
 
 	if ui_mode == "discard":
 		_end_turn_btn.set_mode("确认结束", "已弃 %d / 2" % pending_discards.size(), "discard")
@@ -2535,6 +2807,31 @@ func _build_unit_info_bar() -> void:
 	_ui_player_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_ui_player_name.custom_minimum_size = Vector2(60.0, 0.0)
 	pname_hb.add_child(_ui_player_name)
+
+	# v3.0 Entropic Weakness HUD Badge (visible whenever weakness_stacks > 0 from Tactical Retreat)
+	_weakness_badge_pill = PanelContainer.new()
+	_weakness_badge_pill.name = "EntropicWeaknessBadge"
+	_weakness_badge_pill.visible = false
+	_weakness_badge_pill.mouse_filter = Control.MOUSE_FILTER_STOP
+	_weakness_badge_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_weakness_badge_pill.add_theme_stylebox_override("panel", CommercialUiTheme.make_badge_pill(Color(0.28, 0.04, 0.08, 0.95), Color("#FB7185"), 5, 1))
+	_weakness_badge_pill.mouse_entered.connect(func() -> void:
+		if engine != null and engine.state.weakness_stacks > 0:
+			var pen: int = mini(50, engine.state.weakness_stacks * 20)
+			_show_tooltip(
+				"【熵蚀虚弱 ×%d · 生命上限 -%d%%】" % [engine.state.weakness_stacks, pen],
+				"紧急撤退造成的虚弱惩罚。前往各星球/航站【星际商人 → 医疗与战术补给】购买《逆熵活性修复剂》即可解除虚弱并恢复生命！",
+				Color("#FB7185"),
+				_weakness_badge_pill.get_global_rect()
+			)
+	)
+	_weakness_badge_pill.mouse_exited.connect(_hide_tooltip)
+	pname_hb.add_child(_weakness_badge_pill)
+
+	_weakness_badge_lbl = _make_hud_lbl("", 9, Color("#FECDD3"))
+	_weakness_badge_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	CommercialUiTheme.apply_cyber_label_style(_weakness_badge_lbl, "header", Color("#FECDD3"), 9)
+	_weakness_badge_pill.add_child(_weakness_badge_lbl)
 	var hp_parts: Array = _make_info_hp_bar(120.0, 15.0, Color("#1FB886"))
 	pvb.add_child(hp_parts[0] as Control)
 	_ui_player_hp_bar = hp_parts[1] as ProgressBar
@@ -2613,6 +2910,12 @@ func _refresh_unit_info_bar() -> void:
 		_ui_player_elem_icon.texture = ArtRegistry.get_element_icon(st.current_element)
 	_ui_player_name.text = "417 · %s" % str(core.get("name", st.starter_core_id))
 	_ui_player_name.add_theme_color_override("font_color", el_col.lerp(UiTheme.COL_GOLD, 0.45))
+	if _weakness_badge_pill != null and _weakness_badge_lbl != null:
+		var has_wk: bool = st.weakness_stacks > 0
+		_weakness_badge_pill.visible = has_wk
+		if has_wk:
+			var wk_pen: int = mini(50, st.weakness_stacks * 20)
+			_weakness_badge_lbl.text = "【熵蚀虚弱 ×%d · 生命上限 -%d%%】" % [st.weakness_stacks, wk_pen]
 	_ui_player_hp_bar.max_value = float(maxi(1, st.player_max_hp))
 	_ui_player_hp_bar.value = float(st.player_hp)
 	_ui_player_hp_lbl.text = "%d / %d" % [st.player_hp, st.player_max_hp]
@@ -2638,6 +2941,11 @@ func _refresh_unit_info_bar() -> void:
 	if st.in_overdrive:
 		parts.append("失控狂暴")
 		capsules.append({ "txt": "失控狂暴", "icon": "stat_overload", "col": UiTheme.COL_OVERDRIVE })
+	if st.weakness_stacks > 0:
+		var wk_pen_c: int = mini(50, st.weakness_stacks * 20)
+		var wk_txt_c: String = "熵蚀虚弱×%d (-%d%%)" % [st.weakness_stacks, wk_pen_c]
+		parts.append(wk_txt_c)
+		capsules.append({ "txt": wk_txt_c, "icon": "stat_weak", "col": Color("#FB7185") })
 	for sk: Variant in st.player_statuses.keys():
 		var sk_s: String = str(sk)
 		var sdict: Dictionary = st.player_statuses[sk] as Dictionary
@@ -2825,6 +3133,14 @@ func _reason_cn(reason: String) -> String:
 			return "最多弃 2 张"
 		"discard_not_in_hand":
 			return "弃牌不在手牌中"
+		"already_used_this_turn":
+			return "本回合已使用"
+		"only_turn_1":
+			return "仅第 1 回合可用"
+		"mulligan_already_used":
+			return "本场已使用起手调度"
+		"already_played_card":
+			return "出牌后不可调度"
 		"not_found":
 			return "卡牌不存在"
 		_:

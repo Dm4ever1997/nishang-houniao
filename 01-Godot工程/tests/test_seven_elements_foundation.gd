@@ -187,7 +187,7 @@ func test_seven_elements_data() -> bool:
 
 
 func test_new_data_tables() -> bool:
-	assert_eq(gd.cards.size(), 192, "192 cards (v2.0: 32 universal + 20 form + 7x20 element)")
+	assert_eq(gd.cards.size(), 224, "224 cards (v3.0: 64 universal + 20 form + 7x20 element)")
 	assert_eq(gd.modules.size(), 25, "25 modules")
 	assert_eq(gd.weathers.size(), 26, "26 weathers")
 	assert_eq(gd.overclocks.size(), 26, "26 overclocks")

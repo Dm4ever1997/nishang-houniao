@@ -121,6 +121,13 @@ func is_switch_clickable(elem: String) -> bool:
 	return sw != null and sw.is_clickable()
 
 
+## Pulses a specific element switch when Auto-Element Resonance Shift triggers.
+func pulse_resonance(elem: String) -> void:
+	var sw: _ElementSwitch = _switches.get(elem, null) as _ElementSwitch
+	if sw != null:
+		sw.trigger_resonance_pulse()
+
+
 class _ElementSwitch extends Control:
 	signal pressed_sw
 	signal hovered_sw(entering: bool)
@@ -135,6 +142,11 @@ class _ElementSwitch extends Control:
 	var _hovered: bool = false
 	var _pressed: bool = false
 	var _anim_t: float = 0.0
+	var _resonance_pulse: float = 0.0
+
+	func trigger_resonance_pulse() -> void:
+		_resonance_pulse = 1.0
+		queue_redraw()
 
 	func _init(elem: String, keycap: String, compact: bool = false) -> void:
 		_elem = elem
@@ -192,7 +204,10 @@ class _ElementSwitch extends Control:
 		if DisplayServer.get_name() == "headless":
 			return
 		_anim_t += delta
-		if _is_active or _hovered:
+		if _resonance_pulse > 0.0:
+			_resonance_pulse = maxf(0.0, _resonance_pulse - delta * 1.8)
+			queue_redraw()
+		elif _is_active or _hovered:
 			queue_redraw()
 
 	func _draw() -> void:
@@ -206,7 +221,9 @@ class _ElementSwitch extends Control:
 		var bd: Color = Color(0.42, 0.36, 0.28, 0.85)
 		if _is_active:
 			bg = Color(col.r * 0.24, col.g * 0.24, col.b * 0.24, 0.96)
-			bd = col.lerp(Color.WHITE, 0.20)
+			bd = col.lerp(Color.WHITE, 0.20 + _resonance_pulse * 0.55)
+			if _resonance_pulse > 0.05:
+				bg = bg.lerp(col, _resonance_pulse * 0.35)
 		elif _locked:
 			bg = Color(0.05, 0.06, 0.07, 0.86)
 			bd = Color(0.20, 0.19, 0.18, 0.70)

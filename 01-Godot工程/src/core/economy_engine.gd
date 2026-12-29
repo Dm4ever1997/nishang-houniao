@@ -2,7 +2,144 @@ class_name EconomyEngine
 extends RefCounted
 ## Pure-rules 3-Tier Resource Economy, Metroidvania Sealed Veins,
 ## Dynamic Sector Alerts (Star-Tide Surge & Elite Bounty),
-## Cross-Planet Merchant Exchange, and 8 Crew Quartermaster Commissions.
+## Cross-Planet Merchant Exchange, Medical & Tactical Supplies (v3.0),
+## and 8 Crew Quartermaster Commissions.
+
+const MERCHANT_CATALOG_JSON: String = "res://data/merchant_catalog.json"
+
+static var _medical_catalog_loaded: bool = false
+static var _medical_catalog_list: Array[Dictionary] = []
+static var _medical_catalog_by_id: Dictionary = {}
+
+
+static func clear_medical_catalog_cache() -> void:
+	_medical_catalog_loaded = false
+	_medical_catalog_list.clear()
+	_medical_catalog_by_id.clear()
+
+
+static func get_medical_supplies_catalog(catalog_path: String = MERCHANT_CATALOG_JSON) -> Array[Dictionary]:
+	if _medical_catalog_loaded and catalog_path == MERCHANT_CATALOG_JSON:
+		var cached: Array[Dictionary] = []
+		for item: Dictionary in _medical_catalog_list:
+			cached.append(item.duplicate(true))
+		return cached
+	var list_out: Array[Dictionary] = []
+	var map_out: Dictionary = {}
+	if FileAccess.file_exists(catalog_path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(catalog_path))
+		if typeof(parsed) == TYPE_DICTIONARY:
+			for raw_item: Variant in ((parsed as Dictionary).get("medical_supplies", []) as Array):
+				if typeof(raw_item) == TYPE_DICTIONARY:
+					var d: Dictionary = (raw_item as Dictionary).duplicate(true)
+					var iid: String = str(d.get("id", ""))
+					if iid != "":
+						list_out.append(d)
+						map_out[iid] = d
+	if catalog_path == MERCHANT_CATALOG_JSON:
+		_medical_catalog_list = list_out
+		_medical_catalog_by_id = map_out
+		_medical_catalog_loaded = true
+	var out_copy: Array[Dictionary] = []
+	for entry: Dictionary in list_out:
+		out_copy.append(entry.duplicate(true))
+	return out_copy
+
+
+static func get_medical_supply_item(item_id: String, catalog_path: String = MERCHANT_CATALOG_JSON) -> Dictionary:
+	if not _medical_catalog_loaded or catalog_path != MERCHANT_CATALOG_JSON:
+		get_medical_supplies_catalog(catalog_path)
+	if _medical_catalog_by_id.has(item_id):
+		return (_medical_catalog_by_id[item_id] as Dictionary).duplicate(true)
+	return {}
+
+
+static func _pick_specialty_material_for_purchase(gd: GameData, wallet: Dictionary, planet_id: String = "") -> String:
+	if gd != null and planet_id != "" and gd.planet_materials_by_planet.has(planet_id):
+		var local_mat: String = str(gd.get_planet_material_for_planet(planet_id).get("id", ""))
+		if local_mat != "" and get_material_qty(wallet, local_mat) >= 1:
+			return local_mat
+	var mats: Dictionary = wallet.get("materials", {}) as Dictionary
+	var keys: Array[String] = []
+	for k_var: Variant in mats.keys():
+		keys.append(str(k_var))
+	keys.sort()
+	for mid: String in keys:
+		if int(mats.get(mid, 0)) >= 1:
+			return mid
+	return ""
+
+
+static func can_purchase_medical_supply(
+	gd: GameData,
+	item_id: String,
+	wallet: Dictionary,
+	chapter_num: int = 0,
+	planet_id: String = ""
+) -> Dictionary:
+	var item: Dictionary = get_medical_supply_item(item_id)
+	if item.is_empty():
+		return { "ok": false, "reason": "unknown_medical_item" }
+	var uch: int = int(roundf(float(item.get("unlock_chapter", 0))))
+	if chapter_num < uch:
+		return { "ok": false, "reason": "chapter_locked", "unlock_chapter": uch }
+	var c_cred: int = int(roundf(float(item.get("cost_credits", 0))))
+	var c_dust: int = int(roundf(float(item.get("cost_dust", 0))))
+	var c_core: int = int(roundf(float(item.get("cost_cores", 0))))
+	if int(wallet.get("star_credits", 0)) < c_cred:
+		return { "ok": false, "reason": "insufficient_credits" }
+	if int(wallet.get("entropy_dust", 0)) < c_dust:
+		return { "ok": false, "reason": "insufficient_dust" }
+	if int(wallet.get("singularity_cores", 0)) < c_core:
+		return { "ok": false, "reason": "insufficient_singularity_cores" }
+	var c_mats: Dictionary = item.get("cost_materials", {}) as Dictionary
+	for mid_var: Variant in c_mats.keys():
+		var mid: String = str(mid_var)
+		var need: int = int(roundf(float(c_mats[mid_var])))
+		if get_material_qty(wallet, mid) < need:
+			return { "ok": false, "reason": "insufficient_material", "material_id": mid, "need": need }
+	var req_spec: int = int(roundf(float(item.get("requires_any_planet_specialty", 0))))
+	var picked_spec: String = ""
+	if req_spec > 0:
+		picked_spec = _pick_specialty_material_for_purchase(gd, wallet, planet_id)
+		if picked_spec == "" or get_material_qty(wallet, picked_spec) < req_spec:
+			return { "ok": false, "reason": "insufficient_planet_specialty", "need": req_spec }
+	return { "ok": true, "item": item, "consumed_specialty_id": picked_spec, "consumed_specialty_qty": req_spec }
+
+
+static func execute_medical_purchase(
+	gd: GameData,
+	item_id: String,
+	wallet: Dictionary,
+	consumable_inventory: Dictionary,
+	chapter_num: int = 0,
+	planet_id: String = ""
+) -> Dictionary:
+	var chk: Dictionary = can_purchase_medical_supply(gd, item_id, wallet, chapter_num, planet_id)
+	if not bool(chk.get("ok", false)):
+		return chk
+	var item: Dictionary = chk["item"] as Dictionary
+	wallet["star_credits"] = int(wallet.get("star_credits", 0)) - int(roundf(float(item.get("cost_credits", 0))))
+	wallet["entropy_dust"] = int(wallet.get("entropy_dust", 0)) - int(roundf(float(item.get("cost_dust", 0))))
+	wallet["singularity_cores"] = int(wallet.get("singularity_cores", 0)) - int(roundf(float(item.get("cost_cores", 0))))
+	var mats: Dictionary = wallet.get("materials", {}) as Dictionary
+	var c_mats: Dictionary = item.get("cost_materials", {}) as Dictionary
+	for mid_var: Variant in c_mats.keys():
+		var mid: String = str(mid_var)
+		mats[mid] = maxi(0, int(mats.get(mid, 0)) - int(roundf(float(c_mats[mid_var]))))
+	var spec_id: String = str(chk.get("consumed_specialty_id", ""))
+	var spec_qty: int = int(chk.get("consumed_specialty_qty", 0))
+	if spec_id != "" and spec_qty > 0:
+		mats[spec_id] = maxi(0, int(mats.get(spec_id, 0)) - spec_qty)
+	wallet["materials"] = mats
+	consumable_inventory[item_id] = int(consumable_inventory.get(item_id, 0)) + 1
+	return {
+		"ok": true,
+		"item_id": item_id,
+		"name": str(item.get("name", item_id)),
+		"qty_owned": int(consumable_inventory[item_id]),
+		"consumed_specialty_id": spec_id,
+	}
 
 
 static func make_empty_wallet() -> Dictionary:
