@@ -70,7 +70,37 @@
           "boss_arbiter"
         ]
       }
-    ]
+    ],
+    "v2_ep_scaling": {
+      "6": {
+        "hp_pct": 110,
+        "dmg_pct": 110
+      },
+      "7": {
+        "hp_pct": 122,
+        "dmg_pct": 120
+      },
+      "8": {
+        "hp_pct": 135,
+        "dmg_pct": 128
+      },
+      "9": {
+        "hp_pct": 146,
+        "dmg_pct": 145
+      },
+      "10": {
+        "hp_pct": 142,
+        "dmg_pct": 135
+      },
+      "11": {
+        "hp_pct": 148,
+        "dmg_pct": 152
+      },
+      "12": {
+        "hp_pct": 148,
+        "dmg_pct": 175
+      }
+    }
   },
   "encounters": [
     {

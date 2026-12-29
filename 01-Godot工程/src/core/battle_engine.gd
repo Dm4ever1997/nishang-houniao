@@ -42,10 +42,31 @@ static func create_battle(
 	st.ep_max = int(roundf(float(cfg.get("player_base_ep_max", 4))))
 	# 永久模块 EP 上限：统一累加 modules.json 的 ep_max_bonus（熵域扩容环 / 相位电池 / 共振电容 / 生物反应堆 / 相位沉井……）
 	st.ep_max += sum_module_ep_max_bonus(gd, st.modules)
+	# v2.0 剧情绑定 5->12 EP 成长覆盖（仅在显式提供 ep_max_override / chapter_id / ep_milestones 时启用，保证旧测试向后兼容）
+	if battle_opts.has("ep_max_override"):
+		st.ep_max = clampi(int(roundf(float(battle_opts.get("ep_max_override", st.ep_max)))), 4, EpProgression.MAX_PROGRESSION_EP)
+	elif battle_opts.has("ep_chapter_id") or battle_opts.has("ep_flags"):
+		var ch_id_opt: String = str(battle_opts.get("ep_chapter_id", ""))
+		var fl_opt: Dictionary = battle_opts.get("ep_flags", {}) as Dictionary
+		st.ep_max = EpProgression.compute_ep_max(ch_id_opt, fl_opt, st.modules, st.skills, gd)
+	st.overcap_max_ep = EpProgression.compute_overcap_limit(st.ep_max)
 	st.ep = st.ep_max
+
+	# v2.0 战前 3 元素挂载槽（最多 3 种；未传时保持旧测试兼容行为）
+	var eq_opt: Array = battle_opts.get("equipped_elements", []) as Array
+	for eq_var: Variant in eq_opt:
+		var eq_id: String = str(eq_var)
+		if gd.elements.has(eq_id) and not st.equipped_elements.has(eq_id):
+			st.equipped_elements.append(eq_id)
+			if st.equipped_elements.size() >= DeckBuilder.MAX_EQUIPPED_ELEMENTS:
+				break
+	var v2_overcap_on: bool = bool(battle_opts.get("overcap_enabled", false)) or not st.equipped_elements.is_empty() or st.has_skill("overcap_bank_1") or st.has_skill("overcap_bank_2")
+	st.ep_reserve_cap = EpProgression.compute_reserve_cap(st.modules, st.skills, 0, v2_overcap_on)
 
 	var core: Dictionary = gd.get_starter_core(starter_core_id)
 	st.current_element = str(core.get("default_element", "kinetic"))
+	if not st.equipped_elements.is_empty() and not st.equipped_elements.has(st.current_element):
+		st.current_element = st.equipped_elements[0]
 
 	var enc: Dictionary = gd.get_encounter(encounter_id)
 	st.backdrop_override = str(battle_opts.get("backdrop_override", ""))
@@ -73,6 +94,14 @@ static func create_battle(
 	var enemy_hp_mult: int = int(battle_opts.get("enemy_hp_mult_pct", 100))
 	var boss_hp_mult: int = int(battle_opts.get("boss_hp_mult_pct", enemy_hp_mult))
 	st.enemy_dmg_mult_pct = int(battle_opts.get("enemy_dmg_mult_pct", 100))
+	# v2.0 30-card x 3-element constructed scaling: keep 6..12 EP boss fights tense & 8-14 turns without touching legacy v1 tests
+	if v2_overcap_on and st.ep_max >= 6 and not battle_opts.has("enemy_hp_mult_pct") and not battle_opts.has("enemy_dmg_mult_pct"):
+		var v2_scale_tbl: Dictionary = cfg.get("v2_ep_scaling", {}) as Dictionary
+		var scale_row: Dictionary = v2_scale_tbl.get(str(st.ep_max), {}) as Dictionary
+		if not scale_row.is_empty():
+			enemy_hp_mult = int(roundf(float(scale_row.get("hp_pct", 100))))
+			boss_hp_mult = enemy_hp_mult
+			st.enemy_dmg_mult_pct = int(roundf(float(scale_row.get("dmg_pct", 100))))
 	st.displacement_penalty_opt = maxi(0, int(battle_opts.get("displacement_penalty", 0)))
 	st.no_ground = bool(battle_opts.get("no_ground", false))
 	var elite_sh_bonus: int = int(battle_opts.get("elite_shield_bonus", 0))
@@ -86,6 +115,9 @@ static func create_battle(
 		st.locked_elements.append(str(le_var))
 	# 后续章节元素（气压/辐射/生化）默认灰锁，只有 battle_opts.unlocked_elements 显式解锁才可切
 	var unlocked_opt: Array = battle_opts.get("unlocked_elements", []) as Array
+	for eq_el: String in st.equipped_elements:
+		if not unlocked_opt.has(eq_el):
+			unlocked_opt.append(eq_el)
 	for el_id: String in gd.element_order:
 		if not bool(gd.get_element(el_id).get("default_locked", false)):
 			continue
@@ -296,6 +328,7 @@ func start_turn() -> void:
 	state.em_surge_chain_dmg = 250
 	state.self_moves_this_turn = 0
 	state.enemies_displaced_this_turn = 0
+	state.tiles_displaced_this_turn = 0
 	state.free_shift_this_turn = false
 	state.high_g_reflex_used = false
 	state.catapult_triggered_this_turn = false
@@ -333,10 +366,18 @@ func start_turn() -> void:
 	if ep_drain > 0:
 		state.logs.append("EP_DRAIN -%d" % ep_drain)
 	state.ep = maxi(1, state.ep_max + ep_delta - emp_ep_penalty - ep_drain)
+	if state.stored_ep > 0:
+		var release_cap: int = EpProgression.compute_overcap_limit(state.ep_max)
+		state.overcap_max_ep = release_cap
+		var before_ep: int = state.ep
+		state.ep = mini(release_cap, state.ep + state.stored_ep)
+		state.logs.append("OVERCAP_RELEASE +%d (%d->%d)" % [state.ep - before_ep, before_ep, state.ep])
+		state.push_visual_event({ "type": "overcap_release", "amount": state.ep - before_ep, "ep": state.ep })
+		state.stored_ep = 0
 	if state.capacitor_turns > 0:
 		if state.capacitor_turns == 1:
 			var released: int = int(floor(float(state.capacitor_stored_ep * state.capacitor_bonus_pct) / 100.0))
-			state.ep += released
+			state.ep = mini(EpProgression.compute_overcap_limit(state.ep_max), state.ep + released)
 			state.logs.append("CAPACITOR_RELEASE +%d EP" % released)
 			state.capacitor_stored_ep = 0
 			state.capacitor_turns = 0
@@ -478,6 +519,23 @@ func _execute_summons() -> void:
 			for e: Dictionary in alive:
 				_add_status(e.get("statuses", {}) as Dictionary, "weaken", 1, 1, false)
 			state.logs.append("SUMMON gravity_beacon")
+		elif sid == "spore_turret":
+			var nearest_sp: Dictionary = _find_nearest_enemy(alive)
+			var sp_uid: int = int(nearest_sp.get("uid", -1))
+			deal_direct_damage_to_enemy(sp_uid, 350, true, "spore_turret")
+			var sp_ref: Dictionary = state.get_enemy_by_uid(sp_uid)
+			if not sp_ref.is_empty() and bool(sp_ref.get("alive", false)):
+				_add_status(sp_ref.get("statuses", {}) as Dictionary, "corrode", 300, 2, false)
+			_heal_player(150, "spore_turret")
+			state.logs.append("SUMMON spore_turret")
+		elif sid == "bio_hive":
+			for e_bh: Dictionary in alive:
+				var bh_uid: int = int(e_bh.get("uid", -1))
+				deal_direct_damage_to_enemy(bh_uid, 350, true, "bio_hive")
+				if bool(e_bh.get("alive", false)):
+					_add_status(e_bh.get("statuses", {}) as Dictionary, "corrode", 400, 2, false)
+			_heal_player(250, "bio_hive")
+			state.logs.append("SUMMON bio_hive")
 
 
 func _find_nearest_enemy(alive: Array[Dictionary]) -> Dictionary:
@@ -530,6 +588,8 @@ func can_shift_element(target_element: String, free_override: bool = false) -> D
 		return { "ok": false, "reason": "invalid_element" }
 	if target_element == state.current_element:
 		return { "ok": false, "reason": "same_element" }
+	if not state.equipped_elements.is_empty() and not state.equipped_elements.has(target_element):
+		return { "ok": false, "reason": "not_in_equipped_elements" }
 	if state.locked_elements.has(target_element):
 		return { "ok": false, "reason": "element_unavailable" }
 	if state.element_lock_turns > 0:
@@ -738,6 +798,18 @@ func play_card(instance_id: int, target_info: Dictionary = {}) -> Dictionary:
 	state.hand.erase(inst)
 	state.limbo.append(inst)
 	state.stats_cards_played += 1
+	if cost >= 11:
+		state.stats_overcap_plays += 1
+	var vfx_prof: Dictionary = cdef.get("vfx_profile", {}) as Dictionary
+	if not vfx_prof.is_empty():
+		state.push_visual_event({
+			"type": "card_vfx",
+			"card_id": inst.card_id,
+			"element": state.current_element if scope != "universal" else "universal",
+			"target_tile": int(target_info.get("tile", -1)),
+			"target_enemy_uid": int(target_info.get("enemy_uid", -1)),
+			"vfx_profile": vfx_prof,
+		})
 
 	var resolved_elem: String = state.current_element if scope != "universal" else "universal"
 	if resolved_elem != "universal":
@@ -899,6 +971,9 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		if per_elem_bonus > 0 and elem != "universal":
 			var played_n: int = maxi(0, int(state.played_element_counts.get(elem, 1)) - 1)
 			base_dmg += per_elem_bonus * played_n
+		var per_tile_disp: int = int(roundf(float(op_dict.get("bonus_per_tile_displaced", 0))))
+		if per_tile_disp > 0 and state.tiles_displaced_this_turn > 0:
+			base_dmg += per_tile_disp * mini(12, state.tiles_displaced_this_turn)
 
 		var consume_buff: bool = not bool(ctx.get("attack_consumed_buffs", false))
 		var buff_pct: int = 100
@@ -1411,6 +1486,7 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 			old_min_d = mini(old_min_d, GridSystem.enemy_distance_to_tile(state, ae, old_pt))
 		state.player_tile = dest_t
 		state.self_moves_this_turn += 1
+		state.tiles_displaced_this_turn += step_d
 		state.logs.append("MOVE_TO_TILE %d->%d" % [old_pt, dest_t])
 		state.push_visual_event({ "type": "move", "kind": "player", "uid": 0, "from_tile": old_pt, "to_tile": dest_t })
 		if state.has_module("thruster_boots"):
@@ -1564,6 +1640,14 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 			sts.erase("burn")
 			e["statuses"] = sts
 			deal_direct_damage_to_enemy(int(e.get("uid", -1)), det_dmg, true, "detonate_burn")
+			var sp_pct_b: int = maxi(0, int(roundf(float(op_dict.get("splash_pct", 0)))))
+			if sp_pct_b > 0 and det_dmg > 0:
+				var sp_b_dmg: int = int(floor(float(det_dmg * sp_pct_b) / 100.0))
+				for other_b: Dictionary in state.get_alive_enemies():
+					if int(other_b.get("uid", -1)) == int(e.get("uid", -1)):
+						continue
+					if GridSystem.enemy_pair_distance(state, e, other_b) <= 1:
+						deal_direct_damage_to_enemy(int(other_b.get("uid", -1)), sp_b_dmg, true, "detonate_burn_splash")
 			if int(roundf(float(w.get("deflagration_mult_pct", 100)))) > 100:
 				state.stats_reactions += 1
 		return
@@ -1650,6 +1734,64 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 			state.ep += int(roundf(float(op_dict.get("gain_ep", 1))))
 		return
 
+	# === v2.0 11 Signature Element & Overcap Ops ===
+	if op_name == "swap_pos":
+		_execute_swap_pos(op_dict, ctx, target_euid)
+		return
+
+	if op_name == "gather_enemies":
+		_execute_gather_enemies(op_dict, ctx, source_card)
+		return
+
+	if op_name == "scatter_enemies":
+		_execute_scatter_enemies(op_dict, ctx, source_card)
+		return
+
+	if op_name == "thermal_shock":
+		_execute_thermal_shock(op_dict, ctx, target_euid)
+		return
+
+	if op_name == "mass_crush":
+		_execute_mass_crush(op_dict, ctx, target_euid)
+		return
+
+	if op_name == "singularity_collapse":
+		_execute_singularity_collapse(op_dict, ctx, source_card)
+		return
+
+	if op_name == "mass_barrier":
+		var mb_val: int = maxi(0, int(roundf(float(op_dict.get("value", 0)))))
+		var mb_turns: int = maxi(1, int(roundf(float(op_dict.get("retain_turns", 2)))))
+		gain_player_shield(mb_val)
+		_add_status(state.player_statuses, "mass_barrier", mb_val, mb_turns, false)
+		state.logs.append("MASS_BARRIER +%d (%dt)" % [mb_val, mb_turns])
+		return
+
+	if op_name == "overclock_charge":
+		var oc_add: int = int(roundf(float(op_dict.get("value", 0))))
+		if oc_add > 0:
+			state.em_overclock_stacks = mini(6, state.em_overclock_stacks + oc_add)
+			state.logs.append("EM_OVERCLOCK -> %d" % state.em_overclock_stacks)
+		if bool(op_dict.get("consume_for_ep", false)) and state.em_overclock_stacks > 0:
+			var gained_ep: int = maxi(1, int(floor(float(state.em_overclock_stacks + 1) / 2.0)))
+			var cap_oc: int = EpProgression.compute_overcap_limit(state.ep_max)
+			state.ep = mini(cap_oc, state.ep + gained_ep)
+			state.logs.append("EM_OVERCLOCK_CONSUME stacks=%d -> +%d EP" % [state.em_overclock_stacks, gained_ep])
+			state.em_overclock_stacks = 0
+		return
+
+	if op_name == "vacuum_strip":
+		_execute_vacuum_strip(op_dict, ctx, target_euid)
+		return
+
+	if op_name == "fission_double":
+		_execute_fission_double(op_dict, target_euid)
+		return
+
+	if op_name == "bank_ep":
+		_execute_bank_ep(op_dict)
+		return
+
 
 func rewrite_weather(weather_id: String, slot_offset: int, turns: int, from_player: bool = true) -> void:
 	if from_player and state.starter_core_id == "furnace" and (weather_id == "heatwave" or weather_id == "rich_oxygen"):
@@ -1730,11 +1872,15 @@ func compute_damage(enemy: Dictionary, base_dmg: int, scope: String, elem: Strin
 		var te: Dictionary = state.tile_effects[int(enemy.get("tile", 0))]
 		well_pct = maxi(150, int(te.get("gravity_dmg_mult_pct", 150)))
 
-	# Biochemical -25% vs mechanical enemies (unless explicitly weak to biochemical)
+	# Biochemical -25% vs mechanical enemies (unless explicitly weak to biochemical OR enemy is corroded!)
 	var mech_bio_pct: int = 100
 	if elem == "biochemical" and state.enemy_is_mechanical(enemy) and not state.enemy_is_weak(enemy, "biochemical"):
-		var bio_tr: Dictionary = edef.get("trait", {}) as Dictionary
-		mech_bio_pct = clampi(int(roundf(float(bio_tr.get("mechanical_pct", 75)))), 1, 100)
+		var e_sts_bio: Dictionary = enemy.get("statuses", {}) as Dictionary
+		if e_sts_bio.has("corrode"):
+			mech_bio_pct = 115
+		else:
+			var bio_tr: Dictionary = edef.get("trait", {}) as Dictionary
+			mech_bio_pct = clampi(int(roundf(float(bio_tr.get("mechanical_pct", 75)))), 1, 100)
 
 	dmg = int(floor(float(dmg) * float(elem_pct) / 100.0))
 	dmg = int(floor(float(dmg) * float(wr_pct) / 100.0))
@@ -2275,10 +2421,19 @@ func end_turn(discard_instance_ids: Array[int] = []) -> Dictionary:
 	for ci: CardInstance in state.hand:
 		ci.retain_turns = mini(3, ci.retain_turns + 1)
 
-	# Store remaining EP in capacitor if armed
+	# Store remaining EP in capacitor if armed, else passive Overcap reserve bank (when enabled)
 	if state.capacitor_turns > 0 and state.ep > 0:
 		state.capacitor_stored_ep += state.ep
 		state.ep = 0
+	elif state.ep > 0:
+		var eff_res_cap: int = mini(EpProgression.MAX_RESERVE_CAP, state.ep_reserve_cap + state.turn_reserve_bonus)
+		if eff_res_cap > 0:
+			var room: int = maxi(0, eff_res_cap - state.stored_ep)
+			var banked: int = mini(room, state.ep)
+			if banked > 0:
+				state.stored_ep += banked
+				state.ep -= banked
+				state.logs.append("OVERCAP_BANK +%d (stored=%d/%d)" % [banked, state.stored_ep, eff_res_cap])
 
 	# 4. Enemy turn
 	state.phase = "enemy"
@@ -2448,6 +2603,9 @@ func _execute_enemy_single_action(e: Dictionary, od_in_pct: int) -> bool:
 			dmg += hs_stacks * 100
 		if sts.has("weaken"):
 			dmg = int(floor(float(dmg * 70) / 100.0))
+		if sts.has("chill"):
+			var chill_pct: int = clampi(int((sts["chill"] as Dictionary).get("value", 20)), 5, 50)
+			dmg = int(floor(float(dmg * (100 - chill_pct)) / 100.0))
 
 		var action_kind: String = "skill"
 		if dmg > 0:
@@ -2797,6 +2955,22 @@ func _settle_end_of_turn() -> void:
 			var bd: Dictionary = sts["burn"] as Dictionary
 			var b_dmg: int = int(bd.get("value", 0))
 			deal_direct_damage_to_enemy(int(e.get("uid", -1)), b_dmg, true, "burn_dot")
+		# 热能·低温「霜灼」：回合末无视护盾穿透冻伤
+		if sts.has("frostburn") and bool(e.get("alive", false)):
+			var fbd: Dictionary = sts["frostburn"] as Dictionary
+			var fb_dmg: int = maxi(0, int(fbd.get("value", 250)))
+			if fb_dmg > 0:
+				deal_direct_damage_to_enemy(int(e.get("uid", -1)), fb_dmg, true, "frostburn_dot")
+		# 生化「酸蚀」：回合末持续熔毁敌方护盾（并在战斗中消解机械体抗性）
+		if sts.has("corrode") and bool(e.get("alive", false)):
+			var crd: Dictionary = sts["corrode"] as Dictionary
+			var melt_amt: int = maxi(0, int(crd.get("value", 400)))
+			var cur_esh_c: int = int(e.get("shield", 0))
+			if melt_amt > 0 and cur_esh_c > 0:
+				var melted: int = mini(cur_esh_c, melt_amt)
+				e["shield"] = cur_esh_c - melted
+				state.stats_corrode_melts += 1
+				state.logs.append("CORRODE_MELT %s -%d" % [str(e.get("enemy_id", "")), melted])
 		# 辐射「污染」：回合末按污染强度掉血（无视护盾），机械敌人只受 mechanical_pct%
 		if sts.has("pollution") and bool(e.get("alive", false)):
 			var p_dmg: int = pollution_tick_damage(e)
@@ -2897,9 +3071,9 @@ func _settle_end_of_turn() -> void:
 	if tidal_steps > 0:
 		_settle_long_dusk_tide(tidal_steps)
 
-	# 回合末压碎护盾（战斗规则 / 星象 / Boss 阶段字段 end_turn_shield_crush_pct，取最大值；默认 0）
+	# 回合末压碎护盾（战斗规则 / 星象 / Boss 阶段字段 end_turn_shield_crush_pct，取最大值；默认 0；重力重壁垒免疫压碎）
 	var crush_pct: int = get_end_turn_shield_crush_pct()
-	if crush_pct > 0 and state.player_shield > 0:
+	if crush_pct > 0 and state.player_shield > 0 and not state.player_statuses.has("mass_barrier"):
 		var crushed: int = int(floor(float(state.player_shield * crush_pct) / 100.0))
 		if crushed > 0:
 			state.player_shield = maxi(0, state.player_shield - crushed)
@@ -3167,6 +3341,8 @@ func _infer_card_target_kind(cdef: Dictionary) -> String:
 		if op_n == "place_tile" and (str(od.get("target", "")) == "tile" or str(od.get("target", "")) == "tile_and_lr"):
 			return "tile"
 		if op_n == "pull_to_center" and str(od.get("center", "target_tile")) == "target_tile":
+			return "tile"
+		if (op_n == "gather_enemies" or op_n == "scatter_enemies") and str(od.get("center", "target_tile")) == "target_tile":
 			return "tile"
 		if str(od.get("target", "")) == "enemy":
 			return "enemy"
@@ -3818,6 +3994,278 @@ func _enemy_purge_burn_and_fire(enemy: Dictionary) -> int:
 		"cleared_tiles": cleared_tiles,
 	})
 	return cleared_tiles
+
+
+# ---------------------------------------------------------------------------
+# v2.0 7-Element Signature Mechanics & Overcap Helpers
+# ---------------------------------------------------------------------------
+
+func _execute_swap_pos(op_dict: Dictionary, ctx: Dictionary, target_euid: int) -> void:
+	var e: Dictionary = state.get_enemy_by_uid(target_euid)
+	if e.is_empty() or not bool(e.get("alive", false)):
+		return
+	var elem: String = str(ctx.get("element", "kinetic"))
+	var scope: String = str(ctx.get("scope", "element"))
+	var dmg_val: int = maxi(0, int(roundf(float(op_dict.get("value", 0)))))
+	var old_p: int = state.player_tile
+	var old_e: int = int(e.get("tile", -1))
+	var sz: int = int(e.get("size_tiles", 1))
+	if sz == 1 and old_e >= 0 and not GridSystem.is_enemy_rooted(state, e):
+		var dist: int = GridSystem.manhattan(state, old_p, old_e)
+		state.player_tile = old_e
+		e["tile"] = old_p
+		e["displaced_this_turn"] = true
+		state.self_moves_this_turn += 1
+		state.enemies_displaced_this_turn += 1
+		state.tiles_displaced_this_turn += maxi(1, dist)
+		state.logs.append("SWAP_POS player:%d<->enemy:%d(%d)" % [old_p, target_euid, old_e])
+		state.push_visual_event({ "type": "move", "kind": "player", "uid": 0, "from_tile": old_p, "to_tile": old_e })
+		state.push_visual_event({ "type": "move", "kind": "enemy", "uid": target_euid, "from_tile": old_e, "to_tile": old_p })
+	if dmg_val > 0 and bool(e.get("alive", false)):
+		var fdmg: int = compute_damage(e, dmg_val, scope, elem, 100, 100, int(ctx.get("card_dmg_mult_pct", 100)))
+		_deal_card_damage(target_euid, fdmg, 0, 0, false, elem)
+
+
+func _execute_gather_enemies(op_dict: Dictionary, ctx: Dictionary, source_card: CardInstance) -> void:
+	var center_mode: String = str(op_dict.get("center", "target_tile"))
+	var target_euid: int = int(ctx.get("target_enemy_uid", -1))
+	var center: int = -1
+	if center_mode == "player":
+		center = state.player_tile
+	elif center_mode == "enemy_tile":
+		var ce: Dictionary = state.get_enemy_by_uid(target_euid)
+		if not ce.is_empty():
+			center = int(ce.get("tile", -1))
+	else:
+		center = int(ctx.get("target_tile", -1))
+	if not GridSystem.is_valid_tile(state, center):
+		center = 9 if state.grid_size > 9 else 0
+	var max_steps: int = maxi(1, int(roundf(float(op_dict.get("steps", 2)))))
+	var targets: Array[Dictionary] = state.get_alive_enemies()
+	var st_ref: BattleState = state
+	targets.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var da: int = GridSystem.enemy_distance_to_tile(st_ref, a, center)
+		var db: int = GridSystem.enemy_distance_to_tile(st_ref, b, center)
+		if da != db:
+			return da < db
+		return int(a.get("uid", 0)) < int(b.get("uid", 0))
+	)
+	state.push_visual_event({ "type": "reaction", "id": "gather_enemies", "tile": center })
+	for e: Dictionary in targets:
+		var euid: int = int(e.get("uid", -1))
+		for _s: int in range(max_steps):
+			if not bool(e.get("alive", false)):
+				break
+			if GridSystem.enemy_distance_to_tile(state, e, center) <= 0:
+				break
+			var from_t: int = GridSystem.enemy_closest_tile(state, e, center)
+			var dir: Vector2i = GridSystem.direction_toward(state, from_t, center)
+			if dir == GridSystem.DIR_NONE:
+				break
+			var moved: int = GridSystem.displace_unit_dir(state, "enemy", euid, dir, 1, self, 0, source_card, true)
+			if moved <= 0:
+				break
+
+
+func _execute_scatter_enemies(op_dict: Dictionary, ctx: Dictionary, source_card: CardInstance) -> void:
+	var center_mode: String = str(op_dict.get("center", "target_tile"))
+	var target_euid: int = int(ctx.get("target_enemy_uid", -1))
+	var center: int = -1
+	if center_mode == "player":
+		center = state.player_tile
+	elif center_mode == "enemy_tile":
+		var ce: Dictionary = state.get_enemy_by_uid(target_euid)
+		if not ce.is_empty():
+			center = int(ce.get("tile", -1))
+	else:
+		center = int(ctx.get("target_tile", -1))
+	if not GridSystem.is_valid_tile(state, center):
+		center = 9 if state.grid_size > 9 else 0
+	var max_steps: int = maxi(1, int(roundf(float(op_dict.get("steps", 2)))))
+	var targets: Array[Dictionary] = state.get_alive_enemies()
+	var st_ref: BattleState = state
+	# Push farthest from center outward first to keep chain collisions crisp
+	targets.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var da: int = GridSystem.enemy_distance_to_tile(st_ref, a, center)
+		var db: int = GridSystem.enemy_distance_to_tile(st_ref, b, center)
+		if da != db:
+			return da > db
+		return int(a.get("uid", 0)) < int(b.get("uid", 0))
+	)
+	state.push_visual_event({ "type": "reaction", "id": "scatter_enemies", "tile": center })
+	for e: Dictionary in targets:
+		if not bool(e.get("alive", false)):
+			continue
+		var euid: int = int(e.get("uid", -1))
+		var from_t: int = GridSystem.enemy_closest_tile(state, e, center)
+		var dir: Vector2i = GridSystem.direction_away(state, center, from_t)
+		if dir == GridSystem.DIR_NONE:
+			dir = GridSystem.DIR_RIGHT
+		GridSystem.displace_unit_dir(state, "enemy", euid, dir, max_steps, self, 0, source_card, false)
+
+
+func _execute_thermal_shock(op_dict: Dictionary, ctx: Dictionary, target_euid: int) -> void:
+	var temp_mode: String = str(op_dict.get("temp_mode", "hot"))
+	var base_val: int = maxi(0, int(roundf(float(op_dict.get("value", 0)))))
+	var shock_mult: int = maxi(100, int(roundf(float(op_dict.get("shock_mult_pct", 150)))))
+	var shatter_sh: int = maxi(0, int(roundf(float(op_dict.get("shatter_shield", 1000)))))
+	var scope: String = str(ctx.get("scope", "element"))
+	var elem: String = str(ctx.get("element", "thermal"))
+	var targets: Array[Dictionary] = _resolve_enemy_targets(str(op_dict.get("target", "enemy")), target_euid)
+	for e: Dictionary in targets:
+		if not bool(e.get("alive", false)):
+			continue
+		var euid: int = int(e.get("uid", -1))
+		var sts: Dictionary = e.get("statuses", {}) as Dictionary
+		var triggered: bool = false
+		if temp_mode == "hot" and sts.has("frostburn"):
+			triggered = true
+			sts.erase("frostburn")
+		elif temp_mode == "cold" and sts.has("burn"):
+			triggered = true
+			sts.erase("burn")
+		var cond_pct: int = 100
+		if triggered:
+			cond_pct = shock_mult
+			if shatter_sh > 0:
+				e["shield"] = maxi(0, int(e.get("shield", 0)) - shatter_sh)
+			_add_status(sts, "vulnerable", 25, 2, false)
+			e["statuses"] = sts
+			state.stats_reactions += 1
+			state.stats_thermal_shocks += 1
+			state.logs.append("REACTION thermal_shock %s (%s x%d%%)" % [str(e.get("enemy_id", "")), temp_mode, shock_mult])
+			state.push_visual_event({ "type": "reaction", "id": "thermal_shock", "tile": int(e.get("tile", 0)), "mode": temp_mode })
+		var fdmg: int = compute_damage(e, base_val, scope, elem, 100, cond_pct, int(ctx.get("card_dmg_mult_pct", 100)))
+		_deal_card_damage(euid, fdmg, 0, 0, false, elem)
+
+
+func _execute_mass_crush(op_dict: Dictionary, ctx: Dictionary, target_euid: int) -> void:
+	var base_val: int = maxi(0, int(roundf(float(op_dict.get("value", 0)))))
+	var sh_pct: int = maxi(0, int(roundf(float(op_dict.get("target_shield_pct", 50)))))
+	var hp_pct: int = maxi(0, int(roundf(float(op_dict.get("target_max_hp_pct", 0)))))
+	var well_pct: int = maxi(0, int(roundf(float(op_dict.get("well_bonus_pct", 0)))))
+	var scope: String = str(ctx.get("scope", "element"))
+	var elem: String = str(ctx.get("element", "gravity"))
+	var targets: Array[Dictionary] = _resolve_enemy_targets(str(op_dict.get("target", "enemy")), target_euid)
+	for e: Dictionary in targets:
+		if not bool(e.get("alive", false)):
+			continue
+		var local_dmg: int = base_val
+		if sh_pct > 0:
+			local_dmg += int(floor(float(maxi(0, int(e.get("shield", 0))) * sh_pct) / 100.0))
+		if hp_pct > 0:
+			local_dmg += mini(2200, int(floor(float(maxi(0, int(e.get("max_hp", 0))) * hp_pct) / 100.0)))
+		var cond_pct: int = 100
+		if well_pct > 0 and GridSystem.is_enemy_in_well(state, e):
+			cond_pct += well_pct
+		var fdmg: int = compute_damage(e, local_dmg, scope, elem, 100, cond_pct, int(ctx.get("card_dmg_mult_pct", 100)))
+		_deal_card_damage(int(e.get("uid", -1)), fdmg, 0, 0, true, elem)
+
+
+func _execute_singularity_collapse(op_dict: Dictionary, ctx: Dictionary, source_card: CardInstance) -> void:
+	var dmg_val: int = maxi(0, int(roundf(float(op_dict.get("value", 0)))))
+	var radius: int = maxi(1, int(roundf(float(op_dict.get("radius", 2)))))
+	var wells: Array[int] = []
+	for t: int in range(state.grid_size):
+		var tk: String = str(state.tile_effects[t].get("kind", ""))
+		if tk == "gravity_well" or tk == "singularity_well":
+			wells.append(t)
+	if wells.is_empty():
+		var fallback_t: int = int(ctx.get("target_tile", -1))
+		if fallback_t < 0:
+			var alive_w: Array[Dictionary] = state.get_alive_enemies()
+			fallback_t = int(alive_w[0].get("tile", 9)) if not alive_w.is_empty() else 9
+		GridSystem.place_tile(state, fallback_t, "gravity_well", 2, self, true)
+		wells.append(fallback_t)
+	for wt: int in wells:
+		_execute_pull_to_center({ "center": "target_tile", "radius": radius, "steps": 1, "target": "all_enemies" }, { "target_tile": wt }, source_card)
+	for e: Dictionary in state.get_alive_enemies():
+		if GridSystem.is_enemy_in_well(state, e):
+			var fdmg: int = compute_damage(e, dmg_val, str(ctx.get("scope", "element")), "gravity", 100, 100, int(ctx.get("card_dmg_mult_pct", 100)))
+			_deal_card_damage(int(e.get("uid", -1)), fdmg, 0, 0, true, "gravity")
+
+
+func _execute_vacuum_strip(op_dict: Dictionary, ctx: Dictionary, target_euid: int) -> void:
+	var strip_val: int = int(roundf(float(op_dict.get("strip_shield", 0))))
+	var dmg_val: int = maxi(0, int(roundf(float(op_dict.get("value", 0)))))
+	var scope: String = str(ctx.get("scope", "element"))
+	var elem: String = str(ctx.get("element", "pressure"))
+	var targets: Array[Dictionary] = _resolve_enemy_targets(str(op_dict.get("target", "enemy")), target_euid)
+	for e: Dictionary in targets:
+		if not bool(e.get("alive", false)):
+			continue
+		var stripped_bonus: int = 0
+		var sh_before: int = int(e.get("shield", 0))
+		if strip_val == -1:
+			e["shield"] = 0
+		elif strip_val > 0:
+			e["shield"] = maxi(0, sh_before - strip_val)
+		if sh_before > int(e.get("shield", 0)):
+			stripped_bonus += 200
+		var sts: Dictionary = e.get("statuses", {}) as Dictionary
+		for buff_k: String in ["heat_stack", "anchored", "channel_transfer"]:
+			if sts.has(buff_k):
+				sts.erase(buff_k)
+				stripped_bonus += 250
+		e["statuses"] = sts
+		var fdmg: int = compute_damage(e, dmg_val + stripped_bonus, scope, elem, 100, 100, int(ctx.get("card_dmg_mult_pct", 100)))
+		_deal_card_damage(int(e.get("uid", -1)), fdmg, 0, 0, true, elem)
+
+
+func _execute_fission_double(op_dict: Dictionary, target_euid: int) -> void:
+	var radius: int = maxi(1, int(roundf(float(op_dict.get("radius", 2)))))
+	var targets: Array[Dictionary] = _resolve_enemy_targets(str(op_dict.get("target", "enemy")), target_euid)
+	var cap: int = 8
+	for e: Dictionary in targets:
+		if not bool(e.get("alive", false)):
+			continue
+		var cur_stacks: int = pollution_stacks(e)
+		if cur_stacks <= 0:
+			_apply_pollution(e, 200, 2)
+			cur_stacks = 2
+		else:
+			var sts: Dictionary = e.get("statuses", {}) as Dictionary
+			var pd: Dictionary = sts["pollution"] as Dictionary
+			pd["turns"] = mini(cap, cur_stacks * 2)
+			sts["pollution"] = pd
+			e["statuses"] = sts
+		var spread_stacks: int = maxi(1, int(floor(float(cur_stacks) / 2.0)))
+		for other: Dictionary in state.get_alive_enemies():
+			if int(other.get("uid", -1)) == int(e.get("uid", -1)):
+				continue
+			if GridSystem.enemy_pair_distance(state, e, other) <= radius:
+				_apply_pollution(other, 200, spread_stacks)
+		state.stats_reactions += 1
+		state.logs.append("FISSION_DOUBLE %s -> %d" % [str(e.get("enemy_id", "")), pollution_stacks(e)])
+
+
+func _execute_bank_ep(op_dict: Dictionary) -> void:
+	var bank_val: int = maxi(0, int(roundf(float(op_dict.get("value", 0)))))
+	var imm_val: int = maxi(0, int(roundf(float(op_dict.get("immediate_ep", 0)))))
+	var res_bonus: int = maxi(0, int(roundf(float(op_dict.get("reserve_bonus", 0)))))
+	if res_bonus > 0:
+		state.turn_reserve_bonus = mini(EpProgression.MAX_RESERVE_CAP, state.turn_reserve_bonus + res_bonus)
+	if bool(op_dict.get("consume_pollution_ep", false)):
+		var total_stacks: int = 0
+		for e: Dictionary in state.get_alive_enemies():
+			var ps: int = pollution_stacks(e)
+			if ps > 0:
+				total_stacks += ps
+				var sts: Dictionary = e.get("statuses", {}) as Dictionary
+				sts.erase("pollution")
+				e["statuses"] = sts
+		if total_stacks > 0:
+			var bonus_ep: int = mini(4, maxi(1, int(floor(float(total_stacks + 1) / 2.0))))
+			bank_val += bonus_ep
+			state.logs.append("RAD_POLLUTION_TO_EP stacks=%d -> +%d stored" % [total_stacks, bonus_ep])
+	if bank_val > 0:
+		var max_bank: int = EpProgression.MAX_RESERVE_CAP
+		state.stored_ep = mini(max_bank, state.stored_ep + bank_val)
+		state.logs.append("BANK_EP +%d (stored=%d)" % [bank_val, state.stored_ep])
+	if imm_val > 0:
+		var cap_ep: int = EpProgression.compute_overcap_limit(state.ep_max)
+		state.ep = mini(cap_ep, state.ep + imm_val)
+		state.logs.append("OVERCAP_SURGE +%d -> %d/%d" % [imm_val, state.ep, state.ep_max])
 
 
 func _check_battle_end(after_eot: bool = false) -> void:

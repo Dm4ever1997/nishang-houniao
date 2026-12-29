@@ -45,6 +45,17 @@ var events: Dictionary[String, Dictionary] = {}
 var event_order: Array[String] = []
 var ascensions: Array[Dictionary] = []
 
+var planet_materials: Dictionary[String, Dictionary] = {}
+var planet_materials_by_planet: Dictionary[String, Dictionary] = {}
+var planet_material_order: Array[String] = []
+var sector_alert_rules: Dictionary = {}
+var chapter_mainline_income: Array[Dictionary] = []
+
+var merchant_catalog: Dictionary[String, Dictionary] = {}
+var merchant_catalog_order: Array[String] = []
+var crew_commissions: Dictionary[String, Dictionary] = {}
+var crew_commission_order: Array[String] = []
+
 
 func get_element(id: String) -> Dictionary:
 	var item: Dictionary = elements.get(id, {})
@@ -169,3 +180,23 @@ func get_ascension(level: int) -> Dictionary:
 	if not ascensions.is_empty():
 		return ascensions[0]
 	return { "level": 0, "name": "A0 标准", "enemy_hp_pct": 100, "enemy_dmg_pct": 100, "boss_hp_pct": 100, "elite_shield_bonus": 0, "start_overload": 0, "start_residue": 0, "shop_price_pct": 100, "heal_mult_pct": 100 }
+
+
+func get_planet_material(mat_id: String) -> Dictionary:
+	var item: Dictionary = planet_materials.get(mat_id, {})
+	return item
+
+
+func get_planet_material_for_planet(planet_id: String) -> Dictionary:
+	var item: Dictionary = planet_materials_by_planet.get(planet_id, {})
+	return item
+
+
+func get_merchant_item(item_id: String) -> Dictionary:
+	var item: Dictionary = merchant_catalog.get(item_id, {})
+	return item
+
+
+func get_crew_commission(comm_id: String) -> Dictionary:
+	var item: Dictionary = crew_commissions.get(comm_id, {})
+	return item

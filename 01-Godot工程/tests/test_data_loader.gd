@@ -71,7 +71,7 @@ func test_load_all_and_counts() -> bool:
 	assert_eq(gd.tiles.size(), 12, "12 tiles (incl. emp_field + radiation_field + debris_field + thermal_fissure + charged_field + blight_mat)")
 	assert_eq(gd.obstacles.size(), 2, "2 obstacles")
 	assert_eq(gd.reactions.size(), 4, "4 reactions")
-	assert_eq(gd.cards.size(), 111, "111 cards (108 + CH14 3 finale cards: all_hands/homecoming/nest)")
+	assert_eq(gd.cards.size(), 192, "192 cards (v2.0: 32 universal + 20 form + 7x20 element)")
 	assert_eq(gd.mutations.size(), 10, "10 mutations")
 	assert_eq(gd.modules.size(), 25, "25 modules (incl. magnet_goggles + 8 seven-element modules)")
 	assert_eq(gd.starter_cores.size(), 4, "4 starter cores")

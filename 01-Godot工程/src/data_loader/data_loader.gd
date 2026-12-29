@@ -30,11 +30,22 @@ const VALID_CARD_SCOPES: Array[String] = [
 	"element",
 ]
 
+const OPTIONAL_V2_FILES: Array[String] = [
+	"planet_materials",
+	"merchant_catalog",
+]
+
 const SCALED_VALUE_OPS: Array[String] = [
 	"damage",
 	"shield",
 	"self_damage",
 	"add_overload",
+	"swap_pos",
+	"thermal_shock",
+	"mass_crush",
+	"singularity_collapse",
+	"mass_barrier",
+	"vacuum_strip",
 ]
 
 
@@ -52,6 +63,15 @@ static func load_bundle(base_dir: String = "res://data") -> Dictionary:
 			errors.append("Failed to parse JSON dictionary: %s" % path)
 			continue
 		bundle[key] = parsed as Dictionary
+	for opt_key: String in OPTIONAL_V2_FILES:
+		var opt_path: String = base_dir.path_join(opt_key + ".json")
+		if FileAccess.file_exists(opt_path):
+			var opt_text: String = FileAccess.get_file_as_string(opt_path)
+			var opt_parsed: Variant = JSON.parse_string(opt_text)
+			if typeof(opt_parsed) != TYPE_DICTIONARY:
+				errors.append("Failed to parse JSON dictionary: %s" % opt_path)
+			else:
+				bundle[opt_key] = opt_parsed as Dictionary
 	return {
 		"ok": errors.is_empty(),
 		"bundle": bundle,
@@ -786,6 +806,37 @@ static func build_game_data(bundle: Dictionary) -> GameData:
 		for a_raw: Variant in _get_array(asc_doc, "levels"):
 			gd.ascensions.append((a_raw as Dictionary).duplicate(true))
 
+	if bundle.has("planet_materials") and typeof(bundle["planet_materials"]) == TYPE_DICTIONARY:
+		var pm_doc: Dictionary = bundle["planet_materials"] as Dictionary
+		gd.sector_alert_rules = _get_dict(pm_doc, "sector_alert_rules").duplicate(true)
+		for m_raw: Variant in _get_array(pm_doc, "materials"):
+			var m: Dictionary = (m_raw as Dictionary).duplicate(true)
+			var mid: String = str(m.get("id", ""))
+			var pid: String = str(m.get("planet_id", ""))
+			if mid != "":
+				gd.planet_materials[mid] = m
+				gd.planet_material_order.append(mid)
+			if pid != "":
+				gd.planet_materials_by_planet[pid] = m
+		for inc_raw: Variant in _get_array(pm_doc, "chapter_mainline_income"):
+			if typeof(inc_raw) == TYPE_DICTIONARY:
+				gd.chapter_mainline_income.append((inc_raw as Dictionary).duplicate(true))
+
+	if bundle.has("merchant_catalog") and typeof(bundle["merchant_catalog"]) == TYPE_DICTIONARY:
+		var mc_doc: Dictionary = bundle["merchant_catalog"] as Dictionary
+		for ci_raw: Variant in _get_array(mc_doc, "catalog_items"):
+			var ci: Dictionary = (ci_raw as Dictionary).duplicate(true)
+			var ciid: String = str(ci.get("id", ""))
+			if ciid != "":
+				gd.merchant_catalog[ciid] = ci
+				gd.merchant_catalog_order.append(ciid)
+		for cm_raw: Variant in _get_array(mc_doc, "crew_commissions"):
+			var cm: Dictionary = (cm_raw as Dictionary).duplicate(true)
+			var cmid: String = str(cm.get("id", ""))
+			if cmid != "":
+				gd.crew_commissions[cmid] = cm
+				gd.crew_commission_order.append(cmid)
+
 	return gd
 
 
@@ -818,6 +869,13 @@ static func _validate_ops_list(ops: Array, label: String, ctx: Dictionary, error
 			var sv: Variant = op_dict.get("value")
 			if not _is_whole_int(sv) or (_to_int(sv) != -1 and not _is_scaled_50(sv)):
 				errors.append("%s[%d] strip_shield.value must be -1 or integer multiple of 50" % [label, i])
+		if op_name == "vacuum_strip":
+			var vsv: Variant = op_dict.get("strip_shield", 0)
+			if not _is_whole_int(vsv) or (_to_int(vsv) != -1 and not _is_scaled_50(vsv)):
+				errors.append("%s[%d] vacuum_strip.strip_shield must be -1 or integer multiple of 50" % [label, i])
+		if op_name == "gather_enemies" or op_name == "scatter_enemies":
+			if not _is_whole_int(op_dict.get("steps", 1)) or _to_int(op_dict.get("steps", 1)) < 1:
+				errors.append("%s[%d] %s.steps must be integer >= 1" % [label, i, op_name])
 		if op_name == "place_tile" or op_name == "long_gate":
 			var tid: String = str(op_dict.get("tile_id", ""))
 			if not tile_ids.has(tid):

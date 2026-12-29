@@ -37,6 +37,8 @@ var collision_bonus_pct: int = 100
 # 被敌人临时瘫痪的指定元素（例如播种机 A-7 的电磁脉冲只锁电磁）
 var element_locked_ids: Array[String] = []
 var element_locked_turns: int = 0
+# v2.0 战前挂载元素槽（至多 3 种；为空时兼容旧测试自由切换）
+var equipped_elements: Array[String] = []
 # 第一章元素树：已学技能（由 PrologueStateManager.skills 经 battle_opts 传入）
 var skills: Array[String] = []
 
@@ -84,12 +86,18 @@ var receiver_disabled: bool = false
 # CH08 极夜风带与极光冲刺：本回合自身位移次数（供风带连击增段）与下次 0 费切态标志；回合开始清空
 var self_moves_this_turn: int = 0
 var enemies_displaced_this_turn: int = 0
+var tiles_displaced_this_turn: int = 0
 var free_shift_this_turn: bool = false
+var em_overclock_stacks: int = 0
 
-# Capacitor
+# Capacitor & Overcap Entropy
 var capacitor_turns: int = 0
 var capacitor_stored_ep: int = 0
 var capacitor_bonus_pct: int = 100
+var stored_ep: int = 0
+var ep_reserve_cap: int = 0
+var turn_reserve_bonus: int = 0
+var overcap_max_ep: int = 18
 
 # Overload / Overdrive
 var overload: int = 0
@@ -147,6 +155,9 @@ var stats_cards_played: int = 0
 var stats_shifts: int = 0
 var stats_pursuits: int = 0
 var stats_enemy_actions: int = 0
+var stats_overcap_plays: int = 0
+var stats_thermal_shocks: int = 0
+var stats_corrode_melts: int = 0
 var logs: Array[String] = []
 var visual_events: Array[Dictionary] = []
 
@@ -356,6 +367,9 @@ func compute_state_hash() -> String:
 		"player_tile": player_tile,
 		"ep": ep,
 		"ep_max": ep_max,
+		"stored_ep": stored_ep,
+		"equipped_elements": equipped_elements,
+		"em_overclock": em_overclock_stacks,
 		"element": current_element,
 		"prev_element": previous_element,
 		"phase_bonus": active_phase_bonus,

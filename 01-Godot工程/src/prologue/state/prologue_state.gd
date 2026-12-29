@@ -16,7 +16,7 @@ signal save_completed(ok: bool, path: String)
 signal busy_changed(is_busy: bool)
 
 const DEFAULT_SAVE_PATH: String = "user://prologue_save.json"
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
 const DEFAULT_VARIATION_SEED: int = 398202612
 
 var save_path: String = DEFAULT_SAVE_PATH
@@ -34,6 +34,18 @@ var player_pos: Vector2 = Vector2.ZERO
 var core_id: String = "furnace"
 var modules: Array[String] = []
 var deck_entries: Array[Dictionary] = []
+# v2.0 构筑收藏与 5 套 30 张卡组预设 + 三阶星球经济状态
+var card_collection: Dictionary = {}
+var deck_presets: Array[Dictionary] = []
+var active_preset_index: int = 0
+var ep_milestones_claimed: Array[String] = []
+var entropy_dust: int = 0
+var singularity_cores: int = 0
+var planet_materials: Dictionary = {}
+var merchant_bought: Dictionary = {}
+var commissions_done: Array[String] = []
+var sealed_veins_harvested: Array[String] = []
+var sector_alerts: Array[Dictionary] = []
 var shards: int = 0
 var supplies: Dictionary = { "oxygen": 0, "fuel": 0, "biomaterial": 0 }
 # 第一章觉醒：科技点（元素树加点）与已学技能（元素树节点）
@@ -123,6 +135,21 @@ func new_game(seed_override: int = 0) -> void:
 			})
 
 	shards = int(roundf(float(cfg.get("start_shards", 0))))
+	entropy_dust = 0
+	singularity_cores = 0
+	planet_materials = {}
+	merchant_bought = {}
+	commissions_done = []
+	sealed_veins_harvested = []
+	sector_alerts = []
+	ep_milestones_claimed = []
+	card_collection = DeckBuilder.build_starter_collection(null)
+	for de_init: Dictionary in deck_entries:
+		var cid_i: String = str(de_init.get("card_id", ""))
+		if cid_i != "":
+			card_collection[cid_i] = maxi(int(card_collection.get(cid_i, 0)), 1)
+	deck_presets = []
+	active_preset_index = 0
 	skill_points = int(roundf(float(cfg.get("start_skill_points", 0))))
 	skills = []
 	resources = { "iron_dust": 0, "coil": 0, "old_battery": 0, "water_ice": 0, "dry_ice": 0 }
@@ -309,8 +336,110 @@ func add_card(card_id: String, mutations: Array[String] = []) -> bool:
 		"card_id": card_id,
 		"mutations": mut_copy,
 	})
+	card_collection[card_id] = int(card_collection.get(card_id, 0)) + 1
 	deck_changed.emit()
 	return true
+
+
+func grant_collection_card(card_id: String, count: int = 1) -> bool:
+	if card_id == "" or count <= 0:
+		return false
+	card_collection[card_id] = int(card_collection.get(card_id, 0)) + count
+	deck_changed.emit()
+	return true
+
+
+func ensure_v2_presets_initialized(gd: GameData) -> void:
+	if gd == null:
+		return
+	if card_collection.is_empty():
+		card_collection = DeckBuilder.build_starter_collection(gd)
+	if deck_presets.size() != DeckBuilder.PRESET_SLOTS:
+		deck_presets = DeckBuilder.build_default_presets(gd, card_collection, get_unlocked_elements())
+		active_preset_index = clampi(active_preset_index, 0, DeckBuilder.PRESET_SLOTS - 1)
+
+
+func get_unlocked_elements() -> Array[String]:
+	var out: Array[String] = ["kinetic", "thermal", "gravity"]
+	if is_flag_true("m2_em_unlocked"):
+		out.append("electromagnetic")
+	if is_flag_true("ch2_pressure_unlocked"):
+		out.append("pressure")
+	if is_flag_true("ch3_radiation_unlocked"):
+		out.append("radiation")
+	if is_flag_true("ch9_biochemical_unlocked"):
+		out.append("biochemical")
+	return out
+
+
+func set_deck_preset(slot_idx: int, preset_name: String, elements: Array[String], cards: Array, gd: GameData) -> Dictionary:
+	ensure_v2_presets_initialized(gd)
+	if slot_idx < 0 or slot_idx >= DeckBuilder.PRESET_SLOTS:
+		return { "ok": false, "reason": "invalid_slot" }
+	var vres: Dictionary = DeckBuilder.validate_deck(gd, cards, elements, card_collection, false)
+	if not bool(vres.get("ok", false)):
+		return vres
+	var clean_cards: Array[String] = []
+	for c_var: Variant in cards:
+		clean_cards.append(str(c_var) if typeof(c_var) == TYPE_STRING else str((c_var as Dictionary).get("card_id", "")))
+	deck_presets[slot_idx] = {
+		"id": "preset_%d" % (slot_idx + 1),
+		"name": preset_name.strip_edges() if preset_name.strip_edges() != "" else ("预设 %d" % (slot_idx + 1)),
+		"elements": (vres.get("elements", []) as Array).duplicate(),
+		"cards": clean_cards,
+	}
+	deck_changed.emit()
+	return { "ok": true, "slot": slot_idx, "preset": deck_presets[slot_idx] }
+
+
+func get_active_preset(gd: GameData = null) -> Dictionary:
+	if gd != null:
+		ensure_v2_presets_initialized(gd)
+	if active_preset_index >= 0 and active_preset_index < deck_presets.size():
+		return deck_presets[active_preset_index]
+	return {}
+
+
+func claim_ep_milestone(chapter_id: String) -> Dictionary:
+	var cer: Dictionary = EpProgression.get_milestone_ceremony(chapter_id)
+	if cer.is_empty():
+		return { "ok": false, "claimed": false, "reason": "no_milestone_for_chapter" }
+	var mid: String = str(cer.get("id", chapter_id))
+	var already: bool = ep_milestones_claimed.has(mid)
+	if not already:
+		ep_milestones_claimed.append(mid)
+		set_flag(str(cer.get("flag", "")), true)
+	return {
+		"ok": true,
+		"claimed": not already,
+		"already_claimed": already,
+		"ceremony": cer,
+	}
+
+
+func get_v2_wallet() -> Dictionary:
+	return {
+		"star_credits": shards,
+		"entropy_dust": entropy_dust,
+		"singularity_cores": singularity_cores,
+		"materials": planet_materials.duplicate(true),
+	}
+
+
+func apply_v2_wallet(wallet: Dictionary) -> void:
+	shards = maxi(0, int(wallet.get("star_credits", shards)))
+	entropy_dust = maxi(0, int(wallet.get("entropy_dust", entropy_dust)))
+	singularity_cores = maxi(0, int(wallet.get("singularity_cores", singularity_cores)))
+	var mats: Variant = wallet.get("materials", {})
+	if typeof(mats) == TYPE_DICTIONARY:
+		planet_materials = (mats as Dictionary).duplicate(true)
+	shards_changed.emit(shards)
+
+
+func add_planet_material(mat_id: String, qty: int = 1) -> void:
+	if mat_id == "" or qty <= 0:
+		return
+	planet_materials[mat_id] = int(planet_materials.get(mat_id, 0)) + qty
 
 
 func get_deck_copy() -> Array[Dictionary]:
@@ -1696,6 +1825,17 @@ func to_save_dict() -> Dictionary:
 		"core_id": core_id,
 		"modules": modules.duplicate(),
 		"deck_entries": deck_out,
+		"card_collection": card_collection.duplicate(true),
+		"deck_presets": deck_presets.duplicate(true),
+		"active_preset_index": active_preset_index,
+		"ep_milestones_claimed": ep_milestones_claimed.duplicate(),
+		"entropy_dust": entropy_dust,
+		"singularity_cores": singularity_cores,
+		"planet_materials": planet_materials.duplicate(true),
+		"merchant_bought": merchant_bought.duplicate(true),
+		"commissions_done": commissions_done.duplicate(),
+		"sealed_veins_harvested": sealed_veins_harvested.duplicate(),
+		"sector_alerts": sector_alerts.duplicate(true),
 		"shards": shards,
 		"skill_points": skill_points,
 		"skills": skills.duplicate(),
@@ -1775,6 +1915,46 @@ func apply_save_dict(raw: Dictionary) -> bool:
 				})
 
 	shards = maxi(0, int(roundf(float(raw.get("shards", 0)))))
+	entropy_dust = maxi(0, int(roundf(float(raw.get("entropy_dust", 0)))))
+	singularity_cores = maxi(0, int(roundf(float(raw.get("singularity_cores", 0)))))
+	var col_in: Variant = raw.get("card_collection", {})
+	if typeof(col_in) == TYPE_DICTIONARY and not (col_in as Dictionary).is_empty():
+		card_collection = {}
+		for ck_var: Variant in (col_in as Dictionary).keys():
+			card_collection[str(ck_var)] = maxi(0, int(roundf(float((col_in as Dictionary)[ck_var]))))
+	else:
+		# Automatic v1 -> v2 save migration: seed starter collection + all owned deck_entries
+		card_collection = DeckBuilder.build_starter_collection(null)
+		for de_m: Dictionary in deck_entries:
+			var cid_m: String = str(de_m.get("card_id", ""))
+			if cid_m != "":
+				card_collection[cid_m] = int(card_collection.get(cid_m, 0)) + 1
+	deck_presets = []
+	var dp_in: Variant = raw.get("deck_presets", [])
+	if typeof(dp_in) == TYPE_ARRAY:
+		for pr_raw: Variant in (dp_in as Array):
+			if typeof(pr_raw) == TYPE_DICTIONARY:
+				deck_presets.append((pr_raw as Dictionary).duplicate(true))
+	active_preset_index = clampi(int(roundf(float(raw.get("active_preset_index", 0)))), 0, DeckBuilder.PRESET_SLOTS - 1)
+	ep_milestones_claimed = _to_string_array(raw.get("ep_milestones_claimed", []))
+	planet_materials = {}
+	var pm_in: Variant = raw.get("planet_materials", {})
+	if typeof(pm_in) == TYPE_DICTIONARY:
+		for pmk: Variant in (pm_in as Dictionary).keys():
+			planet_materials[str(pmk)] = maxi(0, int(roundf(float((pm_in as Dictionary)[pmk]))))
+	merchant_bought = {}
+	var mb_in: Variant = raw.get("merchant_bought", {})
+	if typeof(mb_in) == TYPE_DICTIONARY:
+		for mbk: Variant in (mb_in as Dictionary).keys():
+			merchant_bought[str(mbk)] = maxi(0, int(roundf(float((mb_in as Dictionary)[mbk]))))
+	commissions_done = _to_string_array(raw.get("commissions_done", []))
+	sealed_veins_harvested = _to_string_array(raw.get("sealed_veins_harvested", []))
+	sector_alerts = []
+	var sa_in: Variant = raw.get("sector_alerts", [])
+	if typeof(sa_in) == TYPE_ARRAY:
+		for sa_raw: Variant in (sa_in as Array):
+			if typeof(sa_raw) == TYPE_DICTIONARY:
+				sector_alerts.append((sa_raw as Dictionary).duplicate(true))
 	skill_points = maxi(0, int(roundf(float(raw.get("skill_points", 0)))))
 	skills = _to_string_array(raw.get("skills", []))
 	crafted_once = _to_string_array(raw.get("crafted_once", []))

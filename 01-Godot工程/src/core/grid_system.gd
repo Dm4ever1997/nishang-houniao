@@ -501,6 +501,7 @@ static func displace_unit_dir(
 			elif tk == "gravity_well" or tk == "singularity_well":
 				break
 		if moved_total > 0:
+			state.tiles_displaced_this_turn += moved_total
 			state.push_visual_event({ "type": "move", "kind": "player", "uid": 0, "from_tile": p_start, "to_tile": state.player_tile })
 		return moved_total
 
@@ -649,6 +650,7 @@ static func displace_unit_dir(
 				state.push_visual_event({ "type": "reaction", "id": "heavy_pinball", "tile": stepped_tile })
 				break
 		if moved_total > 0:
+			state.tiles_displaced_this_turn += moved_total
 			state.push_visual_event({ "type": "move", "kind": "enemy", "uid": uid, "from_tile": e_start, "to_tile": int(enemy.get("tile", 0)) })
 		return moved_total
 
@@ -805,10 +807,15 @@ static func get_danger_tiles(state: BattleState) -> Array[int]:
 # ---------------------------------------------------------------------------
 
 static func get_enemy_pursuit_steps(state: BattleState, enemy: Dictionary, act: Dictionary) -> int:
+	var base_steps: int = 0
 	if act.has("pursuit_steps"):
-		return maxi(0, int(roundf(float(act.get("pursuit_steps", 0)))))
-	var edef: Dictionary = state.gd.get_enemy(str(enemy.get("enemy_id", ""))) if state.gd != null else {}
-	return maxi(0, int(roundf(float(edef.get("pursuit_steps", 0)))))
+		base_steps = maxi(0, int(roundf(float(act.get("pursuit_steps", 0)))))
+	else:
+		var edef: Dictionary = state.gd.get_enemy(str(enemy.get("enemy_id", ""))) if state.gd != null else {}
+		base_steps = maxi(0, int(roundf(float(edef.get("pursuit_steps", 0)))))
+	if base_steps > 0 and (enemy.get("statuses", {}) as Dictionary).has("chill"):
+		base_steps = maxi(1, base_steps - 1)
+	return base_steps
 
 
 static func get_enemy_pursuit_shield(state: BattleState, enemy: Dictionary, act: Dictionary) -> int:

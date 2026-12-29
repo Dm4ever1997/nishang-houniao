@@ -17,11 +17,12 @@ func play_turn(engine: BattleEngine) -> void:
 	# 1. Consider element shift (free or high-value)
 	_maybe_shift_element(engine)
 
-	# 2. Play cards greedily by tactical score
+	# 2. Play cards greedily by tactical score (with Overcap banking awareness)
 	var actions: int = 0
+	var want_bank_ep: int = _desired_bank_ep_for_hand(engine)
 	while engine.state.result == "ongoing" and engine.state.phase == "player" and actions < MAX_ACTIONS_PER_TURN:
 		actions += 1
-		var best: Dictionary = _pick_best_play(engine)
+		var best: Dictionary = _pick_best_play(engine, want_bank_ep)
 		if best.is_empty():
 			if _maybe_shift_element(engine):
 				continue
@@ -31,11 +32,54 @@ func play_turn(engine: BattleEngine) -> void:
 		var res: Dictionary = engine.play_card(inst_id, target_info)
 		if not bool(res.get("ok", false)):
 			break
+		want_bank_ep = _desired_bank_ep_for_hand(engine)
 
 	# 3. Smart end-of-turn manual discard (0..2 cards)
 	if engine.state.result == "ongoing" and engine.state.phase == "player":
 		var disc: Array[int] = _pick_discards(engine)
 		engine.end_turn(disc)
+
+
+## Naive baseline player (random legal plays, no strategic element switching or overcap banking).
+func play_battle_naive(engine: BattleEngine, seed_val: int = 7771) -> void:
+	var rng: BattleRng = BattleRng.new()
+	rng.init_seed(seed_val)
+	while engine.state.result == "ongoing" and engine.state.turn <= MAX_TURNS:
+		if engine.state.phase != "player":
+			break
+		var acts: int = 0
+		while engine.state.result == "ongoing" and engine.state.phase == "player" and acts < 12:
+			acts += 1
+			var legal: Array[Dictionary] = []
+			for ci: CardInstance in engine.state.hand:
+				var cdef: Dictionary = engine.state.gd.get_card(ci.card_id)
+				var tgts: Array[Dictionary] = _candidate_targets(engine, cdef)
+				for tgt: Dictionary in tgts:
+					if bool(engine.can_play_card(ci.instance_id, tgt).get("ok", false)):
+						legal.append({ "id": ci.instance_id, "tgt": tgt })
+						break
+			if legal.is_empty():
+				break
+			var pick: Dictionary = legal[rng.randi_range(0, legal.size() - 1)]
+			var r: Dictionary = engine.play_card(int(pick["id"]), pick["tgt"] as Dictionary)
+			if not bool(r.get("ok", false)):
+				break
+		if engine.state.result == "ongoing" and engine.state.phase == "player":
+			engine.end_turn([])
+
+
+func _desired_bank_ep_for_hand(engine: BattleEngine) -> int:
+	var st: BattleState = engine.state
+	var eff_cap: int = mini(EpProgression.MAX_RESERVE_CAP, st.ep_reserve_cap + st.turn_reserve_bonus)
+	if eff_cap <= 0 or st.player_hp <= int(float(st.player_max_hp) * 0.55):
+		return 0
+	var max_bankable_next: int = st.ep_max + eff_cap
+	for ci: CardInstance in st.hand:
+		var cost: int = engine.get_effective_card_cost(ci)
+		if cost >= 11 and cost > st.ep and cost <= max_bankable_next:
+			var need_bank: int = clampi(cost - st.ep_max, 1, eff_cap)
+			return need_bank
+	return 0
 
 
 func _maybe_shift_element(engine: BattleEngine) -> bool:
@@ -53,6 +97,8 @@ func _maybe_shift_element(engine: BattleEngine) -> bool:
 	var best_score: int = cur_score
 	for el: String in st.gd.element_order:
 		if el == st.current_element:
+			continue
+		if not st.equipped_elements.is_empty() and not st.equipped_elements.has(el):
 			continue
 		# 尚未发布的后续章节元素（默认灰锁）不参与评估，保持旧 4 系决策不变
 		if engine.is_element_unreleased(el):
@@ -100,7 +146,7 @@ func _score_element_for_hand(engine: BattleEngine, elem: String) -> int:
 	return score
 
 
-func _pick_best_play(engine: BattleEngine) -> Dictionary:
+func _pick_best_play(engine: BattleEngine, want_bank_ep: int = 0) -> Dictionary:
 	var st: BattleState = engine.state
 	var alive: Array[Dictionary] = st.get_alive_enemies()
 	if alive.is_empty():
@@ -127,6 +173,12 @@ func _pick_best_play(engine: BattleEngine) -> Dictionary:
 		var cost: int = engine.get_effective_card_cost(ci)
 		if cost > st.ep:
 			continue
+		# Preserve desired banked EP for a Mythic Overcap Ultimate unless playing a bank_ep/defense/warm_core or the ultimate itself
+		if want_bank_ep > 0 and cost < 11 and (st.ep - cost) < want_bank_ep:
+			var is_banker: bool = _has_op(cdef, "bank_ep") or _has_op(cdef, "overclock_charge") or cid == "warm_core"
+			var is_urgent_def: bool = in_danger and str(cdef.get("category", "")) == "defense"
+			if not is_banker and not is_urgent_def:
+				continue
 
 		var targets: Array[Dictionary] = _candidate_targets(engine, cdef)
 		for tgt: Dictionary in targets:
@@ -217,8 +269,14 @@ func _score_card_play(engine: BattleEngine, ci: CardInstance, cdef: Dictionary, 
 	var score: int = 30 - cost * 4
 	var on_polluted: bool = _is_tile_polluted_for_player(st, st.player_tile)
 
-	if cid == "backup_battery" or cid == "sky_jump" or cid == "instant_shift":
-		score += 45
+	if cid == "backup_battery" or cid == "sky_jump" or cid == "instant_shift" or cid == "overcap_surge_cell":
+		score += 48
+	elif cid == "warm_core":
+		score += 85 if (st.current_weather_id == "cold_shore" or st.current_weather_id == "cold_snap") else 35
+	elif _has_op(cdef, "bank_ep"):
+		score += 52
+	elif cost >= 11:
+		score += 180
 	elif cid == "tinder_boost" or cid == "overload_coil":
 		score += 38
 	elif cid == "entropy_capacitor":
@@ -310,6 +368,18 @@ func _score_card_play(engine: BattleEngine, ci: CardInstance, cdef: Dictionary, 
 					score += 45
 				if cid == "crushing_drop" and bool(e.get("displaced_this_turn", false)):
 					score += 32
+				if _has_op(cdef, "thermal_shock"):
+					var ts_sts: Dictionary = e.get("statuses", {}) as Dictionary
+					if ts_sts.has("frostburn") or ts_sts.has("burn"):
+						score += 60
+				if _has_op(cdef, "mass_crush") and (int(e.get("shield", 0)) >= 1000 or GridSystem.is_enemy_in_well(st, e)):
+					score += 45
+				if _has_op(cdef, "vacuum_strip") and int(e.get("shield", 0)) >= 800:
+					score += 45
+				if _has_op(cdef, "fission_double") and engine.pollution_stacks(e) > 0:
+					score += 55
+		if _has_op(cdef, "gather_enemies") or _has_op(cdef, "scatter_enemies"):
+			score += 22 if st.get_alive_enemies().size() >= 2 else 8
 
 	if cid == "compressed_oxygen":
 		var tidx: int = int(tgt.get("tile", -1))
@@ -406,6 +476,8 @@ func _pick_discards(engine: BattleEngine) -> Array[int]:
 			keep_val = 40
 		elif ci.has_mutation("charged_retain"):
 			keep_val = 45
+		elif int(roundf(float(cdef.get("cost", 1)))) >= 11:
+			keep_val = 65
 		elif str(cdef.get("scope", "")) == "element" and str(cdef.get("element", "")) != st.current_element:
 			keep_val = 2
 		elif int(roundf(float(cdef.get("cost", 1)))) >= 4:
@@ -432,6 +504,8 @@ func _target_kind(cdef: Dictionary) -> String:
 		if op_n == "place_tile" and str(od.get("target", "")) == "tile":
 			return "tile"
 		if op_n == "pull_to_center" and str(od.get("center", "target_tile")) == "target_tile":
+			return "tile"
+		if (op_n == "gather_enemies" or op_n == "scatter_enemies") and str(od.get("center", "target_tile")) == "target_tile":
 			return "tile"
 		if str(od.get("target", "")) == "enemy":
 			return "enemy"

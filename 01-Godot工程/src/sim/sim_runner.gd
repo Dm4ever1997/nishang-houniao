@@ -75,6 +75,10 @@ func _initialize() -> void:
 		_run_ch14_sims(gd, bot)
 		quit(0)
 		return
+	if _has_flag("--v2-archetypes"):
+		_run_v2_archetype_sims(gd, bot)
+		quit(0)
+		return
 
 	var cells: Array[Dictionary] = []
 	for core_id: String in CORES:
@@ -1169,3 +1173,150 @@ func _build_archetype(gd: GameData, core_id: String) -> Dictionary:
 		mods = ["phase_capacitor", "entropy_expander"]
 
 	return { "deck": deck, "modules": mods }
+
+
+## v2.0 5-Archetype x 30-Card x 3-Element Balance Benchmark (Smart Bot vs Naive Random Bot)
+func _run_v2_archetype_sims(gd: GameData, bot: StrategyBot) -> void:
+	var trials: int = maxi(4, _parse_int_arg("--trials=", 12))
+	var archetypes: Array[Dictionary] = [
+		{
+			"name": "1.Aggro Low-Curve",
+			"elements": ["kinetic", "thermal", "electromagnetic"] as Array[String],
+			"core": "catapult",
+			"ep_max": 7,
+			"enc": "c4_boss_c1",
+			"weather_pool": "tauceti_boss_pool",
+			"start_weather": "debris_storm",
+			"cards": [
+				"pulse", "pulse", "pulse", "forward_lunge", "forward_lunge", "backdraft", "backdraft",
+				"hard_shell", "hard_shell", "phase_blink", "phase_blink", "tactical_dash",
+				"rocket_punch", "rocket_punch", "momentum_rush", "momentum_rush", "kinetic_swap_step", "kinetic_gather_hook",
+				"igniter_fuse", "igniter_fuse", "ember_spark", "thermal_cryo_lance", "thermal_cryo_lance", "thermal_shock_breaker",
+				"static_needle", "static_needle", "em_arc_conductor", "em_shield_jammer", "overcap_surge_cell", "kinetic_momentum_drive",
+			],
+		},
+		{
+			"name": "2.Kinetic+Grav Collision",
+			"elements": ["kinetic", "gravity", "pressure"] as Array[String],
+			"core": "singularity",
+			"ep_max": 8,
+			"enc": "n8_boss_n1",
+			"weather_pool": "toi700_boss_pool",
+			"start_weather": "wind_band",
+			"cards": [
+				"pulse", "pulse", "hard_shell", "hard_shell", "phase_blink", "tactical_dash",
+				"capacitor_array_v2", "overcap_surge_cell", "tri_phase_conduit",
+				"kinetic_gather_hook", "kinetic_gather_hook", "kinetic_scatter_blast", "kinetic_pinball_barrage", "battering_ram", "rocket_punch",
+				"micro_well", "micro_well", "deep_well", "deep_well", "gravity_mass_barrier", "gravity_mass_barrier", "gravity_mass_crush", "gravity_crush", "singularity_crush",
+				"pressure_pneumatic_wave", "pressure_vacuum_strip", "pressure_baro_shield", "pressure_implosion_seal", "ult_kinetic_orbital_drop", "ult_gravity_event_horizon",
+			],
+		},
+		{
+			"name": "3.Thermal+Press DualTemp",
+			"elements": ["thermal", "pressure", "kinetic"] as Array[String],
+			"core": "furnace",
+			"ep_max": 9,
+			"enc": "e13_boss_fann",
+			"weather_pool": "earth_fann_pool",
+			"start_weather": "receiver_veil",
+			"cards": [
+				"hard_shell", "hard_shell", "phase_blink", "tactical_dash", "coolant_shield", "coolant_shield",
+				"capacitor_array_v2", "overcap_surge_cell", "orbital_supply_drop",
+				"warm_core", "warm_core", "igniter_fuse", "igniter_fuse", "ember_storm", "ember_storm", "deflagration", "deflagration",
+				"thermal_cryo_lance", "thermal_cryo_lance", "thermal_cryo_field", "thermal_shock_breaker", "thermal_shock_breaker", "thermal_cryo_nova",
+				"pressure_oxy_vent", "pressure_oxy_vent", "pressure_vacuum_strip", "pressure_hyper_oxy_blast",
+				"kinetic_gather_hook", "kinetic_swap_step", "ult_thermal_supernova",
+			],
+		},
+		{
+			"name": "4.EM+Rad Overclock",
+			"elements": ["electromagnetic", "radiation", "gravity"] as Array[String],
+			"core": "phase_prism",
+			"ep_max": 10,
+			"enc": "k12_boss_p12",
+			"weather_pool": "kepler452_boss_pool",
+			"start_weather": "ancient_sun",
+			"cards": [
+				"hard_shell", "hard_shell", "phase_blink", "phase_anchor", "phase_anchor", "capacitor_array_v2", "overcap_surge_cell",
+				"static_needle", "static_needle", "em_arc_conductor", "em_arc_conductor", "em_rail_capacitor", "em_emp_paralyzer",
+				"em_overclock_discharge", "em_overclock_discharge", "em_storm_lance", "em_superconductor_core",
+				"contaminate", "contaminate", "rad_gamma_pulse", "rad_fission_spread", "rad_fission_spread", "rad_reactor_tap", "rad_reactor_tap",
+				"rad_neutron_lance", "rad_critical_harvest", "rad_breeder_core",
+				"gravity_mass_barrier", "ult_em_global_blackout", "ult_radiation_critical_core",
+			],
+		},
+		{
+			"name": "5.Bio+Grav Overcap",
+			"elements": ["biochemical", "gravity", "radiation"] as Array[String],
+			"core": "singularity",
+			"ep_max": 12,
+			"enc": "e13_boss_shepherd",
+			"weather_pool": "earth_shepherd_pool",
+			"start_weather": "solar_wind",
+			"cards": [
+				"hard_shell", "hard_shell", "phase_blink", "capacitor_array_v2", "overcap_surge_cell", "orbital_supply_drop", "tactical_evac_matrix",
+				"bite", "bite", "bio_acid_spit", "bio_acid_spit", "bio_spore_turret_card", "bio_spore_turret_card",
+				"bio_leech_tendril", "bio_acid_deluge", "bio_mycelium_carapace", "bio_enzyme_dissolve", "bio_hive_colony", "bio_predator_maw",
+				"micro_well", "deep_well", "gravity_mass_barrier", "gravity_mass_barrier", "gravity_mass_crush", "gravity_crush",
+				"rad_reactor_tap", "rad_critical_harvest", "ult_bio_apex_bloom", "ult_uni_entropy_reversal", "ult_uni_migratory_ark",
+			],
+		},
+	]
+	print("=== v2.0 5-Archetype x 30-Card x 3-Element Balance Benchmark (trials=%d each) ===" % trials)
+	print("Archetype                | Legal | EP | SmartWin% | NaiveWin% | AvgTurns | AvgHP% | UltPlays | TShock | Corrode | Errs")
+	print("-------------------------|-------|----|-----------|-----------|----------|--------|----------|--------|---------|-----")
+	var total_errs: int = 0
+	for arc: Dictionary in archetypes:
+		var elems: Array[String] = arc["elements"] as Array[String]
+		var cards: Array = arc["cards"] as Array
+		var vres: Dictionary = DeckBuilder.validate_deck(gd, cards, elems)
+		var is_ok: bool = bool(vres.get("ok", false))
+		if not is_ok:
+			push_error("Archetype %s invalid: %s" % [str(arc["name"]), str(vres.get("errors", []))])
+			total_errs += 1
+		var smart_wins: int = 0
+		var naive_wins: int = 0
+		var sum_t: float = 0.0
+		var sum_hp: float = 0.0
+		var sum_ult: int = 0
+		var sum_ts: int = 0
+		var sum_cr: int = 0
+		var a_errs: int = 0
+		for i: int in range(trials):
+			var opts: Dictionary = {
+				"equipped_elements": elems,
+				"ep_max_override": int(arc["ep_max"]),
+				"overcap_enabled": true,
+				"weather_pool_override": str(arc["weather_pool"]),
+				"start_weather": str(arc["start_weather"]),
+				"receiver_disabled": true,
+			}
+			var eng_s: BattleEngine = BattleEngine.create_battle(gd, str(arc["enc"]), str(arc["core"]), 60000 + i * 41, cards, ["entropy_expander"], opts)
+			bot.play_battle(eng_s)
+			if not eng_s.state.check_zone_invariant().is_empty():
+				a_errs += 1
+			if eng_s.state.result == "victory":
+				smart_wins += 1
+				sum_t += float(eng_s.state.turn)
+				sum_hp += float(eng_s.state.player_hp) / maxf(1.0, float(eng_s.state.player_max_hp)) * 100.0
+			sum_ult += eng_s.state.stats_overcap_plays
+			sum_ts += eng_s.state.stats_thermal_shocks
+			sum_cr += eng_s.state.stats_corrode_melts
+
+			var eng_n: BattleEngine = BattleEngine.create_battle(gd, str(arc["enc"]), str(arc["core"]), 60000 + i * 41, cards, ["entropy_expander"], opts)
+			bot.play_battle_naive(eng_n, 70000 + i * 29)
+			if eng_n.state.result == "victory":
+				naive_wins += 1
+		total_errs += a_errs
+		var wf: float = float(maxi(1, smart_wins))
+		print("%-24s | %-5s | %2d | %8.1f%% | %8.1f%% | %8.2f | %5.1f%% | %8d | %6d | %7d | %4d" % [
+			str(arc["name"]),
+			"OK" if is_ok else "FAIL",
+			int(arc["ep_max"]),
+			float(smart_wins) * 100.0 / float(trials),
+			float(naive_wins) * 100.0 / float(trials),
+			sum_t / wf if smart_wins > 0 else 0.0,
+			sum_hp / wf if smart_wins > 0 else 0.0,
+			sum_ult, sum_ts, sum_cr, a_errs,
+		])
+	print("v2.0 5-Archetype Benchmark complete. total_errors=%d" % total_errs)

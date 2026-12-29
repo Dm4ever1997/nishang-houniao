@@ -58,6 +58,8 @@ static var _frame_cavities: Dictionary[String, Rect2] = {}
 static var _unit_layout_loaded: bool = false
 static var _unit_layout: Dictionary = {}
 static var _avatar_cache: Dictionary[String, Texture2D] = {}
+static var _card_art_paths_loaded: bool = false
+static var _card_art_paths: Dictionary[String, String] = {}
 
 
 ## Square portrait crop (head / upper body) of a unit cut-out, used by the top unit info bar.
@@ -239,9 +241,9 @@ static func get_status_icon(status_key: String) -> Texture2D:
 			return get_icon_texture("stat_ep")
 		"overload", "overdrive":
 			return get_icon_texture("stat_overload")
-		"burn", "burn_mult_turn", "next_thermal_extra_turn", "fire", "lava", "thermal_fissure", "heat_stack", "warm_core":
+		"burn", "burn_mult_turn", "next_thermal_extra_turn", "fire", "lava", "thermal_fissure", "heat_stack", "warm_core", "frostburn", "chill":
 			return get_icon_texture("stat_burn")
-		"emp", "emp_vuln", "emp_field", "charged_field":
+		"emp", "emp_vuln", "emp_field", "charged_field", "em_overclock":
 			return get_icon_texture("stat_emp")
 		"dodge":
 			return get_icon_texture("stat_dodge")
@@ -249,7 +251,7 @@ static func get_status_icon(status_key: String) -> Texture2D:
 			return get_icon_texture("stat_weak")
 		"pollution", "radiation_field":
 			return get_icon_texture("elem_radiation")
-		"blight_mat":
+		"blight_mat", "corrode":
 			return get_icon_texture("elem_biochemical")
 		"next_turn_draw":
 			return get_icon_texture("stat_shield")
@@ -265,7 +267,7 @@ static func get_status_icon(status_key: String) -> Texture2D:
 			return get_icon_texture("stat_emp")
 		"charge":
 			return get_icon_texture("stat_emp")
-		"resist", "anchor_self", "anchored", "channel_transfer":
+		"resist", "anchor_self", "anchored", "channel_transfer", "mass_barrier":
 			return get_icon_texture("stat_resist")
 		"gravity_well", "singularity_well", "collapse":
 			return get_icon_texture("tile_gravity_well")
@@ -289,6 +291,26 @@ static func get_frame_sockets(frame_type: String) -> Dictionary:
 	}
 
 
+static func _ensure_card_art_paths_loaded() -> void:
+	if _card_art_paths_loaded:
+		return
+	_card_art_paths_loaded = true
+	var p: String = "res://data/cards.json"
+	if not FileAccess.file_exists(p):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	for c_raw: Variant in ((parsed as Dictionary).get("cards", []) as Array):
+		if typeof(c_raw) != TYPE_DICTIONARY:
+			continue
+		var cd: Dictionary = c_raw as Dictionary
+		var cid: String = str(cd.get("id", ""))
+		var ap: String = str(cd.get("art_path", ""))
+		if cid != "" and ap != "":
+			_card_art_paths[cid] = ap
+
+
 static func get_card_texture(card_id: String) -> Texture2D:
 	var png_tex: Texture2D = _load_tex("res://assets/art/cards/%s.png" % card_id)
 	if png_tex != null:
@@ -302,6 +324,9 @@ static func get_card_texture(card_id: String) -> Texture2D:
 		if apng != null:
 			return apng
 		return _load_tex("res://assets/art/cards/%s.jpg" % alias_id)
+	_ensure_card_art_paths_loaded()
+	if _card_art_paths.has(card_id):
+		return _load_tex(_card_art_paths[card_id])
 	return null
 
 
@@ -310,7 +335,7 @@ static func get_frame_type_for_card(cdef: Dictionary) -> String:
 	var rar: String = str(cdef.get("rarity", "common"))
 	if cat == "status" or rar == "status":
 		return "status"
-	if rar == "rare" or cat == "summon":
+	if rar == "rare" or rar == "mythic" or cat == "summon":
 		return "rare"
 	if cat == "defense":
 		return "defense"
@@ -326,3 +351,5 @@ static func clear_cache() -> void:
 	_frame_layout_loaded = false
 	_unit_layout.clear()
 	_unit_layout_loaded = false
+	_card_art_paths.clear()
+	_card_art_paths_loaded = false

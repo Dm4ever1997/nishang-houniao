@@ -187,7 +187,7 @@ func test_seven_elements_data() -> bool:
 
 
 func test_new_data_tables() -> bool:
-	assert_eq(gd.cards.size(), 111, "111 cards (108 + CH14 3 finale universal cards)")
+	assert_eq(gd.cards.size(), 192, "192 cards (v2.0: 32 universal + 20 form + 7x20 element)")
 	assert_eq(gd.modules.size(), 25, "25 modules")
 	assert_eq(gd.weathers.size(), 26, "26 weathers")
 	assert_eq(gd.overclocks.size(), 26, "26 overclocks")
@@ -217,7 +217,7 @@ func test_new_data_tables() -> bool:
 		var be: Dictionary = c2.get("by_element", {}) as Dictionary
 		for el: String in NEW_ELEMS:
 			assert_true(be.has(el) and not ((be[el] as Dictionary).get("ops", []) as Array).is_empty(), "form %s has %s branch" % [cid2, el])
-	assert_eq(form_n, 12, "12 form cards checked")
+	assert_eq(form_n, 20, "20 form cards checked (v2.0)")
 	# Starter decks & prologue/Mars reward data do not reference the new cards (no balance drift)
 	for core_id: Variant in gd.starter_cores.keys():
 		for cid3: Variant in (gd.starter_cores[core_id].get("starter_deck", []) as Array):
