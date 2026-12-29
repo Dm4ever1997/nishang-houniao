@@ -14,6 +14,8 @@ var _scope: String = "universal"
 var _element: String = ""
 var _frame_type: String = "attack"
 var _is_overcap: bool = false
+var _using_v2_frame: bool = false
+var _active_sockets: Dictionary = {}
 var _rarity: String = "common"
 var _anim_t: float = 0.0
 
@@ -199,10 +201,10 @@ func _build_ui() -> void:
 	desc_vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	desc_vb.add_theme_constant_override("separation", 0)
 	desc_vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	desc_vb.offset_left = 4.0
-	desc_vb.offset_right = -4.0
+	desc_vb.offset_left = 2.0
+	desc_vb.offset_right = -2.0
 	desc_vb.offset_top = 0.0
-	desc_vb.offset_bottom = -1.0
+	desc_vb.offset_bottom = 0.0
 	_desc_holder.add_child(desc_vb)
 
 	_stat_lbl = _make_label("", 9, UiTheme.COL_GOLD)
@@ -278,15 +280,22 @@ func _on_hover_changed(entering: bool) -> void:
 	card_hovered.emit(instance_id, entering)
 
 
-func _apply_sockets(frame_type: String) -> void:
+func _apply_sockets(frame_type: String, custom_sockets: Dictionary = {}) -> void:
 	_frame_type = frame_type
-	var sockets: Dictionary = ArtRegistry.get_frame_sockets(frame_type)
+	var sockets: Dictionary = custom_sockets if not custom_sockets.is_empty() else ArtRegistry.get_frame_sockets(frame_type)
+	_active_sockets = sockets
 	_apply_norm_rect(_art_holder, sockets["cavity"] as Rect2)
 	_apply_norm_rect(_cost_lbl, sockets["cost"] as Rect2)
 	_apply_norm_rect(_name_lbl, sockets["name"] as Rect2)
 	var dr: Rect2 = sockets["desc"] as Rect2
 	_apply_norm_rect(_desc_holder, dr)
 	_apply_norm_rect(_desc_bg, dr)
+	if _elem_badge != null:
+		if _using_v2_frame:
+			var cav: Rect2 = sockets["cavity"] as Rect2
+			_apply_norm_rect(_elem_badge, Rect2(cav.end.x - 0.145, cav.position.y + 0.025, 0.130, 0.088))
+		else:
+			_apply_norm_rect(_elem_badge, Rect2(0.78, 0.035, 0.165, 0.110))
 
 
 func _make_label(txt: String, font_sz: int, col: Color) -> Label:
@@ -317,8 +326,15 @@ func render_card(
 	_accent = CommercialUiTheme.COL_OVERCAP_VIOLET if _is_overcap else UiTheme.element_color(_element if _scope == "element" else _scope)
 
 	var ft: String = ArtRegistry.get_frame_type_for_card(cdef)
-	_apply_sockets(ft)
+	_using_v2_frame = ArtRegistry.has_v2_card_frame(cdef)
+	var v2_sockets: Dictionary = ArtRegistry.get_v2_frame_sockets(cdef)
+	_apply_sockets(ft, v2_sockets)
 	_frame_rect.texture = ArtRegistry.get_v2_card_frame_texture(cdef)
+	if _backing_ctrl != null:
+		_backing_ctrl.visible = not _using_v2_frame
+	if _desc_bg != null:
+		var dbg_alpha: float = 0.56 if _using_v2_frame else 0.52
+		_desc_bg.add_theme_stylebox_override("panel", UiTheme.make_box(Color(0.03, 0.04, 0.07, dbg_alpha), Color.TRANSPARENT, 0, 5, 0, 0))
 
 	var card_tex: Texture2D = ArtRegistry.get_card_texture(ci.card_id)
 	_art_rect.texture = card_tex
@@ -353,6 +369,7 @@ func render_card(
 
 	_name_lbl.text = str(cdef.get("name", ci.card_id))
 	_stat_lbl.text = _extract_stat_strip(cdef)
+	_stat_lbl.visible = (_stat_lbl.text != "")
 	_stat_lbl.add_theme_color_override("font_color", _accent.lerp(Color.WHITE, 0.18))
 
 	var raw_desc: String = UiTheme.format_card_compact_desc(cdef)
@@ -412,7 +429,7 @@ func render_card(
 		_select_border.visible = false
 
 	# Dynamically fit description font to the live frame socket so zero cards truncate or overflow
-	var crowded_footer: bool = (_branch_lbl.visible and _status_lbl.visible) or (_branch_lbl.visible and _mut_lbl.visible)
+	var crowded_footer: bool = (_branch_lbl.visible and _status_lbl.visible) or (_branch_lbl.visible and _mut_lbl.visible) or (_using_v2_frame and _status_lbl.visible and _stat_lbl.visible)
 	_stat_lbl.add_theme_font_size_override("font_size", 8 if crowded_footer else 9)
 	_fit_desc_font(ft, crowded_footer, raw_desc)
 
@@ -429,12 +446,12 @@ func _fit_desc_font(frame_type: String, crowded_footer: bool, raw_desc: String =
 	if _desc_lbl == null:
 		return
 	var base_desc: String = raw_desc if raw_desc != "" else _desc_lbl.text
-	var sockets: Dictionary = ArtRegistry.get_frame_sockets(frame_type)
+	var sockets: Dictionary = _active_sockets if not _active_sockets.is_empty() else ArtRegistry.get_frame_sockets(frame_type)
 	var dr: Rect2 = sockets["desc"] as Rect2
 	var card_sz: Vector2 = size if (size.x > 10.0 and size.y > 10.0) else custom_minimum_size
-	var inner_w: float = maxf(40.0, dr.size.x * card_sz.x - 8.0)
+	var inner_w: float = maxf(40.0, dr.size.x * card_sz.x - 4.0)
 	var wrap_w: float = maxf(40.0, inner_w - 3.0)
-	var inner_h: float = maxf(24.0, dr.size.y * card_sz.y - 1.0)
+	var inner_h: float = maxf(24.0, dr.size.y * card_sz.y)
 	var font: Font = _desc_lbl.get_theme_font("font")
 	if font == null:
 		font = UiTheme.get_ui_font()
@@ -448,12 +465,12 @@ func _fit_desc_font(frame_type: String, crowded_footer: bool, raw_desc: String =
 	if _status_lbl != null and _status_lbl.visible:
 		used_h += ceilf(font.get_height(8)) + 1.0
 	var avail_h: float = maxf(16.0, inner_h - used_h)
-	var chosen_sz: int = 7
-	var chosen_ls: int = -3
-	var chosen_text: String = UiTheme.wrap_cjk_kinsoku(base_desc, font, 7, wrap_w)
-	var candidates: Array[Vector2i] = [Vector2i(9, -2), Vector2i(8, -2), Vector2i(8, -3), Vector2i(7, -2), Vector2i(7, -3)]
+	var chosen_sz: int = 6
+	var chosen_ls: int = -2
+	var chosen_text: String = UiTheme.wrap_cjk_kinsoku(base_desc, font, 6, wrap_w)
+	var candidates: Array[Vector2i] = [Vector2i(9, -2), Vector2i(8, -2), Vector2i(8, -3), Vector2i(7, -2), Vector2i(7, -3), Vector2i(6, -2)]
 	if crowded_footer:
-		candidates = [Vector2i(8, -2), Vector2i(8, -3), Vector2i(7, -2), Vector2i(7, -3)]
+		candidates = [Vector2i(8, -2), Vector2i(8, -3), Vector2i(7, -2), Vector2i(7, -3), Vector2i(6, -2)]
 	var flags: int = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND
 	for cand: Vector2i in candidates:
 		var fsz: int = cand.x
@@ -504,22 +521,28 @@ func _draw_overcap_overlay() -> void:
 		return
 	if _is_overcap:
 		var pulse: float = 0.68 + 0.32 * sin(_anim_t * 5.2)
-		var sockets: Dictionary = ArtRegistry.get_frame_sockets(_frame_type)
+		var sockets: Dictionary = _active_sockets if not _active_sockets.is_empty() else ArtRegistry.get_frame_sockets(_frame_type)
 		var cost_r: Rect2 = sockets["cost"] as Rect2
 		var orb_c: Vector2 = Vector2((cost_r.position.x + cost_r.size.x * 0.5) * sz.x, (cost_r.position.y + cost_r.size.y * 0.5) * sz.y)
-		CommercialUiTheme.draw_cost_orb(_overcap_overlay, orb_c, minf(sz.x, sz.y) * 0.105, true, is_playable, false, _anim_t)
-		# Golden-violet Overcap outer rim glow & top crest badge
-		var border_r: Rect2 = Rect2(4.0, 4.0, sz.x - 8.0, sz.y - 8.0)
-		_overcap_overlay.draw_rect(border_r, Color(CommercialUiTheme.COL_OVERCAP_VIOLET.r, CommercialUiTheme.COL_OVERCAP_VIOLET.g, CommercialUiTheme.COL_OVERCAP_VIOLET.b, 0.55 * pulse), false, 2.4)
-		_overcap_overlay.draw_rect(border_r.grow(-2.5), Color(CommercialUiTheme.COL_OVERCAP_GOLD.r, CommercialUiTheme.COL_OVERCAP_GOLD.g, CommercialUiTheme.COL_OVERCAP_GOLD.b, 0.72 * pulse), false, 1.4)
-		var badge_w: float = 46.0
-		var badge_r: Rect2 = Rect2(sz.x * 0.5 - badge_w * 0.5, 5.0, badge_w, 14.0)
-		_overcap_overlay.draw_rect(badge_r, Color(0.18, 0.05, 0.32, 0.94))
-		_overcap_overlay.draw_rect(badge_r, CommercialUiTheme.COL_OVERCAP_GOLD, false, 1.2)
-		var font: Font = UiTheme.get_ui_font_bold()
-		if font != null:
-			_overcap_overlay.draw_string(font, Vector2(badge_r.position.x, badge_r.position.y + 11.0), "超限", HORIZONTAL_ALIGNMENT_CENTER, badge_w, 9, CommercialUiTheme.COL_OVERCAP_GOLD)
-	elif _rarity == "rare":
+		if _using_v2_frame:
+			# Subtle pulsing cosmic violet-gold halo around the hand-painted mythic cost orb (zero overlap over painted crown)
+			var orb_r: float = minf(cost_r.size.x * sz.x, cost_r.size.y * sz.y) * 0.56
+			_overcap_overlay.draw_arc(orb_c, orb_r + 2.0, 0.0, TAU, 32, Color(CommercialUiTheme.COL_OVERCAP_VIOLET.r, CommercialUiTheme.COL_OVERCAP_VIOLET.g, CommercialUiTheme.COL_OVERCAP_VIOLET.b, 0.52 * pulse), 2.2, true)
+			_overcap_overlay.draw_arc(orb_c, orb_r, 0.0, TAU, 32, Color(CommercialUiTheme.COL_OVERCAP_GOLD.r, CommercialUiTheme.COL_OVERCAP_GOLD.g, CommercialUiTheme.COL_OVERCAP_GOLD.b, 0.72 * pulse), 1.4, true)
+		else:
+			CommercialUiTheme.draw_cost_orb(_overcap_overlay, orb_c, minf(sz.x, sz.y) * 0.105, true, is_playable, false, _anim_t)
+			# Golden-violet Overcap outer rim glow & top crest badge
+			var border_r: Rect2 = Rect2(4.0, 4.0, sz.x - 8.0, sz.y - 8.0)
+			_overcap_overlay.draw_rect(border_r, Color(CommercialUiTheme.COL_OVERCAP_VIOLET.r, CommercialUiTheme.COL_OVERCAP_VIOLET.g, CommercialUiTheme.COL_OVERCAP_VIOLET.b, 0.55 * pulse), false, 2.4)
+			_overcap_overlay.draw_rect(border_r.grow(-2.5), Color(CommercialUiTheme.COL_OVERCAP_GOLD.r, CommercialUiTheme.COL_OVERCAP_GOLD.g, CommercialUiTheme.COL_OVERCAP_GOLD.b, 0.72 * pulse), false, 1.4)
+			var badge_w: float = 46.0
+			var badge_r: Rect2 = Rect2(sz.x * 0.5 - badge_w * 0.5, 5.0, badge_w, 14.0)
+			_overcap_overlay.draw_rect(badge_r, Color(0.18, 0.05, 0.32, 0.94))
+			_overcap_overlay.draw_rect(badge_r, CommercialUiTheme.COL_OVERCAP_GOLD, false, 1.2)
+			var font: Font = UiTheme.get_ui_font_bold()
+			if font != null:
+				_overcap_overlay.draw_string(font, Vector2(badge_r.position.x, badge_r.position.y + 11.0), "超限", HORIZONTAL_ALIGNMENT_CENTER, badge_w, 9, CommercialUiTheme.COL_OVERCAP_GOLD)
+	elif _rarity == "rare" and not _using_v2_frame:
 		var rr: Rect2 = Rect2(6.0, 6.0, sz.x - 12.0, sz.y - 12.0)
 		_overcap_overlay.draw_rect(rr, Color(CommercialUiTheme.COL_GOLD_CORE.r, CommercialUiTheme.COL_GOLD_CORE.g, CommercialUiTheme.COL_GOLD_CORE.b, 0.28), false, 1.2)
 

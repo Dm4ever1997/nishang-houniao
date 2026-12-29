@@ -449,9 +449,12 @@
       "subtitle": "粉紫晶星深层勘探区",
       "is_pink_planet_showcase": true,
       "hub_area_id": "toi700_night",
-      "hub_portal_pos": [315, 745],
-      "hub_return_spawn": "start",
+      "hub_portal_pos": [765, 745],
+      "hub_return_spawn": "from_wild",
       "hub_portal_label": "外围勘探：粉紫暮光晶峡",
+      "spawn_pos": [1895, 1025],
+      "camp_pos": [1560, 880],
+      "return_pos": [2115, 1100],
       "map_size": [2560, 1440],
       "bg_path": "res://assets/art/v2_commercial/pink_planet/pink_planet_explore_wild.png",
       "bg_fallback_path": "res://assets/prologue/map/toi700_night/background.png",
@@ -475,33 +478,33 @@
         {
           "id": "wv_toi700_01",
           "label": "粉紫极光凝冰盐簇 · 西晶崖",
-          "pos": [1140, 385],
+          "pos": [1120, 515],
           "base_yield": 2
         },
         {
           "id": "wv_toi700_02",
           "label": "荧光紫晶风带盐脉 · 东晶谷",
-          "pos": [1710, 445],
+          "pos": [1720, 485],
           "base_yield": 2
         },
         {
           "id": "wv_toi700_03",
           "label": "暮光共振凝冰柱 · 南镜廊",
-          "pos": [1460, 1110],
+          "pos": [1010, 895],
           "base_yield": 2
         }
       ],
       "sealed_vein": {
         "id": "vein_toi700_ice_cavern",
         "label": "封锁矿脉：冰脊风带暗窟",
-        "pos": [1460, 235],
+        "pos": [595, 600],
         "lore_log": "动能重击震裂高压挤压冰壁，粉紫极光倾入暗窟，露出晶莹的超导凝冰盐与被删第十三槽位的旧校准碑。"
       },
-      "patrol_pos": [1990, 700],
-      "elite_pos": [2240, 1005],
-      "merchant_pos": [520, 560],
-      "arcade_pos": [540, 930],
-      "commission_pos": [760, 740]
+      "patrol_pos": [1555, 690],
+      "elite_pos": [1780, 595],
+      "merchant_pos": [1490, 910],
+      "arcade_pos": [1175, 735],
+      "commission_pos": [885, 685]
     },
     {
       "id": "k218b_wild",

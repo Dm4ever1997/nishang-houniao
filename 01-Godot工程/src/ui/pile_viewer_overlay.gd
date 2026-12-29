@@ -111,8 +111,8 @@ func _populate(title: String, entries: Array, sort_by_cost: bool, pickable: bool
 
 func _build_mini_card(card_id: String, muts: Array[String], payload: Dictionary, pickable: bool) -> Control:
 	var cdef: Dictionary = _gd.get_card(card_id) if _gd != null else {}
-	var ft: String = ArtRegistry.get_frame_type_for_card(cdef)
-	var sockets: Dictionary = ArtRegistry.get_frame_sockets(ft)
+	var has_v2: bool = ArtRegistry.has_v2_card_frame(cdef)
+	var sockets: Dictionary = ArtRegistry.get_v2_frame_sockets(cdef)
 
 	var wrap_box: VBoxContainer = VBoxContainer.new()
 	wrap_box.add_theme_constant_override("separation", 4)
@@ -128,11 +128,12 @@ func _build_mini_card(card_id: String, muts: Array[String], payload: Dictionary,
 	rc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(rc)
 
-	var bg: Panel = Panel.new()
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bg.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_GOLD_DIM, CommercialUiTheme.COL_OBSIDIAN_DEEP, 0.96, 5, 0, 0))
-	_apply_norm_rect(bg, Rect2(0.065, 0.065, 0.870, 0.870))
-	rc.add_child(bg)
+	if not has_v2:
+		var bg: Panel = Panel.new()
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bg.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_GOLD_DIM, CommercialUiTheme.COL_OBSIDIAN_DEEP, 0.96, 5, 0, 0))
+		_apply_norm_rect(bg, Rect2(0.065, 0.065, 0.870, 0.870))
+		rc.add_child(bg)
 
 	var art_h: Control = Control.new()
 	art_h.mouse_filter = Control.MOUSE_FILTER_IGNORE

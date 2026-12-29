@@ -422,7 +422,8 @@ func test_star_globe_front_label_pass_and_zero_overlap() -> bool:
 			if globe.planet_nodes.has(wid):
 				var sp_n: Sprite2D = globe.planet_nodes[wid] as Sprite2D
 				assert_true(sp_n != null and sp_n.texture != null and sp_n.texture.get_size() == Vector2(512.0, 512.0), "P1-2: %s sphere texture is 512x512" % wid)
-				assert_true(sp_n.texture.resource_path.ends_with("/" + wid + ".png"), "P1-2: %s maps to its own star/%s.png texture (got %s)" % [wid, wid, sp_n.texture.resource_path])
+				var expected_suffix: String = "/pink_planet_sphere.png" if wid == "toi_700_d" else ("/" + wid + ".png")
+				assert_true(sp_n.texture.resource_path.ends_with(expected_suffix), "P1-2: %s maps to its own sphere texture %s (got %s)" % [wid, expected_suffix, sp_n.texture.resource_path])
 		var label_z: int = globe.get_label_layer_z_index()
 		var max_sphere_z: int = globe.get_max_planet_sphere_z_index()
 		var min_sphere_z: int = globe.get_min_planet_sphere_z_index()

@@ -79,9 +79,11 @@ func _configure_area_meta() -> void:
 	primary_light_color = Color(_biome_glow.r, _biome_glow.g, _biome_glow.b, 0.30 if _is_pink_showcase else 0.24)
 	primary_light_radius = 780.0
 
-	register_spawn("start", Vector2(340.0, 740.0))
-	register_spawn("from_hub", Vector2(340.0, 740.0))
-	register_spawn("camp", Vector2(640.0, 740.0))
+	var sp_start: Vector2 = _vec2_from_json(sector_def.get("spawn_pos", [340, 740]), Vector2(340.0, 740.0))
+	var sp_camp: Vector2 = _vec2_from_json(sector_def.get("camp_pos", [640, 740]), Vector2(640.0, 740.0))
+	register_spawn("start", sp_start)
+	register_spawn("from_hub", sp_start)
+	register_spawn("camp", sp_camp)
 
 
 func build_area() -> void:
@@ -106,6 +108,30 @@ func build_area() -> void:
 
 
 func _build_area_collisions() -> void:
+	# Bespoke PIL-calibrated canyon cliffs for CH08 TOI-700 d Pink-Purple Crystal Canyon (pink_planet_explore_wild.png)
+	if _is_pink_showcase and _has_painted_bg and bg_path.contains("pink_planet"):
+		# North sheer crystal cliff wall (leaves monolith door stairs at x=500..700, y=545..660 & NE terrace x=1640..1920, y=410..560 open!)
+		add_wall_polygon(PackedVector2Array([
+			Vector2(0.0, 0.0), Vector2(map_width, 0.0), Vector2(map_width, 415.0),
+			Vector2(2040.0, 415.0), Vector2(1890.0, 390.0), Vector2(1585.0, 425.0),
+			Vector2(1010.0, 445.0), Vector2(720.0, 520.0), Vector2(460.0, 540.0),
+			Vector2(290.0, 665.0), Vector2(0.0, 665.0),
+		]))
+		# East canyon chasm north of the landing pad
+		add_wall_polygon(PackedVector2Array([
+			Vector2(1985.0, 390.0), Vector2(map_width, 390.0), Vector2(map_width, 865.0),
+			Vector2(2360.0, 865.0), Vector2(1940.0, 770.0), Vector2(1915.0, 605.0),
+		]))
+		# South chasm & cliff drop west of the octagonal landing pad
+		add_wall_polygon(PackedVector2Array([
+			Vector2(0.0, 965.0), Vector2(560.0, 1020.0), Vector2(1150.0, 995.0),
+			Vector2(1595.0, 1045.0), Vector2(1715.0, 1265.0), Vector2(2380.0, 1275.0),
+			Vector2(map_width, 1185.0), Vector2(map_width, map_height), Vector2(0.0, map_height),
+		]))
+		add_wall_rect(Rect2(0.0, 665.0, 290.0, 305.0))
+		add_wall_rect(Rect2(map_width - 140.0, 860.0, 140.0, 340.0))
+		return
+
 	# Rim rock cliffs bounding the 2560 x 1440 expanded wild sector with three open survey pockets
 	# North canyon rim (leaves recessed sealed-vein alcove at x=1280..1640, y=170..340 open!)
 	add_wall_polygon(PackedVector2Array([
@@ -151,7 +177,8 @@ func _build_area_entities() -> void:
 	# 1. Bidirectional Return Portal back to Planetary Main Hub (always unlocked!)
 	var hub_id: String = str(sector_def.get("hub_area_id", "toi700_night"))
 	var hub_sp: String = str(sector_def.get("hub_return_spawn", "start"))
-	var ret_pos: Vector2 = Vector2(210.0, 740.0)
+	var ret_pos: Vector2 = _vec2_from_json(sector_def.get("return_pos", [210, 740]), Vector2(210.0, 740.0))
+	var ret_dir: String = "right" if ret_pos.x > map_width * 0.5 else "left"
 	var ret_actor: PrologueMapActor = PrologueMapActor.new()
 	ret_actor.setup_marker_only("WILD_RETURN", "exit", "返回主降落区")
 	add_actor("WILD_RETURN", ret_pos, ret_actor)
@@ -161,7 +188,7 @@ func _build_area_entities() -> void:
 		hub_id,
 		hub_sp,
 		"返回主降落区",
-		"left",
+		ret_dir,
 		"",
 		56.0,
 		104.0,
@@ -407,6 +434,9 @@ func interact_expansion_hotspot(
 
 func _draw_wild_terrain() -> void:
 	if _terrain_layer == null:
+		return
+	# When the bespoke painted pink_planet_explore_wild.png is active, let the commercial art shine unobstructed!
+	if _has_painted_bg and bg_path.contains("pink_planet"):
 		return
 	var w: float = map_width
 	var h: float = map_height

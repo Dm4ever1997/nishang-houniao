@@ -380,20 +380,89 @@ func _test_03_signals_audio_art_and_lore_gates() -> void:
 	main.star_map.close_map()
 	await process_frame
 
-	# 4. ArtRegistry safe Mythic card lookup (Wave 3B PNG auto-binding + clean fallback)
-	for ult_id: String in [
-		"ult_uni_entropy_reversal",
-		"ult_uni_migratory_ark",
-		"ult_kinetic_orbital_drop",
-		"ult_thermal_supernova",
-		"ult_gravity_event_horizon",
-		"ult_em_global_blackout",
-		"ult_pressure_hyperbaric_collapse",
-		"ult_radiation_critical_core",
-		"ult_bio_apex_bloom",
-	]:
+	# 4. ArtRegistry Wave 3B Commercial Asset Live Binding Gate (all 25/25 v2_commercial PNGs + 9/9 Mythic + 5/5 Frames + 4/4 Pink Planet)
+	var all_25_v2_assets: Array[String] = [
+		"res://assets/art/v2_commercial/pink_planet/pink_planet_sphere.png",
+		"res://assets/art/v2_commercial/pink_planet/pink_planet_explore_main.png",
+		"res://assets/art/v2_commercial/pink_planet/pink_planet_explore_wild.png",
+		"res://assets/art/v2_commercial/pink_planet/pink_planet_battle_deck.png",
+		"res://assets/art/v2_commercial/ui/prebattle_holotable_bg.png",
+		"res://assets/art/v2_commercial/ui/tech_tree_matrix_bg.png",
+		"res://assets/art/v2_commercial/ui/backpack_armory_bg.png",
+		"res://assets/art/v2_commercial/ui/clue_board_deduction_bg.png",
+		"res://assets/art/v2_commercial/ui/merchant_bazaar_bg.png",
+		"res://assets/art/v2_commercial/ui/ep_breakthrough_core.png",
+		"res://assets/art/v2_commercial/ui/minigame_lounge_bg.png",
+		"res://assets/art/v2_commercial/frames/card_frame_universal.png",
+		"res://assets/art/v2_commercial/frames/card_frame_kinetic_gravity.png",
+		"res://assets/art/v2_commercial/frames/card_frame_thermal_pressure.png",
+		"res://assets/art/v2_commercial/frames/card_frame_em_radiation_bio.png",
+		"res://assets/art/v2_commercial/frames/card_frame_overcap_mythic.png",
+		"res://assets/art/v2_commercial/cards/ult_kinetic_starlight_pierce.png",
+		"res://assets/art/v2_commercial/cards/ult_thermal_zero_supernova.png",
+		"res://assets/art/v2_commercial/cards/ult_gravity_event_horizon.png",
+		"res://assets/art/v2_commercial/cards/ult_em_skyfall_thundergrid.png",
+		"res://assets/art/v2_commercial/cards/ult_pressure_atmospheric_collapse.png",
+		"res://assets/art/v2_commercial/cards/ult_radiation_gamma_burst.png",
+		"res://assets/art/v2_commercial/cards/ult_bio_gaia_overgrowth.png",
+		"res://assets/art/v2_commercial/cards/ult_universal_negentropy_awakening.png",
+		"res://assets/art/v2_commercial/cards/ult_universal_migratory_ark.png",
+	]
+	assert_eq(all_25_v2_assets.size(), 25, "v2_commercial manifest contains exactly 25 PNGs")
+	for ap: String in all_25_v2_assets:
+		assert_true(ResourceLoader.exists(ap), "v2_commercial asset exists: %s" % ap)
+		var loaded_tex: Texture2D = ResourceLoader.load(ap) as Texture2D
+		assert_true(loaded_tex != null and loaded_tex.get_size().x >= 256.0, "v2_commercial loads as valid Texture2D: %s" % ap)
+
+	var expected_mythic_map: Dictionary = {
+		"ult_uni_entropy_reversal": "res://assets/art/v2_commercial/cards/ult_universal_negentropy_awakening.png",
+		"ult_uni_migratory_ark": "res://assets/art/v2_commercial/cards/ult_universal_migratory_ark.png",
+		"ult_kinetic_orbital_drop": "res://assets/art/v2_commercial/cards/ult_kinetic_starlight_pierce.png",
+		"ult_thermal_supernova": "res://assets/art/v2_commercial/cards/ult_thermal_zero_supernova.png",
+		"ult_gravity_event_horizon": "res://assets/art/v2_commercial/cards/ult_gravity_event_horizon.png",
+		"ult_em_global_blackout": "res://assets/art/v2_commercial/cards/ult_em_skyfall_thundergrid.png",
+		"ult_pressure_hyperbaric_collapse": "res://assets/art/v2_commercial/cards/ult_pressure_atmospheric_collapse.png",
+		"ult_radiation_critical_core": "res://assets/art/v2_commercial/cards/ult_radiation_gamma_burst.png",
+		"ult_bio_apex_bloom": "res://assets/art/v2_commercial/cards/ult_bio_gaia_overgrowth.png",
+	}
+	for ult_id_v: Variant in expected_mythic_map.keys():
+		var ult_id: String = str(ult_id_v)
 		var tex: Texture2D = ArtRegistry.get_card_texture(ult_id)
-		assert_true(tex != null, "ArtRegistry safely resolves Mythic card texture: %s" % ult_id)
+		assert_true(tex != null, "ArtRegistry resolves Mythic card texture: %s" % ult_id)
+		if tex != null:
+			assert_eq(tex.resource_path, str(expected_mythic_map[ult_id]), "Mythic card %s binds exact v2_commercial PNG" % ult_id)
+
+	# All 5 ornate v2 card frame groups bind & return calibrated v2 sockets
+	var frame_samples: Array[Dictionary] = [
+		{ "scope": "universal", "element": "", "cost": 1, "rarity": "common", "expect": "card_frame_universal.png" },
+		{ "scope": "element", "element": "kinetic", "cost": 2, "rarity": "uncommon", "expect": "card_frame_kinetic_gravity.png" },
+		{ "scope": "element", "element": "thermal", "cost": 2, "rarity": "uncommon", "expect": "card_frame_thermal_pressure.png" },
+		{ "scope": "element", "element": "electromagnetic", "cost": 2, "rarity": "uncommon", "expect": "card_frame_em_radiation_bio.png" },
+		{ "scope": "universal", "element": "", "cost": 14, "rarity": "mythic", "expect": "card_frame_overcap_mythic.png" },
+	]
+	for fs: Dictionary in frame_samples:
+		var ftex: Texture2D = ArtRegistry.get_v2_card_frame_texture(fs)
+		assert_true(ftex != null and ftex.resource_path.ends_with(str(fs["expect"])), "v2 frame binds %s" % str(fs["expect"]))
+		var vsock: Dictionary = ArtRegistry.get_v2_frame_sockets(fs)
+		assert_true(vsock.has("cavity") and vsock.has("cost") and vsock.has("name") and vsock.has("desc"), "v2 frame sockets complete for %s" % str(fs["expect"]))
+
+	# CH08 TOI-700 d Pink-Purple Planet 4/4 live bindings (sphere, explore_main, explore_wild, battle_deck + BG_GRID)
+	main._enter_gameplay_area("toi700_night", "start")
+	await process_frame
+	assert_eq(main.current_area.bg_path, WorldExpansionRegistry.PINK_PLANET_EXPLORE_MAIN_PATH, "CH08 toi700_night binds pink_planet_explore_main.png")
+	var wild_ch08: AreaWildExpedition = AreaWildExpedition.create_for_planet("toi_700_d")
+	wild_ch08.build_area()
+	assert_eq(wild_ch08.bg_path, WorldExpansionRegistry.PINK_PLANET_EXPLORE_WILD_PATH, "CH08 toi700_wild binds pink_planet_explore_wild.png")
+	wild_ch08.free()
+	var battle_deck_tex: Texture2D = ArtRegistry.get_backdrop_for_encounter(main.gd, "n8_night_guards", "bg_toi700_tower_2d")
+	assert_true(battle_deck_tex != null and battle_deck_tex.resource_path == ArtRegistry.PINK_PLANET_BATTLE_DECK, "CH08 battle binds pink_planet_battle_deck.png")
+	assert_true(BattleStage.BG_GRID.has("pink_planet_battle_deck"), "BattleStage.BG_GRID includes calibrated pink_planet_battle_deck")
+	main._on_star_map_requested()
+	await process_frame
+	var toi_sp: Sprite2D = main.star_map._globe.planet_nodes.get("toi_700_d") as Sprite2D
+	assert_true(toi_sp != null and toi_sp.texture != null and toi_sp.texture.resource_path == WorldExpansionRegistry.PINK_PLANET_SPHERE_PATH, "StarGlobe toi_700_d binds pink_planet_sphere.png")
+	main.star_map.close_map()
+	await process_frame
 
 	# 5. Zero legacy '待续' placeholder text in prologue_main.gd
 	var main_src: String = FileAccess.get_file_as_string("res://src/prologue/scenes/prologue_main.gd")

@@ -179,8 +179,7 @@ func _render(
 	anchor_rect: Rect2,
 	vp_size: Vector2
 ) -> void:
-	var ft: String = ArtRegistry.get_frame_type_for_card(cdef)
-	var sockets: Dictionary = ArtRegistry.get_frame_sockets(ft)
+	var sockets: Dictionary = ArtRegistry.get_v2_frame_sockets(cdef)
 	_apply_norm_rect(_art_holder, sockets["cavity"] as Rect2)
 	_apply_norm_rect(_cost_lbl, sockets["cost"] as Rect2)
 	_apply_norm_rect(_name_lbl, sockets["name"] as Rect2)

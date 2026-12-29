@@ -34,6 +34,51 @@ const FRAME_SOCKETS: Dictionary = {
 	},
 }
 
+const V2_FRAME_SOCKETS: Dictionary = {
+	"universal": {
+		"cavity": Rect2(0.142, 0.098, 0.716, 0.422),
+		"cost": Rect2(0.068, 0.048, 0.172, 0.116),
+		"name": Rect2(0.130, 0.524, 0.740, 0.068),
+		"desc": Rect2(0.120, 0.624, 0.760, 0.268),
+	},
+	"kinetic_gravity": {
+		"cavity": Rect2(0.148, 0.106, 0.704, 0.408),
+		"cost": Rect2(0.082, 0.058, 0.170, 0.116),
+		"name": Rect2(0.165, 0.534, 0.670, 0.066),
+		"desc": Rect2(0.130, 0.624, 0.740, 0.264),
+	},
+	"thermal_pressure": {
+		"cavity": Rect2(0.178, 0.116, 0.644, 0.404),
+		"cost": Rect2(0.080, 0.060, 0.186, 0.124),
+		"name": Rect2(0.190, 0.542, 0.620, 0.062),
+		"desc": Rect2(0.145, 0.628, 0.710, 0.254),
+	},
+	"em_radiation_bio": {
+		"cavity": Rect2(0.168, 0.124, 0.664, 0.410),
+		"cost": Rect2(0.088, 0.070, 0.170, 0.116),
+		"name": Rect2(0.155, 0.525, 0.690, 0.062),
+		"desc": Rect2(0.140, 0.620, 0.720, 0.264),
+	},
+	"overcap_mythic": {
+		"cavity": Rect2(0.170, 0.136, 0.660, 0.384),
+		"cost": Rect2(0.086, 0.082, 0.174, 0.116),
+		"name": Rect2(0.170, 0.534, 0.660, 0.056),
+		"desc": Rect2(0.140, 0.622, 0.720, 0.262),
+	},
+}
+
+const V2_CARD_ART_MAP: Dictionary = {
+	"ult_kinetic_orbital_drop": "res://assets/art/v2_commercial/cards/ult_kinetic_starlight_pierce.png",
+	"ult_thermal_supernova": "res://assets/art/v2_commercial/cards/ult_thermal_zero_supernova.png",
+	"ult_gravity_event_horizon": "res://assets/art/v2_commercial/cards/ult_gravity_event_horizon.png",
+	"ult_em_global_blackout": "res://assets/art/v2_commercial/cards/ult_em_skyfall_thundergrid.png",
+	"ult_pressure_hyperbaric_collapse": "res://assets/art/v2_commercial/cards/ult_pressure_atmospheric_collapse.png",
+	"ult_radiation_critical_core": "res://assets/art/v2_commercial/cards/ult_radiation_gamma_burst.png",
+	"ult_bio_apex_bloom": "res://assets/art/v2_commercial/cards/ult_bio_gaia_overgrowth.png",
+	"ult_uni_entropy_reversal": "res://assets/art/v2_commercial/cards/ult_universal_negentropy_awakening.png",
+	"ult_uni_migratory_ark": "res://assets/art/v2_commercial/cards/ult_universal_migratory_ark.png",
+}
+
 const CARD_ART_ALIASES: Dictionary = {
 	"tactical_dash": "phase_blink",
 	"forward_lunge": "rocket_punch",
@@ -206,30 +251,58 @@ static func get_card_frame_texture(frame_type: String) -> Texture2D:
 	return _load_tex("res://assets/art/ui/card_frame_%s_cutout.png" % ft)
 
 
-## Guarded v2 commercial frame lookup (overcap mythic -> element -> universal) with legacy cutout fallback.
-static func get_v2_card_frame_texture(cdef: Dictionary) -> Texture2D:
+static func get_v2_frame_key(cdef: Dictionary) -> String:
 	var cost: int = int(roundf(float(cdef.get("cost", 0))))
 	var rar: String = str(cdef.get("rarity", "common"))
 	var scope: String = str(cdef.get("scope", "universal"))
 	var elem: String = str(cdef.get("element", ""))
 	if cost >= 11 or rar == "mythic":
-		var mythic_p: String = "res://assets/art/v2_commercial/frames/card_frame_overcap_mythic.png"
-		if ResourceLoader.exists(mythic_p):
-			var mt: Texture2D = _load_tex(mythic_p)
-			if mt != null:
-				return mt
-	if scope == "element" and elem != "":
-		var el_p: String = "res://assets/art/v2_commercial/frames/card_frame_%s.png" % elem
-		if ResourceLoader.exists(el_p):
-			var et: Texture2D = _load_tex(el_p)
-			if et != null:
-				return et
+		return "overcap_mythic"
+	if scope == "element":
+		if elem == "kinetic" or elem == "gravity":
+			return "kinetic_gravity"
+		if elem == "thermal" or elem == "pressure":
+			return "thermal_pressure"
+		if elem == "electromagnetic" or elem == "radiation" or elem == "biochemical":
+			return "em_radiation_bio"
+	return "universal"
+
+
+static func get_v2_frame_path(cdef: Dictionary) -> String:
+	var key: String = get_v2_frame_key(cdef)
+	return "res://assets/art/v2_commercial/frames/card_frame_%s.png" % key
+
+
+static func has_v2_card_frame(cdef: Dictionary) -> bool:
+	return ResourceLoader.exists(get_v2_frame_path(cdef))
+
+
+## Guarded v2 commercial frame lookup (overcap mythic -> grouped element -> universal) with legacy cutout fallback.
+static func get_v2_card_frame_texture(cdef: Dictionary) -> Texture2D:
+	var v2_p: String = get_v2_frame_path(cdef)
+	if ResourceLoader.exists(v2_p):
+		var t: Texture2D = _load_tex(v2_p)
+		if t != null:
+			return t
 	var uni_p: String = "res://assets/art/v2_commercial/frames/card_frame_universal.png"
 	if ResourceLoader.exists(uni_p):
 		var ut: Texture2D = _load_tex(uni_p)
 		if ut != null:
 			return ut
 	return get_card_frame_texture(get_frame_type_for_card(cdef))
+
+
+static func get_v2_frame_sockets(cdef: Dictionary) -> Dictionary:
+	var key: String = get_v2_frame_key(cdef)
+	if has_v2_card_frame(cdef) and V2_FRAME_SOCKETS.has(key):
+		var base: Dictionary = V2_FRAME_SOCKETS[key] as Dictionary
+		return {
+			"cavity": base["cavity"] as Rect2,
+			"cost": base["cost"] as Rect2,
+			"name": base["name"] as Rect2,
+			"desc": base["desc"] as Rect2,
+		}
+	return get_frame_sockets(get_frame_type_for_card(cdef))
 
 
 static func get_icon_texture(icon_id: String) -> Texture2D:
@@ -350,6 +423,12 @@ static func _ensure_card_art_paths_loaded() -> void:
 
 
 static func get_card_texture(card_id: String) -> Texture2D:
+	if V2_CARD_ART_MAP.has(card_id):
+		var mapped_p: String = str(V2_CARD_ART_MAP[card_id])
+		if ResourceLoader.exists(mapped_p):
+			var mapped_tex: Texture2D = _load_tex(mapped_p)
+			if mapped_tex != null:
+				return mapped_tex
 	var v2_path: String = "res://assets/art/v2_commercial/cards/%s.png" % card_id
 	if ResourceLoader.exists(v2_path):
 		var v2_tex: Texture2D = _load_tex(v2_path)
