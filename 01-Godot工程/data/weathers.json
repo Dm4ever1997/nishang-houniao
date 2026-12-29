@@ -1595,6 +1595,89 @@
     "homecoming_boss_pool": {
       "homecoming": 9,
       "aurora": 3
+    },
+    "ch01_deep_mars": {
+      "duststorm": 5,
+      "heatwave": 3,
+      "cold_snap": 2,
+      "calm": 2
+    },
+    "ch02_deep_venus": {
+      "high_pressure": 5,
+      "heatwave": 3,
+      "rich_oxygen": 2,
+      "calm": 2
+    },
+    "ch03_deep_proxima": {
+      "eternal_day": 4,
+      "eternal_night": 3,
+      "flare": 3,
+      "aurora": 2
+    },
+    "ch04_deep_tauceti": {
+      "debris_storm": 5,
+      "gale": 3,
+      "heavy_gravity": 2,
+      "calm": 2
+    },
+    "ch05_deep_teegarden": {
+      "hot_edge": 5,
+      "heatwave": 3,
+      "rich_oxygen": 2,
+      "cold_snap": 2
+    },
+    "ch06_deep_trappist": {
+      "magnet_storm": 5,
+      "thin_air": 4,
+      "aurora": 2,
+      "calm": 1
+    },
+    "ch07_deep_lhs1140": {
+      "high_gravity": 5,
+      "heavy_gravity": 4,
+      "cold_snap": 2,
+      "calm": 1
+    },
+    "ch08_deep_toi700": {
+      "wind_band": 5,
+      "eternal_frost": 3,
+      "aurora": 2,
+      "gale": 2
+    },
+    "ch09_deep_k218b": {
+      "deep_sea": 5,
+      "high_pressure": 3,
+      "aurora": 2,
+      "calm": 2
+    },
+    "ch10_deep_k186": {
+      "cold_shore": 5,
+      "cold_snap": 3,
+      "heatwave": 2,
+      "aurora": 2
+    },
+    "ch11_deep_k442": {
+      "long_dusk": 5,
+      "heavy_gravity": 3,
+      "aurora": 2,
+      "calm": 2
+    },
+    "ch12_deep_k452": {
+      "ancient_sun": 5,
+      "high_gravity": 3,
+      "aurora": 2,
+      "flare": 2
+    },
+    "ch13_deep_earth": {
+      "receiver_veil": 5,
+      "solar_wind": 3,
+      "magnet_storm": 2,
+      "aurora": 2
+    },
+    "ch14_deep_guichao": {
+      "homecoming": 7,
+      "aurora": 3,
+      "calm": 2
     }
   }
 }
