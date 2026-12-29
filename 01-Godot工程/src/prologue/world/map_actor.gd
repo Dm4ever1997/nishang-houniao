@@ -21,6 +21,10 @@ var _t: float = 0.0
 var _steam_puffs: Array[Dictionary] = []
 var _label_tag: String = ""
 var _is_rope_anchor: bool = false
+var _diegetic_kind: String = ""
+var _diegetic_accent: Color = Color.WHITE
+var _surge_vfx: bool = false
+var _sealed_unlocked: bool = false
 static var _steam_tex: GradientTexture2D = null
 
 
@@ -132,11 +136,59 @@ func setup_rope_anchor(id: String, tag: String = "") -> void:
 	marker_kind = "exit"
 	_label_tag = tag
 	_is_rope_anchor = true
+	_diegetic_kind = ""
 	_clear_visuals()
 	_shadow_rx = 0.0
 	_shadow_ry = 0.0
 	_marker_y = -34.0
 	queue_redraw()
+
+
+## Sets up a bespoke procedural glowing vector emblem (no bare boxes, preserves empty-texture shadow guard).
+## Supported node_kind: specialty_vein | sealed_vein | wild_patrol | elite_bounty | merchant_beacon | arcade_terminal | crew_commission | crew_quest
+func setup_diegetic_node(id: String, node_kind: String, tag: String = "", accent_col: Color = Color.WHITE) -> void:
+	actor_id = id
+	_diegetic_kind = node_kind
+	_diegetic_accent = accent_col
+	_label_tag = tag
+	_is_rope_anchor = false
+	_surge_vfx = false
+	_sealed_unlocked = false
+	_clear_visuals()
+	_shadow_rx = 0.0
+	_shadow_ry = 0.0
+	_marker_y = -48.0
+	match node_kind:
+		"specialty_vein":
+			marker_kind = "clue"
+		"sealed_vein":
+			marker_kind = "event"
+		"wild_patrol", "elite_bounty":
+			marker_kind = "enemy"
+			alert_radius = 68.0 if node_kind == "elite_bounty" else 52.0
+		"merchant_beacon", "arcade_terminal", "crew_commission":
+			marker_kind = "npc"
+		"crew_quest":
+			marker_kind = "main"
+		_:
+			marker_kind = "clue"
+	queue_redraw()
+
+
+func set_surge_vfx(active: bool) -> void:
+	if _surge_vfx != active:
+		_surge_vfx = active
+		queue_redraw()
+
+
+func set_sealed_unlocked(unlocked: bool) -> void:
+	if _sealed_unlocked != unlocked:
+		_sealed_unlocked = unlocked
+		queue_redraw()
+
+
+func get_diegetic_kind() -> String:
+	return _diegetic_kind
 
 
 static func _get_steam_tex() -> GradientTexture2D:
@@ -205,7 +257,7 @@ func _process(delta: float) -> void:
 	if _anim_sprite != null:
 		var breathe: float = 1.0 + sin(_t * 2.6 + float(actor_id.hash() % 17)) * 0.014
 		_anim_sprite.scale = Vector2(1.0, breathe)
-	if marker_active or alert_radius > 0.0 or steam_active or highlighted:
+	if marker_active or alert_radius > 0.0 or steam_active or highlighted or _diegetic_kind != "":
 		queue_redraw()
 
 
@@ -263,6 +315,10 @@ func _draw() -> void:
 			var a: float = sin(u * PI) * (1.0 - u * 0.35) * 0.42
 			if stex != null:
 				draw_texture_rect(stex, Rect2(Vector2(px - rr, py - rr), Vector2(rr * 2.0, rr * 2.0)), false, Color(0.84, 0.92, 0.98, a))
+
+	# 2c. Bespoke high-craft diegetic vector emblems for v2.0 Wild Expedition & Quest nodes
+	if _diegetic_kind != "":
+		_draw_diegetic_emblem()
 
 	# 3. Ground POI halo + floating beacon (or bespoke warm-brass + cool-cyan coiled-rope anchor decal!)
 	if marker_active and marker_kind != "none":
@@ -343,3 +399,98 @@ func _draw() -> void:
 				draw_rect(pill, Color(0.05, 0.08, 0.14, 0.92))
 				draw_rect(pill, beacon_col, false, 1.4)
 				draw_string(font, Vector2(pill.position.x + 10.0, pill.position.y + 15.5), _label_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, PrologueTheme.COL_TEXT_WARM)
+
+
+func _draw_diegetic_emblem() -> void:
+	var pulse: float = 0.65 + 0.35 * sin(_t * 3.4 + float(actor_id.hash() % 13))
+	var glow_tex: GradientTexture2D = _get_steam_tex()
+	var acc: Color = _diegetic_accent
+	var dim_alpha: float = 0.36 if (not marker_active and _diegetic_kind == "specialty_vein") else 1.0
+
+	if glow_tex != null:
+		var gr: float = 42.0 if _surge_vfx or _diegetic_kind == "elite_bounty" else 32.0
+		var gcol: Color = Color(0.32, 0.94, 0.96, 0.42 * pulse) if _surge_vfx else Color(acc.r, acc.g, acc.b, 0.28 * pulse * dim_alpha)
+		draw_texture_rect(glow_tex, Rect2(Vector2(-gr, -gr * 0.56 - 10.0), Vector2(gr * 2.0, gr * 1.12)), false, gcol)
+
+	match _diegetic_kind:
+		"specialty_vein":
+			# Faceted crystalline mineral cluster (3 angled crystal shards)
+			var shards: Array = [
+				PackedVector2Array([Vector2(-16.0, 2.0), Vector2(-11.0, -24.0), Vector2(-4.0, -18.0), Vector2(-4.0, 4.0)]),
+				PackedVector2Array([Vector2(-5.0, 4.0), Vector2(1.0, -34.0), Vector2(9.0, -22.0), Vector2(7.0, 4.0)]),
+				PackedVector2Array([Vector2(6.0, 3.0), Vector2(14.0, -19.0), Vector2(18.0, -8.0), Vector2(14.0, 4.0)]),
+			]
+			for s_pts: PackedVector2Array in shards:
+				draw_colored_polygon(s_pts, Color(acc.r, acc.g, acc.b, 0.72 * dim_alpha))
+				var rim: PackedVector2Array = s_pts.duplicate()
+				rim.append(s_pts[0])
+				draw_polyline(rim, Color(1.0, 0.96, 0.98, 0.86 * dim_alpha), 1.5, true)
+			if _surge_vfx:
+				# Golden-cyan Star-Tide Surge double orbital arc
+				var rot: float = _t * 2.2
+				draw_arc(Vector2(0.0, -14.0), 26.0, rot, rot + PI * 0.75, 18, Color("#5CF2F5", 0.92), 2.2, true)
+				draw_arc(Vector2(0.0, -14.0), 26.0, rot + PI, rot + PI * 1.75, 18, Color("#FFD466", 0.92), 2.2, true)
+		"sealed_vein":
+			# Interlocking Metroidvania hex-seal crystal fissure
+			var hex: PackedVector2Array = PackedVector2Array()
+			for hi: int in range(6):
+				var ha: float = float(hi) * TAU / 6.0 - PI * 0.5
+				hex.append(Vector2(cos(ha) * 18.0, -16.0 + sin(ha) * 18.0))
+			var fill_a: float = 0.16 if _sealed_unlocked else (0.42 + 0.18 * pulse)
+			draw_colored_polygon(hex, Color(acc.r, acc.g, acc.b, fill_a))
+			var hrim: PackedVector2Array = hex.duplicate()
+			hrim.append(hex[0])
+			draw_polyline(hrim, Color(1.0, 0.85, 0.98, 0.45 if _sealed_unlocked else 0.92), 2.0, true)
+			if not _sealed_unlocked:
+				var rot2: float = -_t * 1.5
+				draw_arc(Vector2(0.0, -16.0), 11.0, rot2, rot2 + PI * 1.4, 16, Color("#F8C46B", 0.92), 1.8, true)
+				draw_circle(Vector2(0.0, -16.0), 4.0, Color("#FFF3D4", 0.95))
+		"wild_patrol", "elite_bounty":
+			# Tactical radar chevron ring + radiant crown for elite bounty
+			var r_main: float = 20.0 if _diegetic_kind == "elite_bounty" else 16.0
+			var c_col: Color = Color("#FFBE4F") if _diegetic_kind == "elite_bounty" else Color("#F25C64")
+			draw_arc(Vector2(0.0, -16.0), r_main, 0.0, TAU, 24, Color(c_col.r, c_col.g, c_col.b, 0.85 * pulse), 2.0, true)
+			if _diegetic_kind == "elite_bounty":
+				draw_arc(Vector2(0.0, -16.0), r_main + 6.5, _t * 1.8, _t * 1.8 + PI * 1.35, 22, Color("#E48CFF", 0.90), 2.2, true)
+			var chev: PackedVector2Array = PackedVector2Array([
+				Vector2(-9.0, -10.0), Vector2(0.0, -25.0), Vector2(9.0, -10.0),
+			])
+			draw_polyline(chev, Color("#FFF7E8", 0.95), 2.4, true)
+		"merchant_beacon":
+			# Holographic Interstellar Trade Pylon + warm amber orbital rings
+			var pylon: PackedVector2Array = PackedVector2Array([
+				Vector2(-7.0, 2.0), Vector2(-4.0, -28.0), Vector2(0.0, -34.0),
+				Vector2(4.0, -28.0), Vector2(7.0, 2.0),
+			])
+			draw_colored_polygon(pylon, Color(0.16, 0.22, 0.30, 0.92))
+			var prim: PackedVector2Array = pylon.duplicate()
+			prim.append(pylon[0])
+			draw_polyline(prim, Color(acc.r, acc.g, acc.b, 0.92), 1.8, true)
+			draw_arc(Vector2(0.0, -24.0), 14.0, _t * 1.6, _t * 1.6 + PI * 1.2, 18, Color("#FFE08A", 0.88), 1.8, true)
+		"arcade_terminal":
+			# Holographic Migrant Star-Bird Console + cyan scan arc
+			var body: PackedVector2Array = PackedVector2Array([
+				Vector2(-11.0, 2.0), Vector2(-13.0, -24.0), Vector2(13.0, -24.0), Vector2(11.0, 2.0),
+			])
+			draw_colored_polygon(body, Color(0.10, 0.16, 0.26, 0.92))
+			var brim: PackedVector2Array = body.duplicate()
+			brim.append(body[0])
+			draw_polyline(brim, Color(acc.r, acc.g, acc.b, 0.92), 1.8, true)
+			var wing: PackedVector2Array = PackedVector2Array([
+				Vector2(-8.0, -14.0), Vector2(0.0, -19.0), Vector2(8.0, -14.0),
+			])
+			draw_polyline(wing, Color("#96F4FF", 0.95 * pulse), 2.0, true)
+			draw_arc(Vector2(0.0, -16.0), 19.0, -PI * 0.85, -PI * 0.15, 16, Color("#C48CFF", 0.72 * pulse), 1.6, true)
+		"crew_commission", "crew_quest":
+			# Luminous orbital compass emblem
+			var orb_r: float = 15.0 if _diegetic_kind == "crew_quest" else 13.0
+			draw_arc(Vector2(0.0, -18.0), orb_r, 0.0, TAU, 24, Color(acc.r, acc.g, acc.b, 0.82 * pulse), 1.8, true)
+			var star_pts: PackedVector2Array = PackedVector2Array([
+				Vector2(0.0, -30.0), Vector2(4.5, -21.5), Vector2(12.0, -18.0),
+				Vector2(4.5, -14.5), Vector2(0.0, -6.0), Vector2(-4.5, -14.5),
+				Vector2(-12.0, -18.0), Vector2(-4.5, -21.5),
+			])
+			draw_colored_polygon(star_pts, Color(acc.r, acc.g, acc.b, 0.88))
+			var srim: PackedVector2Array = star_pts.duplicate()
+			srim.append(star_pts[0])
+			draw_polyline(srim, Color("#FFFDF5", 0.92), 1.2, true)

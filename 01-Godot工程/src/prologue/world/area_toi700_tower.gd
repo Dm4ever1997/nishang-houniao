@@ -12,9 +12,9 @@ func _configure_area_meta() -> void:
 	area_id = "toi700_tower"
 	bg_path = "map/toi700_tower/background.png"
 	primary_light_pos = Vector2(1140.0, 490.0)
-	primary_light_color = Color(0.40, 0.96, 0.76, 0.24)
+	primary_light_color = Color(0.84, 0.46, 0.94, 0.24)
 	primary_light_radius = 660.0
-	particle_mode = "wind"
+	particle_mode = "pink_crystal_spores"
 
 	register_spawn("from_night", Vector2(390.0, 690.0))
 	register_spawn("start", Vector2(390.0, 690.0))

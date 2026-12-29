@@ -133,6 +133,7 @@ func _build_area_entities() -> void:
 		102.0,
 		exit_mark
 	)
+	mount_hub_wild_portal("guichao", true)
 
 
 func refresh_visual_state(p_state: PrologueStateManager) -> void:
