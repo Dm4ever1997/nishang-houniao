@@ -44,6 +44,7 @@ var planet_label_rects: Dictionary = {}
 
 var unlocked_fn: Callable   # 父节点给的判断：func(world) -> bool
 var name_fn: Callable       # 可选动态星球显示名：func(world) -> String（供第 13 颗防剧透）
+var planet_alerts: Dictionary = {}  # id -> { "star_tide_surge": bool, "elite_bounty": bool, "vein_ready": bool }
 var planet_nodes: Dictionary = {}   # id -> Sprite2D（星球贴图用节点画，_draw 里画贴图会变白）
 var _label_layer: Control = null
 var _shade_tex: GradientTexture2D = null
@@ -130,6 +131,15 @@ func setup(ws: Array, unlocked_check: Callable, name_resolver: Callable = Callab
 	_ensure_label_layer()
 	move_child(_label_layer, get_child_count() - 1)
 	recompute_layout_now()
+
+
+func set_planet_alerts(alerts_map: Dictionary) -> void:
+	planet_alerts = alerts_map.duplicate(true)
+	queue_redraw()
+
+
+func get_planet_alerts() -> Dictionary:
+	return planet_alerts.duplicate(true)
 
 
 func get_label_layer_z_index() -> int:
@@ -405,6 +415,17 @@ func _draw_planets() -> void:
 		if id == "guichao" and unlocked:
 			draw_arc(p, rad * 1.18, 0, TAU, 56, Color(0.95, 0.81, 0.48, 0.72), 2.0, true)
 			draw_arc(p, rad * 1.34, 0, TAU, 56, Color(0.37, 0.78, 0.66, 0.36), 1.6, true)
+		if planet_alerts.has(id):
+			var al_info: Dictionary = planet_alerts[id] as Dictionary
+			if bool(al_info.get("star_tide_surge", false)):
+				var pulse_r: float = rad + 6.0 + sin(time * 3.8) * 2.0
+				draw_arc(p, pulse_r, 0.0, TAU, 44, Color(0.33, 0.86, 0.78, 0.78), 2.2, true)
+			if bool(al_info.get("elite_bounty", false)):
+				var bounty_r: float = rad + 7.5 + cos(time * 4.4) * 2.2
+				draw_arc(p, bounty_r, 0.0, TAU, 44, Color(0.96, 0.44, 0.36, 0.82), 2.4, true)
+			if bool(al_info.get("vein_ready", false)):
+				draw_arc(p, rad + 4.0, -PI * 0.35, PI * 0.35, 16, Color(0.22, 0.88, 0.64, 0.78), 2.0, true)
+				draw_arc(p, rad + 4.0, PI * 0.65, PI * 1.35, 16, Color(0.22, 0.88, 0.64, 0.78), 2.0, true)
 		if not planet_nodes.has(id):
 			draw_circle(p, rad, Color(base_col.r, base_col.g, base_col.b, alpha))
 			draw_circle(p + Vector2(-rad * 0.25, -rad * 0.25), rad * 0.55, Color(1, 1, 1, 0.08 * alpha))
