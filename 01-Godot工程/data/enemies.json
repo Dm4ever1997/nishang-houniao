@@ -906,7 +906,7 @@
         {
           "turn": 2,
           "name": "晨昏翻转",
-          "damage": 950,
+          "damage": 1300,
           "range_pattern": "player_and_adj",
           "flip_day_night": true,
           "self_shield": 1000,
@@ -940,7 +940,7 @@
           {
             "turn": 2,
             "name": "相位翻昼",
-            "damage": 1150,
+            "damage": 1500,
             "range_pattern": "player_and_adj",
             "flip_day_night": true,
             "place_tile": "emp_field",
@@ -1084,7 +1084,7 @@
         {
           "turn": 2,
           "name": "碎岩抛投",
-          "damage": 950,
+          "damage": 1300,
           "range_pattern": "player_and_adj",
           "place_tile": "debris_field",
           "place_tile_target": "target",
@@ -1095,7 +1095,7 @@
         {
           "turn": 3,
           "name": "重锤砸击",
-          "damage": 1600,
+          "damage": 1850,
           "range_pattern": "front_3",
           "friendly_fire": false
         }
@@ -1109,7 +1109,7 @@
           {
             "turn": 1,
             "name": "碎环合围",
-            "damage": 1100,
+            "damage": 1450,
             "range_pattern": "player_and_adj",
             "spawn_edge_debris": true,
             "self_shield": 1000,
@@ -1128,7 +1128,7 @@
           {
             "turn": 3,
             "name": "质量碾压",
-            "damage": 1500,
+            "damage": 1800,
             "range_pattern": "front_3",
             "friendly_fire": false
           }
@@ -1269,7 +1269,7 @@
         {
           "turn": 2,
           "name": "蓄热增压",
-          "damage": 1150,
+          "damage": 1450,
           "range_pattern": "front_3",
           "self_shield": 800,
           "add_player_overload": 500,
@@ -1279,7 +1279,7 @@
         {
           "turn": 3,
           "name": "地热涌喷",
-          "damage": 1200,
+          "damage": 1550,
           "range_pattern": "player_and_adj",
           "place_tile": "thermal_fissure",
           "place_tile_target": "target",
@@ -1304,7 +1304,7 @@
           {
             "turn": 2,
             "name": "灼缘熔流",
-            "damage": 1350,
+            "damage": 1650,
             "range_pattern": "front_3",
             "place_tile": "thermal_fissure",
             "place_tile_target": "player",
@@ -1439,7 +1439,7 @@
         {
           "turn": 1,
           "name": "线圈蓄电",
-          "damage": 950,
+          "damage": 1300,
           "range_pattern": "global_player",
           "self_charge": 2,
           "place_tile": "charged_field",
@@ -1450,7 +1450,7 @@
         {
           "turn": 2,
           "name": "高压引雷弧",
-          "damage": 1150,
+          "damage": 1450,
           "range_pattern": "front_3",
           "self_shield": 800,
           "add_player_overload": 500,
@@ -1459,7 +1459,7 @@
         {
           "turn": 3,
           "name": "磁层过载波",
-          "damage": 1100,
+          "damage": 1450,
           "range_pattern": "player_and_adj",
           "self_charge": 1,
           "place_tile": "charged_field",
@@ -1476,7 +1476,7 @@
           {
             "turn": 1,
             "name": "全域磁暴放电",
-            "damage": 950,
+            "damage": 1400,
             "range_pattern": "all",
             "emp_discharge": true,
             "ep_drain": 1,
@@ -1486,7 +1486,7 @@
           {
             "turn": 2,
             "name": "超导雷枪",
-            "damage": 1300,
+            "damage": 1650,
             "range_pattern": "front_3",
             "self_charge": 2,
             "place_tile": "charged_field",
@@ -1618,7 +1618,7 @@
         {
           "turn": 1,
           "name": "沉锚锁地",
-          "damage": 800,
+          "damage": 1250,
           "range_pattern": "global_player",
           "self_anchor_turns": 2,
           "self_shield": 1500,
@@ -1627,7 +1627,7 @@
         {
           "turn": 2,
           "name": "钻地重力波",
-          "damage": 1500,
+          "damage": 1800,
           "range_pattern": "front_3",
           "place_tile": "gravity_well",
           "place_tile_target": "target",
@@ -1637,7 +1637,7 @@
         {
           "turn": 3,
           "name": "配重夯击",
-          "damage": 1000,
+          "damage": 1400,
           "range_pattern": "player_and_adj",
           "add_player_overload": 500,
           "self_anchor_turns": 2,
@@ -1652,7 +1652,7 @@
           {
             "turn": 1,
             "name": "抬升震地",
-            "damage": 1800,
+            "damage": 1750,
             "range_pattern": "all",
             "random_wells": 2,
             "random_wells_turns": 2,
@@ -1661,7 +1661,7 @@
           {
             "turn": 2,
             "name": "坠锚砸落",
-            "damage": 1200,
+            "damage": 1600,
             "range_pattern": "front_3",
             "self_shield": 500,
             "add_player_overload": 500,
@@ -1670,7 +1670,7 @@
           {
             "turn": 3,
             "name": "液压回升",
-            "damage": 600,
+            "damage": 1150,
             "range_pattern": "global_player",
             "friendly_fire": false
           }
@@ -1792,7 +1792,7 @@
         {
           "turn": 1,
           "name": "帆翼切风",
-          "damage": 1100,
+          "damage": 1450,
           "range_pattern": "front_3",
           "push_player": -1,
           "friendly_fire": false
@@ -1800,7 +1800,7 @@
         {
           "turn": 2,
           "name": "破冰俯冲",
-          "damage": 1350,
+          "damage": 1700,
           "range_pattern": "player_and_adj",
           "move_toward_player": 1,
           "friendly_fire": false
@@ -1808,7 +1808,7 @@
         {
           "turn": 3,
           "name": "冰翼壁垒",
-          "damage": 800,
+          "damage": 1350,
           "range_pattern": "global_player",
           "self_shield": 1200,
           "friendly_fire": false
@@ -1822,7 +1822,7 @@
           {
             "turn": 1,
             "name": "极光风切",
-            "damage": 600,
+            "damage": 950,
             "range_pattern": "all",
             "push_player": -1,
             "friendly_fire": false
@@ -1986,14 +1986,14 @@
         {
           "turn": 2,
           "name": "压水冲击",
-          "damage": 1500,
+          "damage": 1700,
           "range_pattern": "player_and_adj",
           "friendly_fire": false
         },
         {
           "turn": 3,
           "name": "菌毯蔓延",
-          "damage": 900,
+          "damage": 1450,
           "range_pattern": "global_player",
           "heal_self": 1000,
           "place_tile": "blight_mat",
@@ -2018,7 +2018,7 @@
           {
             "turn": 2,
             "name": "孢子震荡",
-            "damage": 1800,
+            "damage": 1850,
             "range_pattern": "all",
             "add_player_overload": 1000,
             "friendly_fire": false
@@ -2026,7 +2026,7 @@
           {
             "turn": 3,
             "name": "深渊绞缆",
-            "damage": 1350,
+            "damage": 1650,
             "range_pattern": "player_and_adj",
             "absorb_player_shield_pct": 50,
             "absorb_player_shield_cap": 1500,
@@ -2154,7 +2154,7 @@
         {
           "turn": 1,
           "name": "守炉保温",
-          "damage": 1500,
+          "damage": 1750,
           "self_shield": 1500,
           "range_pattern": "front_2",
           "place_tile": "fire",
@@ -2166,7 +2166,7 @@
         {
           "turn": 2,
           "name": "重钳锤击",
-          "damage": 1500,
+          "damage": 1800,
           "range_pattern": "player_and_adj",
           "friendly_fire": false
         },
@@ -2190,7 +2190,7 @@
           {
             "turn": 1,
             "name": "炉膛全开",
-            "damage": 1400,
+            "damage": 1550,
             "range_pattern": "all",
             "rewrite_weather": "heatwave",
             "lock_weather_turns": 2,
@@ -2201,7 +2201,7 @@
           {
             "turn": 2,
             "name": "开炉爆汽",
-            "damage": 1500,
+            "damage": 1650,
             "range_pattern": "all",
             "detonate_fire_tiles_dmg": 350,
             "detonate_fire_tiles_cap": 1050,
@@ -2210,7 +2210,7 @@
           {
             "turn": 3,
             "name": "熔火喷涌",
-            "damage": 1650,
+            "damage": 1950,
             "self_shield": 1000,
             "range_pattern": "player_and_adj",
             "place_tile": "fire",
@@ -2320,7 +2320,7 @@
         {
           "turn": 1,
           "name": "观测锁定",
-          "damage": 1100,
+          "damage": 1350,
           "self_shield": 1200,
           "range_pattern": "row",
           "apply_player_status": "vulnerable",
@@ -2331,7 +2331,7 @@
         {
           "turn": 2,
           "name": "透镜光束狙击",
-          "damage": 1400,
+          "damage": 1750,
           "range_pattern": "player_and_adj",
           "friendly_fire": false
         },
@@ -2352,7 +2352,7 @@
           {
             "turn": 1,
             "name": "双井坍缩阵",
-            "damage": 1250,
+            "damage": 1600,
             "range_pattern": "all",
             "random_wells": 2,
             "random_wells_turns": 3,
@@ -2362,7 +2362,7 @@
           {
             "turn": 2,
             "name": "长庚潮汐重压",
-            "damage": 1500,
+            "damage": 1850,
             "self_shield": 1000,
             "range_pattern": "player_and_adj",
             "friendly_fire": false
@@ -2370,7 +2370,7 @@
           {
             "turn": 3,
             "name": "引力坍缩波",
-            "damage": 1350,
+            "damage": 1650,
             "range_pattern": "row",
             "apply_player_status": "vulnerable",
             "apply_player_status_value": 20,
@@ -2478,7 +2478,7 @@
         {
           "turn": 1,
           "name": "初航锚定",
-          "damage": 900,
+          "damage": 1250,
           "self_shield": 800,
           "self_anchor_turns": 2,
           "range_pattern": "row",
@@ -2490,14 +2490,14 @@
         {
           "turn": 2,
           "name": "日晷重压",
-          "damage": 1200,
+          "damage": 1650,
           "range_pattern": "player_and_adj",
           "friendly_fire": false
         },
         {
           "turn": 3,
           "name": "井口锁格",
-          "damage": 850,
+          "damage": 1200,
           "self_shield": 600,
           "range_pattern": "all",
           "random_wells": 2,
@@ -2513,7 +2513,7 @@
           {
             "turn": 1,
             "name": "井口吸盾·拉拽",
-            "damage": 900,
+            "damage": 1250,
             "range_pattern": "all",
             "absorb_player_shield_pct": 40,
             "absorb_player_shield_cap": 1000,
@@ -2523,7 +2523,7 @@
           {
             "turn": 2,
             "name": "全场井啸",
-            "damage": 1300,
+            "damage": 1500,
             "range_pattern": "all",
             "add_player_overload": 1000,
             "friendly_fire": false
@@ -2531,7 +2531,7 @@
           {
             "turn": 3,
             "name": "相位潮涌压击",
-            "damage": 1050,
+            "damage": 1550,
             "self_shield": 600,
             "range_pattern": "player_and_adj",
             "random_wells": 2,
@@ -2634,7 +2634,7 @@
         {
           "turn": 1,
           "name": "王座权柄",
-          "damage": 850,
+          "damage": 1350,
           "self_shield": 600,
           "lock_element_turns": 1,
           "ep_drain": 1,
@@ -2644,14 +2644,14 @@
         {
           "turn": 2,
           "name": "铁座裁决",
-          "damage": 1200,
+          "damage": 1850,
           "range_pattern": "player_and_adj",
           "friendly_fire": false
         },
         {
           "turn": 3,
           "name": "寂光压制",
-          "damage": 900,
+          "damage": 1500,
           "self_shield": 500,
           "add_player_overload": 500,
           "range_pattern": "all",
@@ -2665,7 +2665,7 @@
           {
             "turn": 1,
             "name": "相位换体蓄力",
-            "damage": 700,
+            "damage": 1150,
             "channel_transfer_shield": 3000,
             "channel_transfer_heal": 2500,
             "channel_transfer_post_shield": 1000,
@@ -2675,7 +2675,7 @@
           {
             "turn": 2,
             "name": "旧躯双格扫击",
-            "damage": 1250,
+            "damage": 1950,
             "add_player_overload": 500,
             "range_pattern": "player_and_adj",
             "friendly_fire": false
@@ -2683,7 +2683,7 @@
           {
             "turn": 3,
             "name": "四百年权柄",
-            "damage": 1000,
+            "damage": 1650,
             "ep_drain": 1,
             "self_shield": 500,
             "range_pattern": "all",
@@ -2692,7 +2692,7 @@
           {
             "turn": 4,
             "name": "王座余震",
-            "damage": 1050,
+            "damage": 1800,
             "range_pattern": "front_2",
             "friendly_fire": false
           }
@@ -2732,9 +2732,9 @@
         {
           "turn": 1,
           "name": "接收层汲取",
-          "damage": 900,
-          "absorb_player_shield_pct": 30,
-          "absorb_player_shield_cap": 900,
+          "damage": 1000,
+          "absorb_player_shield_pct": 45,
+          "absorb_player_shield_cap": 1400,
           "ep_drain": 1,
           "range_pattern": "all",
           "friendly_fire": false
@@ -2742,14 +2742,14 @@
         {
           "turn": 2,
           "name": "轨道校准光束",
-          "damage": 1250,
+          "damage": 1750,
           "range_pattern": "player_and_adj",
           "friendly_fire": false
         },
         {
           "turn": 3,
           "name": "星环接收阵",
-          "damage": 850,
+          "damage": 1350,
           "self_shield": 800,
           "add_player_overload": 500,
           "range_pattern": "row",
@@ -2765,7 +2765,7 @@
           {
             "turn": 1,
             "name": "相位穹顶震荡",
-            "damage": 1300,
+            "damage": 1250,
             "add_player_overload": 500,
             "range_pattern": "all",
             "friendly_fire": false
@@ -2773,16 +2773,16 @@
           {
             "turn": 2,
             "name": "星环收割反扑",
-            "damage": 1100,
-            "absorb_player_shield_pct": 25,
-            "absorb_player_shield_cap": 800,
+            "damage": 1750,
+            "absorb_player_shield_pct": 45,
+            "absorb_player_shield_cap": 1400,
             "range_pattern": "player_and_adj",
             "friendly_fire": false
           },
           {
             "turn": 3,
             "name": "网络坍缩脉冲",
-            "damage": 1150,
+            "damage": 1200,
             "self_shield": 700,
             "range_pattern": "all",
             "friendly_fire": false
@@ -2824,7 +2824,7 @@
         {
           "turn": 1,
           "name": "七系试测环",
-          "damage": 950,
+          "damage": 1400,
           "self_shield": 1500,
           "range_pattern": "row",
           "friendly_fire": false
@@ -2832,14 +2832,14 @@
         {
           "turn": 2,
           "name": "古塔观测光环",
-          "damage": 1150,
+          "damage": 1750,
           "range_pattern": "player_and_adj",
           "friendly_fire": false
         },
         {
           "turn": 3,
           "name": "静区稳态波",
-          "damage": 1000,
+          "damage": 1550,
           "self_shield": 1000,
           "range_pattern": "all",
           "friendly_fire": false
@@ -2852,7 +2852,7 @@
           {
             "turn": 1,
             "name": "双环门槛脉冲",
-            "damage": 1350,
+            "damage": 1750,
             "self_shield": 1200,
             "range_pattern": "all",
             "friendly_fire": false
@@ -2860,14 +2860,14 @@
           {
             "turn": 2,
             "name": "静区共鸣测试",
-            "damage": 1450,
+            "damage": 1950,
             "range_pattern": "player_and_adj",
             "friendly_fire": false
           },
           {
             "turn": 3,
             "name": "古文明校准波",
-            "damage": 1250,
+            "damage": 1700,
             "self_shield": 1000,
             "range_pattern": "row",
             "friendly_fire": false

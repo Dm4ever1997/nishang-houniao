@@ -94,14 +94,25 @@ static func create_battle(
 	var enemy_hp_mult: int = int(battle_opts.get("enemy_hp_mult_pct", 100))
 	var boss_hp_mult: int = int(battle_opts.get("boss_hp_mult_pct", enemy_hp_mult))
 	st.enemy_dmg_mult_pct = int(battle_opts.get("enemy_dmg_mult_pct", 100))
-	# v2.0 30-card x 3-element constructed scaling: keep 6..12 EP boss fights tense & 8-14 turns without touching legacy v1 tests
-	if v2_overcap_on and st.ep_max >= 6 and not battle_opts.has("enemy_hp_mult_pct") and not battle_opts.has("enemy_dmg_mult_pct"):
+	# v2.0 30-card x 3-element constructed scaling: keep 5..12 EP boss fights tense & 8-16 turns without touching legacy v1 tests
+	var v2_shield_mult: int = 100
+	if v2_overcap_on and st.ep_max >= 5 and not battle_opts.has("enemy_hp_mult_pct") and not battle_opts.has("enemy_dmg_mult_pct"):
 		var v2_scale_tbl: Dictionary = cfg.get("v2_ep_scaling", {}) as Dictionary
 		var scale_row: Dictionary = v2_scale_tbl.get(str(st.ep_max), {}) as Dictionary
 		if not scale_row.is_empty():
 			enemy_hp_mult = int(roundf(float(scale_row.get("hp_pct", 100))))
 			boss_hp_mult = enemy_hp_mult
 			st.enemy_dmg_mult_pct = int(roundf(float(scale_row.get("dmg_pct", 100))))
+			v2_shield_mult = int(roundf(float(scale_row.get("shield_pct", 100))))
+		var v2_boss_tbl: Dictionary = cfg.get("v2_boss_overrides", {}) as Dictionary
+		var boss_ov: Dictionary = v2_boss_tbl.get(encounter_id, {}) as Dictionary
+		if not boss_ov.is_empty():
+			if boss_ov.has("hp_pct"):
+				boss_hp_mult = int(roundf(float(boss_ov.get("hp_pct", boss_hp_mult))))
+			if boss_ov.has("dmg_pct"):
+				st.enemy_dmg_mult_pct = int(roundf(float(boss_ov.get("dmg_pct", st.enemy_dmg_mult_pct))))
+			if boss_ov.has("shield_pct"):
+				v2_shield_mult = int(roundf(float(boss_ov.get("shield_pct", v2_shield_mult))))
 	st.displacement_penalty_opt = maxi(0, int(battle_opts.get("displacement_penalty", 0)))
 	st.no_ground = bool(battle_opts.get("no_ground", false))
 	var elite_sh_bonus: int = int(battle_opts.get("elite_shield_bonus", 0))
@@ -147,6 +158,8 @@ static func create_battle(
 		var hp_pct: int = boss_hp_mult if eid.begins_with("boss_") else enemy_hp_mult
 		var hp_val: int = maxi(50, int(floor(float(base_hp * hp_pct) / 100.0)))
 		var sh_val: int = int(roundf(float(edef.get("shield", 0))))
+		if eid.begins_with("boss_") and v2_shield_mult != 100:
+			sh_val = int(floor(float(sh_val * v2_shield_mult) / 100.0))
 		if enc_tier == "elite" and elite_sh_bonus > 0:
 			sh_val += elite_sh_bonus
 		var uid: int = st.next_entity_uid
@@ -526,7 +539,7 @@ func _execute_summons() -> void:
 			var sp_ref: Dictionary = state.get_enemy_by_uid(sp_uid)
 			if not sp_ref.is_empty() and bool(sp_ref.get("alive", false)):
 				_add_status(sp_ref.get("statuses", {}) as Dictionary, "corrode", 300, 2, false)
-			_heal_player(150, "spore_turret")
+			_heal_player(100, "spore_turret")
 			state.logs.append("SUMMON spore_turret")
 		elif sid == "bio_hive":
 			for e_bh: Dictionary in alive:
@@ -534,7 +547,7 @@ func _execute_summons() -> void:
 				deal_direct_damage_to_enemy(bh_uid, 350, true, "bio_hive")
 				if bool(e_bh.get("alive", false)):
 					_add_status(e_bh.get("statuses", {}) as Dictionary, "corrode", 400, 2, false)
-			_heal_player(250, "bio_hive")
+			_heal_player(150, "bio_hive")
 			state.logs.append("SUMMON bio_hive")
 
 
@@ -737,6 +750,9 @@ func can_play_card(instance_id: int, target_info: Dictionary = {}) -> Dictionary
 		if str(cdef.get("category", "")) == "attack" and str(cdef.get("range", "global")) != "close":
 			return { "ok": false, "reason": "sandstorm_blind" }
 	var cost: int = get_effective_card_cost(inst)
+	# Mythic Overcap Ultimates (11-14 EP) require >=1 turn of reactor warmup; never castable on Turn 1
+	if int(roundf(float(cdef.get("cost", 0)))) >= 11 and state.turn <= 1:
+		return { "ok": false, "reason": "overcap_warmup_turn1" }
 	if state.ep < cost:
 		return { "ok": false, "reason": "not_enough_ep" }
 
@@ -1245,7 +1261,7 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 		return
 
 	if op_name == "dodge":
-		state.player_dodge += int(roundf(float(op_dict.get("value", 1))))
+		state.player_dodge = mini(1, state.player_dodge + int(roundf(float(op_dict.get("value", 1)))))
 		return
 
 	if op_name == "heal":
@@ -2455,6 +2471,7 @@ func end_turn(discard_instance_ids: Array[int] = []) -> Dictionary:
 		return { "ok": true, "result": state.result }
 
 	state.turn += 1
+	state.player_dodge = 0
 	start_turn()
 	state.push_visual_event({
 		"type": "turn_start",
@@ -2514,6 +2531,10 @@ func _execute_enemy_single_action(e: Dictionary, od_in_pct: int) -> bool:
 		if pre_sts.has("stun"):
 			e["planned_pursuit"] = false
 			e["planned_pursuit_dest"] = -1
+			if eid.begins_with("boss_"):
+				# Boss stun resilience: after losing a turn to stun, resist consecutive stuns for 2 turns
+				pre_sts["stun_immune"] = { "value": 1, "turns": 2 }
+				e["statuses"] = pre_sts
 			state.logs.append("ENEMY_STUNNED %s" % eid)
 			var stun_start: Dictionary = {
 				"type": "enemy_action_start",
@@ -3287,6 +3308,8 @@ func _apply_burn(enemy: Dictionary, base_val: int, base_turns: int) -> void:
 
 
 func _add_status(sts: Dictionary, st_name: String, val: int, turns: int, additive: bool) -> void:
+	if st_name == "stun" and sts.has("stun_immune"):
+		return
 	if sts.has(st_name):
 		var cur: Dictionary = sts[st_name] as Dictionary
 		cur["value"] = int(cur.get("value", 0)) + val if additive else maxi(int(cur.get("value", 0)), val)
@@ -4154,7 +4177,7 @@ func _execute_mass_crush(op_dict: Dictionary, ctx: Dictionary, target_euid: int)
 		if sh_pct > 0:
 			local_dmg += int(floor(float(maxi(0, int(e.get("shield", 0))) * sh_pct) / 100.0))
 		if hp_pct > 0:
-			local_dmg += mini(2200, int(floor(float(maxi(0, int(e.get("max_hp", 0))) * hp_pct) / 100.0)))
+			local_dmg += mini(1200, int(floor(float(maxi(0, int(e.get("max_hp", 0))) * hp_pct) / 100.0)))
 		var cond_pct: int = 100
 		if well_pct > 0 and GridSystem.is_enemy_in_well(state, e):
 			cond_pct += well_pct
@@ -4203,7 +4226,7 @@ func _execute_vacuum_strip(op_dict: Dictionary, ctx: Dictionary, target_euid: in
 		if sh_before > int(e.get("shield", 0)):
 			stripped_bonus += 200
 		var sts: Dictionary = e.get("statuses", {}) as Dictionary
-		for buff_k: String in ["heat_stack", "anchored", "channel_transfer"]:
+		for buff_k: String in ["heat_stack", "anchored"]:
 			if sts.has(buff_k):
 				sts.erase(buff_k)
 				stripped_bonus += 250

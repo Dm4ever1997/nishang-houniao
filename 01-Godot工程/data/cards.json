@@ -1169,7 +1169,7 @@
         },
         {
           "op": "damage",
-          "value": 3200,
+          "value": 2400,
           "target": "enemy"
         }
       ],
@@ -1264,7 +1264,7 @@
           "note": "腐蚀(易伤+20%)2T"
         }
       },
-      "desc": "过载 +30%，单体 3200 伤；按主元素终结处决。",
+      "desc": "过载 +30%，单体 2400 伤；按主元素终结处决。",
       "tags": [
         "adaptive_form",
         "overload_build",
@@ -2426,7 +2426,7 @@
         },
         {
           "op": "damage",
-          "value": 5000,
+          "value": 3600,
           "bonus_if_burning_pct": 30,
           "target": "enemy"
         },
@@ -2438,7 +2438,7 @@
           "target": "enemy"
         }
       ],
-      "desc": "热能：过载 +35%，5000 伤（点燃目标 +30%），再挂 800×3 点燃。",
+      "desc": "热能：过载 +35%，3600 伤（点燃目标 +30%），再挂 800×3 点燃。",
       "tags": [
         "thermal",
         "overload_build",
@@ -3128,13 +3128,13 @@
         },
         {
           "op": "damage",
-          "value": 1300,
+          "value": 1150,
           "ignore_shield": true,
           "bonus_if_in_well_pct": 100,
           "target": "enemy"
         }
       ],
-      "desc": "重力：过载 +20%，1300 无视护盾伤害（目标在井内则翻倍）。",
+      "desc": "重力：过载 +20%，1150 无视护盾伤害（目标在井内则翻倍）。",
       "tags": [
         "gravity",
         "overload_build",
@@ -3245,11 +3245,11 @@
         },
         {
           "op": "damage",
-          "value": 3600,
+          "value": 2950,
           "target": "all_enemies"
         }
       ],
-      "desc": "重力：过载 +40%，清空全体敌人护盾并造成 3600 伤害。",
+      "desc": "重力：过载 +40%，清空全体敌人护盾并造成 2950 伤害。",
       "tags": [
         "gravity",
         "overload_build",
@@ -5739,12 +5739,12 @@
         },
         {
           "op": "damage",
-          "value": 1100,
-          "bonus_if_in_well_pct": 40,
+          "value": 900,
+          "bonus_if_in_well_pct": 35,
           "target": "enemy"
         }
       ],
-      "desc": "重力：1100 伤，目标在重力井内 +40%；自身过载 +15%。",
+      "desc": "重力：900 伤，目标在重力井内 +35%；自身过载 +15%。",
       "tags": [
         "gravity",
         "overload_build",
@@ -7449,7 +7449,7 @@
       "cost": 2,
       "range": "global",
       "needs_target": false,
-      "exhaust": false,
+      "exhaust": true,
       "uncollectible": false,
       "rarity": "rare",
       "ops": [
@@ -7463,7 +7463,7 @@
           "value": 1
         }
       ],
-      "desc": "通用：存入 2 点蓄容熵能至下回合，本场余熵上限 +2，抽 1。",
+      "desc": "通用·消耗：存入 2 点蓄容熵能至下回合，本场余熵上限 +2，抽 1。",
       "tags": [
         "universal",
         "ep_economy",
@@ -7578,7 +7578,7 @@
         },
         {
           "op": "shield",
-          "value": 1200
+          "value": 950
         },
         {
           "op": "dodge",
@@ -7588,7 +7588,7 @@
           "op": "cleanse_player"
         }
       ],
-      "desc": "通用：移至 2 格内空位，获 1200 盾与 1 次闪避并净化减益。",
+      "desc": "通用：移至 2 格内空位，获 950 盾与 1 次闪避并净化减益。",
       "tags": [
         "universal",
         "displacement",
@@ -7632,24 +7632,24 @@
       "cost": 5,
       "range": "global",
       "needs_target": false,
-      "exhaust": false,
+      "exhaust": true,
       "uncollectible": false,
       "rarity": "rare",
       "ops": [
         {
           "op": "shield",
-          "value": 1350
+          "value": 1050
         },
         {
           "op": "draw",
-          "value": 3
+          "value": 2
         },
         {
           "op": "bank_ep",
           "value": 2
         }
       ],
-      "desc": "通用：获 1350 盾、抽 3 张，并存入 2 点蓄容熵能至下回合。",
+      "desc": "通用·消耗：获 1050 盾、抽 2 张，并存入 2 点蓄容熵能至下回合。",
       "tags": [
         "universal",
         "shield",
@@ -7704,14 +7704,14 @@
         },
         {
           "op": "bank_ep",
-          "value": 3
+          "value": 1
         },
         {
           "op": "draw",
-          "value": 2
+          "value": 1
         }
       ],
-      "desc": "通用：全体 1800 伤，存入 3 点蓄容熵能，抽 2 张。",
+      "desc": "通用：全体 1800 伤，存入 1 点蓄容熵能，抽 1 张。",
       "tags": [
         "universal",
         "aoe",
@@ -7770,7 +7770,7 @@
         },
         {
           "op": "damage",
-          "value": 4200,
+          "value": 4500,
           "target": "all_enemies",
           "ignore_shield": true
         },
@@ -7783,7 +7783,7 @@
           "value": 3
         }
       ],
-      "desc": "超容终极：清过载并净化，全体 4200 穿盾伤，存 3 熵抽 3。",
+      "desc": "超容终极：清过载并净化，全体 4500 穿盾伤，存 3 熵抽 3。",
       "tags": [
         "universal",
         "overcap",
@@ -7836,13 +7836,13 @@
       "ops": [
         {
           "op": "damage",
-          "value": 1500,
+          "value": 1350,
           "hits": 3,
           "target": "all_enemies"
         },
         {
           "op": "shield",
-          "value": 2200
+          "value": 1600
         },
         {
           "op": "rewrite_weather",
@@ -7855,7 +7855,7 @@
           "value": 3
         }
       ],
-      "desc": "超容终极：全体 1500×3 伤，获 2200 盾，改写归巢静区抽 3。",
+      "desc": "超容终极：全体 1350×3 伤，获 1600 盾，改写归巢静区抽 3。",
       "tags": [
         "universal",
         "overcap",
@@ -8825,7 +8825,7 @@
       "category": "attack",
       "scope": "form",
       "element": "",
-      "cost": 8,
+      "cost": 7,
       "range": "global",
       "needs_target": false,
       "exhaust": false,
@@ -8834,7 +8834,7 @@
       "ops": [
         {
           "op": "damage",
-          "value": 2100,
+          "value": 2300,
           "target": "all_enemies"
         },
         {
@@ -8842,7 +8842,7 @@
           "value": 900
         }
       ],
-      "desc": "全体 2100 伤并获 900 盾；按主元素全面改写战场。",
+      "desc": "全体 2300 伤并获 900 盾；按主元素全面改写战场。",
       "tags": [
         "adaptive_form",
         "aoe",
@@ -8969,15 +8969,15 @@
       "ops": [
         {
           "op": "swap_pos",
-          "value": 650,
+          "value": 700,
           "target": "enemy"
         },
         {
           "op": "shield",
-          "value": 500
+          "value": 400
         }
       ],
-      "desc": "动能：与目标换位造成 650 伤并获 500 盾，计入双方位移。",
+      "desc": "动能：与目标瞬间换位，造成 700 伤并获 400 盾。",
       "tags": [
         "kinetic",
         "displacement",
@@ -9138,7 +9138,7 @@
       "category": "attack",
       "scope": "element",
       "element": "kinetic",
-      "cost": 4,
+      "cost": 3,
       "range": "mid",
       "needs_target": true,
       "exhaust": false,
@@ -9157,7 +9157,7 @@
           "target": "enemy"
         }
       ],
-      "desc": "动能：1200 伤（本回合每位移 1 格 +300 伤），击退 2 格。",
+      "desc": "动能：1200 伤（本回合每位移 1 格 +300），击退 2 格。",
       "tags": [
         "kinetic",
         "displacement",
@@ -9467,10 +9467,10 @@
       "ops": [
         {
           "op": "thermal_shock",
-          "value": 750,
+          "value": 650,
           "temp_mode": "cold",
           "shock_mult_pct": 150,
-          "shatter_shield": 1000,
+          "shatter_shield": 800,
           "target": "enemy"
         },
         {
@@ -9488,7 +9488,7 @@
           "target": "enemy"
         }
       ],
-      "desc": "热能·低温：750 伤并叠霜灼 250×3 与寒意；命中点燃触发热冲击！",
+      "desc": "热能·低温：650 伤并叠霜灼 250×3 与寒意；命中点燃触发热冲击！",
       "tags": [
         "thermal",
         "frostburn",
@@ -9612,10 +9612,10 @@
       "ops": [
         {
           "op": "thermal_shock",
-          "value": 1350,
+          "value": 1200,
           "temp_mode": "hot",
           "shock_mult_pct": 150,
-          "shatter_shield": 1500,
+          "shatter_shield": 1200,
           "target": "enemy"
         },
         {
@@ -9626,7 +9626,7 @@
           "target": "enemy"
         }
       ],
-      "desc": "热能·高温：1350 伤并点燃 350×3；命中霜灼触发 ×150% 脆裂碎甲！",
+      "desc": "热能·高温：1200 伤并点燃 350×3；命中霜灼触发 ×150% 脆裂碎甲！",
       "tags": [
         "thermal",
         "burn",
@@ -9676,10 +9676,10 @@
       "ops": [
         {
           "op": "thermal_shock",
-          "value": 1400,
+          "value": 1250,
           "temp_mode": "cold",
           "shock_mult_pct": 150,
-          "shatter_shield": 1200,
+          "shatter_shield": 1000,
           "target": "all_enemies"
         },
         {
@@ -9696,7 +9696,7 @@
           "clear_pct": 30
         }
       ],
-      "desc": "热能·低温：全体 1400 伤（点燃目标热冲击）并叠霜灼，泄载 30%。",
+      "desc": "热能·低温：全体 1250 伤（点燃目标热冲击）并叠霜灼，泄载 30%。",
       "tags": [
         "thermal",
         "frostburn",
@@ -9739,7 +9739,7 @@
       "category": "attack",
       "scope": "element",
       "element": "thermal",
-      "cost": 8,
+      "cost": 7,
       "range": "global",
       "needs_target": false,
       "exhaust": false,
@@ -9755,7 +9755,7 @@
         },
         {
           "op": "thermal_shock",
-          "value": 2200,
+          "value": 2350,
           "temp_mode": "hot",
           "shock_mult_pct": 160,
           "shatter_shield": 1800,
@@ -9768,7 +9768,7 @@
           "target": "all_enemies"
         }
       ],
-      "desc": "热能：全体点燃再触发高温热冲击 2200 伤，并 120% 引爆溅射。",
+      "desc": "热能：全体点燃再触发高温热冲击 2350 伤，并 120% 引爆溅射。",
       "tags": [
         "thermal",
         "burn",
@@ -9902,7 +9902,7 @@
       "ops": [
         {
           "op": "mass_barrier",
-          "value": 1500,
+          "value": 1200,
           "retain_turns": 2
         },
         {
@@ -9912,7 +9912,7 @@
           "target": "tile"
         }
       ],
-      "desc": "重力：获 1500 重盾（2 回合免疫压碎）并在目标格铺 3 回合重力井。",
+      "desc": "重力：获 1200 重盾（2 回合免疫压碎）并在目标格铺 3 回合重力井。",
       "tags": [
         "gravity",
         "shield",
@@ -9960,14 +9960,14 @@
       "ops": [
         {
           "op": "mass_crush",
-          "value": 1800,
-          "target_shield_pct": 60,
-          "target_max_hp_pct": 6,
-          "well_bonus_pct": 40,
+          "value": 1300,
+          "target_shield_pct": 35,
+          "target_max_hp_pct": 3,
+          "well_bonus_pct": 30,
           "target": "enemy"
         }
       ],
-      "desc": "重力：1800 伤，附加目标 60% 护盾与 6% 最大生命碾压（井内 +40%）。",
+      "desc": "重力：1300 伤，附加目标 35% 护盾与 3% 最大生命碾压（井内 +30%）。",
       "tags": [
         "gravity",
         "shield_break",
@@ -10145,11 +10145,11 @@
       "ops": [
         {
           "op": "strip_shield",
-          "value": 1200
+          "value": 900
         },
         {
           "op": "damage",
-          "value": 650,
+          "value": 550,
           "target": "enemy"
         },
         {
@@ -10160,7 +10160,7 @@
           "target": "enemy"
         }
       ],
-      "desc": "电磁：先削 1200 盾再 650 伤，额外叠 2 层电荷。",
+      "desc": "电磁：先削 900 盾再 550 伤，额外叠 2 层电荷。",
       "tags": [
         "electromagnetic",
         "shield_break",
@@ -10216,14 +10216,14 @@
         },
         {
           "op": "shield",
-          "value": 900
+          "value": 650
         },
         {
           "op": "draw",
           "value": 1
         }
       ],
-      "desc": "电磁：叠 2 层超频、存 1 熵至下回合，获 900 盾并抽 1。",
+      "desc": "电磁：叠 2 层超频、存 1 熵至下回合，获 650 盾并抽 1。",
       "tags": [
         "electromagnetic",
         "overcap",
@@ -10275,11 +10275,11 @@
       "ops": [
         {
           "op": "strip_shield",
-          "value": 1500
+          "value": 1000
         },
         {
           "op": "damage",
-          "value": 900,
+          "value": 750,
           "target": "enemy",
           "interrupt_channel": true
         },
@@ -10291,7 +10291,7 @@
           "target": "enemy"
         }
       ],
-      "desc": "电磁：削 1500 盾、900 伤并眩晕 1 回合（打断蓄力意图）。",
+      "desc": "电磁：削 1000 盾、750 伤并眩晕 1 回合（打断蓄力意图）。",
       "tags": [
         "electromagnetic",
         "shield_break",
@@ -10399,10 +10399,10 @@
       "ops": [
         {
           "op": "damage",
-          "value": 1500,
+          "value": 1350,
           "target": "enemy",
           "chain_count": 3,
-          "chain_dmg": 350
+          "chain_dmg": 250
         },
         {
           "op": "overclock_charge",
@@ -10410,7 +10410,7 @@
           "consume_for_ep": true
         }
       ],
-      "desc": "电磁：1500 伤并弹射 3 次 350；消耗超频层数转化为超容熵能！",
+      "desc": "电磁：1350 伤并弹射 3 次 250；消耗超频层数转化为超容熵能！",
       "tags": [
         "electromagnetic",
         "charge",
@@ -10460,7 +10460,7 @@
       "ops": [
         {
           "op": "shield",
-          "value": 1650
+          "value": 1250
         },
         {
           "op": "overclock_charge",
@@ -10471,7 +10471,7 @@
           "value": 1
         }
       ],
-      "desc": "电磁：获 1650 护盾，叠加 2 层超频电容并抽 1 张。",
+      "desc": "电磁：获 1250 护盾，叠加 2 层超频电容并抽 1 张。",
       "tags": [
         "electromagnetic",
         "shield",
@@ -10520,17 +10520,17 @@
       "ops": [
         {
           "op": "strip_shield",
-          "value": 1600
+          "value": 1200
         },
         {
           "op": "damage",
-          "value": 1750,
+          "value": 1500,
           "target": "enemy",
-          "chain_count": 4,
+          "chain_count": 3,
           "chain_dmg": 300
         }
       ],
-      "desc": "电磁：削 1600 盾并造成 1750 伤，触发 4 次 300 连锁弹射。",
+      "desc": "电磁：削 1200 盾并造成 1500 伤，触发 3 次 300 连锁弹射。",
       "tags": [
         "electromagnetic",
         "shield_break",
@@ -10580,24 +10580,24 @@
       "ops": [
         {
           "op": "strip_shield",
-          "value": 1600,
+          "value": 1200,
           "all": true
         },
         {
           "op": "damage",
-          "value": 1500,
+          "value": 1350,
           "target": "all_enemies",
           "interrupt_channel": true
         },
         {
           "op": "apply_status",
-          "status": "stun",
-          "value": 1,
-          "turns": 1,
+          "status": "weaken",
+          "value": 30,
+          "turns": 2,
           "target": "all_enemies"
         }
       ],
-      "desc": "电磁：全体削 1600 盾、1500 伤并全体眩晕 1 回合。",
+      "desc": "电磁：全体削 1200 盾、1350 伤并全体虚弱 2 回合。",
       "tags": [
         "electromagnetic",
         "shield_break",
@@ -10720,13 +10720,13 @@
         },
         {
           "op": "damage",
-          "value": 2650,
+          "value": 2500,
           "target": "enemy",
-          "chain_count": 6,
-          "chain_dmg": 400
+          "chain_count": 4,
+          "chain_dmg": 300
         }
       ],
-      "desc": "电磁：清空目标护盾，造成 2650 伤并弹射 6 次 400 电弧。",
+      "desc": "电磁：清空目标护盾，造成 2500 伤并弹射 4 次 300 电弧。",
       "tags": [
         "electromagnetic",
         "shield_break",
@@ -11287,7 +11287,7 @@
       "ops": [
         {
           "op": "damage",
-          "value": 1850,
+          "value": 2000,
           "bonus_if_displaced_pct": 50,
           "target": "enemy"
         },
@@ -11295,10 +11295,10 @@
           "op": "push",
           "value": 3,
           "target": "enemy",
-          "collision_bonus_dmg": 600
+          "collision_bonus_dmg": 750
         }
       ],
-      "desc": "气压：1850 伤（已位移目标 +50%），击退 3 格撞击追加 600。",
+      "desc": "气压：2000 伤（已位移目标 +50%），击退 3 格撞击追加 750。",
       "tags": [
         "pressure",
         "displacement",
@@ -11337,7 +11337,7 @@
       "category": "special",
       "scope": "element",
       "element": "pressure",
-      "cost": 6,
+      "cost": 5,
       "range": "global",
       "needs_target": false,
       "exhaust": false,
@@ -11356,7 +11356,7 @@
         },
         {
           "op": "damage",
-          "value": 1600,
+          "value": 1750,
           "target": "all_enemies"
         },
         {
@@ -11367,7 +11367,7 @@
           "target": "all_enemies"
         }
       ],
-      "desc": "气压：改写并锁定金星高压 2 回合，全体 1600 伤并窒息。",
+      "desc": "气压：改写并锁定金星高压 2 回合，全体 1750 伤并窒息。",
       "tags": [
         "pressure",
         "weather_control",
@@ -11408,7 +11408,7 @@
       "category": "attack",
       "scope": "element",
       "element": "pressure",
-      "cost": 7,
+      "cost": 6,
       "range": "global",
       "needs_target": false,
       "exhaust": false,
@@ -11418,7 +11418,7 @@
         {
           "op": "vacuum_strip",
           "strip_shield": 2000,
-          "value": 2000,
+          "value": 2100,
           "target": "all_enemies"
         },
         {
@@ -11427,7 +11427,7 @@
           "target": "all_enemies"
         }
       ],
-      "desc": "气压：全体剥除 2000 盾与增益，全体 2000 穿盾伤并拉近 2 格。",
+      "desc": "气压：全体剥除 2000 盾与增益，全体 2100 穿盾伤并拉近 2 格。",
       "tags": [
         "pressure",
         "shield_break",
@@ -11549,7 +11549,7 @@
         {
           "op": "vacuum_strip",
           "strip_shield": -1,
-          "value": 950,
+          "value": 1050,
           "target": "all_enemies"
         },
         {
@@ -11560,7 +11560,7 @@
         },
         {
           "op": "damage",
-          "value": 2500,
+          "value": 2750,
           "target": "all_enemies"
         },
         {
@@ -11576,7 +11576,7 @@
           "target": "all_enemies"
         }
       ],
-      "desc": "超容终极·气压：全体真空清盾并铺富氧，全体 3450 复合伤击退 3 格窒息。",
+      "desc": "超容终极·气压：全体真空清盾并铺富氧，全体 3800 复合伤击退 3 格窒息。",
       "tags": [
         "pressure",
         "overcap",
@@ -11631,7 +11631,7 @@
       "ops": [
         {
           "op": "damage",
-          "value": 600,
+          "value": 750,
           "target": "enemy",
           "ignore_shield": true
         },
@@ -11643,7 +11643,7 @@
           "target": "enemy"
         }
       ],
-      "desc": "辐射：600 无视护盾伤，并施加 2 层污染。",
+      "desc": "辐射：750 无视护盾伤，并施加 2 层污染。",
       "tags": [
         "radiation",
         "shield_break",
@@ -11887,7 +11887,7 @@
         },
         {
           "op": "damage",
-          "value": 1050,
+          "value": 1200,
           "target": "all_enemies",
           "ignore_shield": true
         },
@@ -11895,11 +11895,11 @@
           "op": "apply_status",
           "status": "pollution",
           "value": 200,
-          "turns": 2,
+          "turns": 3,
           "target": "all_enemies"
         }
       ],
-      "desc": "辐射：横向 3 格铺衰变场，全体 1050 穿盾伤并叠 2 层污染。",
+      "desc": "辐射：横向 3 格铺衰变场，全体 1200 穿盾伤并叠 3 层污染。",
       "tags": [
         "radiation",
         "pollution",
@@ -12013,7 +12013,7 @@
       "ops": [
         {
           "op": "damage",
-          "value": 1950,
+          "value": 2300,
           "ignore_shield": true,
           "bonus_if_polluted_pct": 40,
           "target": "enemy"
@@ -12026,7 +12026,7 @@
           "target": "enemy"
         }
       ],
-      "desc": "辐射：1950 无视护盾伤（目标带污染 +40%），再叠 2 层污染。",
+      "desc": "辐射：2300 无视护盾伤（目标带污染 +40%），再叠 2 层污染。",
       "tags": [
         "radiation",
         "shield_break",
@@ -12074,7 +12074,7 @@
       "ops": [
         {
           "op": "damage",
-          "value": 1350,
+          "value": 1550,
           "target": "all_enemies",
           "ignore_shield": true
         },
@@ -12088,7 +12088,7 @@
           "value": 1
         }
       ],
-      "desc": "辐射：全体 1350 穿盾伤，吸收敌方污染并存入 3+ 点超容熵能抽 1。",
+      "desc": "辐射：全体 1550 穿盾伤，吸收敌方污染并存入 3+ 点超容熵能抽 1。",
       "tags": [
         "radiation",
         "overcap",
@@ -12131,7 +12131,7 @@
       "category": "attack",
       "scope": "element",
       "element": "radiation",
-      "cost": 6,
+      "cost": 5,
       "range": "global",
       "needs_target": false,
       "exhaust": false,
@@ -12151,12 +12151,12 @@
         },
         {
           "op": "damage",
-          "value": 1600,
+          "value": 2050,
           "target": "all_enemies",
           "ignore_shield": true
         }
       ],
-      "desc": "辐射：全敌脚下铺衰变场，污染翻倍传染并造成全体 1600 穿盾伤。",
+      "desc": "辐射：全场铺 3 回合衰变场，全体污染翻倍并 2050 穿盾伤。",
       "tags": [
         "radiation",
         "pollution",
@@ -12268,7 +12268,7 @@
       "category": "attack",
       "scope": "element",
       "element": "radiation",
-      "cost": 9,
+      "cost": 8,
       "range": "global",
       "needs_target": false,
       "exhaust": false,
@@ -12282,7 +12282,7 @@
         },
         {
           "op": "damage",
-          "value": 3000,
+          "value": 3100,
           "target": "all_enemies",
           "ignore_shield": true
         },
@@ -12294,7 +12294,7 @@
           "target": "all_enemies"
         }
       ],
-      "desc": "辐射：全体污染翻倍传染，造成全体 3000 穿盾伤并再叠 3 层污染。",
+      "desc": "辐射：全体污染翻倍传染，造成全体 3100 穿盾伤并再叠 3 层污染。",
       "tags": [
         "radiation",
         "pollution",
@@ -12349,7 +12349,7 @@
         },
         {
           "op": "damage",
-          "value": 3800,
+          "value": 4350,
           "target": "all_enemies",
           "ignore_shield": true
         },
@@ -12362,7 +12362,7 @@
           "value": 2
         }
       ],
-      "desc": "超容终极·辐射：全体污染翻倍蔓延，全体 3800 穿盾伤，存 3 熵抽 2。",
+      "desc": "超容终极·辐射：全体污染翻倍蔓延，全体 4350 穿盾伤，存 3 熵抽 2。",
       "tags": [
         "radiation",
         "overcap",
@@ -12481,10 +12481,10 @@
         },
         {
           "op": "shield",
-          "value": 500
+          "value": 350
         }
       ],
-      "desc": "生化：召唤孢子哨塔 3 回合（回合初穿盾酸蚀并回血），获 500 盾。",
+      "desc": "生化：召唤孢子哨塔 3 回合（回合初穿盾酸蚀并回血），获 350 盾。",
       "tags": [
         "biochemical",
         "summon",
@@ -12536,9 +12536,9 @@
       "ops": [
         {
           "op": "damage",
-          "value": 950,
+          "value": 900,
           "target": "enemy",
-          "lifesteal_pct": 25
+          "lifesteal_pct": 15
         },
         {
           "op": "apply_status",
@@ -12548,7 +12548,7 @@
           "target": "enemy"
         }
       ],
-      "desc": "生化：950 伤（吸血 25%）并施加 2 回合酸蚀破机械抗性。",
+      "desc": "生化：900 伤（吸血 15%）并施加 2 回合酸蚀破机械抗性。",
       "tags": [
         "biochemical",
         "sustain",
@@ -12595,7 +12595,7 @@
       "ops": [
         {
           "op": "damage",
-          "value": 800,
+          "value": 950,
           "target": "all_enemies"
         },
         {
@@ -12613,7 +12613,7 @@
           "target": "all_enemies"
         }
       ],
-      "desc": "生化：全体 800 伤，施加 3 回合酸蚀与 2 回合易伤。",
+      "desc": "生化：全体 950 伤，施加 3 回合酸蚀与 2 回合易伤。",
       "tags": [
         "biochemical",
         "corrode",
@@ -12663,7 +12663,7 @@
       "ops": [
         {
           "op": "shield",
-          "value": 1200
+          "value": 1000
         },
         {
           "op": "place_tile",
@@ -12686,7 +12686,7 @@
           "target": "all_enemies"
         }
       ],
-      "desc": "生化：获 1200 盾铺菌毯，下回合多抽 1，全体敌方叠酸蚀。",
+      "desc": "生化：获 1000 盾铺菌毯，下回合多抽 1，全体敌方叠酸蚀。",
       "tags": [
         "biochemical",
         "shield",
@@ -12738,9 +12738,9 @@
       "ops": [
         {
           "op": "damage",
-          "value": 1050,
+          "value": 1200,
           "target": "all_enemies",
-          "lifesteal_pct": 20
+          "lifesteal_pct": 12
         },
         {
           "op": "summon",
@@ -12748,7 +12748,7 @@
           "turns": 3
         }
       ],
-      "desc": "生化：全体 1050 伤（吸血 20%），并召唤孢子哨塔 3 回合。",
+      "desc": "生化：全体 1200 伤（吸血 12%），并召唤孢子哨塔 3 回合。",
       "tags": [
         "biochemical",
         "sustain",
@@ -12798,13 +12798,13 @@
       "ops": [
         {
           "op": "strip_shield",
-          "value": 1600
+          "value": 1400
         },
         {
           "op": "damage",
-          "value": 1750,
+          "value": 1800,
           "target": "enemy",
-          "lifesteal_pct": 20
+          "lifesteal_pct": 15
         },
         {
           "op": "apply_status",
@@ -12814,7 +12814,7 @@
           "target": "enemy"
         }
       ],
-      "desc": "生化：削 1600 盾、1750 伤（吸血 20%），施加 3 回合强酸蚀。",
+      "desc": "生化：削 1400 盾、1800 伤（吸血 15%），施加 3 回合强酸蚀。",
       "tags": [
         "biochemical",
         "shield_break",
@@ -12869,7 +12869,7 @@
         },
         {
           "op": "shield",
-          "value": 950
+          "value": 750
         },
         {
           "op": "apply_status",
@@ -12879,7 +12879,7 @@
           "target": "all_enemies"
         }
       ],
-      "desc": "生化：召唤母巢菌落 4 回合（每回合群体酸蚀回血），获 950 盾。",
+      "desc": "生化：召唤母巢菌落 4 回合（每回合群体酸蚀回血），获 750 盾。",
       "tags": [
         "biochemical",
         "summon",
@@ -12931,9 +12931,9 @@
       "ops": [
         {
           "op": "damage",
-          "value": 2250,
+          "value": 2000,
           "target": "enemy",
-          "lifesteal_pct": 25,
+          "lifesteal_pct": 15,
           "bonus_if_vulnerable_pct": 40
         },
         {
@@ -12944,7 +12944,7 @@
           "target": "enemy"
         }
       ],
-      "desc": "生化：2250 伤（吸血 25%，易伤目标 +40%）并叠强酸蚀。",
+      "desc": "生化：2000 伤（吸血 15%，易伤目标 +40%）并叠强酸蚀。",
       "tags": [
         "biochemical",
         "sustain",
@@ -12996,11 +12996,11 @@
           "op": "damage",
           "value": 1950,
           "target": "all_enemies",
-          "lifesteal_pct": 20
+          "lifesteal_pct": 15
         },
         {
           "op": "heal",
-          "value": 1000
+          "value": 800
         },
         {
           "op": "apply_status",
@@ -13010,7 +13010,7 @@
           "target": "all_enemies"
         }
       ],
-      "desc": "生化：全体 1950 伤（吸血 20%）并回复 1000 生命，叠酸蚀（消耗）。",
+      "desc": "生化：全体 1950 伤（吸血 15%）并回复 800 生命，叠酸蚀（消耗）。",
       "tags": [
         "biochemical",
         "sustain",
@@ -13051,7 +13051,7 @@
       "category": "attack",
       "scope": "element",
       "element": "biochemical",
-      "cost": 9,
+      "cost": 8,
       "range": "global",
       "needs_target": false,
       "exhaust": false,
@@ -13060,9 +13060,9 @@
       "ops": [
         {
           "op": "damage",
-          "value": 2700,
+          "value": 2850,
           "target": "all_enemies",
-          "lifesteal_pct": 20
+          "lifesteal_pct": 15
         },
         {
           "op": "apply_status",
@@ -13079,7 +13079,7 @@
           "target": "all_enemies"
         }
       ],
-      "desc": "生化：全体 2700 伤（吸血 20%），施加 4 回合强酸蚀与 30% 易伤。",
+      "desc": "生化：全体 2850 伤（吸血 15%），施加 4 回合强酸蚀与 30% 易伤。",
       "tags": [
         "biochemical",
         "sustain",
@@ -13138,9 +13138,9 @@
         },
         {
           "op": "damage",
-          "value": 3300,
+          "value": 3350,
           "target": "all_enemies",
-          "lifesteal_pct": 25
+          "lifesteal_pct": 15
         },
         {
           "op": "summon",
@@ -13149,10 +13149,10 @@
         },
         {
           "op": "shield",
-          "value": 1300
+          "value": 900
         }
       ],
-      "desc": "超容终极·生化：全敌强酸蚀破抗性，全体 3300 伤吸血 25%，召母巢获 1300 盾。",
+      "desc": "超容终极·生化：全敌强酸蚀破抗性，全体 3350 伤吸血 15%，召母巢获 900 盾。",
       "tags": [
         "biochemical",
         "overcap",

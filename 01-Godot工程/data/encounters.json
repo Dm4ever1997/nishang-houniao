@@ -72,33 +72,127 @@
       }
     ],
     "v2_ep_scaling": {
+      "5": {
+        "hp_pct": 112,
+        "dmg_pct": 105,
+        "shield_pct": 100
+      },
       "6": {
-        "hp_pct": 110,
-        "dmg_pct": 110
+        "hp_pct": 135,
+        "dmg_pct": 120,
+        "shield_pct": 105
       },
       "7": {
-        "hp_pct": 122,
-        "dmg_pct": 120
+        "hp_pct": 150,
+        "dmg_pct": 130,
+        "shield_pct": 110
       },
       "8": {
-        "hp_pct": 135,
-        "dmg_pct": 128
+        "hp_pct": 165,
+        "dmg_pct": 140,
+        "shield_pct": 115
       },
       "9": {
-        "hp_pct": 146,
-        "dmg_pct": 145
+        "hp_pct": 175,
+        "dmg_pct": 148,
+        "shield_pct": 120
       },
       "10": {
-        "hp_pct": 142,
-        "dmg_pct": 135
+        "hp_pct": 185,
+        "dmg_pct": 152,
+        "shield_pct": 125
       },
       "11": {
-        "hp_pct": 148,
-        "dmg_pct": 152
+        "hp_pct": 195,
+        "dmg_pct": 160,
+        "shield_pct": 130
       },
       "12": {
-        "hp_pct": 148,
-        "dmg_pct": 175
+        "hp_pct": 205,
+        "dmg_pct": 165,
+        "shield_pct": 135
+      }
+    },
+    "v2_boss_overrides": {
+      "z1_boss_sweeper": {
+        "hp_pct": 140,
+        "dmg_pct": 158,
+        "shield_pct": 100
+      },
+      "m3_seeder": {
+        "hp_pct": 125,
+        "dmg_pct": 115,
+        "shield_pct": 100
+      },
+      "v2_boss_a1": {
+        "hp_pct": 235,
+        "dmg_pct": 152,
+        "shield_pct": 110
+      },
+      "p3_boss_b1": {
+        "hp_pct": 162,
+        "dmg_pct": 128,
+        "shield_pct": 105
+      },
+      "c4_boss_c1": {
+        "hp_pct": 195,
+        "dmg_pct": 146,
+        "shield_pct": 112
+      },
+      "t5_boss_t1": {
+        "hp_pct": 265,
+        "dmg_pct": 152,
+        "shield_pct": 115
+      },
+      "e6_boss_e1": {
+        "hp_pct": 275,
+        "dmg_pct": 200,
+        "shield_pct": 120
+      },
+      "l7_boss_l1": {
+        "hp_pct": 285,
+        "dmg_pct": 195,
+        "shield_pct": 120
+      },
+      "n8_boss_n1": {
+        "hp_pct": 205,
+        "dmg_pct": 158,
+        "shield_pct": 118
+      },
+      "d9_boss_d1": {
+        "hp_pct": 175,
+        "dmg_pct": 222,
+        "shield_pct": 115
+      },
+      "k10_boss_furnace": {
+        "hp_pct": 225,
+        "dmg_pct": 182,
+        "shield_pct": 120
+      },
+      "k11_boss_k11": {
+        "hp_pct": 240,
+        "dmg_pct": 165,
+        "shield_pct": 120
+      },
+      "k12_boss_p12": {
+        "hp_pct": 270,
+        "dmg_pct": 148,
+        "shield_pct": 122
+      },
+      "e13_boss_fann": {
+        "hp_pct": 165,
+        "dmg_pct": 178,
+        "shield_pct": 125
+      },
+      "e13_boss_shepherd": {
+        "hp_pct": 150,
+        "dmg_pct": 132,
+        "shield_pct": 120
+      },
+      "h14_boss_keeper": {
+        "hp_pct": 225,
+        "dmg_pct": 150,
+        "shield_pct": 125
       }
     }
   },
