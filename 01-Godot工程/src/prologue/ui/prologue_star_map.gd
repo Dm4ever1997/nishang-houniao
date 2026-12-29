@@ -22,9 +22,12 @@ var _title_lbl: Label = null
 var _sub_lbl: Label = null
 var _desc_lbl: Label = null
 var _status_lbl: Label = null
+var _alert_pills_vb: VBoxContainer = null
 var _action_btn: Button = null
 var _back_btn: Button = null
 var _info_panel: PanelContainer = null
+var _p_state: PrologueStateManager = null
+var _gd: GameData = null
 var _t: float = 0.0
 
 
@@ -132,6 +135,11 @@ func _build_ui() -> void:
 	_status_lbl.add_theme_color_override("font_color", COL_DIM)
 	vb.add_child(_status_lbl)
 
+	_alert_pills_vb = VBoxContainer.new()
+	_alert_pills_vb.visible = false
+	_alert_pills_vb.add_theme_constant_override("separation", 5)
+	vb.add_child(_alert_pills_vb)
+
 	var spacer: Control = Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vb.add_child(spacer)
@@ -185,6 +193,124 @@ var _unlock_flags: Dictionary = {}
 ## 由主场景在打开星图前注入章节完成旗标（chapter1_done / m5_complete …）
 func set_unlocked_flags(flags: Dictionary) -> void:
 	_unlock_flags = flags.duplicate(true)
+
+
+## v2.0 注入经济与回访状态（星象丰产潮 / 异变精英悬赏 / 深层封锁矿脉可破障）
+func set_economy_context(p_state: PrologueStateManager, gd: GameData = null) -> void:
+	_p_state = p_state
+	_gd = V2MetaUiChrome.ensure_game_data(gd)
+	_sync_globe_alerts()
+	_refresh_panel()
+
+
+func focus_planet_by_id(planet_id: String) -> void:
+	var w: Dictionary = _world_by_id(planet_id)
+	if w.is_empty():
+		return
+	_selected_id = planet_id
+	if _globe != null:
+		_globe.call("focus_world", w)
+	_refresh_panel()
+
+
+func get_active_planet_badge_texts(planet_id: String) -> Array[String]:
+	var out: Array[String] = []
+	if _p_state == null or _gd == null or planet_id == "":
+		return out
+	for al_raw: Variant in _p_state.sector_alerts:
+		if typeof(al_raw) != TYPE_DICTIONARY:
+			continue
+		var al: Dictionary = al_raw as Dictionary
+		if bool(al.get("completed", false)) or str(al.get("planet_id", "")) != planet_id:
+			continue
+		var atype: String = str(al.get("alert_type", ""))
+		if atype == "star_tide_surge":
+			out.append("◆ 星象丰产潮 (特产掉落 ×2)")
+		elif atype == "elite_bounty":
+			out.append("★ 异变精英悬赏 (必掉逆熵奇点母核)")
+	var vchk: Dictionary = EconomyEngine.can_harvest_sealed_vein(
+		_gd, planet_id, _p_state.get_unlocked_elements(), _p_state.skills, _p_state.sealed_veins_harvested
+	)
+	if bool(vchk.get("ok", false)):
+		out.append("◆ 深层封锁矿脉可破障")
+	return out
+
+
+func _sync_globe_alerts() -> void:
+	if _globe == null:
+		return
+	var map_alerts: Dictionary = {}
+	if _p_state != null and _gd != null:
+		var unlocked_elems: Array[String] = _p_state.get_unlocked_elements()
+		for w_raw: Variant in _worlds:
+			if typeof(w_raw) != TYPE_DICTIONARY:
+				continue
+			var pid: String = str((w_raw as Dictionary).get("id", ""))
+			var info: Dictionary = { "star_tide_surge": false, "elite_bounty": false, "vein_ready": false }
+			for al_raw: Variant in _p_state.sector_alerts:
+				if typeof(al_raw) == TYPE_DICTIONARY:
+					var al: Dictionary = al_raw as Dictionary
+					if not bool(al.get("completed", false)) and str(al.get("planet_id", "")) == pid:
+						if str(al.get("alert_type", "")) == "star_tide_surge":
+							info["star_tide_surge"] = true
+						elif str(al.get("alert_type", "")) == "elite_bounty":
+							info["elite_bounty"] = true
+			var vchk: Dictionary = EconomyEngine.can_harvest_sealed_vein(
+				_gd, pid, unlocked_elems, _p_state.skills, _p_state.sealed_veins_harvested
+			)
+			if bool(vchk.get("ok", false)):
+				info["vein_ready"] = true
+			if bool(info["star_tide_surge"]) or bool(info["elite_bounty"]) or bool(info["vein_ready"]):
+				map_alerts[pid] = info
+	_globe.call("set_planet_alerts", map_alerts)
+
+
+func _refresh_alert_pills() -> void:
+	if _alert_pills_vb == null:
+		return
+	for ch: Node in _alert_pills_vb.get_children():
+		_alert_pills_vb.remove_child(ch)
+		ch.queue_free()
+	if _p_state == null or _gd == null:
+		_alert_pills_vb.visible = false
+		return
+	var pills: Array[Dictionary] = []
+	if _selected_id == "":
+		var ch_now: int = V2MetaUiChrome.infer_chapter_num(_p_state)
+		for al_raw: Variant in _p_state.sector_alerts:
+			if typeof(al_raw) != TYPE_DICTIONARY:
+				continue
+			var al: Dictionary = al_raw as Dictionary
+			if bool(al.get("completed", false)):
+				continue
+			var pid: String = str(al.get("planet_id", ""))
+			var pname: String = V2MetaUiChrome.get_planet_display_name(pid, ch_now)
+			if str(al.get("alert_type", "")) == "star_tide_surge":
+				pills.append({ "text": "◆ %s · 星象丰产潮 (特产 ×2)" % pname, "color": COL_TEAL })
+			elif str(al.get("alert_type", "")) == "elite_bounty":
+				pills.append({ "text": "★ %s · 异变精英悬赏 (必掉母核)" % pname, "color": PrologueTheme.COL_RED })
+	else:
+		var mdef: Dictionary = _gd.get_planet_material_for_planet(_selected_id)
+		if not mdef.is_empty():
+			var mid: String = str(mdef.get("id", ""))
+			var qty: int = int(_p_state.planet_materials.get(mid, 0))
+			pills.append({ "text": "● 特产：%s（持有 ×%d）" % [str(mdef.get("name", mid)), qty], "color": COL_AMBER })
+		for btxt: String in get_active_planet_badge_texts(_selected_id):
+			var bcol: Color = COL_TEAL if btxt.contains("星象丰产潮") else (PrologueTheme.COL_RED if btxt.contains("异变精英悬赏") else PrologueTheme.COL_GREEN)
+			pills.append({ "text": btxt, "color": bcol })
+
+	_alert_pills_vb.visible = not pills.is_empty()
+	for p: Dictionary in pills:
+		var pcol: Color = p["color"] as Color
+		var box: PanelContainer = PanelContainer.new()
+		box.add_theme_stylebox_override("panel", PrologueTheme.make_pill(Color(pcol.r * 0.14, pcol.g * 0.16, pcol.b * 0.18, 0.92), pcol, 10, 4))
+		var lbl: Label = Label.new()
+		lbl.text = str(p["text"])
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.add_theme_font_size_override("font_size", 12)
+		lbl.add_theme_color_override("font_color", pcol)
+		box.add_child(lbl)
+		_alert_pills_vb.add_child(box)
 
 
 func _world_unlocked(w: Dictionary) -> bool:
@@ -250,6 +376,7 @@ func _refresh_panel() -> void:
 		var unlocked_str: String = " / ".join(unlocked_names) if not unlocked_names.is_empty() else "地球"
 		_status_lbl.text = _wrap_panel_text("已解锁：%s。\n按航线逐站解锁：火星 → 金星 → 比邻星 b → Tau Ceti e → 蒂加登星 b → TRAPPIST-1e → LHS 1140 b → TOI-700 d → K2-18b → Kepler-186f → Kepler-442b → Kepler-452b → 回航地球 → 第 13 颗坐标。" % unlocked_str, 13)
 		_action_btn.text = "返回"
+		_refresh_alert_pills()
 		return
 	var w: Dictionary = _world_by_id(_selected_id)
 	var earth_return_ready: bool = (_selected_id == "earth" and bool(_unlock_flags.get("ch12_kepler452_complete", false)))
@@ -341,6 +468,7 @@ func _refresh_panel() -> void:
 		_action_btn.text = "前往归巢 · 《候鸟》" if rev_unlocked else "前往第 13 颗 · 《候鸟》"
 	else:
 		_action_btn.text = "返回"
+	_refresh_alert_pills()
 
 
 func _on_action() -> void:
