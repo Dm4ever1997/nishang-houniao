@@ -1213,7 +1213,7 @@
         {
           "speaker": "系统",
           "portrait_id": "",
-          "text": "第一章 · 赤沙 / S1 乌托邦平原 完成。下一段：水手谷 · 阿瑞斯-1（待续）。"
+          "text": "第一章 · 赤沙 / S1 乌托邦平原 完成。下一段：水手谷 · 阿瑞斯-1。"
         },
         {
           "speaker": "417",
@@ -1512,7 +1512,7 @@
         {
           "speaker": "系统",
           "portrait_id": "",
-          "text": "第一章 · 赤沙 / S2 水手谷 · 阿瑞斯-1 完成。下一段：北极冰盖（待续）。"
+          "text": "第一章 · 赤沙 / S2 水手谷 · 阿瑞斯-1 完成。下一段：北极冰盖。"
         },
         {
           "speaker": "417",
@@ -4808,7 +4808,7 @@
         {
           "speaker": "418",
           "portrait_id": "418",
-          "text": "第五段星图也导出来了，下一个跃迁坐标指向四十九光年外的致密超级地球——LHS 1140 b。",
+          "text": "第六段星图也导出来了，下一个跃迁坐标指向四十九光年外的致密超级地球——LHS 1140 b。",
           "voice": "res://assets/prologue/voice/lines/d_tp6_after_boss_1.mp3",
           "bank_fallback": false
         }
@@ -5229,7 +5229,7 @@
         {
           "speaker": "418",
           "portrait_id": "418",
-          "text": "第六段星图也导出来了，下一站指向约一百光年外的潮汐锁定行星——TOI-700 d。",
+          "text": "第七段星图也导出来了，下一站指向约一百光年外的潮汐锁定行星——TOI-700 d。",
           "voice": "res://assets/prologue/voice/lines/d_l7_after_boss_1.mp3",
           "bank_fallback": false
         }
@@ -5621,7 +5621,7 @@
         {
           "speaker": "418",
           "portrait_id": "418",
-          "text": "N-1 停机了，黑匣子里留着一句旧导航注释——「星座不是我们的」。风切模组和第七段星图都已回收。",
+          "text": "N-1 停机了，黑匣子里留着一句旧导航注释——「星座不是我们的」。风切模组和第八段星图都已回收。",
           "voice": "res://assets/prologue/voice/lines/d_n8_after_boss_0.mp3",
           "bank_fallback": false
         }
@@ -5633,7 +5633,7 @@
         {
           "speaker": "418",
           "portrait_id": "418",
-          "text": "TOI-700 d 综合宜居度 20%，前八站最高；可永夜盐冰没有阳光与耕土，养不活夜城。第七段星图指向下一站 K2-18b，{hero}，留下还是启程？",
+          "text": "TOI-700 d 综合宜居度 20%，前八站最高；可永夜盐冰没有阳光与耕土，养不活夜城。第八段星图指向下一站 K2-18b，{hero}，留下还是启程？",
           "voice": "res://assets/prologue/voice/lines/d_n8_s4_decide_0.mp3",
           "bank_fallback": false
         }
@@ -6048,7 +6048,7 @@
         {
           "speaker": "深海主机 D-1",
           "portrait_id": "narr",
-          "text": "融合核心停转。第八段星图与生物护甲模组已解除封存……祝你们找到能靠岸的陆地。",
+          "text": "融合核心停转。第九段星图与生物护甲模组已解除封存……祝你们找到能靠岸的陆地。",
           "voice": "res://assets/prologue/voice/lines/d_k9_after_boss_0.mp3",
           "bank_fallback": false
         },
@@ -6068,7 +6068,7 @@
         {
           "speaker": "418",
           "portrait_id": "418",
-          "text": "K2-18b 综合宜居度 12%。有液态水、有温和的 1.27 g 重力和生化线索，却没有一寸陆地，头顶全是高压富氢毒气。第八段星图指向下一站 Kepler-186f，{hero}，留下还是启程？",
+          "text": "K2-18b 综合宜居度 12%。有液态水、有温和的 1.27 g 重力和生化线索，却没有一寸陆地，头顶全是高压富氢毒气。第九段星图指向下一站 Kepler-186f，{hero}，留下还是启程？",
           "voice": "res://assets/prologue/voice/lines/d_k9_s4_decide_0.mp3",
           "bank_fallback": false
         }
@@ -6404,7 +6404,7 @@
         {
           "speaker": "寒岸守炉者",
           "portrait_id": "narr",
-          "text": "主炉重燃。守炉指令唤醒——外来者须通过熔火检定，方可接管炉心与第九段星图。",
+          "text": "主炉重燃。守炉指令唤醒——外来者须通过熔火检定，方可接管炉心与第十段星图。",
           "voice": "res://assets/prologue/voice/lines/d_k10_boss_pre_0.mp3",
           "bank_fallback": false
         },
@@ -6837,7 +6837,7 @@
         {
           "speaker": "长庚台 K-11",
           "portrait_id": "narr",
-          "text": "引力检定通过。长门空间折跃模组与第十段星图权限已移交——前方航标指向 Kepler-452b。",
+          "text": "引力检定通过。长门空间折跃模组与第十一段星图权限已移交——前方航标指向 Kepler-452b。",
           "voice": "res://assets/prologue/voice/lines/d_k11_after_boss_0.mp3",
           "bank_fallback": false
         }

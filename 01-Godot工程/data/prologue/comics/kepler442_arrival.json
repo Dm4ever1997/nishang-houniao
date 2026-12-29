@@ -1,6 +1,8 @@
 {
+  "version": 1,
   "id": "kepler442_arrival",
-  "title": "长庚古台",
+  "title": "Kepler-442b · 长庚",
+  "subtitle": "长庚古台",
   "music": "res://assets/audio/bgm/main_bgm.ogg",
   "scenes": [
     {
