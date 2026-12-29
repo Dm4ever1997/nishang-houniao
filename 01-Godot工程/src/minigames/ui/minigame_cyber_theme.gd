@@ -630,16 +630,20 @@ class CyberEngageButton extends Button:
 		_plate_tex = MinigameCyberTheme.get_engage_plate_texture()
 		flat = true
 		var empty_sb: StyleBoxEmpty = StyleBoxEmpty.new()
-		empty_sb.content_margin_left = 18.0
-		empty_sb.content_margin_right = 18.0
-		empty_sb.content_margin_top = 8.0
-		empty_sb.content_margin_bottom = 8.0
+		empty_sb.content_margin_left = 26.0
+		empty_sb.content_margin_right = 26.0
+		empty_sb.content_margin_top = 10.0
+		empty_sb.content_margin_bottom = 10.0
 		for st: String in ["normal", "hover", "pressed", "focus", "disabled"]:
 			add_theme_stylebox_override(st, empty_sb)
 		if _btn_lbl == null:
 			_btn_lbl = Label.new()
 			_btn_lbl.name = "EngageLabel"
 			_btn_lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			_btn_lbl.offset_left = 24.0
+			_btn_lbl.offset_right = -24.0
+			_btn_lbl.offset_top = 6.0
+			_btn_lbl.offset_bottom = -6.0
 			_btn_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			_btn_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			_btn_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -667,10 +671,8 @@ class CyberEngageButton extends Button:
 		var pressed_now: bool = button_pressed
 		var ac: Color = secondary_color if pressed_now else (accent_color.lerp(Color.WHITE, 0.22) if hovered else accent_color)
 		if _plate_tex != null:
-			var mod: Color = Color(1.18, 1.15, 1.05, 1.0) if hovered else Color(0.95, 0.98, 1.0, 0.96)
-			draw_texture_rect(_plate_tex, r, false, mod)
-			var rim_p: PackedVector2Array = MinigameCyberTheme.make_cut_rect_poly(r.grow(-1.0), cut_tl, 5.0, cut_br, 5.0)
-			MinigameCyberTheme.draw_closed_poly(self, rim_p, Color(ac.r, ac.g, ac.b, 0.85 if hovered else 0.55), 2.0)
+			var mod: Color = Color(1.16, 1.12, 1.04, 1.0) if hovered else (Color(1.22, 1.15, 0.98, 1.0) if pressed_now else Color(0.96, 0.98, 1.0, 0.98))
+			CommercialUiTheme.draw_nine_patch_plate(self, _plate_tex, r, 136.0, 44.0, 136.0, 44.0, mod)
 			return
 
 		var poly: PackedVector2Array = MinigameCyberTheme.make_cut_rect_poly(r, cut_tl, 5.0, cut_br, 5.0)

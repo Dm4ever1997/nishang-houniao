@@ -7,7 +7,7 @@
 
 ## 1. `v2.0.0` 商业旗舰版质量门禁快照
 
-- **集成工作分支**：`Dm4ever1997/v200-art-merge-and-export`（基于 Wave 3A `Dm4ever1997/v200-grand-integration` @ `fc96e50` + Art Track B `Dm4ever1997/v200-pinkplanet-ui-art` @ `fa60f30`）
+- **集成工作分支**：`Dm4ever1997/v210-merge-calibrate-export`（合并全 4 条 v2.1 宇宙赛博手绘 UI & 字体轨道：`v210-cyber-fonts-battle-ui` @ `cd44ac2`、`v210-cyber-meta-explore-ui` @ `64b20b1`、`v210-cyber-minigames-ui` @ `b330e7d`、`v210-cyber-ui-art-kit` @ `3bca554`，基于 v2.0.0 全量深度逻辑审计基线 `cc83942`）
 - **核心架构红线（100% 保持）**：
   - 三层严格解耦：`src/core/` 纯 `RefCounted` 确定性规则核 / `data/*.json` 纯数据表 / `src/ui/` 与 `src/prologue/` 表现与叙事层；
   - 全部战斗数值维持 `×100` 整数标度（HP / 伤害 / 护盾 / 过载），EP 与卡牌费用为未缩放整数；
@@ -15,11 +15,11 @@
   - **零密钥入库**：仓库、脚本与文档中无任何 API Key、Token 或 `.env` 敏感凭据。
 - **全量无头验收门禁（100% 全绿）**：
   - 无头资源导入：`/Users/lee/.local/bin/godot --headless --path 01-Godot工程 --import` → **0 errors, 0 warnings**；
-  - 全量无头测试：**46/46 套测试脚本 / 52,185 断言，0 失败，0 `SCRIPT ERROR`**；
-  - 全项目脚本编译：`check_scripts_compile.gd` → **184/184 脚本，0 broken**；
-  - 静态资源与场景完整性：`check_godot_project.py` → **0 errors, 0 warnings**（`1,945` 文件全检）；
+  - 全量无头测试：**47/47 套测试脚本 / 53,736 断言，0 失败，0 `SCRIPT ERROR`，0 warnings**；
+  - 全项目脚本编译：`check_scripts_compile.gd` → **186/186 脚本，0 broken**；
+  - 静态资源与场景完整性：`check_godot_project.py` → **0 errors, 0 warnings**（`1,961` 文件全检）；
   - 无头平衡模拟：`sim_runner.gd` 全套（`--trials=50`、`--prologue --trials=20`、`--ch08`、`--ch13`、`--ch14`）→ **0 errors**；
-  - 商业美术全量实绑：`test_v2_grand_e2e_integration.gd` 锁定 **25/25 `res://assets/art/v2_commercial/**`**、**9/9 神话超容终极卡插画**、**5/5 商业浮雕卡框（零裁切 / 零回绕 / 零孤立标点 / 零折断 `%`）** 与 **4/4 CH08 TOI-700 d 粉紫晶星全场景实绑**。
+  - 商业美术与 v2.1 赛博字体/金属饰板全量实绑：`test_v2_grand_e2e_integration.gd`（289/289 断言）锁定 **25/25 `res://assets/art/v2_commercial/**`**、**8/8 `res://assets/art/v21_cyber_ui/*.png`**、**4/4 SIL OFL-1.1 科幻字体（`Orbitron-Bold` / `ChakraPetch-Bold` / `ChakraPetch-SemiBold` / `ShareTechMono-Regular`）**、**9/9 神话超容终极卡插画**、**5/5 商业浮雕卡框**、**4/4 CH08 TOI-700 d 粉紫晶星全场景实绑** 及 **18/18 `v2_*` GPU QA 预设**。
 
 ---
 
@@ -99,6 +99,24 @@
 - **6 条高冲击力战斗/仪式音效（`assets/audio/sfx_v2/*.ogg`，`-15.5 LUFS`）**：`overcap_ultimate_awaken.ogg`、`thermal_shock_shatter.ogg`、`singularity_implode.ogg`、`kinetic_gather_vortex.ogg`、`ep_cap_breakthrough.ogg`、`sealed_vein_crack.ogg`；
 - **971 条全工程语音精修**：对 106 条重点/异常语音完成 `-17.5 LUFS / -1.5 dBTP` 广播级精修与静音裁剪，动态漫语音异常 **0 条**，全工程 P0 故障 **0 条**，尾部死静音与语速失配 **0 条**，CH14 守巢者 7 条确立专属空灵女中音（`173.9 Hz`）。
 
+### 5.3 `v2.1` 宇宙赛博手绘漫画 UI 体系与 SIL OFL-1.1 科幻复合字体引擎
+
+在 `v2.0.0` 全内容之上，`v2.1` 完成全 UI 视觉语言与排版系统升级（详见 [`V2_1_CYBER_UI_ART_MANIFEST.md`](../01-Godot工程/docs/V2_1_CYBER_UI_ART_MANIFEST.md)）：
+
+- **SIL OFL-1.1 商业合规科幻复合字体套件（`res://assets/fonts/`，4 套 TTF + 完整 `OFL-*.txt` 随 `export_presets.cfg` 打包）**：
+  - **主标题 / 数值字体**：`Orbitron-Bold.ttf` 链式回退加粗 `NotoSansSC-Bold.otf`（`variation_embolden = 0.42..0.48` + `3–4px` 漫画墨线描边 `#05070E` + 霓虹微投影）；
+  - **战术正文 / 按钮字体**：`ChakraPetch-Bold.ttf` / `ChakraPetch-SemiBold.ttf` 链式回退加粗 `NotoSansSC`；
+  - **星际遥测等宽字体**：`ShareTechMono-Regular.ttf` 驱动所有 `// TACTICAL.BRIEFING`、`// ARK.ARMORY.SYS`、`// ARC.01` 终端坐标标签。
+- **8 张 Nano Banana 精绘手绘漫画风宇宙赛博 UI 金属饰板与街机横幅（`res://assets/art/v21_cyber_ui/*.png`）**：
+  - **5 张 RGBA 模块化装甲饰板（比例 9-Patch / 固定长宽比精确校准，零拉伸畸变、零边框遮字）**：
+    - `cyber_engage_button_plate.png` (`512×144`, 3-Slice 边距 `136/44/136/44`) — 驱动战前出击、EP 觉醒、星际商人、军械库与街机启动 CTA 按钮；
+    - `cyber_header_banner_plate.png` (`1024×128`, 3-Slice 边距 `180/32/180/32`) — 驱动战前顶栏、战斗 HUD 顶栏与 Meta 面板页眉；
+    - `cyber_hud_unit_frame.png` (`640×192`, 9-Patch 边距 `140/48/140/48`) — 驱动 `BattleScreen` 417 与敌方阵营信息卡框；
+    - `cyber_holo_pedestal_ring.png` (`512×256`, 严守 `2:1` 比例，光锥基点锚定 `y=57.8%`) — 驱动战前 Boss 全息投影台与 192 卡图鉴全息展示底座；
+    - `cyber_element_hex_socket.png` (`256×256`, 严守 `1:1` 比例，内腔圆径 `48.4%` 安全方框 `34.4%`) — 驱动三元素反应堆插槽、星座科技树节点与特产晶石底座。
+  - **3 张 `640×360` (`16:9`) 精绘街机厅横幅**：`banner_stardrift.png`、`banner_matrix_duel.png`、`banner_harmonic.png`，全量实绑 `MinigameArcadeHub` 三台全息街机橱窗。
+- **全界面 45° 不对称切角装甲与安全三角化渲染**：`CommercialUiTheme`、`V2MetaUiChrome`、`MinigameCyberTheme` 全线统一黑曜石钛金暗板、深空星云玻璃、黄铜铆钉、45° 警戒斜纹与全量 `safe_draw_polygon` 保护（0 三角化错误），覆盖战前简报、战斗 HUD、星座科技树、军械库（特产/图鉴/全景卡条构筑器）、激光线索板、星际商人、船员委托、星图、暂停设置、探索 HUD 与 3 款小游戏。
+
 ---
 
 ## 6. 全量 `CARD_ROGUE_PROLOGUE_STAGE` GPU QA 预设（共 137 个 = v1 119 个 + v2 新增 18 个）
@@ -137,14 +155,14 @@ PROJ="$PWD/01-Godot工程"
 # 1) 无头资源导入（0 errors, 0 warnings）
 "$GODOT" --headless --path "$PROJ" --import
 
-# 2) 全量 46 套无头测试（v2.0.0 终态基线：52,185 断言，0 失败，0 SCRIPT ERROR）
+# 2) 全量 47 套无头测试（v2.1 终态基线：53,736 断言，0 失败，0 SCRIPT ERROR，0 warnings）
 TMP_HOME="$(mktemp -d)"
 for t in "$PROJ"/tests/test_*.gd; do
   HOME="$TMP_HOME" "$GODOT" --headless --path "$PROJ" --script "res://tests/$(basename "$t")" || exit 1
 done
 rm -rf "$TMP_HOME"
 
-# 3) 全脚本编译门禁（184/184, 0 broken）& 静态工程完整性（1,945 文件，0 errors / 0 warnings）
+# 3) 全脚本编译门禁（186/186, 0 broken）& 静态工程完整性（1,961 文件，0 errors / 0 warnings）
 "$GODOT" --headless --path "$PROJ" --script \
   "/Users/lee/.orca/bots/card-rogue-dev/.agents/skills/godot-gdscript/assets/check_scripts_compile.gd" --quit
 /usr/bin/python3 "/Users/lee/.orca/bots/card-rogue-dev/.agents/skills/godot-nodes-scenes/scripts/check_godot_project.py" "$PROJ"

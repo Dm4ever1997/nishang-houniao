@@ -293,6 +293,96 @@ static func load_v21_texture_safe(rel_path: String) -> Texture2D:
 	return tex
 
 
+## Manifest-calibrated 9-patch / 3-slice margins (L, T, R, B in native texture pixels)
+## matching `docs/V2_1_CYBER_UI_ART_MANIFEST.md` so ornate brass/neon end-caps never stretch.
+const V21_PLATE_NINEPATCH: Dictionary = {
+	"cyber_engage_button_plate.png": [136.0, 44.0, 136.0, 44.0],
+	"cyber_header_banner_plate.png": [180.0, 32.0, 180.0, 32.0],
+	"cyber_hud_unit_frame.png": [140.0, 48.0, 140.0, 48.0],
+}
+
+
+## Draws a Track D modular UI plate using proportional 9-patch slicing so corner end-caps keep
+## exact 1:1 aspect ratio and only straight horizontal/vertical center rails stretch.
+static func draw_nine_patch_plate(
+	canvas: CanvasItem,
+	tex: Texture2D,
+	dst_rect: Rect2,
+	src_ml: float,
+	src_mt: float,
+	src_mr: float,
+	src_mb: float,
+	modulate: Color = Color.WHITE
+) -> void:
+	if canvas == null or tex == null or dst_rect.size.x < 4.0 or dst_rect.size.y < 4.0:
+		return
+	var tw: float = float(tex.get_width())
+	var th: float = float(tex.get_height())
+	if tw < 4.0 or th < 4.0:
+		return
+	var ml: float = clampf(src_ml, 0.0, tw * 0.45)
+	var mr: float = clampf(src_mr, 0.0, tw * 0.45)
+	var mt: float = clampf(src_mt, 0.0, th * 0.45)
+	var mb: float = clampf(src_mb, 0.0, th * 0.45)
+	var src_cw: float = maxf(1.0, tw - ml - mr)
+	var src_ch: float = maxf(1.0, th - mt - mb)
+
+	# Uniform scale for end-caps/corners bounded so center rail stays non-negative
+	var scale_h: float = dst_rect.size.y / th
+	var scale_w_cap: float = dst_rect.size.x / maxf(1.0, ml + mr + 2.0)
+	var scale_h_cap: float = dst_rect.size.y / maxf(1.0, mt + mb + 2.0)
+	var cap_s: float = minf(scale_h, minf(scale_w_cap, scale_h_cap))
+	cap_s = clampf(cap_s, 0.05, 1.0)
+
+	var d_ml: float = ml * cap_s
+	var d_mr: float = mr * cap_s
+	var d_mt: float = mt * cap_s
+	var d_mb: float = mb * cap_s
+	var d_cw: float = maxf(0.0, dst_rect.size.x - d_ml - d_mr)
+	var d_ch: float = maxf(0.0, dst_rect.size.y - d_mt - d_mb)
+
+	var sx: Array[float] = [0.0, ml, tw - mr]
+	var sw: Array[float] = [ml, src_cw, mr]
+	var sy: Array[float] = [0.0, mt, th - mb]
+	var sh: Array[float] = [mt, src_ch, mb]
+
+	var dx: Array[float] = [dst_rect.position.x, dst_rect.position.x + d_ml, dst_rect.position.x + d_ml + d_cw]
+	var dw: Array[float] = [d_ml, d_cw, d_mr]
+	var dy: Array[float] = [dst_rect.position.y, dst_rect.position.y + d_mt, dst_rect.position.y + d_mt + d_ch]
+	var dh: Array[float] = [d_mt, d_ch, d_mb]
+
+	for row: int in range(3):
+		if dh[row] <= 0.1 or sh[row] <= 0.1:
+			continue
+		for col: int in range(3):
+			if dw[col] <= 0.1 or sw[col] <= 0.1:
+				continue
+			canvas.draw_texture_rect_region(
+				tex,
+				Rect2(dx[col], dy[row], dw[col], dh[row]),
+				Rect2(sx[col], sy[row], sw[col], sh[row]),
+				modulate
+			)
+
+
+static func draw_nine_patch_plate_by_name(
+	canvas: CanvasItem,
+	rel_path: String,
+	dst_rect: Rect2,
+	modulate: Color = Color.WHITE
+) -> bool:
+	var tex: Texture2D = load_v21_texture_safe(rel_path)
+	if tex == null:
+		return false
+	var fname: String = rel_path.get_file()
+	if V21_PLATE_NINEPATCH.has(fname):
+		var m: Array = V21_PLATE_NINEPATCH[fname] as Array
+		draw_nine_patch_plate(canvas, tex, dst_rect, float(m[0]), float(m[1]), float(m[2]), float(m[3]), modulate)
+	else:
+		canvas.draw_texture_rect(tex, dst_rect, false, modulate)
+	return true
+
+
 static func clear_v2_cache() -> void:
 	_v2_tex_cache.clear()
 	_font_display = null
@@ -459,10 +549,10 @@ static func style_cyber_engage_button(btn: Button, accent: Color = COL_ENTROPY_G
 	if btn == null:
 		return
 	var empty_pad: StyleBoxEmpty = StyleBoxEmpty.new()
-	empty_pad.content_margin_left = 18.0
-	empty_pad.content_margin_right = 18.0
-	empty_pad.content_margin_top = 8.0
-	empty_pad.content_margin_bottom = 8.0
+	empty_pad.content_margin_left = 26.0
+	empty_pad.content_margin_right = 26.0
+	empty_pad.content_margin_top = 10.0
+	empty_pad.content_margin_bottom = 10.0
 	btn.add_theme_stylebox_override("normal", empty_pad)
 	btn.add_theme_stylebox_override("hover", empty_pad)
 	btn.add_theme_stylebox_override("pressed", empty_pad)
@@ -496,17 +586,19 @@ static func style_cyber_engage_button(btn: Button, accent: Color = COL_ENTROPY_G
 			var fill_base: Color = Color(0.05, 0.08, 0.14, 0.88) if is_dis else (Color(0.09, 0.28, 0.34, 0.96) if is_hov else Color(0.06, 0.19, 0.25, 0.94))
 			if is_prs:
 				fill_base = fill_base.lightened(0.12)
+			# Optional Track D painted engage button plate (manifest 3-slice 136/44/136/44 preserves 1:1 brass clasps)
+			var plate: Texture2D = load_v21_texture_safe("cyber_engage_button_plate.png")
+			if plate != null:
+				var pmod: Color = Color(0.55, 0.58, 0.64, 0.62) if is_dis else (Color(1.16, 1.12, 1.04, 1.0) if is_hov else (Color(1.22, 1.15, 0.98, 1.0) if is_prs else Color(0.98, 0.98, 1.0, 0.98)))
+				draw_nine_patch_plate_by_name(bg_node, "cyber_engage_button_plate.png", r.grow(-1.0), pmod)
+				return
+
 			var poly: PackedVector2Array = build_asymmetric_cyber_poly(r.grow(-1.0), 16.0, 5.0, 16.0, 5.0, false)
 			var sh_poly: PackedVector2Array = PackedVector2Array()
 			for p: Vector2 in poly:
 				sh_poly.append(p + Vector2(0.0, 3.0))
 			safe_draw_polygon(bg_node, sh_poly, Color(0.0, 0.0, 0.0, 0.62))
 			safe_draw_polygon(bg_node, poly, fill_base)
-
-			# Optional Track D painted engage button plate
-			var plate: Texture2D = load_v21_texture_safe("cyber_engage_button_plate.png")
-			if plate != null:
-				bg_node.draw_texture_rect(plate, r.grow(-2.0), false, Color(0.65, 0.68, 0.74, 0.45) if is_dis else Color(1.0, 1.0, 1.0, 0.78 if is_hov else 0.62))
 
 			# Molten gold-cyan top ignition energy band
 			var glow_band: PackedVector2Array = PackedVector2Array([
@@ -746,11 +838,9 @@ static func draw_cyber_armor_plate(
 	var glass_col: Color = Color(COL_NEBULA_GLASS.r, COL_NEBULA_GLASS.g, COL_NEBULA_GLASS.b, clampf(bg_alpha, 0.54, 0.92))
 	safe_draw_polygon(canvas, poly, glass_col)
 
-	# 3. Optional Track D painted plate texture overlay (softly blended inside)
+	# 3. Optional Track D painted plate texture overlay (manifest-calibrated 9-patch preserves 1:1 end-caps)
 	if plate_tex_rel != "":
-		var tex: Texture2D = load_v21_texture_safe(plate_tex_rel)
-		if tex != null:
-			canvas.draw_texture_rect(tex, r.grow(-3.0), false, Color(1.0, 1.0, 1.0, 0.32))
+		draw_nine_patch_plate_by_name(canvas, plate_tex_rel, r.grow(-2.0), Color(1.0, 1.0, 1.0, 0.46))
 
 	# 4. Cosmic nebula corner glow & upper glass catchlight
 	var cx_tl: Vector2 = Vector2(r.position.x + minf(r.size.x * 0.28, 96.0), r.position.y + minf(r.size.y * 0.25, 68.0))
@@ -1013,14 +1103,17 @@ static func draw_holo_emitter_pedestal(
 		true
 	)
 
-	# Optional Track D painted holo pedestal ring plate
+	# Optional Track D painted holo pedestal ring plate (strict 2:1 aspect, anchor center at y=57.8%)
 	var ped_tex: Texture2D = load_v21_texture_safe("cyber_holo_pedestal_ring.png")
 	if ped_tex != null:
+		var tex_w: float = clampf(rx * 2.0 / 0.56, 150.0, stage_rect.size.x * 1.06)
+		var tex_h: float = tex_w * 0.50
+		var dst_y: float = minf(ped_y - tex_h * 0.578, stage_rect.end.y - tex_h)
 		canvas.draw_texture_rect(
 			ped_tex,
-			Rect2(cx - rx * 1.05, ped_y - ry * 1.45, rx * 2.10, ry * 2.90),
+			Rect2(cx - tex_w * 0.5, dst_y, tex_w, tex_h),
 			false,
-			Color(1.0, 1.0, 1.0, 0.85)
+			Color(1.0, 1.0, 1.0, 0.90)
 		)
 
 	# Concentric glowing neon cyan/magenta scanner ellipses
@@ -1098,35 +1191,38 @@ static func draw_hex_reactor_socket(
 	else:
 		safe_draw_polygon(canvas, hex_inner, Color(0.05, 0.07, 0.12, 0.78))
 
-	# Optional Track D painted hex socket plate
+	# Optional Track D painted hex socket plate (strict 1:1 aspect; circular recess r=24.2%, safe square 34.4%)
 	var hex_tex: Texture2D = load_v21_texture_safe("cyber_element_hex_socket.png")
 	if hex_tex != null:
-		var hsz: float = radius * 2.15
+		var hsz: float = radius * 2.26
 		canvas.draw_texture_rect(
 			hex_tex,
 			Rect2(center - Vector2(hsz * 0.5, hsz * 0.5), Vector2(hsz, hsz)),
 			false,
-			col.lerp(Color.WHITE, 0.55) if (active and elem_id != "") else Color(0.45, 0.52, 0.62, 0.60)
+			col.lerp(Color.WHITE, 0.62) if (active and elem_id != "") else Color(0.55, 0.60, 0.70, 0.78)
 		)
+		# Soft elemental glow inside the circular recess cavity
+		if active and elem_id != "":
+			canvas.draw_circle(center, hsz * 0.22, Color(col.r, col.g, col.b, 0.22 * pulse))
+	else:
+		# Hand-inked outer hex border + glowing neon inner ring (procedural fallback)
+		var loop_o: PackedVector2Array = hex_outer.duplicate()
+		loop_o.append(hex_outer[0])
+		canvas.draw_polyline(loop_o, COL_INK_OUTLINE, 3.6, true)
+		canvas.draw_polyline(loop_o, col.lerp(Color.WHITE, 0.26) if active else COL_GUNMETAL_BEVEL, 2.2 if active else 1.4, true)
 
-	# Hand-inked outer hex border + glowing neon inner ring
-	var loop_o: PackedVector2Array = hex_outer.duplicate()
-	loop_o.append(hex_outer[0])
-	canvas.draw_polyline(loop_o, COL_INK_OUTLINE, 3.6, true)
-	canvas.draw_polyline(loop_o, col.lerp(Color.WHITE, 0.26) if active else COL_GUNMETAL_BEVEL, 2.2 if active else 1.4, true)
+		var loop_i: PackedVector2Array = hex_inner.duplicate()
+		loop_i.append(hex_inner[0])
+		canvas.draw_polyline(loop_i, Color(col.r, col.g, col.b, 0.62 if active else 0.22), 1.3, true)
 
-	var loop_i: PackedVector2Array = hex_inner.duplicate()
-	loop_i.append(hex_inner[0])
-	canvas.draw_polyline(loop_i, Color(col.r, col.g, col.b, 0.62 if active else 0.22), 1.3, true)
-
-	# Elemental icon emblem in socket core
+	# Elemental icon emblem strictly inside the circular recess safe square (34.4% of hex_tex)
 	if elem_id != "":
 		var tex: Texture2D = ArtRegistry.get_element_icon(elem_id)
 		if tex != null:
-			var isz: float = radius * 0.92
-			canvas.draw_texture_rect(tex, Rect2(center - Vector2(isz * 0.5, isz * 0.55), Vector2(isz, isz)), false, Color(1.12, 1.12, 1.12, 1.0) if active else Color(0.5, 0.55, 0.65, 0.6))
+			var isz: float = (radius * 2.26 * 0.36) if hex_tex != null else (radius * 0.92)
+			canvas.draw_texture_rect(tex, Rect2(center - Vector2(isz * 0.5, isz * 0.5), Vector2(isz, isz)), false, Color(1.12, 1.12, 1.12, 1.0) if active else Color(0.5, 0.55, 0.65, 0.6))
 		else:
-			canvas.draw_circle(center - Vector2(0.0, 2.0), radius * 0.30, col)
+			canvas.draw_circle(center, radius * 0.28, col)
 
 
 ## Draws a brushed-titanium + cosmic-cyberpunk astrolabe backdrop when a painted backdrop

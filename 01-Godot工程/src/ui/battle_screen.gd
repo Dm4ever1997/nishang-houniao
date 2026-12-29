@@ -2413,7 +2413,7 @@ func _infer_target_kind(cdef: Dictionary) -> String:
 # ---------------------------------------------------------------------------
 
 func _info_panel_style() -> StyleBoxFlat:
-	return CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYBER_CYAN, 0.76, 8, 10, 6)
+	return CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYBER_CYAN, 0.76, 8, 16, 9)
 
 
 func _make_icon_rect(side: float, icon_id: String = "") -> TextureRect:

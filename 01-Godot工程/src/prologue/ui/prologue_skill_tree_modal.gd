@@ -626,23 +626,29 @@ class ConstellationMatrixCanvas:
 		elif is_hov:
 			draw_arc(p, r + 5.0, 0.0, TAU, 32, Color(1.0, 1.0, 1.0, 0.68), 1.8, true)
 
-		# Optional Track D hex socket behind node
+		# Optional Track D hex socket behind node (1:1 aspect; recess cavity r=24.2% frames icon cleanly)
 		var htex: Texture2D = V2MetaUiChrome.load_optional_plate(V2MetaUiChrome.PLATE_HEX_SOCKET_PATH)
 		if htex != null:
-			draw_texture_rect(htex, Rect2(p - Vector2(r * 1.12, r * 1.12), Vector2(r * 2.24, r * 2.24)), false, Color(bcol.r, bcol.g, bcol.b, 0.45 if st != "locked" else 0.18))
-
-		V2MetaUiChrome.safe_draw_poly(self, poly, fill_col)
-		# Inner gunmetal hex bevel
-		var in_poly: PackedVector2Array = PackedVector2Array()
-		for i: int in range(sides):
-			var ang: float = -PI * 0.5 + TAU * float(i) / float(sides)
-			in_poly.append(p + Vector2(cos(ang), sin(ang)) * (r - 3.2))
-		in_poly.append(in_poly[0])
-		draw_polyline(in_poly, V2MetaUiChrome.COL_GUNMETAL_BEVEL, 1.2, true)
-		# Hand-inked outer contour + glowing border
-		draw_polyline(ring, V2MetaUiChrome.COL_INK_DEEP, 3.2, true)
-		draw_polyline(ring, border_col, 2.2 if (is_sel or st == "unlocked") else 1.7, true)
-		_draw_glyph(p, str(nd.get("icon", "spark")), r * 0.45, icon_col)
+			var hsz: float = r * 2.28
+			var hmod: Color = bcol.lerp(Color.WHITE, 0.58) if st == "unlocked" else (V2MetaUiChrome.COL_CYBER_CYAN.lerp(Color.WHITE, 0.50) if st == "unlockable" else Color(0.45, 0.52, 0.62, 0.72))
+			draw_texture_rect(htex, Rect2(p - Vector2(hsz * 0.5, hsz * 0.5), Vector2(hsz, hsz)), false, hmod)
+			var cav_r: float = hsz * 0.235
+			draw_circle(p, cav_r, Color(fill_col.r, fill_col.g, fill_col.b, 0.76))
+			draw_arc(p, cav_r, 0.0, TAU, 24, border_col, 1.5, true)
+			_draw_glyph(p, str(nd.get("icon", "spark")), cav_r * 0.74, icon_col)
+		else:
+			V2MetaUiChrome.safe_draw_poly(self, poly, fill_col)
+			# Inner gunmetal hex bevel
+			var in_poly: PackedVector2Array = PackedVector2Array()
+			for i: int in range(sides):
+				var ang: float = -PI * 0.5 + TAU * float(i) / float(sides)
+				in_poly.append(p + Vector2(cos(ang), sin(ang)) * (r - 3.2))
+			in_poly.append(in_poly[0])
+			draw_polyline(in_poly, V2MetaUiChrome.COL_GUNMETAL_BEVEL, 1.2, true)
+			# Hand-inked outer contour + glowing border
+			draw_polyline(ring, V2MetaUiChrome.COL_INK_DEEP, 3.2, true)
+			draw_polyline(ring, border_col, 2.2 if (is_sel or st == "unlocked") else 1.7, true)
+			_draw_glyph(p, str(nd.get("icon", "spark")), r * 0.45, icon_col)
 
 		# Node short label neatly below medallion (>= 16px clear of lower hex medallion!)
 		var lbl: String = str(nd.get("short", nd.get("name", "")))

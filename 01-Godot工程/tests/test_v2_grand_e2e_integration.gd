@@ -512,4 +512,62 @@ func _test_03_signals_audio_art_and_lore_gates() -> void:
 	main.arcade_hub.close_hub()
 	await process_frame
 
+	# 7. v2.1 Cosmic-Cyberpunk UI Plates (8/8) & SIL OFL-1.1 Sci-Fi Typography (4/4) Live Gate
+	var v21_plates: Array[Dictionary] = [
+		{ "file": "cyber_engage_button_plate.png", "w": 512, "h": 144 },
+		{ "file": "cyber_header_banner_plate.png", "w": 1024, "h": 128 },
+		{ "file": "cyber_holo_pedestal_ring.png", "w": 512, "h": 256 },
+		{ "file": "cyber_element_hex_socket.png", "w": 256, "h": 256 },
+		{ "file": "cyber_hud_unit_frame.png", "w": 640, "h": 192 },
+		{ "file": "banner_stardrift.png", "w": 640, "h": 360 },
+		{ "file": "banner_matrix_duel.png", "w": 640, "h": 360 },
+		{ "file": "banner_harmonic.png", "w": 640, "h": 360 },
+	]
+	assert_eq(v21_plates.size(), 8, "v2.1 cyber UI manifest contains exactly 8 PNG assets")
+	for vp: Dictionary in v21_plates:
+		var fname: String = str(vp["file"])
+		var full_p: String = "res://assets/art/v21_cyber_ui/" + fname
+		assert_true(ResourceLoader.exists(full_p), "v2.1 asset exists: %s" % full_p)
+		var vtex: Texture2D = ResourceLoader.load(full_p) as Texture2D
+		assert_true(vtex != null, "v2.1 asset loads as valid Texture2D: %s" % fname)
+		if vtex != null:
+			assert_eq(vtex.get_width(), int(vp["w"]), "v2.1 asset %s width matches manifest" % fname)
+			assert_eq(vtex.get_height(), int(vp["h"]), "v2.1 asset %s height matches manifest" % fname)
+		assert_true(CommercialUiTheme.load_v21_texture_safe(fname) != null, "CommercialUiTheme loads v2.1 asset: %s" % fname)
+
+	assert_true(V2MetaUiChrome.load_optional_plate(V2MetaUiChrome.PLATE_ENGAGE_PATH) != null, "V2MetaUiChrome loads cyber_engage_button_plate.png")
+	assert_true(V2MetaUiChrome.load_optional_plate(V2MetaUiChrome.PLATE_HEADER_PATH) != null, "V2MetaUiChrome loads cyber_header_banner_plate.png")
+	assert_true(V2MetaUiChrome.load_optional_plate(V2MetaUiChrome.PLATE_PEDESTAL_PATH) != null, "V2MetaUiChrome loads cyber_holo_pedestal_ring.png")
+	assert_true(V2MetaUiChrome.load_optional_plate(V2MetaUiChrome.PLATE_HEX_SOCKET_PATH) != null, "V2MetaUiChrome loads cyber_element_hex_socket.png")
+	assert_true(MinigameCyberTheme.get_engage_plate_texture() != null, "MinigameCyberTheme loads cyber_engage_button_plate.png")
+	assert_true(MinigameCyberTheme.get_banner_texture(MinigameRewards.GAME_STARDRIFT) != null, "MinigameCyberTheme loads banner_stardrift.png")
+	assert_true(MinigameCyberTheme.get_banner_texture(MinigameRewards.GAME_MATRIX_DUEL) != null, "MinigameCyberTheme loads banner_matrix_duel.png")
+	assert_true(MinigameCyberTheme.get_banner_texture(MinigameRewards.GAME_HARMONIC) != null, "MinigameCyberTheme loads banner_harmonic.png")
+	assert_eq(CommercialUiTheme.V21_PLATE_NINEPATCH.size(), 3, "CommercialUiTheme calibrates 9-patch margins for all 3 stretchable v2.1 plates")
+
+	var v21_fonts: Array[String] = [
+		"res://assets/fonts/Orbitron-Bold.ttf",
+		"res://assets/fonts/ChakraPetch-Bold.ttf",
+		"res://assets/fonts/ChakraPetch-SemiBold.ttf",
+		"res://assets/fonts/ShareTechMono-Regular.ttf",
+	]
+	assert_eq(v21_fonts.size(), 4, "v2.1 SIL OFL-1.1 sci-fi font suite has 4 TTF files")
+	for fp: String in v21_fonts:
+		assert_true(ResourceLoader.exists(fp), "v2.1 font exists: %s" % fp)
+		var ff: FontFile = ResourceLoader.load(fp) as FontFile
+		assert_true(ff != null, "v2.1 font loads as valid FontFile: %s" % fp)
+	for ofl: String in ["OFL-Orbitron.txt", "OFL-ChakraPetch.txt", "OFL-ShareTechMono.txt"]:
+		assert_true(FileAccess.file_exists("res://assets/fonts/" + ofl), "v2.1 SIL OFL-1.1 license bundled: %s" % ofl)
+
+	assert_true(CommercialUiTheme.get_display_font() is FontVariation, "CommercialUiTheme display font chains Orbitron + CJK fallback")
+	assert_true(CommercialUiTheme.get_tactical_font(true) is FontVariation, "CommercialUiTheme tactical bold font chains ChakraPetch-Bold + CJK fallback")
+	assert_true(CommercialUiTheme.get_tactical_font(false) is FontVariation, "CommercialUiTheme tactical font chains ChakraPetch-SemiBold + CJK fallback")
+	assert_true(CommercialUiTheme.get_telemetry_font() is FontVariation, "CommercialUiTheme telemetry font chains ShareTechMono + CJK fallback")
+	assert_true(V2MetaUiChrome.get_cyber_display_font() is FontVariation, "V2MetaUiChrome display font active")
+	assert_true(V2MetaUiChrome.get_cyber_body_font() is FontVariation, "V2MetaUiChrome body font active")
+	assert_true(V2MetaUiChrome.get_cyber_mono_font() is FontVariation, "V2MetaUiChrome mono font active")
+	assert_true(MinigameCyberTheme.get_header_font() is FontVariation, "MinigameCyberTheme header font active")
+	assert_true(MinigameCyberTheme.get_body_font() is FontVariation, "MinigameCyberTheme body font active")
+	assert_true(MinigameCyberTheme.get_mono_font() is FontVariation, "MinigameCyberTheme mono font active")
+
 	await _free_main(main)

@@ -567,9 +567,13 @@ class CyberArmorPanel:
 			cut_tl, cut_br, telemetry_tag, show_hazards, show_astrolabe
 		)
 		if header_plate_enabled:
-			var htex: Texture2D = V2MetaUiChrome.load_optional_plate(V2MetaUiChrome.PLATE_HEADER_PATH)
-			if htex != null and r.size.x >= 200.0:
-				draw_texture_rect(htex, Rect2(Vector2(10.0, 2.0), Vector2(r.size.x - 20.0, minf(48.0, r.size.y * 0.14))), false, Color(1.0, 1.0, 1.0, 0.28))
+			if r.size.x >= 200.0:
+				CommercialUiTheme.draw_nine_patch_plate_by_name(
+					self,
+					"cyber_header_banner_plate.png",
+					Rect2(Vector2(10.0, 2.0), Vector2(r.size.x - 20.0, minf(52.0, r.size.y * 0.14))),
+					Color(1.0, 1.0, 1.0, 0.36)
+				)
 
 
 ## Custom-drawn 45° cut-corner cyber plate child rendered behind any Button's text/children.
@@ -613,11 +617,18 @@ class CyberButtonPlate:
 		var poly: PackedVector2Array = V2MetaUiChrome.make_cut_poly(r, cut_tl, minf(5.0, cut_tl * 0.45), cut_br, minf(5.0, cut_br * 0.45))
 		V2MetaUiChrome.safe_draw_poly(self, poly, fill)
 
-		# Optional Track D painted engage plate texture on primary CTA triggers
+		# Optional Track D painted engage plate texture on primary CTA triggers (manifest 3-slice 136/44/136/44)
 		if is_engage_cta and not disabled:
 			var ptex: Texture2D = V2MetaUiChrome.load_optional_plate(V2MetaUiChrome.PLATE_ENGAGE_PATH)
 			if ptex != null:
-				draw_texture_rect(ptex, r, false, Color(1.0, 1.0, 1.0, 0.48 if hovered else 0.34))
+				CommercialUiTheme.draw_nine_patch_plate(
+					self,
+					ptex,
+					r,
+					136.0, 44.0, 136.0, 44.0,
+					Color(1.12, 1.08, 1.02, 0.94) if hovered else Color(0.96, 0.98, 1.0, 0.88)
+				)
+				return
 
 		# Upper specular band
 		var top_r: Rect2 = Rect2(Vector2(2.0, 2.0), Vector2(r.size.x - 4.0, r.size.y * 0.36))
@@ -674,10 +685,12 @@ static func style_cyber_button(
 	if btn == null:
 		return null
 	var empty: StyleBoxEmpty = StyleBoxEmpty.new()
-	empty.content_margin_left = float(pad_h)
-	empty.content_margin_right = float(pad_h)
-	empty.content_margin_top = float(pad_v)
-	empty.content_margin_bottom = float(pad_v)
+	var eff_pad_h: int = maxi(pad_h, 24) if is_cta else pad_h
+	var eff_pad_v: int = maxi(pad_v, 8) if is_cta else pad_v
+	empty.content_margin_left = float(eff_pad_h)
+	empty.content_margin_right = float(eff_pad_h)
+	empty.content_margin_top = float(eff_pad_v)
+	empty.content_margin_bottom = float(eff_pad_v)
 	btn.add_theme_stylebox_override("normal", empty)
 	btn.add_theme_stylebox_override("hover", empty)
 	btn.add_theme_stylebox_override("pressed", empty)
@@ -825,22 +838,25 @@ class SpecimenPrismBadge:
 		var pulse: float = 0.80 + 0.20 * sin(_t * 3.2)
 		# Outer neon aura
 		draw_circle(c, r * 1.08, Color(gem_color.r, gem_color.g, gem_color.b, 0.18 * pulse))
-		# Optional hex socket plate from Track D
+		# Optional hex socket plate from Track D (strict 1:1 aspect, crystal fits cleanly inside r=24.2% cavity)
 		var htex: Texture2D = V2MetaUiChrome.load_optional_plate(V2MetaUiChrome.PLATE_HEX_SOCKET_PATH)
+		var gem_r: float = r
 		if htex != null:
-			draw_texture_rect(htex, Rect2(c - Vector2(r * 1.15, r * 1.15), Vector2(r * 2.3, r * 2.3)), false, Color(gem_color.r, gem_color.g, gem_color.b, 0.65))
+			var hsz: float = minf(size.x, size.y)
+			draw_texture_rect(htex, Rect2(c - Vector2(hsz * 0.5, hsz * 0.5), Vector2(hsz, hsz)), false, Color(gem_color.r, gem_color.g, gem_color.b, 0.88).lerp(Color.WHITE, 0.35))
+			gem_r = hsz * 0.235
 		# Rotating scanner arc
 		var a0: float = _t * (1.2 if is_active_alert else 0.45)
 		draw_arc(c, r * 1.02, a0, a0 + PI * 0.72, 20, Color(gem_color.r, gem_color.g, gem_color.b, 0.82), 1.6, true)
 		draw_arc(c, r * 1.02, a0 + PI, a0 + PI * 1.65, 20, Color(1.0, 0.96, 0.82, 0.60), 1.3, true)
 
 		# Multi-faceted prism crystal (6-point elongated hexagon)
-		var top_pt: Vector2 = c + Vector2(0.0, -r * 0.92)
-		var tr_pt: Vector2 = c + Vector2(r * 0.66, -r * 0.34)
-		var br_pt: Vector2 = c + Vector2(r * 0.66, r * 0.34)
-		var bot_pt: Vector2 = c + Vector2(0.0, r * 0.92)
-		var bl_pt: Vector2 = c + Vector2(-r * 0.66, r * 0.34)
-		var tl_pt: Vector2 = c + Vector2(-r * 0.66, -r * 0.34)
+		var top_pt: Vector2 = c + Vector2(0.0, -gem_r * 0.92)
+		var tr_pt: Vector2 = c + Vector2(gem_r * 0.66, -gem_r * 0.34)
+		var br_pt: Vector2 = c + Vector2(gem_r * 0.66, gem_r * 0.34)
+		var bot_pt: Vector2 = c + Vector2(0.0, gem_r * 0.92)
+		var bl_pt: Vector2 = c + Vector2(-gem_r * 0.66, gem_r * 0.34)
+		var tl_pt: Vector2 = c + Vector2(-gem_r * 0.66, -gem_r * 0.34)
 		var outer_hex: PackedVector2Array = PackedVector2Array([top_pt, tr_pt, br_pt, bot_pt, bl_pt, tl_pt])
 
 		# Dark shadow base + faceted light/dark planes
@@ -852,10 +868,10 @@ class SpecimenPrismBadge:
 
 		# Inner bright prism core
 		var inner_dia: PackedVector2Array = PackedVector2Array([
-			c + Vector2(0.0, -r * 0.42),
-			c + Vector2(r * 0.28, 0.0),
-			c + Vector2(0.0, r * 0.42),
-			c + Vector2(-r * 0.28, 0.0),
+			c + Vector2(0.0, -gem_r * 0.42),
+			c + Vector2(gem_r * 0.28, 0.0),
+			c + Vector2(0.0, gem_r * 0.42),
+			c + Vector2(-gem_r * 0.28, 0.0),
 		])
 		V2MetaUiChrome.safe_draw_poly(self, inner_dia, Color(1.0, 0.98, 0.92, 0.72 * pulse))
 
@@ -926,10 +942,13 @@ class HoloPedestalCardDisplay:
 		var ped_c: Vector2 = Vector2(sz.x * 0.5, sz.y * 0.90)
 		var pulse: float = 0.78 + 0.22 * sin(_t * 3.0)
 
-		# Optional Track D holographic pedestal ring texture
+		# Optional Track D holographic pedestal ring texture (strict 2:1 aspect, anchor at y=57.8%)
 		var ptex: Texture2D = V2MetaUiChrome.load_optional_plate(V2MetaUiChrome.PLATE_PEDESTAL_PATH)
 		if ptex != null:
-			draw_texture_rect(ptex, Rect2(ped_c - Vector2(sz.x * 0.48, 22.0), Vector2(sz.x * 0.96, 44.0)), false, Color(rim.r, rim.g, rim.b, 0.85))
+			var ped_w: float = sz.x * 1.06
+			var ped_h: float = ped_w * 0.50
+			var ped_top: float = minf(sz.y * 0.85 - ped_h * 0.578, sz.y - ped_h)
+			draw_texture_rect(ptex, Rect2(sz.x * 0.5 - ped_w * 0.5, ped_top, ped_w, ped_h), false, Color(rim.r, rim.g, rim.b, 0.90).lerp(Color.WHITE, 0.45))
 
 		# Upward holographic projection cone
 		var beam: PackedVector2Array = PackedVector2Array([
