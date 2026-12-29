@@ -43,6 +43,7 @@ func _run_all() -> void:
 	_test_matrix_duel_core_rules_and_ai()
 	_test_harmonic_core_windows_and_simulation()
 	_test_rewards_and_diminishing_returns()
+	_test_v21_cyber_theme_and_geometry()
 	await _test_arcade_hub_ui_headless()
 
 
@@ -272,6 +273,37 @@ func _test_rewards_and_diminishing_returns() -> void:
 	_assert_true(rw2.milestones_unlocked.has("v2_commemorative_stardrift_beacon"), "rewards serialization preserves milestones")
 
 
+func _test_v21_cyber_theme_and_geometry() -> void:
+	# 1. Dynamic font loading & FontVariation embolden fallbacks
+	var fh: Font = MinigameCyberTheme.get_header_font()
+	var fb: Font = MinigameCyberTheme.get_body_font()
+	var fm: Font = MinigameCyberTheme.get_mono_font()
+	_assert_true(fh != null and fh is FontVariation, "cyber header font is a valid FontVariation")
+	_assert_true(fb != null and fb is FontVariation, "cyber body font is a valid FontVariation")
+	_assert_true(fm != null and fm is FontVariation, "cyber mono font is a valid FontVariation")
+	if not ResourceLoader.exists(MinigameCyberTheme.FONT_ORBITRON_PATH):
+		_assert_true(absf((fh as FontVariation).variation_embolden - 0.42) < 0.01, "standalone header embolden=0.42")
+	if not ResourceLoader.exists(MinigameCyberTheme.FONT_CHAKRA_PATH):
+		_assert_true(absf((fb as FontVariation).variation_embolden - 0.22) < 0.01, "standalone body embolden=0.22")
+
+	# 2. Safe optional Track D banner & engage plate loaders (never error when absent)
+	for gid: String in MinigameRewards.ALL_GAMES:
+		var bt: Texture2D = MinigameCyberTheme.get_banner_texture(gid)
+		_assert_true(bt == null or bt is Texture2D, "safe banner load for %s" % gid)
+	var pt: Texture2D = MinigameCyberTheme.get_engage_plate_texture()
+	_assert_true(pt == null or pt is Texture2D, "safe engage plate load")
+
+	# 3. Cut-corner & regular polygon triangulation safety across edge/normal/large rects
+	for sz: Vector2 in [Vector2(14.0, 14.0), Vector2(64.0, 32.0), Vector2(186.0, 122.0), Vector2(560.0, 290.0), Vector2(1920.0, 1080.0)]:
+		var cut_p: PackedVector2Array = MinigameCyberTheme.make_cut_rect_poly(Rect2(Vector2.ZERO, sz), 18.0, 6.0, 24.0, 6.0)
+		_assert_true(cut_p.size() >= 4, "cut rect poly has >= 4 verts for %s" % str(sz))
+		_assert_true(not Geometry2D.triangulate_polygon(cut_p).is_empty(), "cut rect poly triangulates cleanly for %s" % str(sz))
+	for sides: int in [4, 6, 8]:
+		var rp: PackedVector2Array = MinigameCyberTheme.make_regular_poly(Vector2(100.0, 100.0), 32.0, sides, 0.2)
+		_assert_eq(rp.size(), sides, "regular poly sides=%d" % sides)
+		_assert_true(not Geometry2D.triangulate_polygon(rp).is_empty(), "regular poly sides=%d triangulates cleanly" % sides)
+
+
 func _test_arcade_hub_ui_headless() -> void:
 	var hub: MinigameArcadeHub = MinigameArcadeHub.new()
 	hub.name = "MinigameArcadeHub"
@@ -284,7 +316,7 @@ func _test_arcade_hub_ui_headless() -> void:
 	_assert_true(hub.sfx.get_stream_names().size() >= 12, "MinigameSfx synthesized >= 12 sci-fi SFX streams")
 	_assert_eq(hub.sfx.get_chord_count(), 8, "MinigameSfx synthesized 8 harmonic chord tones")
 
-	# Test both 1920x1080 and 1280x720 viewports + all 3 game launches
+	# Test both 1920x1080 and 1280x720 viewports + all 3 game launches + v2.1 cyber UI chrome
 	for vp: Vector2 in [Vector2(1920.0, 1080.0), Vector2(1280.0, 720.0)]:
 		hub.size = vp
 		hub.open_hub("pink_nebula", MinigameRewards.GAME_HARMONIC)
@@ -292,10 +324,28 @@ func _test_arcade_hub_ui_headless() -> void:
 		_assert_true(hub.visible, "hub visible at %s" % str(vp))
 		# Verify all visible labels have reasonable non-clipped bounds and non-empty text
 		var labels: Array[Label] = _collect_labels(hub)
-		_assert_true(labels.size() >= 12, "hub renders >= 12 UI labels")
+		_assert_true(labels.size() >= 18, "hub renders >= 18 cyber UI labels")
+		var saw_deck_tag: bool = false
 		for l: Label in labels:
 			if l.is_visible_in_tree() and l.text != "":
 				_assert_true(not l.text.contains("undefined"), "no undefined text in UI")
+				if l.text.contains("ARK.RECREATION.DECK"):
+					saw_deck_tag = true
+		_assert_true(saw_deck_tag, "hub displays // ARK.RECREATION.DECK telemetry tag at %s" % str(vp))
+
+	# Verify asymmetric 45-degree CyberCutPanel holocabinets & CyberEngageButtons exist
+	var cyber_panels: Array[MinigameCyberTheme.CyberCutPanel] = _collect_cyber_panels(hub)
+	_assert_true(cyber_panels.size() >= 5, "hub builds >= 5 CyberCutPanel holocabinets/headers")
+	var cabinet_count: int = 0
+	for cp: MinigameCyberTheme.CyberCutPanel in cyber_panels:
+		if absf(cp.cut_tl - 18.0) < 0.1 and absf(cp.cut_br - 24.0) < 0.1:
+			cabinet_count += 1
+	_assert_eq(cabinet_count, 3, "hub builds 3 asymmetric 18/24 cut-corner arcade holocabinets")
+	_assert_eq(hub._preview_canvases.size(), 3, "hub builds 3 chamfered preview artwork canvases")
+	var engage_btns: Array[MinigameCyberTheme.CyberEngageButton] = _collect_engage_buttons(hub)
+	_assert_true(engage_btns.size() >= 3, "hub builds >= 3 CyberEngageButton CTAs")
+	for eb: MinigameCyberTheme.CyberEngageButton in engage_btns:
+		_assert_true(eb.get_engage_text() != "", "CyberEngageButton has non-empty label text")
 
 	hub.set_difficulty(MinigameRewards.DIFF_MASTER)
 	_assert_eq(hub.difficulty, MinigameRewards.DIFF_MASTER, "hub switches to master difficulty")
@@ -304,6 +354,32 @@ func _test_arcade_hub_ui_headless() -> void:
 		hub.launch_game(gid)
 		await process_frame
 		_assert_eq(hub._active_game_id, gid, "hub launched %s" % gid)
+
+	# Verify MatrixDuel sculpted hand chip cartridges & holographic portrait scanner frame
+	hub.launch_game(MinigameRewards.GAME_MATRIX_DUEL)
+	await process_frame
+	_assert_true(hub._matrix_view._portrait_frame != null, "MatrixDuel creates holographic portrait scanner frame")
+	_assert_eq(hub._matrix_view._hand_box.get_child_count(), MatrixDuelCore.HAND_SIZE, "MatrixDuel renders 5 sculpted hand chip cartridges")
+	hub._matrix_view._on_board_cell_clicked(4)
+	await process_frame
+	_assert_true(not (hub._matrix_view.core.board[4] as Dictionary).is_empty(), "MatrixDuel places sculpted chip onto center socket")
+
+	# Verify StarDrift view active simulation & redraw path
+	hub.launch_game(MinigameRewards.GAME_STARDRIFT)
+	await process_frame
+	hub._stardrift_view.core.step(0.016, Vector2.RIGHT, true, true)
+	hub._stardrift_view._process_core_events()
+	hub._stardrift_view._refresh_hud()
+	await process_frame
+
+	# Verify HarmonicCoreView keeps initial ready state before player input
+	hub.launch_game(MinigameRewards.GAME_HARMONIC)
+	await process_frame
+	for _hs: int in range(30):
+		hub._harmonic_view.core.step(0.03, 0.0)
+	hub._harmonic_view._process_events()
+	_assert_eq(hub._harmonic_view._has_player_input, false, "HarmonicCoreView stays idle before player input")
+	_assert_eq(hub._harmonic_view._last_judge_text, "", "HarmonicCoreView shows ready state (no pre-input MISS)")
 
 	# Trigger synthetic completion and verify reward_claimed signal fires
 	hub._on_minigame_completed({
@@ -334,4 +410,22 @@ func _collect_labels(n: Node) -> Array[Label]:
 		out.append(n as Label)
 	for ch: Node in n.get_children():
 		out.append_array(_collect_labels(ch))
+	return out
+
+
+func _collect_cyber_panels(n: Node) -> Array[MinigameCyberTheme.CyberCutPanel]:
+	var out: Array[MinigameCyberTheme.CyberCutPanel] = []
+	if n is MinigameCyberTheme.CyberCutPanel:
+		out.append(n as MinigameCyberTheme.CyberCutPanel)
+	for ch: Node in n.get_children():
+		out.append_array(_collect_cyber_panels(ch))
+	return out
+
+
+func _collect_engage_buttons(n: Node) -> Array[MinigameCyberTheme.CyberEngageButton]:
+	var out: Array[MinigameCyberTheme.CyberEngageButton] = []
+	if n is MinigameCyberTheme.CyberEngageButton:
+		out.append(n as MinigameCyberTheme.CyberEngageButton)
+	for ch: Node in n.get_children():
+		out.append_array(_collect_engage_buttons(ch))
 	return out
