@@ -240,6 +240,9 @@ var _close_btn: Button = null
 var _mat_grid: GridContainer = null
 var _consumables_box: HFlowContainer = null
 var _consumable_feedback_lbl: Label = null
+var _medical_sfx_player: AudioStreamPlayer = null
+var _prosthetic_cores_box: HFlowContainer = null
+var _prosthetic_cores_lbl: Label = null
 var _selected_mat_id: String = ""
 var _mat_det_prism: V2MetaUiChrome.SpecimenPrismBadge = null
 var _mat_det_title: Label = null
@@ -452,6 +455,30 @@ func _build_materials_tab(parent: Control) -> Control:
 	_consumables_box.add_theme_constant_override("h_separation", 8)
 	_consumables_box.add_theme_constant_override("v_separation", 4)
 	cvb.add_child(_consumables_box)
+
+	# v3.0 Right-Arm Prosthetic Tactical Cores (3 Equippable Slots) Selector Strip
+	var pcore_panel: V2MetaUiChrome.CyberArmorPanel = V2MetaUiChrome.CyberArmorPanel.new()
+	pcore_panel.configure(
+		V2MetaUiChrome.COL_ENTROPY_GOLD,
+		V2MetaUiChrome.COL_CYBER_CYAN,
+		Color(0.026, 0.044, 0.082, 0.84),
+		12, 6, 10.0, 12.0, "// PROSTHETIC.CORES", false, false
+	)
+	outer_vb.add_child(pcore_panel)
+
+	var pcvb: VBoxContainer = VBoxContainer.new()
+	pcvb.add_theme_constant_override("separation", 4)
+	pcore_panel.add_child(pcvb)
+
+	_prosthetic_cores_lbl = Label.new()
+	_prosthetic_cores_lbl.text = "【右臂义体核心插槽 (3 槽)】已装备 0/3 · 点击核心切换装配状态"
+	V2MetaUiChrome.style_cyber_telemetry(_prosthetic_cores_lbl, 11, V2MetaUiChrome.COL_ENTROPY_GOLD)
+	pcvb.add_child(_prosthetic_cores_lbl)
+
+	_prosthetic_cores_box = HFlowContainer.new()
+	_prosthetic_cores_box.add_theme_constant_override("h_separation", 8)
+	_prosthetic_cores_box.add_theme_constant_override("v_separation", 4)
+	pcvb.add_child(_prosthetic_cores_box)
 
 	var hb: HBoxContainer = HBoxContainer.new()
 	hb.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1046,6 +1073,7 @@ func use_stored_consumable(item_id: String) -> Dictionary:
 	var res: Dictionary = _p_state.use_consumable(item_id)
 	if bool(res.get("ok", false)):
 		_p_state.save_game()
+		_play_medical_serum_sfx()
 		var item_def: Dictionary = EconomyEngine.get_medical_supply_item(item_id)
 		if _consumable_feedback_lbl != null:
 			_consumable_feedback_lbl.text = "已使用《%s》！（熵蚀虚弱：%d 层 · 生命 %d%%）" % [
@@ -1061,6 +1089,24 @@ func use_stored_consumable(item_id: String) -> Dictionary:
 		_consumable_feedback_lbl.add_theme_color_override("font_color", Color("#FFB830"))
 	_refresh_consumables_strip()
 	return res
+
+
+func _play_medical_serum_sfx() -> void:
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	var p: String = "res://assets/audio/sfx_v3/medical_serum_heal.wav"
+	if not ResourceLoader.exists(p):
+		return
+	var st: AudioStream = ResourceLoader.load(p) as AudioStream
+	if st == null:
+		return
+	if _medical_sfx_player == null:
+		_medical_sfx_player = AudioStreamPlayer.new()
+		_medical_sfx_player.bus = &"SFX"
+		add_child(_medical_sfx_player)
+	_medical_sfx_player.stream = st
+	_medical_sfx_player.volume_db = -5.0
+	_medical_sfx_player.play()
 
 
 func _refresh_consumables_strip() -> void:
@@ -1090,10 +1136,49 @@ func _refresh_consumables_strip() -> void:
 		_consumables_box.add_child(empty_l)
 
 
+func toggle_prosthetic_core_equip(core_id: String) -> Dictionary:
+	if _p_state == null:
+		return { "ok": false, "reason": "no_state" }
+	var res: Dictionary = _p_state.toggle_prosthetic_core(core_id)
+	if bool(res.get("ok", false)):
+		_p_state.save_game()
+	_refresh_prosthetic_cores_strip()
+	return res
+
+
+func _refresh_prosthetic_cores_strip() -> void:
+	if _prosthetic_cores_box == null or _prosthetic_cores_lbl == null or _p_state == null:
+		return
+	_clear_children(_prosthetic_cores_box)
+	var unlocked: Array[String] = _p_state.get_unlocked_prosthetic_cores()
+	var equipped: Array[String] = _p_state.get_equipped_prosthetic_cores()
+	_prosthetic_cores_lbl.text = "【右臂义体核心插槽 (3 槽)】已装备 %d/3 · 已解锁 %d/14（点击切换装配）" % [equipped.size(), unlocked.size()]
+	if unlocked.is_empty():
+		var empty_c: Label = Label.new()
+		empty_c.text = "尚未解锁义体战术核心（击溃各章纵深区副首领守卫后自动锻造）"
+		V2MetaUiChrome.style_cyber_label(empty_c, 12, Color("#8EAAC0"), false)
+		_prosthetic_cores_box.add_child(empty_c)
+		return
+	for cid: String in unlocked:
+		var cdef: Dictionary = ProstheticArmSystem.get_core_def(cid)
+		var is_eq: bool = equipped.has(cid)
+		var b: Button = Button.new()
+		b.text = "%s CH%02d·%s" % ["[已装]" if is_eq else "[未装]", int(cdef.get("chapter_num", 0)), str(cdef.get("name", cid))]
+		b.tooltip_text = str(cdef.get("desc", ""))
+		b.add_theme_font_size_override("font_size", 11)
+		var acc: Color = V2MetaUiChrome.COL_ENTROPY_GOLD if is_eq else V2MetaUiChrome.COL_CYBER_CYAN
+		var bg_c: Color = Color(0.11, 0.08, 0.03, 0.94) if is_eq else Color(0.03, 0.06, 0.11, 0.90)
+		V2MetaUiChrome.style_cyber_button(b, acc, V2MetaUiChrome.COL_ENTROPY_GOLD, bg_c, 8, 4, 8.0, 8.0, false)
+		var cid_local: String = cid
+		b.pressed.connect(func() -> void: toggle_prosthetic_core_equip(cid_local))
+		_prosthetic_cores_box.add_child(b)
+
+
 func _refresh_materials_tab() -> void:
 	if _mat_grid == null or _gd == null or _p_state == null:
 		return
 	_refresh_consumables_strip()
+	_refresh_prosthetic_cores_strip()
 	_clear_children(_mat_grid)
 	var wallet: Dictionary = _p_state.get_v2_wallet()
 	var ch_now: int = V2MetaUiChrome.infer_chapter_num(_p_state)

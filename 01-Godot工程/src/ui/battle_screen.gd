@@ -1131,6 +1131,7 @@ func _open_setup_modal() -> void:
 		_headline_pill.visible = false
 	vfx.clear_transient()
 	if vfx_director != null:
+		vfx_director.play_sfx_v3("tactical_retreat_siren", -3.5)
 		vfx_director.clear_transient()
 	vfx.set_overdrive_visual(false, juice.reduce_flash)
 	_setup_overlay.visible = true
@@ -1251,7 +1252,9 @@ func _on_mulligan_confirmed(instance_ids: Array[int]) -> void:
 		refresh_all(false)
 		return
 	var redrawn: int = int(res.get("redrawn", 0))
-	if sfx != null:
+	if vfx_director != null:
+		vfx_director.play_sfx_v3("mulligan_card_swap", -4.5)
+	elif sfx != null:
 		sfx.play("card_draw", -8.0)
 	engine.drain_visual_events()
 	refresh_all(true)
@@ -1283,6 +1286,7 @@ func _on_tactical_retreat_confirmed(payload: Dictionary) -> void:
 	if vfx != null:
 		vfx.clear_transient()
 	if vfx_director != null:
+		vfx_director.play_sfx_v3("tactical_retreat_siren", -3.5)
 		vfx_director.clear_transient()
 	_set_battle_interactive(false)
 	var full_payload: Dictionary = payload.duplicate(true)
@@ -1346,6 +1350,8 @@ func handle_prosthetic_strike(target_idx: int = -1) -> Dictionary:
 	var evs: Array[Dictionary] = engine.drain_visual_events()
 	refresh_all(true)
 	_stage.play_visual_events(evs, vfx, juice, sfx)
+	if vfx_director != null:
+		vfx_director.play_prosthetic_strike_sfx(str(res.get("element", "kinetic")), -3.5)
 	var od_tag: String = " · 应急超载 +35%!" if bool(res.get("overdrive", false)) else ""
 	_show_transient_headline("%s 命中（伤 %d%s）" % [str(res.get("strike_name", "义体普攻")), int(res.get("damage", 0)), od_tag], 2.0)
 	_notify_survive_cleared_if_any(evs)
@@ -1428,6 +1434,7 @@ func start_external_battle(battle_eng: BattleEngine, meta_info: Dictionary) -> v
 	if vfx != null:
 		vfx.clear_transient()
 	if vfx_director != null:
+		vfx_director.play_sfx_v3("tactical_retreat_siren", -3.5)
 		vfx_director.clear_transient()
 	if pre_battle_ui != null:
 		pre_battle_ui.visible = false
@@ -1486,6 +1493,7 @@ func start_new_battle(core_id: String, encounter_id: String, seed_val: int, use_
 		pre_battle_ui.visible = false
 	vfx.clear_transient()
 	if vfx_director != null:
+		vfx_director.play_sfx_v3("tactical_retreat_siren", -3.5)
 		vfx_director.clear_transient()
 	_set_battle_interactive(true)
 	refresh_all(false)
@@ -1577,6 +1585,8 @@ func trigger_shift(target_elem: String) -> void:
 	var evs: Array[Dictionary] = engine.drain_visual_events()
 	refresh_all(true)
 	_stage.play_visual_events(evs, vfx, juice, sfx)
+	if vfx_director != null:
+		vfx_director.play_prosthetic_strike_sfx(str(res.get("element", "kinetic")), -3.5)
 	_notify_auto_element_resonance(evs)
 	_notify_survive_cleared_if_any(evs)
 	_check_result_modal()
@@ -1914,6 +1924,8 @@ func _commit_play_card(instance_id: int, target_info: Dictionary) -> void:
 	var evs: Array[Dictionary] = engine.drain_visual_events()
 	refresh_all(true)
 	_stage.play_visual_events(evs, vfx, juice, sfx)
+	if vfx_director != null:
+		vfx_director.play_prosthetic_strike_sfx(str(res.get("element", "kinetic")), -3.5)
 	_notify_auto_element_resonance(evs)
 	_notify_survive_cleared_if_any(evs)
 	_check_result_modal()
@@ -2359,6 +2371,7 @@ func _check_result_modal() -> void:
 		_headline_pill.visible = false
 	vfx.clear_transient()
 	if vfx_director != null:
+		vfx_director.play_sfx_v3("tactical_retreat_siren", -3.5)
 		vfx_director.clear_transient()
 	var st: BattleState = engine.state
 	var is_win: bool = (st.result == "victory")

@@ -38,6 +38,17 @@ const SUPPORTED_STYLES: Array[String] = [
 ]
 
 const SFX_V2_DIR: String = "res://assets/audio/sfx_v2/"
+const SFX_V3_DIR: String = "res://assets/audio/sfx_v3/"
+
+const SFX_V3_PROSTHETIC_MAP: Dictionary = {
+	"kinetic": "prosthetic_kinetic_slam",
+	"thermal": "prosthetic_plasma_torch",
+	"gravity": "prosthetic_gravity_crush",
+	"electromagnetic": "prosthetic_em_arc",
+	"pressure": "prosthetic_pressure_cannon",
+	"radiation": "prosthetic_rad_spike",
+	"biochemical": "prosthetic_bio_blade",
+}
 
 var _effects: Array[Dictionary] = []
 var _mythic_banner: Dictionary = {}
@@ -370,6 +381,40 @@ func _play_sfx_v2_stinger(sfx_id: String, vol_db: float = -6.0) -> void:
 	_v2_sfx_player.stream = stream
 	_v2_sfx_player.volume_db = vol_db
 	_v2_sfx_player.play()
+
+
+static func resolve_prosthetic_sfx_v3_id(element_id: String) -> String:
+	return str(SFX_V3_PROSTHETIC_MAP.get(element_id, "prosthetic_kinetic_slam"))
+
+
+func play_sfx_v3(sfx_id: String, vol_db: float = -4.5) -> bool:
+	if sfx_id == "":
+		return false
+	var path: String = SFX_V3_DIR + sfx_id + ".wav"
+	var stream: AudioStream = _v2_sfx_cache.get("v3:" + sfx_id, null) as AudioStream
+	if stream == null:
+		if ResourceLoader.exists(path):
+			stream = ResourceLoader.load(path) as AudioStream
+		elif FileAccess.file_exists(path):
+			stream = AudioStreamWAV.load_from_file(ProjectSettings.globalize_path(path))
+		if stream != null:
+			_v2_sfx_cache["v3:" + sfx_id] = stream
+	if stream == null:
+		return false
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return true
+	if _v2_sfx_player == null:
+		_v2_sfx_player = AudioStreamPlayer.new()
+		_v2_sfx_player.bus = &"SFX"
+		add_child(_v2_sfx_player)
+	_v2_sfx_player.stream = stream
+	_v2_sfx_player.volume_db = vol_db
+	_v2_sfx_player.play()
+	return true
+
+
+func play_prosthetic_strike_sfx(element_id: String, vol_db: float = -4.0) -> bool:
+	return play_sfx_v3(resolve_prosthetic_sfx_v3_id(element_id), vol_db)
 
 
 func _trigger_sfx(sfx: SfxSynth, style: String, elem: String, is_mythic: bool) -> void:

@@ -5607,7 +5607,8 @@ func _begin_deep_battle_now(payload: Dictionary, loadout_override: Dictionary = 
 	hud.visible = false
 	if player != null:
 		player.input_locked = true
-	audio.set_battle_ducked(true, bool(payload.get("is_sub_boss", false)))
+	var is_sb: bool = bool(payload.get("is_sub_boss", false))
+	audio.set_battle_ducked(true, is_sb, is_sb)
 	await battle_bridge.start_deep_campaign_battle(payload, p_state, gd, null, loadout_override)
 
 
@@ -5921,12 +5922,18 @@ func _on_battle_finished(battle_id: String, outcome: String, _final_state: Battl
 		_refresh_area_and_hud()
 		var ch_doc: Dictionary = ChapterCampaignDirector.get_chapter(ch_n)
 		if bool(dres.get("stage_b_newly_cleared", false)):
+			var core_res: Dictionary = p_state.unlock_prosthetic_core_for_chapter(ch_n, true)
+			p_state.save_game()
+			if audio != null and audio.has_method("play_sfx"):
+				audio.play_sfx("subboss_core_forged", -4.0)
 			var post_b: Array = (ch_doc.get("stage_b", {}) as Dictionary).get("post_battle", []) as Array
 			if not post_b.is_empty():
 				p_state.set_busy(true)
 				dialogue_box.start_dialogue("camp_ch%02d_stage_b_post_battle" % ch_n, post_b, [])
 			if hud != null:
-				hud.show_toast("副首领守卫已击溃！章节首领核心区通道已彻底解封！", 4.8)
+				var core_name: String = str((core_res.get("core_def", {}) as Dictionary).get("name", ""))
+				var core_suffix: String = (" · 锻造义体核心【%s】" % core_name) if core_name != "" else ""
+				hud.show_toast("副首领守卫已击溃！章节首领核心区通道已彻底解封%s！" % core_suffix, 5.4)
 		elif bool(dres.get("stage_a_newly_cleared", false)):
 			var deb_a: Array = (ch_doc.get("stage_a", {}) as Dictionary).get("debrief", []) as Array
 			if not deb_a.is_empty():

@@ -87,6 +87,7 @@ func build_battle_request(
 	bopts["weakness_stacks"] = p_state.weakness_stacks
 	bopts["hp_ratio_permille"] = p_state.current_hp_ratio_permille
 	bopts["auto_element_shift"] = GameSettingsV3.auto_element_shift
+	bopts["equipped_prosthetic_cores"] = p_state.get_equipped_prosthetic_cores()
 	var stims: Dictionary = p_state.active_prebattle_stimulants
 	if int(stims.get("stored_ep", 0)) > 0:
 		bopts["prebattle_stored_ep"] = int(stims.get("stored_ep", 0))
@@ -235,6 +236,7 @@ func start_deep_campaign_battle(
 		"weakness_stacks": p_state.weakness_stacks,
 		"hp_ratio_permille": p_state.current_hp_ratio_permille,
 		"auto_element_shift": GameSettingsV3.auto_element_shift,
+		"equipped_prosthetic_cores": p_state.get_equipped_prosthetic_cores(),
 		"prebattle_stored_ep": int(stims_d.get("stored_ep", 0)),
 		"prebattle_shield": int(stims_d.get("starting_shield", 0)),
 	}
@@ -345,6 +347,7 @@ func start_wild_battle(
 		"weakness_stacks": p_state.weakness_stacks,
 		"hp_ratio_permille": p_state.current_hp_ratio_permille,
 		"auto_element_shift": GameSettingsV3.auto_element_shift,
+		"equipped_prosthetic_cores": p_state.get_equipped_prosthetic_cores(),
 		"prebattle_stored_ep": int(stims_w.get("stored_ep", 0)),
 		"prebattle_shield": int(stims_w.get("starting_shield", 0)),
 	}

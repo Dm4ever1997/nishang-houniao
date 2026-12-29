@@ -41,7 +41,9 @@ var _lbl_credits: Label = null
 var _lbl_dust: Label = null
 var _lbl_cores: Label = null
 var _lbl_chapter: Label = null
+const MEDICAL_SERUM_SFX_PATH: String = "res://assets/audio/sfx_v3/medical_serum_heal.wav"
 var _feedback_lbl: Label = null
+var _medical_sfx_player: AudioStreamPlayer = null
 var _sec_btns: Dictionary = {}
 var _sec_pages: Dictionary = {}
 
@@ -374,6 +376,23 @@ func get_medical_listing_count() -> int:
 	return _medical_grid.get_child_count() if _medical_grid != null else 0
 
 
+func _play_medical_serum_sfx() -> void:
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	if not ResourceLoader.exists(MEDICAL_SERUM_SFX_PATH):
+		return
+	var st: AudioStream = ResourceLoader.load(MEDICAL_SERUM_SFX_PATH) as AudioStream
+	if st == null:
+		return
+	if _medical_sfx_player == null:
+		_medical_sfx_player = AudioStreamPlayer.new()
+		_medical_sfx_player.bus = &"SFX"
+		add_child(_medical_sfx_player)
+	_medical_sfx_player.stream = st
+	_medical_sfx_player.volume_db = -5.0
+	_medical_sfx_player.play()
+
+
 func purchase_medical_item(item_id: String, use_immediately: bool = false, planet_id: String = "") -> Dictionary:
 	if _p_state == null:
 		return { "ok": false, "reason": "no_state" }
@@ -391,6 +410,7 @@ func purchase_medical_item(item_id: String, use_immediately: bool = false, plane
 		actually_used = bool(use_res.get("ok", false))
 	_p_state.save_game()
 	if actually_used:
+		_play_medical_serum_sfx()
 		_feedback_lbl.text = "已购买并立即使用《%s》！（当前虚弱：%d 层 · 生命 %d%%）" % [
 			item_name,
 			_p_state.weakness_stacks,

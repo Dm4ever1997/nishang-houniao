@@ -14,6 +14,7 @@ signal battle_recorded(battle_id: String, outcome: String)
 signal skills_changed()
 signal weakness_changed(weakness_stacks: int, hp_ratio_permille: int)
 signal consumables_changed()
+signal prosthetic_cores_changed()
 signal save_completed(ok: bool, path: String)
 signal busy_changed(is_busy: bool)
 
@@ -82,6 +83,8 @@ var current_hp_ratio_permille: int = 1000
 var total_retreats: int = 0
 var consumable_inventory: Dictionary = {}
 var active_prebattle_stimulants: Dictionary = { "stored_ep": 0, "starting_shield": 0, "items": [] }
+var unlocked_prosthetic_cores: Array[String] = []
+var equipped_prosthetic_cores: Array[String] = []
 var last_saved_slot_label: String = ""
 var last_saved_timestamp: String = ""
 var _campaign_director: ChapterCampaignDirector = null
@@ -212,6 +215,8 @@ func new_game(seed_override: int = 0) -> void:
 	total_retreats = 0
 	consumable_inventory = {}
 	active_prebattle_stimulants = { "stored_ep": 0, "starting_shield": 0, "items": [] }
+	unlocked_prosthetic_cores = []
+	equipped_prosthetic_cores = []
 	last_saved_slot_label = ""
 	last_saved_timestamp = ""
 	_campaign_director = ChapterCampaignDirector.new()
@@ -2005,6 +2010,136 @@ func consume_prebattle_stimulants() -> Dictionary:
 	return out
 
 
+# ---------------------------------------------------------------------------
+# v3.0 14 Boss-Dropped Right-Arm Prosthetic Tactical Cores (3 Equippable Slots)
+# ---------------------------------------------------------------------------
+
+func get_unlocked_prosthetic_cores() -> Array[String]:
+	return unlocked_prosthetic_cores.duplicate()
+
+
+func get_equipped_prosthetic_cores() -> Array[String]:
+	return equipped_prosthetic_cores.duplicate()
+
+
+func is_prosthetic_core_unlocked(core_id: String) -> bool:
+	return unlocked_prosthetic_cores.has(core_id)
+
+
+func is_prosthetic_core_equipped(core_id: String) -> bool:
+	return equipped_prosthetic_cores.has(core_id)
+
+
+func unlock_prosthetic_core(core_id: String, auto_equip: bool = true) -> Dictionary:
+	if not ProstheticArmSystem.is_valid_core_id(core_id):
+		return { "ok": false, "reason": "unknown_core" }
+	var newly_unlocked: bool = false
+	if not unlocked_prosthetic_cores.has(core_id):
+		unlocked_prosthetic_cores.append(core_id)
+		newly_unlocked = true
+	var auto_equipped: bool = false
+	if auto_equip and not equipped_prosthetic_cores.has(core_id) and equipped_prosthetic_cores.size() < ProstheticArmSystem.MAX_EQUIPPED_CORES:
+		equipped_prosthetic_cores.append(core_id)
+		auto_equipped = true
+	if newly_unlocked or auto_equipped:
+		prosthetic_cores_changed.emit()
+	return {
+		"ok": true,
+		"core_id": core_id,
+		"core_def": ProstheticArmSystem.get_core_def(core_id),
+		"newly_unlocked": newly_unlocked,
+		"auto_equipped": auto_equipped,
+		"equipped_count": equipped_prosthetic_cores.size(),
+	}
+
+
+func unlock_prosthetic_core_for_chapter(chapter_num: int, auto_equip: bool = true) -> Dictionary:
+	var cid: String = ProstheticArmSystem.get_core_id_for_chapter(chapter_num)
+	if cid == "":
+		return { "ok": false, "reason": "invalid_chapter" }
+	return unlock_prosthetic_core(cid, auto_equip)
+
+
+func equip_prosthetic_core(core_id: String) -> Dictionary:
+	if not ProstheticArmSystem.is_valid_core_id(core_id):
+		return { "ok": false, "reason": "unknown_core" }
+	if not unlocked_prosthetic_cores.has(core_id):
+		return { "ok": false, "reason": "not_unlocked" }
+	if equipped_prosthetic_cores.has(core_id):
+		return { "ok": true, "already_equipped": true, "equipped": equipped_prosthetic_cores.duplicate() }
+	if equipped_prosthetic_cores.size() >= ProstheticArmSystem.MAX_EQUIPPED_CORES:
+		return { "ok": false, "reason": "slots_full", "max_slots": ProstheticArmSystem.MAX_EQUIPPED_CORES }
+	equipped_prosthetic_cores.append(core_id)
+	prosthetic_cores_changed.emit()
+	return { "ok": true, "equipped": equipped_prosthetic_cores.duplicate() }
+
+
+func unequip_prosthetic_core(core_id: String) -> Dictionary:
+	if not equipped_prosthetic_cores.has(core_id):
+		return { "ok": false, "reason": "not_equipped" }
+	equipped_prosthetic_cores.erase(core_id)
+	prosthetic_cores_changed.emit()
+	return { "ok": true, "equipped": equipped_prosthetic_cores.duplicate() }
+
+
+func toggle_prosthetic_core(core_id: String) -> Dictionary:
+	if equipped_prosthetic_cores.has(core_id):
+		return unequip_prosthetic_core(core_id)
+	return equip_prosthetic_core(core_id)
+
+
+func set_equipped_prosthetic_cores(core_ids: Array) -> Dictionary:
+	var next_eq: Array[String] = []
+	for cv: Variant in core_ids:
+		var cid: String = str(cv)
+		if ProstheticArmSystem.is_valid_core_id(cid) and unlocked_prosthetic_cores.has(cid) and not next_eq.has(cid):
+			next_eq.append(cid)
+			if next_eq.size() >= ProstheticArmSystem.MAX_EQUIPPED_CORES:
+				break
+	equipped_prosthetic_cores = next_eq
+	prosthetic_cores_changed.emit()
+	return { "ok": true, "equipped": equipped_prosthetic_cores.duplicate() }
+
+
+func infer_current_chapter_num() -> int:
+	var visited: Array[String] = get_visited_planet_ids()
+	var planet_to_ch: Dictionary = {
+		"mars": 1, "venus": 2, "proxima_b": 3, "tau_ceti_e": 4,
+		"teegarden_b": 5, "trappist_1e": 6, "lhs_1140_b": 7, "toi_700_d": 8,
+		"k2_18b": 9, "kepler_186f": 10, "kepler_442b": 11, "kepler_452b": 12,
+		"guichao": 14,
+	}
+	var best_ch: int = 0
+	for p: String in visited:
+		best_ch = maxi(best_ch, int(planet_to_ch.get(p, 0)))
+	if is_flag_true("ch13_earth_started") or is_flag_true("ch13_earth_complete") or is_flag_true("ch12_kepler452_complete"):
+		best_ch = maxi(best_ch, 13)
+	if is_flag_true("ch14_homecoming_started") or is_flag_true("homecoming_unlocked"):
+		best_ch = maxi(best_ch, 14)
+	var dir: ChapterCampaignDirector = get_campaign_director()
+	if dir != null:
+		for ch_i: int in range(1, 15):
+			if dir.is_stage_b_cleared(ch_i):
+				best_ch = maxi(best_ch, ch_i + 1)
+	return best_ch
+
+
+func backfill_prosthetic_cores_for_progress(current_chapter_override: int = -1) -> Array[String]:
+	var cur_ch: int = current_chapter_override if current_chapter_override >= 0 else infer_current_chapter_num()
+	var added: Array[String] = []
+	var dir: ChapterCampaignDirector = get_campaign_director()
+	for ch_i: int in range(1, 15):
+		var should_unlock: bool = (ch_i < cur_ch) or (dir != null and dir.is_stage_b_cleared(ch_i))
+		if not should_unlock:
+			continue
+		var cid: String = ProstheticArmSystem.get_core_id_for_chapter(ch_i)
+		if cid != "" and not unlocked_prosthetic_cores.has(cid):
+			var ures: Dictionary = unlock_prosthetic_core(cid, true)
+			if bool(ures.get("newly_unlocked", false)):
+				added.append(cid)
+	return added
+
+
 func to_save_dict() -> Dictionary:
 	var deck_out: Array = []
 	for entry: Dictionary in deck_entries:
@@ -2069,6 +2204,8 @@ func to_save_dict() -> Dictionary:
 		"total_retreats": total_retreats,
 		"consumable_inventory": consumable_inventory.duplicate(true),
 		"active_prebattle_stimulants": active_prebattle_stimulants.duplicate(true),
+		"unlocked_prosthetic_cores": unlocked_prosthetic_cores.duplicate(),
+		"equipped_prosthetic_cores": equipped_prosthetic_cores.duplicate(),
 		"slot_label": last_saved_slot_label,
 		"saved_at": last_saved_timestamp,
 		"campaign_director": get_campaign_director().to_dict(),
@@ -2236,6 +2373,19 @@ func apply_save_dict(raw: Dictionary) -> bool:
 	_wild_spawner = PeriodicWildSpawner.new()
 	if typeof(raw.get("wild_spawner", null)) == TYPE_DICTIONARY:
 		_wild_spawner.from_dict(raw.get("wild_spawner") as Dictionary)
+
+	unlocked_prosthetic_cores = []
+	for uc_s: String in _to_string_array(raw.get("unlocked_prosthetic_cores", [])):
+		if ProstheticArmSystem.is_valid_core_id(uc_s) and not unlocked_prosthetic_cores.has(uc_s):
+			unlocked_prosthetic_cores.append(uc_s)
+	equipped_prosthetic_cores = []
+	for ec_s: String in _to_string_array(raw.get("equipped_prosthetic_cores", [])):
+		if ProstheticArmSystem.is_valid_core_id(ec_s) and unlocked_prosthetic_cores.has(ec_s) and not equipped_prosthetic_cores.has(ec_s):
+			equipped_prosthetic_cores.append(ec_s)
+			if equipped_prosthetic_cores.size() >= ProstheticArmSystem.MAX_EQUIPPED_CORES:
+				break
+	# Backfill Prosthetic Tactical Cores for chapters < current_chapter (and any cleared Stage B Sub-Bosses)
+	backfill_prosthetic_cores_for_progress(-1)
 
 	event_anchors = {}
 	var ea_raw: Variant = raw.get("event_anchors", {})

@@ -48,6 +48,14 @@ var weakness_stacks: int = 0
 var prosthetic_strike_used_this_turn: bool = false
 var prosthetic_strike_uses_this_turn: int = 0
 var prosthetic_mods: Dictionary = {}
+var equipped_prosthetic_cores: Array[String] = []
+var core_ch01_wall_draws_this_turn: int = 0
+var core_ch05_auto_shift_triggered_this_turn: bool = false
+var core_ch05_next_attack_flat_bonus: int = 0
+var core_ch07_charged_for_next_turn: bool = false
+var core_ch07_active_this_turn: bool = false
+var core_ch08_prism_triggered_this_turn: bool = false
+var core_ch09_anchor_triggered_this_turn: bool = false
 var tactical_traps: Array[Dictionary] = []
 # 第一章元素树：已学技能（由 PrologueStateManager.skills 经 battle_opts 传入）
 var skills: Array[String] = []
@@ -169,6 +177,7 @@ var stats_overcap_plays: int = 0
 var stats_thermal_shocks: int = 0
 var stats_corrode_melts: int = 0
 var stats_prosthetic_strikes: int = 0
+var stats_prosthetic_core_triggers: int = 0
 var stats_auto_shifts: int = 0
 var stats_trap_triggers: int = 0
 var logs: Array[String] = []
@@ -216,6 +225,10 @@ func is_critical() -> bool:
 
 func has_module(mod_id: String) -> bool:
 	return modules.has(mod_id)
+
+
+func has_prosthetic_core(core_id: String) -> bool:
+	return equipped_prosthetic_cores.has(core_id)
 
 
 func get_alive_enemies() -> Array[Dictionary]:
@@ -400,6 +413,7 @@ func compute_state_hash() -> String:
 		"summons": summons,
 		"prosthetic_uses": prosthetic_strike_uses_this_turn,
 		"prosthetic_mods": prosthetic_mods,
+		"equipped_prosthetic_cores": equipped_prosthetic_cores,
 		"tactical_traps": tactical_traps,
 		"draw": _canon_zone(draw_pile),
 		"hand": _canon_zone(hand),

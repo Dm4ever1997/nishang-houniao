@@ -528,6 +528,8 @@ static func displace_unit_dir(
 			if leading.has(-1) or leading.is_empty():
 				if engine != null:
 					engine.call("apply_collision_damage", "enemy", uid, 100, source_card)
+					if state.phase == "player" and state.has_prosthetic_core("core_ch01_mars_ram"):
+						engine.call("on_prosthetic_wall_collision", uid)
 				break
 			var occ: Dictionary = {}
 			var check_tile: int = -1

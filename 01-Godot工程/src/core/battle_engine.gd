@@ -85,6 +85,16 @@ static func create_battle(
 	var pre_ep: int = maxi(0, int(roundf(float(battle_opts.get("prebattle_stored_ep", 0)))))
 	if pre_ep > 0:
 		st.stored_ep = mini(EpProgression.MAX_RESERVE_CAP, st.stored_ep + pre_ep)
+	var eq_cores_opt: Array = battle_opts.get("equipped_prosthetic_cores", []) as Array
+	for cid_var: Variant in eq_cores_opt:
+		var cid_s: String = str(cid_var)
+		if ProstheticArmSystem.is_valid_core_id(cid_s) and not st.equipped_prosthetic_cores.has(cid_s):
+			st.equipped_prosthetic_cores.append(cid_s)
+			if st.equipped_prosthetic_cores.size() >= ProstheticArmSystem.MAX_EQUIPPED_CORES:
+				break
+	if st.has_prosthetic_core("core_ch13_earth_aegis"):
+		st.player_shield += 800
+		st.stats_prosthetic_core_triggers += 1
 
 	var core: Dictionary = gd.get_starter_core(starter_core_id)
 	st.current_element = str(core.get("default_element", "kinetic"))
@@ -136,6 +146,21 @@ static func create_battle(
 				st.enemy_dmg_mult_pct = int(roundf(float(boss_ov.get("dmg_pct", st.enemy_dmg_mult_pct))))
 			if boss_ov.has("shield_pct"):
 				v2_shield_mult = int(roundf(float(boss_ov.get("shield_pct", v2_shield_mult))))
+		var v3_enc_tbl: Dictionary = cfg.get("v3_encounter_overrides", {}) as Dictionary
+		var enc_ov: Dictionary = v3_enc_tbl.get(encounter_id, {}) as Dictionary
+		if not enc_ov.is_empty():
+			if enc_ov.has("hp_pct"):
+				enemy_hp_mult = int(roundf(float(enc_ov.get("hp_pct", enemy_hp_mult))))
+				boss_hp_mult = enemy_hp_mult
+			if enc_ov.has("dmg_pct"):
+				st.enemy_dmg_mult_pct = int(roundf(float(enc_ov.get("dmg_pct", st.enemy_dmg_mult_pct))))
+			if enc_ov.has("shield_pct"):
+				v2_shield_mult = int(roundf(float(enc_ov.get("shield_pct", v2_shield_mult))))
+		# Adaptive Boss Prosthetic-Core escalation: when fighting Chapter Bosses with equipped Tactical Cores
+		if enc_tier == "boss" and not st.equipped_prosthetic_cores.is_empty():
+			var core_n: int = st.equipped_prosthetic_cores.size()
+			boss_hp_mult = int(roundf(float(boss_hp_mult) * (1.0 + 0.04 * float(core_n))))
+			st.enemy_dmg_mult_pct = int(roundf(float(st.enemy_dmg_mult_pct) * (1.0 + 0.035 * float(core_n))))
 	st.displacement_penalty_opt = maxi(0, int(battle_opts.get("displacement_penalty", 0)))
 	st.no_ground = bool(battle_opts.get("no_ground", false))
 	var elite_sh_bonus: int = int(battle_opts.get("elite_shield_bonus", 0))
@@ -181,7 +206,7 @@ static func create_battle(
 		var hp_pct: int = boss_hp_mult if eid.begins_with("boss_") else enemy_hp_mult
 		var hp_val: int = maxi(50, int(floor(float(base_hp * hp_pct) / 100.0)))
 		var sh_val: int = int(roundf(float(edef.get("shield", 0))))
-		if eid.begins_with("boss_") and v2_shield_mult != 100:
+		if (eid.begins_with("boss_") or eid.begins_with("v3_subboss_")) and v2_shield_mult != 100:
 			sh_val = int(floor(float(sh_val * v2_shield_mult) / 100.0))
 		if enc_tier == "elite" and elite_sh_bonus > 0:
 			sh_val += elite_sh_bonus
@@ -345,6 +370,13 @@ func start_turn() -> void:
 	state.cards_played_this_turn = 0
 	state.prosthetic_strike_used_this_turn = false
 	state.prosthetic_strike_uses_this_turn = 0
+	state.core_ch01_wall_draws_this_turn = 0
+	state.core_ch05_auto_shift_triggered_this_turn = false
+	state.core_ch05_next_attack_flat_bonus = 0
+	state.core_ch07_active_this_turn = state.core_ch07_charged_for_next_turn
+	state.core_ch07_charged_for_next_turn = false
+	state.core_ch08_prism_triggered_this_turn = false
+	state.core_ch09_anchor_triggered_this_turn = false
 	state.shifted_this_turn = false
 	state.shifts_count_this_turn = 0
 	state.active_phase_bonus = ""
@@ -878,6 +910,17 @@ func play_card(instance_id: int, target_info: Dictionary = {}) -> Dictionary:
 		var sh_res: Dictionary = shift_element(auto_shift_el, true, false, true)
 		if bool(sh_res.get("ok", false)):
 			state.stats_auto_shifts += 1
+			if state.has_prosthetic_core("core_ch05_trappist_surge") and not state.core_ch05_auto_shift_triggered_this_turn:
+				state.core_ch05_auto_shift_triggered_this_turn = true
+				state.core_ch05_next_attack_flat_bonus += 250
+				state.stats_prosthetic_core_triggers += 1
+				state.logs.append("PROSTHETIC_CORE core_ch05_trappist_surge +250 NEXT_ATK")
+				state.push_visual_event({
+					"type": "prosthetic_core_trigger",
+					"core_id": "core_ch05_trappist_surge",
+					"tile": state.player_tile,
+					"bonus_dmg": 250,
+				})
 	if state.has_module("grav_light_core") and not state.grav_light_used and scope == "element" and elem == "gravity":
 		state.grav_light_used = true
 	if state.next_cost_minus > 0 and _matches_scope_filter(cdef, state.next_cost_scope_filter):
@@ -905,6 +948,7 @@ func play_card(instance_id: int, target_info: Dictionary = {}) -> Dictionary:
 	if resolved_elem != "universal":
 		var prev_cnt: int = int(state.played_element_counts.get(resolved_elem, 0))
 		state.played_element_counts[resolved_elem] = prev_cnt + 1
+		ProstheticArmSystem.check_tri_element_resonance(self)
 
 	# Assemble FIFO op list
 	var assembled: Array[Dictionary] = []
@@ -986,6 +1030,19 @@ func play_card(instance_id: int, target_info: Dictionary = {}) -> Dictionary:
 		state.exhaust_pile.append(inst)
 	else:
 		state.discard_pile.append(inst)
+
+	# CH14 Ark Harmonic Core: playing an Overcap Mythic Ultimate resets prosthetic strike cooldown this turn!
+	if (cost >= 11 or str(cdef.get("rarity", "")) == "mythic") and state.has_prosthetic_core("core_ch14_ark_harmonic"):
+		state.prosthetic_strike_uses_this_turn = 0
+		state.prosthetic_strike_used_this_turn = false
+		state.stats_prosthetic_core_triggers += 1
+		state.logs.append("PROSTHETIC_CORE core_ch14_ark_harmonic RESET_PROSTHETIC_CD")
+		state.push_visual_event({
+			"type": "prosthetic_core_trigger",
+			"core_id": "core_ch14_ark_harmonic",
+			"tile": state.player_tile,
+			"reset_prosthetic": true,
+		})
 
 	_check_battle_end()
 	return { "ok": true, "cost": cost }
@@ -1070,6 +1127,9 @@ func _execute_single_op(op_dict: Dictionary, ctx: Dictionary, queue: Array[Dicti
 
 		var preserve_buff: bool = bool(op_dict.get("preserve_next_dmg_buff", false))
 		var consume_buff: bool = (not preserve_buff) and (not bool(ctx.get("attack_consumed_buffs", false)))
+		if consume_buff and state.core_ch05_next_attack_flat_bonus > 0:
+			base_dmg += state.core_ch05_next_attack_flat_bonus
+			state.core_ch05_next_attack_flat_bonus = 0
 		var buff_pct: int = 100
 		if consume_buff and state.next_damage_bonus_pct > 0 and _matches_scope_filter(ctx.get("card_def", {}) as Dictionary, state.next_damage_scope_filter):
 			buff_pct += state.next_damage_bonus_pct
@@ -2546,6 +2606,9 @@ func end_turn(discard_instance_ids: Array[int] = []) -> Dictionary:
 	# Store remaining EP in capacitor if armed, else passive Overcap reserve bank (when enabled)
 	if state.capacitor_turns > 0 and state.ep > 0:
 		state.capacitor_stored_ep += state.ep
+		if state.has_prosthetic_core("core_ch07_ross_capacitor"):
+			state.core_ch07_charged_for_next_turn = true
+			state.stats_prosthetic_core_triggers += 1
 		state.ep = 0
 	elif state.ep > 0:
 		var eff_res_cap: int = mini(EpProgression.MAX_RESERVE_CAP, state.ep_reserve_cap + state.turn_reserve_bonus)
@@ -2555,6 +2618,9 @@ func end_turn(discard_instance_ids: Array[int] = []) -> Dictionary:
 			if banked > 0:
 				state.stored_ep += banked
 				state.ep -= banked
+				if state.has_prosthetic_core("core_ch07_ross_capacitor"):
+					state.core_ch07_charged_for_next_turn = true
+					state.stats_prosthetic_core_triggers += 1
 				state.logs.append("OVERCAP_BANK +%d (stored=%d/%d)" % [banked, state.stored_ep, eff_res_cap])
 	state.turn_reserve_bonus = 0
 
@@ -2867,6 +2933,7 @@ func _execute_enemy_single_action(e: Dictionary, od_in_pct: int) -> bool:
 			if pp > 0:
 				pp_dir = -pp_dir
 			GridSystem.displace_unit_dir(state, "player", 0, pp_dir, absi(pp), self)
+			ProstheticArmSystem.on_player_heavy_hit_or_displaced(self, "forced_displace")
 			if not retaliate_triggered:
 				retaliate_triggered = _try_trigger_push_retaliate(e)
 		if act.has("absorb_debris_shield_per_tile") and bool(e.get("alive", false)):
@@ -3323,6 +3390,8 @@ func _apply_enemy_attack_to_player(dmg: int, ignore_shield: bool = false) -> voi
 			"avoided": dmg,
 		})
 		return
+	if dmg >= 800:
+		ProstheticArmSystem.on_player_heavy_hit_or_displaced(self, "heavy_hit")
 	var sh_before: int = state.player_shield
 	var absorbed: int = 0 if ignore_shield else mini(state.player_shield, dmg)
 	state.player_shield -= absorbed
@@ -4334,6 +4403,7 @@ func _execute_thermal_shock(op_dict: Dictionary, ctx: Dictionary, target_euid: i
 			state.stats_thermal_shocks += 1
 			state.logs.append("REACTION thermal_shock %s (%s x%d%%)" % [str(e.get("enemy_id", "")), temp_mode, shock_mult])
 			state.push_visual_event({ "type": "reaction", "id": "thermal_shock", "tile": int(e.get("tile", 0)), "mode": temp_mode })
+			ProstheticArmSystem.on_thermal_shock_triggered(self)
 		var fdmg: int = compute_damage(e, base_val, scope, elem, 100, cond_pct, int(ctx.get("card_dmg_mult_pct", 100)))
 		_deal_card_damage(euid, fdmg, 0, 0, false, elem)
 
@@ -4652,6 +4722,17 @@ func mulligan_cards(card_instance_ids: Array) -> Dictionary:
 
 	state.logs.append("MULLIGAN redrawn=%d" % drawn_now)
 	state.push_visual_event({ "type": "mulligan", "redrawn": drawn_now })
+	if drawn_now > 0 and state.has_prosthetic_core("core_ch12_k452_chronos"):
+		var cap_m: int = maxi(state.ep_max, state.overcap_max_ep)
+		state.ep = mini(cap_m, state.ep + 1)
+		state.stats_prosthetic_core_triggers += 1
+		state.logs.append("PROSTHETIC_CORE core_ch12_k452_chronos MULLIGAN +1EP")
+		state.push_visual_event({
+			"type": "prosthetic_core_trigger",
+			"core_id": "core_ch12_k452_chronos",
+			"tile": state.player_tile,
+			"ep_gain": 1,
+		})
 	return { "ok": true, "redrawn": drawn_now }
 
 
@@ -4687,12 +4768,31 @@ func use_prosthetic_strike(target_idx: int = 0) -> Dictionary:
 
 func get_prosthetic_strike_preview(target_idx: int = 0) -> Dictionary:
 	var is_od: bool = not has_any_playable_card()
-	var spec: Dictionary = ProstheticArmSystem.get_strike_spec(state.current_element, state, is_od)
+	var alive: Array[Dictionary] = state.get_alive_enemies()
+	var tgt: Dictionary = alive[clampi(target_idx, 0, alive.size() - 1)] if not alive.is_empty() else {}
+	var spec: Dictionary = ProstheticArmSystem.get_strike_spec(state.current_element, state, is_od, tgt)
 	var chk: Dictionary = ProstheticArmSystem.can_use_strike(self, target_idx)
 	spec["can_use"] = bool(chk.get("ok", false))
 	spec["reason"] = str(chk.get("reason", ""))
 	spec["uses_remaining"] = int(chk.get("uses_remaining", 0))
 	return spec
+
+
+func on_prosthetic_wall_collision(enemy_uid: int) -> void:
+	if not state.has_prosthetic_core("core_ch01_mars_ram"):
+		return
+	if state.core_ch01_wall_draws_this_turn >= 2:
+		return
+	state.core_ch01_wall_draws_this_turn += 1
+	state.stats_prosthetic_core_triggers += 1
+	draw_cards(1)
+	state.logs.append("PROSTHETIC_CORE core_ch01_mars_ram WALL_SLAM +1DRAW uid=%d" % enemy_uid)
+	state.push_visual_event({
+		"type": "prosthetic_core_trigger",
+		"core_id": "core_ch01_mars_ram",
+		"tile": state.player_tile,
+		"draw": 1,
+	})
 
 
 func _try_trigger_tactical_traps(attacker: Dictionary, trigger_kind: String) -> void:

@@ -79,6 +79,9 @@ var _validation_lbl: Label = null
 var _deck_list_vb: VBoxContainer = null
 var _collection_drawer_panel: PanelContainer = null
 var _collection_list_vb: VBoxContainer = null
+var _prosthetic_cores_panel: PanelContainer = null
+var _prosthetic_cores_lbl: Label = null
+var _prosthetic_cores_hb: HFlowContainer = null
 var _status_toast_lbl: Label = null
 var _engage_btn: Button = null
 
@@ -424,6 +427,26 @@ func _build_ui() -> void:
 	_curve_chart.draw.connect(_draw_cost_curve)
 	curve_box.add_child(_curve_chart)
 
+	# v3.0 3-Slot Right-Arm Prosthetic Tactical Cores Strip
+	_prosthetic_cores_panel = PanelContainer.new()
+	_prosthetic_cores_panel.name = "ProstheticCoresPanel"
+	_prosthetic_cores_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_ENTROPY_GOLD, CommercialUiTheme.COL_OBSIDIAN_DEEP, 0.88, 6, 8, 5))
+	pr_vb.add_child(_prosthetic_cores_panel)
+
+	var pc_vb: VBoxContainer = VBoxContainer.new()
+	pc_vb.add_theme_constant_override("separation", 4)
+	_prosthetic_cores_panel.add_child(pc_vb)
+
+	_prosthetic_cores_lbl = _make_cyber_lbl("【右臂义体核心插槽 (3 槽)】已装备 0/3", 10, CommercialUiTheme.COL_GOLD_BRIGHT, "header")
+	_prosthetic_cores_lbl.name = "ProstheticCoresHeaderLabel"
+	pc_vb.add_child(_prosthetic_cores_lbl)
+
+	_prosthetic_cores_hb = HFlowContainer.new()
+	_prosthetic_cores_hb.name = "ProstheticCoresStrip"
+	_prosthetic_cores_hb.add_theme_constant_override("h_separation", 5)
+	_prosthetic_cores_hb.add_theme_constant_override("v_separation", 4)
+	pc_vb.add_child(_prosthetic_cores_hb)
+
 	# Expandable Owned-Collection Swap Drawer
 	_collection_drawer_panel = PanelContainer.new()
 	_collection_drawer_panel.name = "CollectionSwapDrawer"
@@ -544,6 +567,7 @@ func open_briefing(
 	_refresh_preset_tabs()
 	_refresh_deck_and_curve()
 	_refresh_collection_drawer()
+	_refresh_prosthetic_cores_strip()
 	_set_toast("")
 
 	if skip_prebattle or (auto_confirm_headless and DisplayServer.get_name() == "headless"):
@@ -574,6 +598,56 @@ func get_active_preset_index() -> int:
 
 func get_presets() -> Array[Dictionary]:
 	return _presets.duplicate(true)
+
+
+func get_equipped_prosthetic_cores() -> Array[String]:
+	if _prologue_state != null and _prologue_state.has_method("get_equipped_prosthetic_cores"):
+		return _prologue_state.call("get_equipped_prosthetic_cores") as Array[String]
+	return []
+
+
+func toggle_prosthetic_core(core_id: String) -> Dictionary:
+	if _prologue_state == null or not _prologue_state.has_method("toggle_prosthetic_core"):
+		return { "ok": false, "reason": "no_state" }
+	var res: Dictionary = _prologue_state.call("toggle_prosthetic_core", core_id) as Dictionary
+	if not bool(res.get("ok", false)):
+		if str(res.get("reason", "")) == "slots_full":
+			_set_toast("义体核心插槽已满 (3/3)，请先卸下 1 枚已装配核心。")
+	else:
+		var cdef: Dictionary = ProstheticArmSystem.get_core_def(core_id)
+		var is_eq: bool = _prologue_state.call("is_prosthetic_core_equipped", core_id)
+		_set_toast(("已装配义体核心【%s】" if is_eq else "已卸下义体核心【%s】") % str(cdef.get("name", core_id)))
+	_refresh_prosthetic_cores_strip()
+	return res
+
+
+func _refresh_prosthetic_cores_strip() -> void:
+	if _prosthetic_cores_hb == null or _prosthetic_cores_lbl == null:
+		return
+	for ch_n: Node in _prosthetic_cores_hb.get_children():
+		ch_n.queue_free()
+	var unlocked: Array[String] = []
+	var equipped: Array[String] = []
+	if _prologue_state != null and _prologue_state.has_method("get_unlocked_prosthetic_cores"):
+		unlocked = _prologue_state.call("get_unlocked_prosthetic_cores") as Array[String]
+		equipped = _prologue_state.call("get_equipped_prosthetic_cores") as Array[String]
+	_prosthetic_cores_lbl.text = "【右臂义体核心插槽 (3 槽)】已装备 %d/3 · 已解锁 %d/14" % [equipped.size(), unlocked.size()]
+	if unlocked.is_empty():
+		var hint_l: Label = _make_cyber_lbl("击败各章纵深区副首领守卫可锻造专属义体核心（最多同时装配 3 枚）。", 10, CommercialUiTheme.COL_TEXT_SECONDARY, "tactical")
+		_prosthetic_cores_hb.add_child(hint_l)
+		return
+	for cid: String in unlocked:
+		var cdef: Dictionary = ProstheticArmSystem.get_core_def(cid)
+		var is_eq: bool = equipped.has(cid)
+		var btn: Button = Button.new()
+		btn.name = "ProstheticCoreBtn_%s" % cid
+		btn.text = ("%s %s" % ["◆" if is_eq else "◇", str(cdef.get("short_name", cdef.get("name", cid)))])
+		btn.tooltip_text = "【%s】(CH%02d)\n%s" % [str(cdef.get("name", cid)), int(cdef.get("chapter_num", 0)), str(cdef.get("desc", ""))]
+		btn.custom_minimum_size = Vector2(96.0, 24.0)
+		CommercialUiTheme.style_tab_button(btn, is_eq, CommercialUiTheme.COL_ENTROPY_GOLD if is_eq else CommercialUiTheme.COL_CYBER_CYAN)
+		var cid_cap: String = cid
+		btn.pressed.connect(func() -> void: toggle_prosthetic_core(cid_cap))
+		_prosthetic_cores_hb.add_child(btn)
 
 
 func select_preset(slot_idx: int) -> void:

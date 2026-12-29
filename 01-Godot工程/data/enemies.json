@@ -3037,7 +3037,8 @@
       "guaranteed_drop_material": "mat_mars_hematite_core",
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 155,
-      "drop_dust": 63
+      "drop_dust": 63,
+      "art_path": "res://assets/art/v3_expansion/units/warden_mars_siege.png"
     },
     {
       "id": "v3_venus_acid_condenser",
@@ -3184,7 +3185,8 @@
       "guaranteed_drop_material": "mat_venus_sulfur_crystal",
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 170,
-      "drop_dust": 71
+      "drop_dust": 71,
+      "art_path": "res://assets/art/v3_expansion/units/warden_venus_furnace.png"
     },
     {
       "id": "v3_proxima_flare_drone",
@@ -3330,7 +3332,8 @@
       "guaranteed_drop_material": "mat_proxima_flarestone",
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 185,
-      "drop_dust": 79
+      "drop_dust": 79,
+      "art_path": "res://assets/art/v3_expansion/units/warden_proxima_cryo.png"
     },
     {
       "id": "v3_tauceti_shrapnel_ram",
@@ -3476,7 +3479,8 @@
       "guaranteed_drop_material": "mat_tauceti_meteor_alloy",
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 200,
-      "drop_dust": 87
+      "drop_dust": 87,
+      "art_path": "res://assets/art/v3_expansion/units/warden_tau_corsair.png"
     },
     {
       "id": "v3_teegarden_magma_strider",
@@ -3626,7 +3630,8 @@
       "guaranteed_drop_material": "mat_teegarden_basalt_core",
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 215,
-      "drop_dust": 95
+      "drop_dust": 95,
+      "art_path": "res://assets/art/v3_expansion/units/warden_venus_furnace.png"
     },
     {
       "id": "v3_trappist_arc_pylon",
@@ -3778,7 +3783,8 @@
       "guaranteed_drop_material": "mat_trappist_magnet_coil",
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 230,
-      "drop_dust": 103
+      "drop_dust": 103,
+      "art_path": "res://assets/art/v3_expansion/units/warden_tau_corsair.png"
     },
     {
       "id": "v3_lhs_grav_crusher",
@@ -3925,7 +3931,8 @@
       "guaranteed_drop_material": "mat_lhs_heavy_iridium",
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 245,
-      "drop_dust": 111
+      "drop_dust": 111,
+      "art_path": "res://assets/art/v3_expansion/units/warden_mars_siege.png"
     },
     {
       "id": "v3_toi700_frost_blade",
@@ -4065,7 +4072,8 @@
       "guaranteed_drop_material": "mat_toi700_aurora_frost",
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 260,
-      "drop_dust": 119
+      "drop_dust": 119,
+      "art_path": "res://assets/art/v3_expansion/units/warden_toi700_crystal_archon.png"
     },
     {
       "id": "v3_k218_abyss_leech",
@@ -4209,7 +4217,8 @@
       "guaranteed_drop_material": "mat_k218_spore_nucleus",
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 275,
-      "drop_dust": 127
+      "drop_dust": 127,
+      "art_path": "res://assets/art/v3_expansion/units/warden_proxima_cryo.png"
     },
     {
       "id": "v3_k186_frost_sentinel",
@@ -4353,7 +4362,8 @@
       "guaranteed_drop_material": "mat_k186_frostfire_ore",
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 290,
-      "drop_dust": 135
+      "drop_dust": 135,
+      "art_path": "res://assets/art/v3_expansion/units/warden_proxima_cryo.png"
     },
     {
       "id": "v3_k442_tide_lancer",
@@ -4499,7 +4509,8 @@
       "guaranteed_drop_material": "mat_k442_violet_prism",
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 305,
-      "drop_dust": 143
+      "drop_dust": 143,
+      "art_path": "res://assets/art/v3_expansion/units/warden_toi700_crystal_archon.png"
     },
     {
       "id": "v3_k452_chrono_warden",
@@ -4645,7 +4656,8 @@
       "guaranteed_drop_material": "mat_k452_chrono_alloy",
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 320,
-      "drop_dust": 151
+      "drop_dust": 151,
+      "art_path": "res://assets/art/v3_expansion/units/warden_earth_aegis.png"
     },
     {
       "id": "v3_earth_dome_praetorian",
@@ -4788,7 +4800,8 @@
       "guaranteed_drop_material": "mat_earth_tungsten_core",
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 335,
-      "drop_dust": 159
+      "drop_dust": 159,
+      "art_path": "res://assets/art/v3_expansion/units/warden_earth_aegis.png"
     },
     {
       "id": "v3_guichao_echo_sentinel",
@@ -4928,7 +4941,8 @@
       "guaranteed_drop_material": "mat_guichao_silver_amber",
       "guaranteed_drop_material_qty": 3,
       "drop_credits": 350,
-      "drop_dust": 167
+      "drop_dust": 167,
+      "art_path": "res://assets/art/v3_expansion/units/warden_toi700_crystal_archon.png"
     }
   ]
 }

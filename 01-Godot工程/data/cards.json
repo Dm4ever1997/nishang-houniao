@@ -13300,7 +13300,7 @@
       "synergy_tags": [
         "universal"
       ],
-      "art_path": "res://assets/art/cards/static_needle.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_multihit_barrage.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -13355,7 +13355,7 @@
         "universal",
         "displacement"
       ],
-      "art_path": "res://assets/art/cards/point_blank.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_multihit_barrage.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -13404,7 +13404,7 @@
       "synergy_tags": [
         "universal"
       ],
-      "art_path": "res://assets/art/cards/gale_combo.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_multihit_barrage.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -13457,7 +13457,7 @@
         "universal",
         "displacement"
       ],
-      "art_path": "res://assets/art/cards/wind_shear.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_multihit_barrage.png",
       "unlock_chapter": 1,
       "acquire_ways": [
         "wild_merchant",
@@ -13510,7 +13510,7 @@
         "universal",
         "aoe"
       ],
-      "art_path": "res://assets/art/cards/ion_storm.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_kinetic_breach_charge.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -13564,7 +13564,7 @@
         "displacement",
         "collision"
       ],
-      "art_path": "res://assets/art/cards/momentum_rush.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_kinetic_breach_charge.png",
       "unlock_chapter": 2,
       "acquire_ways": [
         "puzzle_vault",
@@ -13615,7 +13615,7 @@
         "universal",
         "aoe"
       ],
-      "art_path": "res://assets/art/cards/spread.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_multihit_barrage.png",
       "unlock_chapter": 3,
       "acquire_ways": [
         "wild_merchant",
@@ -13666,7 +13666,7 @@
         "universal",
         "shield_break"
       ],
-      "art_path": "res://assets/art/cards/penetrating_beam.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_ap_rail_sniper.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -13717,7 +13717,7 @@
         "universal",
         "shield_break"
       ],
-      "art_path": "res://assets/art/cards/arc_lance.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_ap_rail_sniper.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -13780,7 +13780,7 @@
         "vulnerable",
         "draw"
       ],
-      "art_path": "res://assets/art/cards/focus.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_ap_rail_sniper.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -13834,7 +13834,7 @@
         "universal",
         "shield_break"
       ],
-      "art_path": "res://assets/art/cards/mass_driver.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_gravity_rail_hammer.png",
       "unlock_chapter": 1,
       "acquire_ways": [
         "wild_merchant",
@@ -13891,7 +13891,7 @@
         "shield_break",
         "overload_build"
       ],
-      "art_path": "res://assets/art/cards/ray.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_thermal_plasma_lance.png",
       "unlock_chapter": 2,
       "acquire_ways": [
         "wild_merchant",
@@ -13950,7 +13950,7 @@
         "shield_break",
         "aoe"
       ],
-      "art_path": "res://assets/art/cards/solar_mirror.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_thermal_plasma_lance.png",
       "unlock_chapter": 3,
       "acquire_ways": [
         "puzzle_vault",
@@ -14004,7 +14004,7 @@
         "shield_break",
         "vulnerable"
       ],
-      "art_path": "res://assets/art/cards/final_directive.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_gravity_rail_hammer.png",
       "unlock_chapter": 4,
       "acquire_ways": [
         "boss_trophy",
@@ -14063,7 +14063,7 @@
         "shield",
         "collision"
       ],
-      "art_path": "res://assets/art/cards/impact_plate.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_overwatch_tripwire.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -14120,7 +14120,7 @@
         "universal",
         "displacement"
       ],
-      "art_path": "res://assets/art/cards/debris_sling.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_bio_acid_flechette.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -14179,7 +14179,7 @@
         "shield",
         "shield_break"
       ],
-      "art_path": "res://assets/art/cards/shock_sweep.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_em_arc_execution.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -14239,7 +14239,7 @@
         "aoe",
         "weaken"
       ],
-      "art_path": "res://assets/art/cards/gravity_lash.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_overwatch_tripwire.png",
       "unlock_chapter": 1,
       "acquire_ways": [
         "wild_merchant",
@@ -14298,7 +14298,7 @@
         "shield",
         "collision"
       ],
-      "art_path": "res://assets/art/cards/bio_armor.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_overwatch_tripwire.png",
       "unlock_chapter": 2,
       "acquire_ways": [
         "puzzle_vault",
@@ -14358,7 +14358,7 @@
         "aoe",
         "shield_break"
       ],
-      "art_path": "res://assets/art/cards/ember_storm.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_em_arc_execution.png",
       "unlock_chapter": 4,
       "acquire_ways": [
         "wild_merchant",
@@ -14411,7 +14411,7 @@
       "synergy_tags": [
         "universal"
       ],
-      "art_path": "res://assets/art/cards/hot_edge.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_prosthetic_overdrive.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -14466,7 +14466,7 @@
         "universal",
         "aoe"
       ],
-      "art_path": "res://assets/art/cards/vault_strike.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_kinetic_breach_charge.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -14525,7 +14525,7 @@
         "universal",
         "shield"
       ],
-      "art_path": "res://assets/art/cards/surge_coil.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_prosthetic_overdrive.png",
       "unlock_chapter": 1,
       "acquire_ways": [
         "wild_merchant",
@@ -14580,7 +14580,7 @@
         "universal",
         "sustain"
       ],
-      "art_path": "res://assets/art/cards/parasite.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_bio_acid_flechette.png",
       "unlock_chapter": 2,
       "acquire_ways": [
         "wild_merchant",
@@ -14637,7 +14637,7 @@
         "stun",
         "weaken"
       ],
-      "art_path": "res://assets/art/cards/arc_stun.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_em_arc_execution.png",
       "unlock_chapter": 3,
       "acquire_ways": [
         "puzzle_vault",
@@ -14693,7 +14693,7 @@
         "universal",
         "overload_build"
       ],
-      "art_path": "res://assets/art/cards/overload_coil.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_prosthetic_overdrive.png",
       "unlock_chapter": 4,
       "acquire_ways": [
         "tech_crew_bond",
@@ -14748,7 +14748,7 @@
         "universal",
         "summon"
       ],
-      "art_path": "res://assets/art/cards/sentry_drone_card.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_combat_drone_swarm.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -14806,7 +14806,7 @@
         "summon",
         "shield_break"
       ],
-      "art_path": "res://assets/art/cards/emp_cannon.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_combat_drone_swarm.png",
       "unlock_chapter": 1,
       "acquire_ways": [
         "wild_merchant",
@@ -14862,7 +14862,7 @@
         "summon",
         "shield"
       ],
-      "art_path": "res://assets/art/cards/gravity_beacon_card.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_combat_drone_swarm.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -14919,7 +14919,7 @@
         "summon",
         "aoe"
       ],
-      "art_path": "res://assets/art/cards/ember_furnace_card.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_combat_drone_swarm.png",
       "unlock_chapter": 2,
       "acquire_ways": [
         "wild_merchant",
@@ -14976,7 +14976,7 @@
         "summon",
         "draw"
       ],
-      "art_path": "res://assets/art/cards/resonance.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_combat_drone_swarm.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -15038,7 +15038,7 @@
         "summon",
         "aoe"
       ],
-      "art_path": "res://assets/art/cards/skyfall.jpg",
+      "art_path": "res://assets/art/v3_expansion/cards/v3_card_combat_drone_swarm.png",
       "unlock_chapter": 5,
       "acquire_ways": [
         "puzzle_vault",

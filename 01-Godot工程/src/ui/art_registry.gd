@@ -99,50 +99,82 @@ const V3_VFX_FLIPBOOKS: Dictionary = {
 	"overcap": "res://assets/art/v3_flagship/vfx/vfx_overcap_cosmic_cataclysm.png",
 }
 
-# v3.0 Expansion 10 Bespoke Card Paintings (Track 2C, ResourceLoader-guarded until Wave 3 merge)
-const V3_CARD_ART_MAP: Dictionary = {
-	"uni_rapid_burst": "res://assets/art/v3_expansion/cards/v3_card_rapid_burst.png",
-	"uni_twin_blades": "res://assets/art/v3_expansion/cards/v3_card_twin_blades.png",
-	"uni_triple_barrage": "res://assets/art/v3_expansion/cards/v3_card_triple_barrage.png",
-	"uni_flurry_combo": "res://assets/art/v3_expansion/cards/v3_card_twin_blades.png",
-	"uni_ricochet_salvo": "res://assets/art/v3_expansion/cards/v3_card_rapid_burst.png",
-	"uni_momentum_volley": "res://assets/art/v3_expansion/cards/v3_card_triple_barrage.png",
-	"uni_gatling_sweep": "res://assets/art/v3_expansion/cards/v3_card_triple_barrage.png",
-	"uni_pierce_shot": "res://assets/art/v3_expansion/cards/v3_card_rail_snipe.png",
-	"uni_rail_snipe": "res://assets/art/v3_expansion/cards/v3_card_rail_snipe.png",
-	"uni_weakpoint_lock": "res://assets/art/v3_expansion/cards/v3_card_rail_snipe.png",
-	"uni_shatter_round": "res://assets/art/v3_expansion/cards/v3_card_rail_snipe.png",
-	"uni_orbital_beam": "res://assets/art/v3_expansion/cards/v3_card_orbital_beam.png",
-	"uni_longrange_laser": "res://assets/art/v3_expansion/cards/v3_card_orbital_beam.png",
-	"uni_execution_rail": "res://assets/art/v3_expansion/cards/v3_card_orbital_beam.png",
-	"uni_overwatch_stance": "res://assets/art/v3_expansion/cards/v3_card_overwatch_trap.png",
-	"uni_claymore_mine": "res://assets/art/v3_expansion/cards/v3_card_overwatch_trap.png",
-	"uni_counter_parry": "res://assets/art/v3_expansion/cards/v3_card_counter_parry.png",
-	"uni_tripwire_snare": "res://assets/art/v3_expansion/cards/v3_card_overwatch_trap.png",
-	"uni_reactive_armor": "res://assets/art/v3_expansion/cards/v3_card_counter_parry.png",
-	"uni_killzone_grid": "res://assets/art/v3_expansion/cards/v3_card_overwatch_trap.png",
-	"uni_arm_blade_mod": "res://assets/art/v3_expansion/cards/v3_card_arm_blade_mod.png",
-	"uni_arm_cleave_mod": "res://assets/art/v3_expansion/cards/v3_card_arm_blade_mod.png",
-	"uni_arm_twin_actuator": "res://assets/art/v3_expansion/cards/v3_card_arm_overdrive.png",
-	"uni_arm_siphon_mod": "res://assets/art/v3_expansion/cards/v3_card_arm_blade_mod.png",
-	"uni_arm_shock_knuckle": "res://assets/art/v3_expansion/cards/v3_card_arm_overdrive.png",
-	"uni_arm_overdrive_core": "res://assets/art/v3_expansion/cards/v3_card_arm_overdrive.png",
-	"uni_gun_drone": "res://assets/art/v3_expansion/cards/v3_card_gun_drone.png",
-	"uni_laser_drone": "res://assets/art/v3_expansion/cards/v3_card_gun_drone.png",
-	"uni_shield_drone": "res://assets/art/v3_expansion/cards/v3_card_swarm_command.png",
-	"uni_flak_drone": "res://assets/art/v3_expansion/cards/v3_card_gun_drone.png",
-	"uni_drone_salvo": "res://assets/art/v3_expansion/cards/v3_card_swarm_command.png",
-	"uni_swarm_command": "res://assets/art/v3_expansion/cards/v3_card_swarm_command.png",
+# v3.0 Expansion B2 (Track 2E, ResourceLoader.exists-guarded until Wave 3 merge)
+const V3_CARD_B2_ART_MAP: Dictionary = {
+	"uni_twin_blades": "res://assets/art/v3_expansion_b2/cards/v3_card_twin_blades.png",
+	"uni_flurry_combo": "res://assets/art/v3_expansion_b2/cards/v3_card_flurry_combo.png",
+	"uni_orbital_beam": "res://assets/art/v3_expansion_b2/cards/v3_card_orbital_beam.png",
+	"uni_execution_rail": "res://assets/art/v3_expansion_b2/cards/v3_card_execution_rail.png",
+	"uni_counter_parry": "res://assets/art/v3_expansion_b2/cards/v3_card_counter_parry.png",
+	"uni_reactive_armor": "res://assets/art/v3_expansion_b2/cards/v3_card_reactive_armor.png",
+	"uni_arm_blade_mod": "res://assets/art/v3_expansion_b2/cards/v3_card_arm_blade_mod.png",
+	"uni_swarm_command": "res://assets/art/v3_expansion_b2/cards/v3_card_swarm_command.png",
 }
 
-# v3.0 Expansion 6 Sub-Boss Warden Unit Sprites (Track 2C, ResourceLoader-guarded)
+# v3.0 Expansion 10 Bespoke Card Paintings (Track 2C — merged in assets/art/v3_expansion/cards/)
+const V3_CARD_ART_MAP: Dictionary = {
+	"uni_rapid_burst": "res://assets/art/v3_expansion/cards/v3_card_multihit_barrage.png",
+	"uni_twin_blades": "res://assets/art/v3_expansion/cards/v3_card_multihit_barrage.png",
+	"uni_triple_barrage": "res://assets/art/v3_expansion/cards/v3_card_multihit_barrage.png",
+	"uni_flurry_combo": "res://assets/art/v3_expansion/cards/v3_card_multihit_barrage.png",
+	"uni_ricochet_salvo": "res://assets/art/v3_expansion/cards/v3_card_kinetic_breach_charge.png",
+	"uni_momentum_volley": "res://assets/art/v3_expansion/cards/v3_card_kinetic_breach_charge.png",
+	"uni_gatling_sweep": "res://assets/art/v3_expansion/cards/v3_card_multihit_barrage.png",
+	"uni_pierce_shot": "res://assets/art/v3_expansion/cards/v3_card_ap_rail_sniper.png",
+	"uni_rail_snipe": "res://assets/art/v3_expansion/cards/v3_card_ap_rail_sniper.png",
+	"uni_weakpoint_lock": "res://assets/art/v3_expansion/cards/v3_card_ap_rail_sniper.png",
+	"uni_shatter_round": "res://assets/art/v3_expansion/cards/v3_card_gravity_rail_hammer.png",
+	"uni_orbital_beam": "res://assets/art/v3_expansion/cards/v3_card_thermal_plasma_lance.png",
+	"uni_longrange_laser": "res://assets/art/v3_expansion/cards/v3_card_thermal_plasma_lance.png",
+	"uni_execution_rail": "res://assets/art/v3_expansion/cards/v3_card_gravity_rail_hammer.png",
+	"uni_overwatch_stance": "res://assets/art/v3_expansion/cards/v3_card_overwatch_tripwire.png",
+	"uni_claymore_mine": "res://assets/art/v3_expansion/cards/v3_card_bio_acid_flechette.png",
+	"uni_counter_parry": "res://assets/art/v3_expansion/cards/v3_card_em_arc_execution.png",
+	"uni_tripwire_snare": "res://assets/art/v3_expansion/cards/v3_card_overwatch_tripwire.png",
+	"uni_reactive_armor": "res://assets/art/v3_expansion/cards/v3_card_overwatch_tripwire.png",
+	"uni_killzone_grid": "res://assets/art/v3_expansion/cards/v3_card_em_arc_execution.png",
+	"uni_arm_blade_mod": "res://assets/art/v3_expansion/cards/v3_card_prosthetic_overdrive.png",
+	"uni_arm_cleave_mod": "res://assets/art/v3_expansion/cards/v3_card_kinetic_breach_charge.png",
+	"uni_arm_twin_actuator": "res://assets/art/v3_expansion/cards/v3_card_prosthetic_overdrive.png",
+	"uni_arm_siphon_mod": "res://assets/art/v3_expansion/cards/v3_card_bio_acid_flechette.png",
+	"uni_arm_shock_knuckle": "res://assets/art/v3_expansion/cards/v3_card_em_arc_execution.png",
+	"uni_arm_overdrive_core": "res://assets/art/v3_expansion/cards/v3_card_prosthetic_overdrive.png",
+	"uni_gun_drone": "res://assets/art/v3_expansion/cards/v3_card_combat_drone_swarm.png",
+	"uni_laser_drone": "res://assets/art/v3_expansion/cards/v3_card_combat_drone_swarm.png",
+	"uni_shield_drone": "res://assets/art/v3_expansion/cards/v3_card_combat_drone_swarm.png",
+	"uni_flak_drone": "res://assets/art/v3_expansion/cards/v3_card_combat_drone_swarm.png",
+	"uni_drone_salvo": "res://assets/art/v3_expansion/cards/v3_card_combat_drone_swarm.png",
+	"uni_swarm_command": "res://assets/art/v3_expansion/cards/v3_card_combat_drone_swarm.png",
+}
+
+# v3.0 Expansion B2 Sub-Boss Wardens (Track 2E, ResourceLoader.exists-guarded until Wave 3 merge)
+const V3_WARDEN_B2_UNIT_PATHS: Dictionary = {
+	"v3_subboss_teegarden_warden": "res://assets/art/v3_expansion_b2/units/warden_teegarden_spore.png",
+	"v3_subboss_trappist_warden": "res://assets/art/v3_expansion_b2/units/warden_trappist_tidal.png",
+	"v3_subboss_lhs_warden": "res://assets/art/v3_expansion_b2/units/warden_lhs1140_drill.png",
+	"v3_subboss_k218_warden": "res://assets/art/v3_expansion_b2/units/warden_k218_leviathan.png",
+	"v3_subboss_k186_warden": "res://assets/art/v3_expansion_b2/units/warden_kepler186_crimson.png",
+	"v3_subboss_k442_warden": "res://assets/art/v3_expansion_b2/units/warden_kepler442_relic.png",
+	"v3_subboss_k452_warden": "res://assets/art/v3_expansion_b2/units/warden_kepler452_chronos.png",
+	"v3_subboss_guichao_warden": "res://assets/art/v3_expansion_b2/units/warden_ross128_flare.png",
+}
+
+# v3.0 Expansion 6 Merged Sub-Boss Warden Sprites (Track 2C) + fallback bindings for all 14 Sub-Bosses
 const V3_WARDEN_UNIT_PATHS: Dictionary = {
-	"warden_mars_digger": "res://assets/art/v3_expansion/units/warden_mars_digger.png",
-	"warden_venus_press": "res://assets/art/v3_expansion/units/warden_venus_press.png",
-	"warden_proxima_flare": "res://assets/art/v3_expansion/units/warden_proxima_flare.png",
-	"warden_toi700_crystal": "res://assets/art/v3_expansion/units/warden_toi700_crystal.png",
-	"warden_k218b_leviathan": "res://assets/art/v3_expansion/units/warden_k218b_leviathan.png",
-	"warden_earth_sentinel": "res://assets/art/v3_expansion/units/warden_earth_sentinel.png",
+	"v3_subboss_mars_warden": "res://assets/art/v3_expansion/units/warden_mars_siege.png",
+	"v3_subboss_venus_arbiter": "res://assets/art/v3_expansion/units/warden_venus_furnace.png",
+	"v3_subboss_proxima_warden": "res://assets/art/v3_expansion/units/warden_proxima_cryo.png",
+	"v3_subboss_tauceti_warden": "res://assets/art/v3_expansion/units/warden_tau_corsair.png",
+	"v3_subboss_teegarden_warden": "res://assets/art/v3_expansion/units/warden_venus_furnace.png",
+	"v3_subboss_trappist_warden": "res://assets/art/v3_expansion/units/warden_tau_corsair.png",
+	"v3_subboss_lhs_warden": "res://assets/art/v3_expansion/units/warden_mars_siege.png",
+	"v3_subboss_toi700_warden": "res://assets/art/v3_expansion/units/warden_toi700_crystal_archon.png",
+	"v3_subboss_k218_warden": "res://assets/art/v3_expansion/units/warden_proxima_cryo.png",
+	"v3_subboss_k186_warden": "res://assets/art/v3_expansion/units/warden_proxima_cryo.png",
+	"v3_subboss_k442_warden": "res://assets/art/v3_expansion/units/warden_toi700_crystal_archon.png",
+	"v3_subboss_k452_warden": "res://assets/art/v3_expansion/units/warden_earth_aegis.png",
+	"v3_subboss_earth_warden": "res://assets/art/v3_expansion/units/warden_earth_aegis.png",
+	"v3_subboss_guichao_warden": "res://assets/art/v3_expansion/units/warden_toi700_crystal_archon.png",
 }
 
 const V3_BATTLE_DECK_REACTOR: String = "res://assets/art/v3_flagship/maps/battle_deck_derelict_reactor.png"
@@ -282,22 +314,31 @@ static func _ensure_frame_layout_loaded() -> void:
 const PINK_PLANET_BATTLE_DECK: String = "res://assets/art/v2_commercial/pink_planet/pink_planet_battle_deck.png"
 
 static func get_backdrop_for_encounter(gd: GameData, encounter_id: String, backdrop_override: String = "") -> Texture2D:
-	# v3.0 CH08 TOI-700 d Pink Crystal Abyss & v2.0 Pink Planet battle deck auto-binding (ResourceLoader-guarded)
+	# v3.0 CH08 TOI-700 d Pink Crystal Abyss (Deep-Sector & Sub-Boss) & v2.0 Pink Planet battle deck (Mainline n8_*)
+	var is_v3_pink_abyss: bool = (
+		encounter_id.begins_with("v3_ch08_")
+		or backdrop_override.contains("pink_crystal")
+	)
+	if is_v3_pink_abyss and ResourceLoader.exists(V3_BATTLE_DECK_PINK_ABYSS):
+		var v3_pink: Texture2D = _load_tex(V3_BATTLE_DECK_PINK_ABYSS)
+		if v3_pink != null:
+			return v3_pink
 	var is_pink_planet_battle: bool = (
 		encounter_id.begins_with("n8_")
+		or encounter_id.begins_with("v3_ch08_")
 		or backdrop_override.contains("toi700")
 		or backdrop_override.contains("pink_planet")
 		or backdrop_override.contains("pink_crystal")
 	)
 	if is_pink_planet_battle:
-		if ResourceLoader.exists(V3_BATTLE_DECK_PINK_ABYSS):
-			var v3_pink: Texture2D = _load_tex(V3_BATTLE_DECK_PINK_ABYSS)
-			if v3_pink != null:
-				return v3_pink
 		if ResourceLoader.exists(PINK_PLANET_BATTLE_DECK):
 			var pink_tex: Texture2D = _load_tex(PINK_PLANET_BATTLE_DECK)
 			if pink_tex != null:
 				return pink_tex
+		if ResourceLoader.exists(V3_BATTLE_DECK_PINK_ABYSS):
+			var v3_pink_fb: Texture2D = _load_tex(V3_BATTLE_DECK_PINK_ABYSS)
+			if v3_pink_fb != null:
+				return v3_pink_fb
 	if backdrop_override != "":
 		if backdrop_override.contains("derelict_reactor") and ResourceLoader.exists(V3_BATTLE_DECK_REACTOR):
 			var r_tex: Texture2D = _load_tex(V3_BATTLE_DECK_REACTOR)
@@ -344,13 +385,25 @@ static func get_unit_texture(kind: String, def_id: String) -> Texture2D:
 		return _load_tex("res://assets/art/units/obstacle_%s.png" % def_id)
 	if kind == "summon":
 		return _load_tex("res://assets/art/units/summon_%s.png" % def_id)
-	# v3.0 Track 2C Sub-Boss Wardens (ResourceLoader-guarded)
+	# v3.0 Track 2E Sub-Boss Wardens (ResourceLoader.exists-guarded primary before Track 2C fallback)
+	if V3_WARDEN_B2_UNIT_PATHS.has(def_id):
+		var wb2: String = str(V3_WARDEN_B2_UNIT_PATHS[def_id])
+		if ResourceLoader.exists(wb2):
+			var wb2_tex: Texture2D = _load_tex(wb2)
+			if wb2_tex != null:
+				return wb2_tex
+	# v3.0 Track 2C Sub-Boss Wardens (merged)
 	if V3_WARDEN_UNIT_PATHS.has(def_id):
 		var wp: String = str(V3_WARDEN_UNIT_PATHS[def_id])
 		if ResourceLoader.exists(wp):
 			var wtex: Texture2D = _load_tex(wp)
 			if wtex != null:
 				return wtex
+	var v3_exp_b2_unit: String = "res://assets/art/v3_expansion_b2/units/%s.png" % def_id
+	if ResourceLoader.exists(v3_exp_b2_unit):
+		var v3_b2_utex: Texture2D = _load_tex(v3_exp_b2_unit)
+		if v3_b2_utex != null:
+			return v3_b2_utex
 	var v3_exp_unit: String = "res://assets/art/v3_expansion/units/%s.png" % def_id
 	if ResourceLoader.exists(v3_exp_unit):
 		var v3_utex: Texture2D = _load_tex(v3_exp_unit)
@@ -570,13 +623,25 @@ static func _ensure_card_art_paths_loaded() -> void:
 
 
 static func get_card_texture(card_id: String) -> Texture2D:
-	# v3.0 Expansion bespoke paintings (ResourceLoader-guarded until Wave 3 merge)
+	# v3.0 Expansion B2 bespoke paintings (Track 2E, ResourceLoader.exists-guarded until Wave 3 merge)
+	if V3_CARD_B2_ART_MAP.has(card_id):
+		var v3_b2_mapped: String = str(V3_CARD_B2_ART_MAP[card_id])
+		if ResourceLoader.exists(v3_b2_mapped):
+			var v3_b2_tex: Texture2D = _load_tex(v3_b2_mapped)
+			if v3_b2_tex != null:
+				return v3_b2_tex
+	# v3.0 Expansion bespoke paintings (Track 2C merged)
 	if V3_CARD_ART_MAP.has(card_id):
 		var v3_mapped: String = str(V3_CARD_ART_MAP[card_id])
 		if ResourceLoader.exists(v3_mapped):
 			var v3_mtex: Texture2D = _load_tex(v3_mapped)
 			if v3_mtex != null:
 				return v3_mtex
+	var v3_b2_direct: String = "res://assets/art/v3_expansion_b2/cards/v3_card_%s.png" % card_id
+	if ResourceLoader.exists(v3_b2_direct):
+		var v3_b2_dtex: Texture2D = _load_tex(v3_b2_direct)
+		if v3_b2_dtex != null:
+			return v3_b2_dtex
 	var v3_direct: String = "res://assets/art/v3_expansion/cards/v3_card_%s.png" % card_id
 	if ResourceLoader.exists(v3_direct):
 		var v3_dtex: Texture2D = _load_tex(v3_direct)

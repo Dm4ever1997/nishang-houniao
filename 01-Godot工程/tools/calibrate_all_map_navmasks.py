@@ -1016,13 +1016,159 @@ def calibrate_all(maps_dump_path: str, project_root: str, out_json_path: str, ov
     return 0
 
 
+def _make_ellipse_poly(cx: float, cy: float, rx: float, ry: float, sides: int = 16) -> list:
+    pts = []
+    for i in range(sides):
+        ang = 2.0 * math.pi * i / sides
+        pts.append([round(cx + rx * math.cos(ang), 1), round(cy + ry * math.sin(ang), 1)])
+    return pts
+
+
+def calibrate_deep_v3_maps(project_root: str, nav_masks_path: str) -> int:
+    """Pixel-accurate NavMesh recalibration for the 3 newly merged v3_expansion Deep-Sector painted maps."""
+    with open(nav_masks_path, "r", encoding="utf-8") as f:
+        doc = json.load(f)
+    maps = doc.get("maps", {})
+
+    deep_specs = {
+        "res://assets/art/v3_expansion/maps/deep_mars_foundry_explore.png": {
+            "walkable_polygons": [
+                [[24.0, 488.0], [172.0, 438.0], [356.0, 438.0], [448.0, 502.0], [448.0, 636.0], [356.0, 692.0], [172.0, 692.0], [24.0, 636.0]],
+                [[424.0, 508.0], [792.0, 508.0], [792.0, 630.0], [424.0, 630.0]],
+                [[768.0, 502.0], [866.0, 438.0], [1054.0, 438.0], [1152.0, 502.0], [1152.0, 636.0], [1054.0, 692.0], [866.0, 692.0], [768.0, 636.0]],
+                [[1128.0, 508.0], [1496.0, 508.0], [1496.0, 630.0], [1128.0, 630.0]],
+                [[1472.0, 502.0], [1564.0, 438.0], [1748.0, 438.0], [1896.0, 488.0], [1896.0, 636.0], [1748.0, 692.0], [1564.0, 692.0], [1472.0, 636.0]],
+            ],
+            "spawns": {
+                "start": [240.0, 568.0], "from_hub": [240.0, 568.0],
+                "from_stage_a": [240.0, 568.0], "from_stage_b": [1660.0, 568.0],
+            },
+            "hotspots_a": {
+                "DEEP_RETURN": [110.0, 568.0], "DEEP_A_ENC_1": [585.0, 568.0],
+                "DEEP_A_ENC_2": [960.0, 512.0], "DEEP_A_ENC_3": [1315.0, 568.0],
+                "DEEP_A_ENC_4": [960.0, 635.0], "DEEP_DILEMMA": [330.0, 618.0],
+                "DEEP_TO_STAGE_B": [1785.0, 568.0], "DEEP_ROAM_0": [1575.0, 575.0],
+            },
+            "hotspots_b": {
+                "DEEP_RETURN": [110.0, 568.0], "DEEP_MERCHANT": [330.0, 535.0],
+                "DEEP_DILEMMA": [605.0, 568.0], "DEEP_SUBBOSS": [1005.0, 568.0],
+                "DEEP_TO_BOSS_AREA": [1785.0, 568.0], "DEEP_ROAM_0": [1330.0, 568.0],
+            },
+        },
+        "res://assets/art/v3_expansion/maps/deep_venus_condenser_explore.png": {
+            "walkable_polygons": [
+                [[24.0, 456.0], [576.0, 456.0], [576.0, 622.0], [24.0, 622.0]],
+                _make_ellipse_poly(960.0, 558.0, 410.0, 252.0, 18),
+                [[1344.0, 456.0], [1896.0, 456.0], [1896.0, 622.0], [1344.0, 622.0]],
+            ],
+            "spawns": {
+                "start": [240.0, 540.0], "from_hub": [240.0, 540.0],
+                "from_stage_a": [240.0, 540.0], "from_stage_b": [1660.0, 540.0],
+            },
+            "hotspots_a": {
+                "DEEP_RETURN": [110.0, 540.0], "DEEP_A_ENC_1": [540.0, 540.0],
+                "DEEP_A_ENC_2": [960.0, 415.0], "DEEP_A_ENC_3": [1340.0, 540.0],
+                "DEEP_A_ENC_4": [960.0, 715.0], "DEEP_DILEMMA": [735.0, 650.0],
+                "DEEP_TO_STAGE_B": [1785.0, 540.0], "DEEP_ROAM_0": [1180.0, 650.0],
+            },
+            "hotspots_b": {
+                "DEEP_RETURN": [110.0, 540.0], "DEEP_MERCHANT": [690.0, 465.0],
+                "DEEP_DILEMMA": [730.0, 675.0], "DEEP_SUBBOSS": [1040.0, 555.0],
+                "DEEP_TO_BOSS_AREA": [1785.0, 540.0], "DEEP_ROAM_0": [1400.0, 540.0],
+            },
+        },
+        "res://assets/art/v3_expansion/maps/deep_toi700_violet_sanctum_explore.png": {
+            "walkable_polygons": [
+                [[24.0, 492.0], [690.0, 492.0], [690.0, 594.0], [24.0, 594.0]],
+                _make_ellipse_poly(960.0, 546.0, 286.0, 196.0, 18),
+                [[896.0, 240.0], [1024.0, 240.0], [1024.0, 388.0], [896.0, 388.0]],
+                [[1230.0, 492.0], [1896.0, 492.0], [1896.0, 594.0], [1230.0, 594.0]],
+            ],
+            "spawns": {
+                "start": [240.0, 544.0], "from_hub": [240.0, 544.0],
+                "from_stage_a": [240.0, 544.0], "from_stage_b": [1660.0, 544.0],
+            },
+            "hotspots_a": {
+                "DEEP_RETURN": [110.0, 544.0], "DEEP_A_ENC_1": [540.0, 544.0],
+                "DEEP_A_ENC_2": [960.0, 430.0], "DEEP_A_ENC_3": [1380.0, 544.0],
+                "DEEP_A_ENC_4": [960.0, 665.0], "DEEP_DILEMMA": [960.0, 292.0],
+                "DEEP_TO_STAGE_B": [1785.0, 544.0], "DEEP_ROAM_0": [1145.0, 595.0],
+            },
+            "hotspots_b": {
+                "DEEP_RETURN": [110.0, 544.0], "DEEP_MERCHANT": [960.0, 292.0],
+                "DEEP_DILEMMA": [805.0, 625.0], "DEEP_SUBBOSS": [1035.0, 546.0],
+                "DEEP_TO_BOSS_AREA": [1785.0, 544.0], "DEEP_ROAM_0": [1440.0, 544.0],
+            },
+        },
+    }
+
+    W, H = 1920, 1080
+    gw, gh = W // CELL_SIZE, H // CELL_SIZE
+    sky_min_y = H * SKY_FRAC
+    updated = 0
+    for aid, entry in maps.items():
+        bg = entry.get("bg_path", "")
+        if bg not in deep_specs:
+            continue
+        spec = deep_specs[bg]
+        is_stage_b = aid.endswith("_b")
+        walk_polys = spec["walkable_polygons"]
+        obs_polys = []
+        grid = build_grid_from_polys(W, H, walk_polys, obs_polys, sky_min_y)
+        wall_polys = walls_from_grid(grid, gw, gh, W, H, min_polys=8)
+        sp_start = spec["spawns"]["start"]
+        vis = bfs_reachable(grid, gw, gh, sp_start)
+        hs_map = spec["hotspots_b"] if is_stage_b else spec["hotspots_a"]
+        hs_reach = 0
+        for hid, hpos in hs_map.items():
+            if is_pos_reachable(vis, gw, gh, hpos, 98.0):
+                hs_reach += 1
+            else:
+                print(f"ERROR: {aid} hotspot {hid} at {hpos} unreachable!")
+                return 1
+        bg_abs = os.path.join(project_root, bg.replace("res://", ""))
+        pil_stats = analyze_bg_pil(bg_abs, grid, gw, gh, W, H)
+        walk_count = sum(1 for row in grid for c in row if c)
+        reach_count = sum(1 for row in vis for c in row if c)
+        sky_walk = sum(1 for gy in range(int(gh * SKY_FRAC)) for gx in range(gw) if grid[gy][gx])
+        if sky_walk != 0 or hs_reach != len(hs_map):
+            print(f"ERROR: {aid} failed verification sky={sky_walk} hs={hs_reach}/{len(hs_map)}")
+            return 1
+        entry["replace_walls"] = True
+        entry["walkable_polygons"] = walk_polys
+        entry["obstacle_polygons"] = obs_polys
+        entry["wall_polygons"] = wall_polys
+        entry["spawn_overrides"] = dict(spec["spawns"])
+        entry["hotspot_overrides"] = dict(hs_map)
+        entry["pil_analysis"] = pil_stats
+        entry["verification"] = {
+            "walkable_cells": walk_count,
+            "reachable_cells": reach_count,
+            "sky_walkable_cells": sky_walk,
+            "hotspots_total": len(hs_map),
+            "hotspots_reachable": hs_reach,
+        }
+        updated += 1
+        print(f"  Calibrated {aid:12s} ({os.path.basename(bg)}): walk={walk_count} reach={reach_count} sky={sky_walk} hs={hs_reach}/{len(hs_map)} walls={len(wall_polys)}")
+
+    with open(nav_masks_path, "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"Recalibrated {updated} v3_expansion Deep-Sector maps in {nav_masks_path} (total maps={len(maps)})")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Calibrate 50-map walkable NavMeshes and verify A* reachability.")
-    parser.add_argument("--maps-dump", required=True, help="Path to live maps_dump.json exported from Godot")
+    parser.add_argument("--maps-dump", default="", help="Path to live maps_dump.json exported from Godot")
     parser.add_argument("--project-root", default="01-Godot工程", help="Path to Godot project root")
     parser.add_argument("--output", default="01-Godot工程/data/nav_masks.json", help="Output nav_masks.json path")
     parser.add_argument("--overlay-dir", default="", help="Optional directory for diagnostic composite PNGs")
+    parser.add_argument("--calibrate-deep-v3", action="store_true", help="Recalibrate merged v3_expansion Deep-Sector maps in existing nav_masks.json")
     args = parser.parse_args()
+    if args.calibrate_deep_v3:
+        return calibrate_deep_v3_maps(args.project_root, args.output)
+    if not args.maps_dump:
+        parser.error("--maps-dump is required unless --calibrate-deep-v3 is set")
     return calibrate_all(args.maps_dump, args.project_root, args.output, args.overlay_dir or None)
 
 

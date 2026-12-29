@@ -398,6 +398,11 @@ func _spawn_exterior_roaming_pack() -> void:
 	roaming_actors.clear()
 	var wild_id: String = str(routing_def.get("wild_area", "mars_wild"))
 	var roam_pos: Vector2 = Vector2(1420.0, 825.0) if stage_key == "a" else Vector2(880.0, 720.0)
+	if nav_pathfinder != null and nav_pathfinder.is_loaded():
+		if nav_pathfinder.hotspot_overrides.has("DEEP_ROAM_0"):
+			roam_pos = nav_pathfinder.hotspot_overrides["DEEP_ROAM_0"] as Vector2
+		elif not nav_pathfinder.is_point_walkable(roam_pos):
+			roam_pos = nav_pathfinder.find_nearest_walkable(roam_pos)
 	var enc_id: String = str((chapter_def.get("wild_encounter_ids", {}) as Dictionary).get("wild_pack", "v3_ch01_wild_pack"))
 	var ra: RoamingWildActor = RoamingWildActor.new()
 	ra.name = "DeepRoamingPack"
@@ -505,8 +510,10 @@ func get_active_objective_target(p_state: PrologueStateManager) -> Vector2:
 		return Vector2(1720.0, 640.0)
 	else:
 		if dir == null or not dir.is_stage_b_cleared(chapter_num):
-			return Vector2(1220.0, 610.0)
-		return Vector2(1720.0, 640.0)
+			var sb_act: PrologueMapActor = get_actor("DEEP_SUBBOSS")
+			return sb_act.position if sb_act != null else Vector2(1220.0, 610.0)
+		var boss_act: PrologueMapActor = get_actor("DEEP_TO_BOSS_AREA")
+		return boss_act.position if boss_act != null else Vector2(1720.0, 640.0)
 
 
 func _draw_tactical_floor_guides() -> void:

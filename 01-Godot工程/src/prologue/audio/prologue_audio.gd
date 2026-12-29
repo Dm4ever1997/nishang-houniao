@@ -31,6 +31,30 @@ const BGM_PATHS: Dictionary = {
 	"interstellar_bazaar_theme": "res://assets/audio/bgm_v2/interstellar_bazaar_theme.ogg",
 	"crew_arcade_lounge_theme": "res://assets/audio/bgm_v2/crew_arcade_lounge_theme.ogg",
 	"boss_overdrive_climax": "res://assets/audio/bgm_v2/boss_overdrive_climax.ogg",
+	# v3.0 Original 48kHz Stereo Planetary Deep-Sector & Sub-Boss Warden Themes
+	"mars_iron_foundry": "res://assets/audio/bgm_v3/mars_iron_foundry.ogg",
+	"venus_acid_pressure": "res://assets/audio/bgm_v3/venus_acid_pressure.ogg",
+	"cryo_exoplanet_void": "res://assets/audio/bgm_v3/cryo_exoplanet_void.ogg",
+	"orbital_cyber_corsair": "res://assets/audio/bgm_v3/orbital_cyber_corsair.ogg",
+	"toi700_twilight_sanctum": "res://assets/audio/bgm_v3/toi700_twilight_sanctum.ogg",
+	"abyssal_ocean_storm": "res://assets/audio/bgm_v3/abyssal_ocean_storm.ogg",
+	"subboss_warden_assault": "res://assets/audio/bgm_v3/subboss_warden_assault.ogg",
+	"earth_aegis_finale": "res://assets/audio/bgm_v3/earth_aegis_finale.ogg",
+}
+
+const SFX_V3_PATHS: Dictionary = {
+	"prosthetic_kinetic_slam": "res://assets/audio/sfx_v3/prosthetic_kinetic_slam.wav",
+	"prosthetic_plasma_torch": "res://assets/audio/sfx_v3/prosthetic_plasma_torch.wav",
+	"prosthetic_gravity_crush": "res://assets/audio/sfx_v3/prosthetic_gravity_crush.wav",
+	"prosthetic_em_arc": "res://assets/audio/sfx_v3/prosthetic_em_arc.wav",
+	"prosthetic_pressure_cannon": "res://assets/audio/sfx_v3/prosthetic_pressure_cannon.wav",
+	"prosthetic_rad_spike": "res://assets/audio/sfx_v3/prosthetic_rad_spike.wav",
+	"prosthetic_bio_blade": "res://assets/audio/sfx_v3/prosthetic_bio_blade.wav",
+	"prosthetic_overdrive_ready": "res://assets/audio/sfx_v3/prosthetic_overdrive_ready.wav",
+	"mulligan_card_swap": "res://assets/audio/sfx_v3/mulligan_card_swap.wav",
+	"tactical_retreat_siren": "res://assets/audio/sfx_v3/tactical_retreat_siren.wav",
+	"medical_serum_heal": "res://assets/audio/sfx_v3/medical_serum_heal.wav",
+	"subboss_core_forged": "res://assets/audio/sfx_v3/subboss_core_forged.wav",
 }
 
 const SFX_V2_PATHS: Dictionary = {
@@ -60,6 +84,7 @@ var current_bgm_track: String = ""
 var active_bgm_mode: String = "title" # title | explore | battle | ending | star_map
 var battle_ducked: bool = false
 var _boss_battle_bgm: bool = false
+var _subboss_battle_bgm: bool = false
 var _overlay_bgm_mode: String = "" # "" | "warroom" | "bazaar" | "arcade"
 var _external_music_active: bool = false
 var _star_map_active: bool = false
@@ -67,6 +92,7 @@ var _active_zone_bed: String = ""
 
 var _bgm_streams: Dictionary[String, AudioStream] = {}
 var _sfx_v2_streams: Dictionary[String, AudioStream] = {}
+var _sfx_v3_streams: Dictionary[String, AudioStream] = {}
 var _amb_beds: Dictionary[String, AudioStreamWAV] = {}
 var _sfx_streams: Dictionary[String, AudioStreamWAV] = {}
 var _footstep_takes: Array[AudioStreamWAV] = []
@@ -91,6 +117,7 @@ func _ready() -> void:
 	_build_players()
 	_load_original_bgm_tracks()
 	_load_v2_sfx_streams()
+	_load_v3_sfx_streams()
 	_generate_all_streams()
 	_apply_bus_volumes()
 
@@ -202,6 +229,28 @@ func _load_v2_sfx_streams() -> void:
 			if stream is AudioStreamOggVorbis:
 				(stream as AudioStreamOggVorbis).loop = false
 			_sfx_v2_streams[key] = stream
+
+
+func _load_v3_sfx_streams() -> void:
+	_sfx_v3_streams.clear()
+	for key_var: Variant in SFX_V3_PATHS.keys():
+		var key: String = str(key_var)
+		var path: String = str(SFX_V3_PATHS[key_var])
+		var stream: AudioStream = null
+		if ResourceLoader.exists(path):
+			stream = ResourceLoader.load(path) as AudioStream
+		if stream == null and FileAccess.file_exists(path):
+			var abs_p: String = ProjectSettings.globalize_path(path)
+			if path.ends_with(".wav"):
+				stream = AudioStreamWAV.load_from_file(abs_p)
+			elif path.ends_with(".ogg"):
+				stream = AudioStreamOggVorbis.load_from_file(abs_p)
+		if stream != null:
+			if stream is AudioStreamWAV:
+				(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_DISABLED
+			elif stream is AudioStreamOggVorbis:
+				(stream as AudioStreamOggVorbis).loop = false
+			_sfx_v3_streams[key] = stream
 
 
 func get_bgm_track_info() -> Dictionary:
@@ -324,6 +373,8 @@ func _switch_bgm_track(track_key: String, target_db: float, fade_sec: float = 1.
 func _desired_mode() -> String:
 	# 优先级：战斗 > 标题/结局 > v2.0 商业界面覆盖曲（战前简报/星际商人/娱乐舱）> 星际地图 > 普通探索。
 	if battle_ducked:
+		if _subboss_battle_bgm:
+			return "battle_subboss"
 		return "battle_boss" if _boss_battle_bgm else "battle"
 	if current_area_id == "title":
 		return "title"
@@ -345,23 +396,17 @@ func _explore_bgm_for_area(area_id: String) -> String:
 			var ch_str: String = parts[1].replace("ch", "")
 			var ch_n: int = int(ch_str)
 			match ch_n:
-				2: return "venus_ambient" if _bgm_streams.has("venus_ambient") else "planet_ambient"
-				3: return "proxima_ambient" if _bgm_streams.has("proxima_ambient") else "planet_ambient"
-				4: return "tauceti_ambient" if _bgm_streams.has("tauceti_ambient") else "planet_ambient"
-				5: return "teegarden_ambient" if _bgm_streams.has("teegarden_ambient") else "planet_ambient"
-				6: return "trappist_ambient" if _bgm_streams.has("trappist_ambient") else "planet_ambient"
-				7: return "lhs1140_ambient" if _bgm_streams.has("lhs1140_ambient") else "planet_ambient"
-				8:
-					if _bgm_streams.has("pink_purple_twilight_ambient"):
-						return "pink_purple_twilight_ambient"
-					return "toi700_ambient" if _bgm_streams.has("toi700_ambient") else "planet_ambient"
-				9: return "k218b_ambient" if _bgm_streams.has("k218b_ambient") else "planet_ambient"
-				10: return "kepler186_ambient" if _bgm_streams.has("kepler186_ambient") else "planet_ambient"
-				11: return "kepler442_ambient" if _bgm_streams.has("kepler442_ambient") else "planet_ambient"
-				12: return "kepler452_ambient" if _bgm_streams.has("kepler452_ambient") else "planet_ambient"
-				13: return "earth_final_ambient" if _bgm_streams.has("earth_final_ambient") else "planet_ambient"
-				14: return "homecoming_theme" if _bgm_streams.has("homecoming_theme") else "planet_ambient"
-				_: return "planet_ambient"
+				1, 7: return "mars_iron_foundry" if _bgm_streams.has("mars_iron_foundry") else "planet_ambient"
+				2, 5: return "venus_acid_pressure" if _bgm_streams.has("venus_acid_pressure") else "venus_ambient"
+				3, 10: return "cryo_exoplanet_void" if _bgm_streams.has("cryo_exoplanet_void") else "proxima_ambient"
+				4, 6: return "orbital_cyber_corsair" if _bgm_streams.has("orbital_cyber_corsair") else "tauceti_ambient"
+				8, 11:
+					if _bgm_streams.has("toi700_twilight_sanctum"):
+						return "toi700_twilight_sanctum"
+					return "pink_purple_twilight_ambient" if _bgm_streams.has("pink_purple_twilight_ambient") else "toi700_ambient"
+				9: return "abyssal_ocean_storm" if _bgm_streams.has("abyssal_ocean_storm") else "k218b_ambient"
+				12, 13, 14: return "earth_aegis_finale" if _bgm_streams.has("earth_aegis_finale") else "earth_final_ambient"
+				_: return "mars_iron_foundry" if _bgm_streams.has("mars_iron_foundry") else "planet_ambient"
 	if (area_id == "venus_cloud" or area_id == "venus_anchor" or area_id == "venus_wild") and _bgm_streams.has("venus_ambient"):
 		return "venus_ambient"
 	if (area_id == "proxima_term" or area_id == "proxima_base" or area_id == "proxima_wild") and _bgm_streams.has("proxima_ambient"):
@@ -414,6 +459,8 @@ func _apply_desired_bgm(fade_sec: float) -> void:
 			_switch_bgm_track("interstellar_bazaar_theme" if _bgm_streams.has("interstellar_bazaar_theme") else "planet_ambient", BGM_EXPLORE_DB, fade_sec)
 		"arcade":
 			_switch_bgm_track("crew_arcade_lounge_theme" if _bgm_streams.has("crew_arcade_lounge_theme") else "planet_ambient", BGM_EXPLORE_DB, fade_sec)
+		"battle_subboss":
+			_switch_bgm_track("subboss_warden_assault" if _bgm_streams.has("subboss_warden_assault") else "boss_overdrive_climax", BGM_BATTLE_DB, fade_sec)
 		"battle_boss":
 			_switch_bgm_track("boss_overdrive_climax" if _bgm_streams.has("boss_overdrive_climax") else "main_bgm", BGM_BATTLE_DB, fade_sec)
 		"battle":
@@ -558,13 +605,14 @@ func set_overlay_music(mode: String, fade_sec: float = 0.65) -> void:
 	_apply_desired_bgm(fade_sec)
 
 
-func set_battle_ducked(active: bool, is_boss_or_elite: bool = false) -> void:
+func set_battle_ducked(active: bool, is_boss_or_elite: bool = false, is_subboss: bool = false) -> void:
 	battle_ducked = active
 	_boss_battle_bgm = active and is_boss_or_elite
+	_subboss_battle_bgm = active and is_subboss
 	if active:
 		_star_map_active = false
 		_overlay_bgm_mode = ""
-	# 常规战斗：main_bgm 并抬高 1.5 dB；Boss/异变悬赏：boss_overdrive_climax；结束：回到当前区域探索环境音。
+	# 常规战斗：main_bgm 并抬高 1.5 dB；副首领守卫：subboss_warden_assault (136 BPM)；章节Boss：boss_overdrive_climax；结束：回到探索音。
 	_apply_desired_bgm(0.85 if active else 0.95)
 	_apply_bus_volumes()
 
@@ -584,6 +632,9 @@ func get_sfx_names() -> Array[String]:
 	for k2: String in _sfx_v2_streams.keys():
 		if not out.has(k2):
 			out.append(k2)
+	for k3: String in _sfx_v3_streams.keys():
+		if not out.has(k3):
+			out.append(k3)
 	out.sort()
 	return out
 
@@ -598,6 +649,8 @@ func play_sfx(sfx_name: String, volume_db: float = -8.0, pitch_mult: float = 1.0
 			pick = (pick + 1) % _footstep_takes.size()
 		_last_step_idx = pick
 		stream_to_play = _footstep_takes[pick]
+	elif _sfx_v3_streams.has(sfx_name):
+		stream_to_play = _sfx_v3_streams[sfx_name]
 	elif _sfx_v2_streams.has(sfx_name):
 		stream_to_play = _sfx_v2_streams[sfx_name]
 	elif _sfx_streams.has(sfx_name):
