@@ -56,9 +56,9 @@ func _build_ui() -> void:
 	shadow.add_theme_stylebox_override("panel", UiTheme.make_tooltip_box(Color(0.0, 0.0, 0.0, 0.0)))
 	_card_root.add_child(shadow)
 
-	var backing: ColorRect = ColorRect.new()
-	backing.color = Color("#0B0E14")
+	var backing: Panel = Panel.new()
 	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backing.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_GOLD_DIM, CommercialUiTheme.COL_OBSIDIAN_DEEP, 0.96, 6, 0, 0))
 	_apply_norm_rect(backing, Rect2(0.065, 0.065, 0.870, 0.870))
 	_card_root.add_child(backing)
 
@@ -186,7 +186,7 @@ func _render(
 	_apply_norm_rect(_name_lbl, sockets["name"] as Rect2)
 	_apply_norm_rect(_desc_holder, sockets["desc"] as Rect2)
 
-	_frame_rect.texture = ArtRegistry.get_card_frame_texture(ft)
+	_frame_rect.texture = ArtRegistry.get_v2_card_frame_texture(cdef)
 	_art_rect.texture = ArtRegistry.get_card_texture(card_id)
 
 	var scope: String = str(cdef.get("scope", "universal"))

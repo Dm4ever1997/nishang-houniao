@@ -194,6 +194,32 @@ static func get_card_frame_texture(frame_type: String) -> Texture2D:
 	return _load_tex("res://assets/art/ui/card_frame_%s_cutout.png" % ft)
 
 
+## Guarded v2 commercial frame lookup (overcap mythic -> element -> universal) with legacy cutout fallback.
+static func get_v2_card_frame_texture(cdef: Dictionary) -> Texture2D:
+	var cost: int = int(roundf(float(cdef.get("cost", 0))))
+	var rar: String = str(cdef.get("rarity", "common"))
+	var scope: String = str(cdef.get("scope", "universal"))
+	var elem: String = str(cdef.get("element", ""))
+	if cost >= 11 or rar == "mythic":
+		var mythic_p: String = "res://assets/art/v2_commercial/frames/card_frame_overcap_mythic.png"
+		if ResourceLoader.exists(mythic_p):
+			var mt: Texture2D = _load_tex(mythic_p)
+			if mt != null:
+				return mt
+	if scope == "element" and elem != "":
+		var el_p: String = "res://assets/art/v2_commercial/frames/card_frame_%s.png" % elem
+		if ResourceLoader.exists(el_p):
+			var et: Texture2D = _load_tex(el_p)
+			if et != null:
+				return et
+	var uni_p: String = "res://assets/art/v2_commercial/frames/card_frame_universal.png"
+	if ResourceLoader.exists(uni_p):
+		var ut: Texture2D = _load_tex(uni_p)
+		if ut != null:
+			return ut
+	return get_card_frame_texture(get_frame_type_for_card(cdef))
+
+
 static func get_icon_texture(icon_id: String) -> Texture2D:
 	if icon_id == "":
 		return null
@@ -312,6 +338,11 @@ static func _ensure_card_art_paths_loaded() -> void:
 
 
 static func get_card_texture(card_id: String) -> Texture2D:
+	var v2_path: String = "res://assets/art/v2_commercial/cards/%s.png" % card_id
+	if ResourceLoader.exists(v2_path):
+		var v2_tex: Texture2D = _load_tex(v2_path)
+		if v2_tex != null:
+			return v2_tex
 	var png_tex: Texture2D = _load_tex("res://assets/art/cards/%s.png" % card_id)
 	if png_tex != null:
 		return png_tex

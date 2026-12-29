@@ -1,0 +1,405 @@
+extends SceneTree
+
+var passed: int = 0
+var failed: int = 0
+
+
+func _initialize() -> void:
+	await _run_all()
+	print("Results: %d passed, %d failed" % [passed, failed])
+	quit(1 if failed > 0 else 0)
+
+
+func assert_eq(actual: Variant, expected: Variant, label: String) -> void:
+	if actual == expected:
+		passed += 1
+	else:
+		failed += 1
+		push_error("FAIL %s: expected %s, got %s" % [label, str(expected), str(actual)])
+
+
+func assert_true(cond: bool, label: String) -> void:
+	assert_eq(cond, true, label)
+
+
+func _is_inside_scroll(node: Node, stop_at: Node) -> bool:
+	var p: Node = node.get_parent()
+	while p != null and p != stop_at:
+		if p is ScrollContainer or p is FannedHand:
+			return true
+		p = p.get_parent()
+	return false
+
+
+func _check_bounds(ui: Control, sz: Vector2i, label: String) -> void:
+	var screen: Rect2 = Rect2(Vector2.ZERO, Vector2(sz))
+	var offscreen: int = 0
+	for node: Node in ui.find_children("*", "Control", true, false):
+		var c: Control = node as Control
+		if not c.is_visible_in_tree():
+			continue
+		if _is_inside_scroll(c, ui):
+			continue
+		var r: Rect2 = c.get_global_rect()
+		if r.size.x <= 0.0 or r.size.y <= 0.0:
+			continue
+		if not screen.encloses(r):
+			offscreen += 1
+			push_error("OFFSCREEN [%s %s] %s: %s" % [label, str(sz), str(ui.get_path_to(c)), str(r)])
+	assert_eq(offscreen, 0, "all visible controls inside %s during %s" % [str(sz), label])
+
+
+func _run_all() -> void:
+	var loaded: Dictionary = DataLoader.load_all("res://data")
+	assert_true(bool(loaded.get("ok", false)), "DataLoader loads all data")
+	if not bool(loaded.get("ok", false)):
+		return
+	var gd: GameData = loaded["data"] as GameData
+	assert_eq(gd.cards.size(), 192, "192 cards loaded")
+
+	await _test_prebattle_loadout_ui(gd)
+	await _test_cardview_v2_all_192_cards(gd)
+	await _test_vfx_director_all_192_cards_and_26_styles(gd)
+	await _test_ep_breakthrough_ceremony_all_milestones()
+	await _test_battle_screen_v2_integration_and_audit(gd)
+
+	ArtRegistry.clear_cache()
+	CommercialUiTheme.clear_v2_cache()
+	UnitToken.clear_shared_mesh()
+
+
+func _test_prebattle_loadout_ui(gd: GameData) -> void:
+	var col: Dictionary = DeckBuilder.build_starter_collection(gd)
+	# Add extra elemental cards for testing 7-element loadout & recommendations
+	for cid_v: Variant in gd.cards.keys():
+		var cid: String = str(cid_v)
+		var cdef: Dictionary = gd.get_card(cid)
+		if not bool(cdef.get("uncollectible", false)) and not col.has(cid):
+			col[cid] = DeckBuilder.copy_limit_for_card(cdef)
+
+	# 1. Bounds check at both 1280x720 and 1920x1080
+	for sz: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		var vp: SubViewport = SubViewport.new()
+		vp.size = sz
+		root.add_child(vp)
+		var ui: PreBattleLoadoutUI = PreBattleLoadoutUI.new()
+		ui.theme = UiTheme.build_theme()
+		vp.add_child(ui)
+		var unlocked_partial: Array[String] = ["kinetic", "thermal", "gravity", "electromagnetic"]
+		ui.open_briefing(gd, "z2_boss_smelter", unlocked_partial, col, [], 0, { "start_weather": "heatwave" })
+		await process_frame
+		await process_frame
+		assert_true(ui.visible, "PreBattleLoadoutUI visible at %s" % str(sz))
+		_check_bounds(ui, sz, "prebattle")
+		vp.queue_free()
+		await process_frame
+
+	# 2. Interactive workflow: Enemy briefing, 3-element enforcement, 5x30 presets, Smart Build, signal emission
+	var vp2: SubViewport = SubViewport.new()
+	vp2.size = Vector2i(1920, 1080)
+	root.add_child(vp2)
+	var pre: PreBattleLoadoutUI = PreBattleLoadoutUI.new()
+	pre.theme = UiTheme.build_theme()
+	vp2.add_child(pre)
+	var unlocked: Array[String] = ["kinetic", "thermal", "gravity", "electromagnetic", "pressure"]
+	pre.open_briefing(gd, "z2_boss_smelter", unlocked, col, [], 0, { "start_weather": "heatwave" })
+	await process_frame
+
+	var br: Dictionary = pre.get_briefing()
+	assert_eq(str(br.get("encounter_id", "")), "z2_boss_smelter", "briefing encounter_id populated")
+	assert_true((br.get("enemies", []) as Array).size() >= 1, "briefing enemy roster populated")
+	assert_eq(pre._enemy_list_vb.get_child_count(), (br.get("enemies", []) as Array).size(), "enemy dossier cards match briefing enemy count")
+
+	# 3-element selection limit enforcement
+	assert_eq(pre.get_equipped_elements().size(), 3, "initial preset equips 3 elements")
+	assert_eq(pre.toggle_element("radiation"), false, "locked element radiation cannot be selected")
+	assert_eq(pre.toggle_element("electromagnetic"), false, "4th unlocked element rejected while 3 equipped")
+	var first_el: String = pre.get_equipped_elements()[0]
+	assert_eq(pre.toggle_element(first_el), true, "deselecting 1 of 3 elements succeeds")
+	assert_eq(pre.get_equipped_elements().size(), 2, "2 elements equipped after deselect")
+	assert_eq(pre.toggle_element("electromagnetic"), true, "selecting electromagnetic as 3rd element succeeds")
+	assert_eq(pre.get_equipped_elements().size(), 3, "3 elements equipped after swap")
+	assert_true(pre.get_equipped_elements().has("electromagnetic"), "electromagnetic is now equipped")
+
+	# 5x30 Preset switching
+	for slot: int in range(DeckBuilder.PRESET_SLOTS):
+		pre.select_preset(slot)
+		assert_eq(pre.get_active_preset_index(), slot, "switched to preset slot %d" % slot)
+		assert_eq(pre.get_deck_cards().size(), DeckBuilder.DECK_SIZE, "preset %d has 30 cards" % slot)
+
+	# Collection drawer & deck edit
+	pre.toggle_collection_drawer()
+	assert_true(pre._collection_drawer_panel.visible, "collection swap drawer expands")
+	var rem_cid: String = pre.get_deck_cards()[0]
+	assert_eq(pre.remove_card_from_deck(rem_cid), true, "removing 1 card from 30-card deck succeeds")
+	assert_eq(pre.get_deck_cards().size(), 29, "deck size is 29 after remove")
+	assert_eq(pre._engage_btn.disabled, true, "ENGAGE disabled when deck has 29 cards")
+	assert_eq(pre.add_card_to_deck(rem_cid), true, "adding card back restores 30 cards")
+	assert_eq(pre.get_deck_cards().size(), 30, "deck size restored to 30")
+	assert_eq(pre._engage_btn.disabled, false, "ENGAGE enabled when deck is legal 30 cards")
+
+	# Smart Counter-Build button
+	var rec: Dictionary = pre.apply_smart_recommendation()
+	assert_true(bool(rec.get("ok", false)), "Smart Counter-Build produces valid recommendation")
+	assert_eq(pre.get_deck_cards().size(), 30, "Smart Counter-Build populates 30 cards")
+	assert_true(pre.get_equipped_elements().size() <= 3 and not pre.get_equipped_elements().is_empty(), "Smart Counter-Build selects 1..3 elements")
+
+	# Confirm & signal emission
+	var sig_result: Dictionary = { "fired": false, "elems": [], "cards": [], "slot": -1 }
+	pre.loadout_confirmed.connect(func(eq: Array, dc: Array, sl: int) -> void:
+		sig_result["fired"] = true
+		sig_result["elems"] = eq
+		sig_result["cards"] = dc
+		sig_result["slot"] = sl
+	)
+	assert_eq(pre.confirm_loadout(), true, "confirm_loadout succeeds on valid loadout")
+	assert_eq(bool(sig_result["fired"]), true, "loadout_confirmed signal emitted")
+	assert_eq((sig_result["cards"] as Array).size(), 30, "loadout_confirmed carries 30 cards")
+	assert_true((sig_result["elems"] as Array).size() <= 3, "loadout_confirmed carries <= 3 elements")
+	assert_eq(pre.visible, false, "PreBattleLoadoutUI hides after confirm")
+
+	# Auto-confirm headless flag
+	pre.auto_confirm_headless = true
+	sig_result["fired"] = false
+	pre.open_briefing(gd, "z1_riot_pair", unlocked, col, [], 0, {})
+	assert_eq(bool(sig_result["fired"]), true, "auto_confirm_headless immediately emits loadout_confirmed")
+	assert_eq(pre.visible, false, "auto_confirm_headless does not block UI")
+
+	vp2.queue_free()
+	await process_frame
+
+
+func _test_cardview_v2_all_192_cards(gd: GameData) -> void:
+	var vp: SubViewport = SubViewport.new()
+	vp.size = Vector2i(1280, 720)
+	root.add_child(vp)
+
+	var eng: BattleEngine = BattleEngine.create_battle(
+		gd, "z1_riot_pair", "furnace", 7777, [], [],
+		{ "unlocked_elements": ["pressure", "radiation", "biochemical"] }
+	)
+	var cv: CardView = CardView.new()
+	cv.theme = UiTheme.build_theme()
+	vp.add_child(cv)
+	await process_frame
+
+	var missing_art: int = 0
+	var missing_frame: int = 0
+	var clipped: int = 0
+	var overcap_count: int = 0
+	var bare_colorrects_in_card: int = 0
+
+	for node: Node in cv.find_children("*", "ColorRect", true, false):
+		var cr: ColorRect = node as ColorRect
+		if cr.material == null:
+			bare_colorrects_in_card += 1
+	assert_eq(bare_colorrects_in_card, 0, "CardView v2 has 0 bare unstyled ColorRects")
+
+	for cid_v: Variant in gd.cards.keys():
+		var cid: String = str(cid_v)
+		var cdef: Dictionary = gd.get_card(cid)
+		var ci: CardInstance = eng._create_card_instance(cid, [], eng.state.hand)
+		var el: String = str(cdef.get("element", ""))
+		eng.state.ep = 18
+		eng.state.current_element = el if el != "" else "thermal"
+		cv.render_card(ci, eng, "normal", false, false)
+		await process_frame
+
+		if cv.get_art_texture() == null:
+			missing_art += 1
+		if cv.get_frame_texture() == null:
+			missing_frame += 1
+
+		var lbl: Label = cv._desc_lbl
+		var total_lines: int = lbl.get_line_count()
+		var vis_lines: int = lbl.get_visible_line_count()
+		var line_h: int = lbl.get_line_height()
+		var ls: int = lbl.get_theme_constant("line_spacing")
+		var needed_h: float = float(total_lines) * float(line_h) + float(maxi(0, total_lines - 1)) * float(ls)
+		if vis_lines < total_lines or needed_h > lbl.size.y + 1.5:
+			clipped += 1
+
+		var expected_overcap: bool = (int(roundf(float(cdef.get("cost", 0)))) >= 11 or str(cdef.get("rarity", "")) == "mythic")
+		assert_eq(cv.is_overcap_card(), expected_overcap, "CardView overcap flag matches for %s" % cid)
+		if expected_overcap:
+			overcap_count += 1
+
+	assert_eq(missing_art, 0, "CardView v2: 0 missing art textures across all 192 cards")
+	assert_eq(missing_frame, 0, "CardView v2: 0 missing frame textures across all 192 cards")
+	assert_eq(clipped, 0, "CardView v2: 0 clipped descriptions across all 192 cards")
+	assert_eq(overcap_count, 9, "CardView v2: all 9 Mythic 11-14 EP Overcap Ultimates flagged")
+
+	cv.queue_free()
+	vp.queue_free()
+	await process_frame
+
+
+func _test_vfx_director_all_192_cards_and_26_styles(gd: GameData) -> void:
+	var vp: SubViewport = SubViewport.new()
+	vp.size = Vector2i(1280, 720)
+	root.add_child(vp)
+
+	var dir: CardVfxDirector = CardVfxDirector.new()
+	vp.add_child(dir)
+	var juice: ArenaJuice = ArenaJuice.new()
+	vp.add_child(juice)
+	var sfx: SfxSynth = SfxSynth.new()
+	vp.add_child(sfx)
+	await process_frame
+
+	var supported: Array[String] = CardVfxDirector.get_supported_styles()
+	assert_eq(supported.size(), 26, "CardVfxDirector supports all 26 VFX style families")
+
+	var seen_styles: Dictionary = {}
+	var seen_vfx_ids: Dictionary = {}
+	var mythic_triggered: int = 0
+	var enemies_pos: Array[Vector2] = [Vector2(860.0, 360.0), Vector2(960.0, 410.0)]
+
+	for cid_v: Variant in gd.cards.keys():
+		var cid: String = str(cid_v)
+		var cdef: Dictionary = gd.get_card(cid)
+		var prof: Dictionary = cdef.get("vfx_profile", {}) as Dictionary
+		assert_true(not prof.is_empty(), "card %s has vfx_profile" % cid)
+		var style: String = str(prof.get("style", ""))
+		assert_true(supported.has(style), "style '%s' for card %s is explicitly supported" % [style, cid])
+
+		dir.clear_transient()
+		var ev: Dictionary = {
+			"type": "card_vfx",
+			"card_id": cid,
+			"element": str(cdef.get("element", "universal")),
+			"target_tile": 9,
+			"target_enemy_uid": 1,
+			"vfx_profile": prof,
+		}
+		var info: Dictionary = dir.play_card_vfx(ev, Vector2(360.0, 380.0), Vector2(860.0, 360.0), enemies_pos, juice, sfx, str(cdef.get("name", cid)))
+		assert_eq(str(info.get("style", "")), style, "director played exact style for %s" % cid)
+		assert_true(dir.get_active_effect_count() >= 1, "director spawned active effect layer for %s" % cid)
+		seen_styles[style] = true
+		seen_vfx_ids[str(info.get("vfx_id", ""))] = true
+		if bool(info.get("is_mythic", false)):
+			mythic_triggered += 1
+			assert_true(dir.get_active_effect_count() >= 2, "mythic card %s spawned both finisher effect + overcap callout banner" % cid)
+
+	assert_eq(seen_styles.size(), 26, "all 26 distinct VFX style families exercised")
+	assert_eq(seen_vfx_ids.size(), 192, "all 192 unique card vfx_ids exercised")
+	assert_eq(mythic_triggered, 9, "all 9 Mythic Overcap Ultimates triggered mythic spectacle")
+
+	vp.queue_free()
+	await process_frame
+
+
+func _test_ep_breakthrough_ceremony_all_milestones() -> void:
+	var vp: SubViewport = SubViewport.new()
+	vp.size = Vector2i(1280, 720)
+	root.add_child(vp)
+
+	var cer: EpBreakthroughCeremonyUI = EpBreakthroughCeremonyUI.new()
+	cer.theme = UiTheme.build_theme()
+	vp.add_child(cer)
+	await process_frame
+
+	var counter: Dictionary = { "n": 0 }
+	cer.ceremony_completed.connect(func() -> void: counter["n"] = int(counter["n"]) + 1)
+
+	var chapters: Array[String] = ["ch00", "ch02", "ch04", "ch06", "ch08", "ch10", "ch12", "ch13"]
+	for i: int in range(chapters.size()):
+		var ch_id: String = chapters[i]
+		var expected_new_ep: int = 5 + i
+		var expected_prev_ep: int = 4 + i
+		assert_eq(cer.play_ceremony(ch_id), true, "ceremony plays for %s" % ch_id)
+		await process_frame
+		assert_true(cer.is_ceremony_active(), "ceremony active for %s" % ch_id)
+		assert_true(cer._numeral_lbl.text.contains("%d EP" % expected_prev_ep) and cer._numeral_lbl.text.contains("%d EP" % expected_new_ep), "numeral morphs %d -> %d EP for %s" % [expected_prev_ep, expected_new_ep, ch_id])
+		assert_true(cer._overcap_lbl.text.contains("%d EP" % EpProgression.compute_overcap_limit(expected_new_ep)), "overcap ceiling displayed for %s" % ch_id)
+		assert_true(cer._title_lbl.text.length() >= 4, "ceremony title non-empty for %s" % ch_id)
+		assert_true(cer._quote_lbl.text.length() >= 10, "ceremony quote non-empty for %s" % ch_id)
+		_check_bounds(cer, Vector2i(1280, 720), "ceremony_%s" % ch_id)
+		cer.complete_immediately()
+		assert_eq(cer.is_ceremony_active(), false, "ceremony hides on complete for %s" % ch_id)
+
+	assert_eq(int(counter["n"]), 8, "ceremony_completed emitted for all 8 milestones (5..12 EP)")
+
+	# Also verify ch14 alias resolves cleanly to 11->12 EP capstone
+	assert_eq(cer.play_ceremony("ch14"), true, "ceremony accepts ch14 alias")
+	assert_true(cer._numeral_lbl.text.contains("12 EP"), "ch14 alias displays 12 EP")
+	cer.complete_immediately()
+
+	vp.queue_free()
+	await process_frame
+
+
+func _test_battle_screen_v2_integration_and_audit(gd: GameData) -> void:
+	var packed: PackedScene = load("res://src/ui/battle_screen.tscn") as PackedScene
+	assert_true(packed != null, "battle_screen.tscn loads")
+	var vp: SubViewport = SubViewport.new()
+	vp.size = Vector2i(1280, 720)
+	root.add_child(vp)
+	var bs: BattleScreen = packed.instantiate() as BattleScreen
+	vp.add_child(bs)
+	await process_frame
+	await process_frame
+
+	# 1. Pre-battle -> 3-element combat flow via BattleScreen.show_pre_battle_briefing
+	var col: Dictionary = DeckBuilder.build_starter_collection(gd)
+	bs.show_pre_battle_briefing("z1_riot_pair", "furnace", 1024, ["kinetic", "thermal", "gravity", "electromagnetic"], col, [], 0, {})
+	await process_frame
+	assert_true(bs.pre_battle_ui.visible, "BattleScreen opened PreBattleLoadoutUI")
+	bs.pre_battle_ui.apply_smart_recommendation()
+	var chosen_elems: Array[String] = bs.pre_battle_ui.get_equipped_elements()
+	bs.pre_battle_ui.confirm_loadout()
+	await process_frame
+
+	assert_eq(bs.pre_battle_ui.visible, false, "PreBattleLoadoutUI closed after confirm")
+	assert_true(bs.engine != null, "BattleEngine created from pre-battle loadout")
+	assert_eq(bs.engine.state.equipped_elements, chosen_elems, "BattleState received exact 3 equipped elements")
+	assert_eq(bs._shift_console.get_order(), chosen_elems, "ElementShiftConsole shows ONLY the 3 equipped elements in battle")
+	assert_eq(bs._shift_console.is_compact(), false, "3-element switcher uses clean triad list layout")
+
+	# Verify hotkey_shift maps Keys 1/2/3 to the 3 equipped elements
+	bs.engine.state.ep = 10
+	var alt_idx: int = 1 if chosen_elems[0] == bs.engine.state.current_element else 0
+	var expected_el: String = chosen_elems[alt_idx]
+	assert_eq(bs.hotkey_shift(alt_idx), true, "hotkey_shift switches among the 3 equipped elements")
+	assert_eq(bs.engine.state.current_element, expected_el, "active element switched to equipped slot %d (%s)" % [alt_idx, expected_el])
+	assert_eq(bs.hotkey_shift(4), false, "hotkey 5 ignored when only 3 elements equipped")
+
+	# 2. Dual-Ring Overcap EP Reactor readout test (reserve + active overcap)
+	bs.engine.state.ep_max = 8
+	bs.engine.state.ep = 8
+	bs.engine.state.stored_ep = 4
+	bs.refresh_all(false)
+	assert_true(bs._ep_reactor._sub_lbl.text.contains("蓄+4"), "EpReactorWidget displays stored_ep reserve (got %s)" % bs._ep_reactor._sub_lbl.text)
+	assert_true(bs._top_ep_lbl.text.contains("(+4)"), "Top EP badge displays stored_ep (+4)")
+
+	bs.engine.state.ep = 12
+	bs.engine.state.stored_ep = 0
+	bs.refresh_all(false)
+	assert_true(bs._ep_reactor._sub_lbl.text.contains("超限+4"), "EpReactorWidget displays Overcap surge (got %s)" % bs._ep_reactor._sub_lbl.text)
+
+	# 3. Live card play triggers CardVfxDirector via BattleStage visual event pipeline
+	var ult_ci: CardInstance = bs.engine._create_card_instance("ult_uni_entropy_reversal", [], bs.engine.state.hand)
+	bs.engine.state.ep = 14
+	bs.vfx_director.clear_transient()
+	bs.refresh_all(false)
+	bs.handle_card_click(ult_ci.instance_id)
+	await process_frame
+	var last_vfx: Dictionary = bs.vfx_director.get_last_played_info()
+	assert_eq(str(last_vfx.get("card_id", "")), "ult_uni_entropy_reversal", "playing Mythic card dispatches card_vfx to CardVfxDirector")
+	assert_eq(bool(last_vfx.get("is_mythic", false)), true, "Mythic Overcap Ultimate triggers mythic spectacle in live battle")
+
+	# 4. Ceremony trigger via BattleScreen
+	assert_eq(bs.show_ep_breakthrough_ceremony("ch06"), true, "BattleScreen triggers EpBreakthroughCeremonyUI")
+	assert_true(bs.ep_ceremony_ui.visible, "EpBreakthroughCeremonyUI visible on BattleScreen")
+	bs.ep_ceremony_ui.complete_immediately()
+
+	# 5. Audit scan: ZERO bare unstyled placeholder ColorRect HUD blocks in BattleScreen!
+	var bare_colorrects: Array[String] = []
+	for node: Node in bs.find_children("*", "ColorRect", true, false):
+		var cr: ColorRect = node as ColorRect
+		if cr.material == null:
+			bare_colorrects.append(str(bs.get_path_to(cr)))
+	assert_eq(bare_colorrects.size(), 0, "BattleScreen has 0 bare unstyled ColorRect HUD blocks (found=%s)" % ", ".join(bare_colorrects))
+
+	vp.queue_free()
+	await process_frame

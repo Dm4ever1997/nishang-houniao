@@ -109,18 +109,7 @@ func select_tab(idx: int) -> void:
 		_pages[i].visible = (i == _active_tab)
 		var b: Button = _tab_btns[i]
 		var active: bool = (i == _active_tab)
-		var bg: Color = Color("#7A5420") if active else Color("#0F2D30")
-		var bg_hov: Color = Color("#946728") if active else Color("#174246")
-		var bd: Color = Color("#FFE08A") if active else Color("#6E542B")
-		b.add_theme_stylebox_override("normal", PrologueTheme.make_button(bg, bd, 6, 10, 4))
-		b.add_theme_stylebox_override("hover", PrologueTheme.make_button(bg_hov, bd, 6, 10, 4))
-		b.add_theme_stylebox_override("pressed", PrologueTheme.make_button(bg_hov, bd, 6, 10, 4))
-		b.add_theme_stylebox_override("focus", PrologueTheme.make_button(bg, Color("#FFF0B8"), 6, 10, 4))
-		var tc: Color = Color("#FFF9E6") if active else Color("#C9B896")
-		b.add_theme_color_override("font_color", tc)
-		b.add_theme_color_override("font_hover_color", tc)
-		b.add_theme_color_override("font_pressed_color", tc)
-		b.add_theme_color_override("font_focus_color", tc)
+		CommercialUiTheme.style_tab_button(b, active, CommercialUiTheme.COL_GOLD_CORE)
 
 
 func _build_display_page() -> VBoxContainer:

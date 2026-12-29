@@ -22,7 +22,9 @@ const Z_PILE_VIEWER: int = 80
 const Z_LOG_OVERLAY: int = 85
 const Z_SETTINGS_OVERLAY: int = 90
 const Z_SETUP_OVERLAY: int = 95
+const Z_PREBATTLE_OVERLAY: int = 96
 const Z_RESULT_OVERLAY: int = 100
+const Z_CEREMONY_OVERLAY: int = 105
 const ENCOUNTER_IDS: Array[String] = [
 	"z1_riot_pair",
 	"z1_alley_ambush",
@@ -41,6 +43,11 @@ var engine: BattleEngine = null
 var juice: ArenaJuice = null
 var sfx: SfxSynth = null
 var vfx: VfxLayer = null
+var vfx_director: CardVfxDirector = null
+var pre_battle_ui: PreBattleLoadoutUI = null
+var ep_ceremony_ui: EpBreakthroughCeremonyUI = null
+var enable_prebattle_ui: bool = false
+var _pending_prebattle_ctx: Dictionary = {}
 
 var ui_mode: String = "setup" # setup | normal | targeting | discard | enemy_turn | result
 var run_mode: bool = false
@@ -179,10 +186,13 @@ func _ready() -> void:
 	else:
 		GameSettings.apply_quality(get_viewport(), null)
 
-	var bg: ColorRect = ColorRect.new()
-	bg.color = Color("#080B10")
+	var bg: Control = Control.new()
+	bg.name = "CommercialBgCanvas"
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.draw.connect(func() -> void:
+		CommercialUiTheme.draw_holo_astrolabe_bg(bg, Rect2(Vector2.ZERO, bg.size), CommercialUiTheme.COL_GOLD_DIM, 0.0)
+	)
 	add_child(bg)
 
 	if juice == null:
@@ -199,6 +209,13 @@ func _ready() -> void:
 	vfx.z_index = Z_VFX
 	vfx.theme = theme
 	add_child(vfx)
+
+	vfx_director = CardVfxDirector.new()
+	vfx_director.z_index = Z_VFX
+	vfx_director.theme = theme
+	add_child(vfx_director)
+	if _stage != null:
+		_stage.vfx_director = vfx_director
 
 	_build_floating_tooltip()
 	_card_preview = CardPreviewPopup.new()
@@ -230,6 +247,18 @@ func _ready() -> void:
 	_build_setup_overlay()
 	_build_result_overlay()
 	_build_log_overlay()
+
+	pre_battle_ui = PreBattleLoadoutUI.new()
+	pre_battle_ui.z_index = Z_PREBATTLE_OVERLAY
+	pre_battle_ui.theme = theme
+	pre_battle_ui.loadout_confirmed.connect(_on_prebattle_loadout_confirmed)
+	pre_battle_ui.cancelled.connect(_on_prebattle_cancelled)
+	add_child(pre_battle_ui)
+
+	ep_ceremony_ui = EpBreakthroughCeremonyUI.new()
+	ep_ceremony_ui.z_index = Z_CEREMONY_OVERLAY
+	ep_ceremony_ui.theme = theme
+	add_child(ep_ceremony_ui)
 
 	juice.bind_target(_arena_panel)
 	if not _external_mode:
@@ -316,6 +345,7 @@ func _build_battle_layout() -> void:
 	top_sb.shadow_color = Color(0.0, 0.0, 0.0, 0.58)
 	top_sb.shadow_size = 8
 	_top_bar.add_theme_stylebox_override("panel", top_sb)
+	CommercialUiTheme.attach_beveled_chrome(_top_bar, CommercialUiTheme.COL_GOLD_CORE, 8.0, false)
 	_battle_root.add_child(_top_bar)
 
 	var top_hb: HBoxContainer = HBoxContainer.new()
@@ -748,7 +778,8 @@ func _build_setup_overlay() -> void:
 
 	var box: PanelContainer = PanelContainer.new()
 	box.custom_minimum_size = Vector2(680.0, 0.0)
-	box.add_theme_stylebox_override("panel", UiTheme.make_forge_panel(0.96, UiTheme.COL_GOLD, 12, 24, 20))
+	box.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.96, 12, 24, 20))
+	CommercialUiTheme.attach_beveled_chrome(box, CommercialUiTheme.COL_GOLD_CORE, 12.0, true)
 	center.add_child(box)
 
 	var vb: VBoxContainer = VBoxContainer.new()
@@ -837,12 +868,26 @@ func _build_setup_overlay() -> void:
 	)
 	opt_hb.add_child(rand_btn)
 
+	var cta_hb: HBoxContainer = HBoxContainer.new()
+	cta_hb.add_theme_constant_override("separation", 10)
+	vb.add_child(cta_hb)
+
+	var prebattle_btn: Button = Button.new()
+	prebattle_btn.name = "OpenPreBattleBriefingButton"
+	prebattle_btn.text = "战前整备 (3元素 / 30卡)"
+	prebattle_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	prebattle_btn.custom_minimum_size = Vector2(0.0, 44.0)
+	CommercialUiTheme.style_cta_button(prebattle_btn, CommercialUiTheme.COL_CYAN_HOLO, Color("#0F3946"))
+	prebattle_btn.pressed.connect(open_prebattle_for_current_setup)
+	cta_hb.add_child(prebattle_btn)
+
 	_start_btn = Button.new()
 	_start_btn.text = "开始战斗"
+	_start_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_start_btn.custom_minimum_size = Vector2(0.0, 44.0)
-	_start_btn.add_theme_stylebox_override("normal", UiTheme.make_brass_button(Color("#125B4B"), UiTheme.COL_TARGET, 8))
+	CommercialUiTheme.style_cta_button(_start_btn, CommercialUiTheme.COL_GOLD_CORE, Color("#125B4B"))
 	_start_btn.pressed.connect(func() -> void: start_new_battle(setup_core_id, setup_encounter_id, setup_seed, setup_use_built_deck, setup_difficulty))
-	vb.add_child(_start_btn)
+	cta_hb.add_child(_start_btn)
 
 	_on_setup_core_selected(setup_core_id)
 	_on_setup_difficulty_selected(setup_difficulty)
@@ -860,7 +905,8 @@ func _build_result_overlay() -> void:
 	_result_overlay.add_child(center)
 	var box: PanelContainer = PanelContainer.new()
 	box.custom_minimum_size = Vector2(460.0, 0.0)
-	box.add_theme_stylebox_override("panel", UiTheme.make_forge_panel(0.96, UiTheme.COL_GOLD, 12, 24, 20))
+	box.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.96, 12, 24, 20))
+	CommercialUiTheme.attach_beveled_chrome(box, CommercialUiTheme.COL_GOLD_CORE, 12.0, true)
 	center.add_child(box)
 
 	var vb: VBoxContainer = VBoxContainer.new()
@@ -910,7 +956,8 @@ func _build_log_overlay() -> void:
 	add_child(_log_overlay)
 
 	var box: PanelContainer = PanelContainer.new()
-	box.add_theme_stylebox_override("panel", UiTheme.make_forge_panel(0.96, UiTheme.COL_BORDER, 10, 16, 12))
+	box.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYAN_DIM, 0.96, 10, 16, 12))
+	CommercialUiTheme.attach_beveled_chrome(box, CommercialUiTheme.COL_GOLD_CORE, 10.0, true)
 	_log_overlay.add_child(box)
 
 	var vb: VBoxContainer = VBoxContainer.new()
@@ -997,8 +1044,12 @@ func _open_setup_modal() -> void:
 	if _headline_pill != null:
 		_headline_pill.visible = false
 	vfx.clear_transient()
+	if vfx_director != null:
+		vfx_director.clear_transient()
 	vfx.set_overdrive_visual(false, juice.reduce_flash)
 	_setup_overlay.visible = true
+	if pre_battle_ui != null:
+		pre_battle_ui.visible = false
 	_result_overlay.visible = false
 	_log_overlay.visible = false
 	_pile_viewer.visible = false
@@ -1129,6 +1180,10 @@ func start_external_battle(battle_eng: BattleEngine, meta_info: Dictionary) -> v
 		_settings_overlay.visible = false
 	if vfx != null:
 		vfx.clear_transient()
+	if vfx_director != null:
+		vfx_director.clear_transient()
+	if pre_battle_ui != null:
+		pre_battle_ui.visible = false
 	_set_battle_interactive(true)
 	refresh_all(false)
 	_last_player_hp = engine.state.player_hp
@@ -1176,7 +1231,11 @@ func start_new_battle(core_id: String, encounter_id: String, seed_val: int, use_
 	_log_overlay.visible = false
 	_pile_viewer.visible = false
 	_settings_overlay.visible = false
+	if pre_battle_ui != null:
+		pre_battle_ui.visible = false
 	vfx.clear_transient()
+	if vfx_director != null:
+		vfx_director.clear_transient()
 	_set_battle_interactive(true)
 	refresh_all(false)
 	_last_player_hp = engine.state.player_hp
@@ -1414,11 +1473,87 @@ static func element_hotkey_index(keycode: int) -> int:
 	return idx
 
 
+## Opens the full Pre-Battle Tactical Briefing & 3-Element / 5x30 Loadout screen.
+func show_pre_battle_briefing(
+	encounter_id: String,
+	core_id: String = "furnace",
+	seed_val: int = 20261222,
+	unlocked_elements: Array[String] = [],
+	collection: Dictionary = {},
+	presets: Array = [],
+	active_preset_idx: int = 0,
+	battle_opts: Dictionary = {},
+	prologue_state: Node = null
+) -> void:
+	if pre_battle_ui == null or gd == null:
+		return
+	var u_elems: Array[String] = unlocked_elements.duplicate()
+	if u_elems.is_empty():
+		u_elems = gd.element_order.duplicate()
+	_pending_prebattle_ctx = {
+		"encounter_id": encounter_id,
+		"core_id": core_id,
+		"seed_val": seed_val,
+		"battle_opts": battle_opts.duplicate(true),
+		"unlocked_elements": u_elems,
+	}
+	_setup_overlay.visible = false
+	_set_battle_interactive(false)
+	pre_battle_ui.open_briefing(gd, encounter_id, u_elems, collection, presets, active_preset_idx, battle_opts, null, prologue_state)
+
+
+func open_prebattle_for_current_setup() -> void:
+	var u_elems: Array[String] = gd.element_order.duplicate() if gd != null else DeckBuilder.DEFAULT_STARTER_ELEMENTS.duplicate()
+	var col: Dictionary = DeckBuilder.build_starter_collection(gd)
+	var b_opts: Dictionary = get_difficulty_battle_opts(setup_difficulty)
+	show_pre_battle_briefing(setup_encounter_id, setup_core_id, setup_seed, u_elems, col, [], 0, b_opts, null)
+
+
+func _on_prebattle_loadout_confirmed(equipped_elements: Array, deck_cards: Array, _preset_idx: int) -> void:
+	var enc_id: String = str(_pending_prebattle_ctx.get("encounter_id", setup_encounter_id))
+	var core_id: String = str(_pending_prebattle_ctx.get("core_id", setup_core_id))
+	var seed_val: int = int(_pending_prebattle_ctx.get("seed_val", setup_seed))
+	var b_opts: Dictionary = (_pending_prebattle_ctx.get("battle_opts", {}) as Dictionary).duplicate(true)
+	var eq_typed: Array[String] = []
+	for el_v: Variant in equipped_elements:
+		eq_typed.append(str(el_v))
+	b_opts["equipped_elements"] = eq_typed
+	b_opts["unlocked_elements"] = _pending_prebattle_ctx.get("unlocked_elements", gd.element_order.duplicate())
+	var deck_entries: Array = []
+	for cid_v: Variant in deck_cards:
+		deck_entries.append({ "card_id": str(cid_v), "mutations": [] })
+	var built_eng: BattleEngine = BattleEngine.create_battle(gd, enc_id, core_id, seed_val, deck_entries, [], b_opts)
+	var enc_name: String = str(gd.get_encounter(enc_id).get("name", enc_id))
+	start_external_battle(built_eng, {
+		"run_mode": false,
+		"external_result": false,
+		"node_label": enc_name,
+		"deck_entries": deck_entries,
+	})
+
+
+func _on_prebattle_cancelled() -> void:
+	if engine == null:
+		_open_setup_modal()
+	else:
+		_set_battle_interactive(true)
+
+
+## Displays the full-screen Story Entropy Breakthrough Ceremony (4 -> 5..12 EP).
+func show_ep_breakthrough_ceremony(chapter_id_or_dict: Variant) -> bool:
+	if ep_ceremony_ui == null:
+		return false
+	return ep_ceremony_ui.play_ceremony(chapter_id_or_dict, sfx)
+
+
 ## 快捷键切换：未解锁（灰锁）的元素直接忽略，其余走 trigger_shift。返回是否已发起切换。
 func hotkey_shift(idx: int) -> bool:
-	if engine == null or idx < 0 or idx >= gd.element_order.size():
+	if engine == null or idx < 0:
 		return false
-	var el: String = gd.element_order[idx]
+	var active_order: Array[String] = _shift_console.get_order() if (_shift_console != null and not _shift_console.get_order().is_empty()) else gd.element_order
+	if idx >= active_order.size():
+		return false
+	var el: String = active_order[idx]
 	if engine.state.locked_elements.has(el):
 		return false
 	trigger_shift(el)
@@ -1902,7 +2037,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _settings_overlay != null and _settings_overlay.visible:
 			_settings_overlay.sync_from_settings()
 		return
-	if _setup_overlay.visible or _result_overlay.visible:
+	if _setup_overlay.visible or _result_overlay.visible or (pre_battle_ui != null and pre_battle_ui.visible) or (ep_ceremony_ui != null and ep_ceremony_ui.visible):
 		return
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
@@ -1952,6 +2087,8 @@ func _check_result_modal() -> void:
 	if _headline_pill != null:
 		_headline_pill.visible = false
 	vfx.clear_transient()
+	if vfx_director != null:
+		vfx_director.clear_transient()
 	var st: BattleState = engine.state
 	var is_win: bool = (st.result == "victory")
 	sfx.play("victory" if is_win else "defeat", -6.0)
@@ -2006,7 +2143,11 @@ func _refresh_top_hud() -> void:
 		_hp_bar.value = float(st.player_hp)
 		_hp_lbl.text = "%d / %d" % [st.player_hp, st.player_max_hp]
 	if _top_ep_lbl != null:
-		_top_ep_lbl.text = "%d/%d" % [st.ep, st.ep_max]
+		var ep_s: String = "%d/%d" % [st.ep, st.ep_max]
+		if st.stored_ep > 0:
+			ep_s += " (+%d)" % st.stored_ep
+		_top_ep_lbl.text = ep_s
+		_top_ep_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_OVERCAP_GOLD if st.ep > st.ep_max else (CommercialUiTheme.COL_OVERCAP_VIOLET.lightened(0.25) if st.stored_ep > 0 else Color("#FEF3C7")))
 	if _last_player_hp > 0 and st.player_hp < _last_player_hp and DisplayServer.get_name() != "headless" and _ui_player_hp_bar != null:
 		_ui_player_hp_bar.add_theme_stylebox_override("fill", UiTheme.make_box(Color("#E5484D"), Color("#FCA5A5"), 0, 3, 0, 0))
 		var tw_hp: Tween = create_tween()
@@ -2076,13 +2217,15 @@ func _refresh_top_hud() -> void:
 	# Industrial Overload Boiler Tube
 	_ov_boiler.update_overload(st.overload, st.in_overdrive, st.is_critical())
 
-	# EP Plasma Reactor + Element Shift Switchboard
-	_ep_reactor.update_state(st.ep, st.ep_max, st.current_element, st.in_overdrive, st.capacitor_stored_ep, st.capacitor_turns)
+	# EP Dual-Ring Overcap Plasma Reactor + 3-Element Triad Switchboard (or legacy 7-element order)
+	_ep_reactor.update_state(st.ep, st.ep_max, st.current_element, st.in_overdrive, st.capacitor_stored_ep, st.capacitor_turns, st.stored_ep, st.overcap_max_ep)
 
+	var desired_order: Array[String] = st.equipped_elements if not st.equipped_elements.is_empty() else gd.element_order
+	_shift_console.setup_order(desired_order)
+	_shift_console.size = Vector2(116.0, 96.0) if desired_order.size() > ElementShiftConsole.ROW_SPLIT else Vector2(114.0, 100.0)
 	var can_map: Dictionary = {}
 	var locked_map: Dictionary = {}
-	for i: int in range(gd.element_order.size()):
-		var el: String = gd.element_order[i]
+	for el: String in desired_order:
 		can_map[el] = bool(engine.can_shift_element(el).get("ok", false))
 		locked_map[el] = st.locked_elements.has(el)
 	_shift_console.update_state(st.current_element, engine.get_shift_ep_cost(), can_map, locked_map)
@@ -2264,10 +2407,7 @@ func _infer_target_kind(cdef: Dictionary) -> String:
 # ---------------------------------------------------------------------------
 
 func _info_panel_style() -> StyleBoxFlat:
-	var sb: StyleBoxFlat = UiTheme.make_box(Color(0.04, 0.06, 0.09, 0.84), Color(0.60, 0.46, 0.28, 0.80), 1, 6, 8, 5)
-	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
-	sb.shadow_size = 6
-	return sb
+	return CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.88, 6, 8, 5)
 
 
 func _make_icon_rect(side: float, icon_id: String = "") -> TextureRect:
@@ -2316,8 +2456,7 @@ func _make_info_hp_bar(min_w: float, h: float, fill: Color) -> Array:
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bar.show_percentage = false
-	bar.add_theme_stylebox_override("background", UiTheme.make_box(Color("#080B10"), Color("#6B5538"), 1, 3, 0, 0))
-	bar.add_theme_stylebox_override("fill", UiTheme.make_box(fill, fill.lightened(0.20), 0, 3, 0, 0))
+	CommercialUiTheme.apply_specular_bar_styles(bar, fill, CommercialUiTheme.COL_GOLD_DIM)
 	bar_wrap.add_child(bar)
 	var lbl: Label = _make_hud_lbl("", 10, Color("#FFFFFF"))
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2345,6 +2484,7 @@ func _build_unit_info_bar() -> void:
 	_ui_player_panel.offset_top = 48.0
 	_ui_player_panel.offset_bottom = 160.0
 	_ui_player_panel.add_theme_stylebox_override("panel", _info_panel_style())
+	CommercialUiTheme.attach_beveled_chrome(_ui_player_panel, CommercialUiTheme.COL_GOLD_CORE, 8.0, true)
 	_battle_root.add_child(_ui_player_panel)
 
 	var phb: HBoxContainer = HBoxContainer.new()
@@ -2412,6 +2552,7 @@ func _build_unit_info_bar() -> void:
 	_ui_enemy_panel.offset_top = 48.0
 	_ui_enemy_panel.offset_bottom = 160.0
 	_ui_enemy_panel.add_theme_stylebox_override("panel", _info_panel_style())
+	CommercialUiTheme.attach_beveled_chrome(_ui_enemy_panel, CommercialUiTheme.COL_CRIMSON.lerp(CommercialUiTheme.COL_GOLD_CORE, 0.45), 8.0, true)
 	_battle_root.add_child(_ui_enemy_panel)
 	_ui_enemy_rows = VBoxContainer.new()
 	_ui_enemy_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE

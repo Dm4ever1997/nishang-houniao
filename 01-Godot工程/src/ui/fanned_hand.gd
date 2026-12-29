@@ -158,21 +158,21 @@ func _layout_cards(animate: bool, prev_known: Dictionary[int, bool]) -> void:
 
 		var target_x: float = start_x + float(i) * step
 		if active_idx != -1 and not is_active:
-			target_x += -20.0 if i < active_idx else 20.0
+			target_x += -26.0 if i < active_idx else 26.0
 		target_x = clampf(target_x, 4.0, maxf(4.0, w - CARD_W - 4.0))
 
 		# Baseline lifted by 12px so even rightmost angled card's bottom gold text stays cleanly inside 720p!
-		var arc_y: float = norm * norm * 7.0
+		var arc_y: float = norm * norm * 8.0
 		var target_y: float = (h - CARD_H - 14.0) + arc_y
-		var target_rot: float = clampf(norm * 4.2, -4.5, 4.5)
+		var target_rot: float = clampf(norm * 4.5, -4.8, 4.8)
 		var target_scale: Vector2 = Vector2.ONE
 		var target_z: int = i
 
 		if is_active:
-			target_y -= 24.0
+			target_y -= 30.0
 			target_rot = 0.0
-			target_scale = Vector2(1.07, 1.07)
-			target_z = 10
+			target_scale = Vector2(1.18, 1.18)
+			target_z = 12
 
 		_base_pos[cv.instance_id] = Vector2(target_x, target_y)
 		_base_rot[cv.instance_id] = target_rot
