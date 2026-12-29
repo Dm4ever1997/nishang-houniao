@@ -327,7 +327,7 @@ func _build_battle_layout() -> void:
 	_headline_pill.offset_top = 60.0
 	_headline_pill.offset_bottom = 84.0
 	_headline_pill.visible = false
-	_headline_pill.add_theme_stylebox_override("panel", UiTheme.make_pill_badge(Color(0.03, 0.08, 0.09, 0.88), UiTheme.COL_GOLD, 12, 2))
+	_headline_pill.add_theme_stylebox_override("panel", CommercialUiTheme.make_badge_pill(Color(0.032, 0.058, 0.132, 0.90), CommercialUiTheme.COL_CYBER_CYAN, 12, 2))
 	_battle_root.add_child(_headline_pill)
 
 	_headline_lbl = Label.new()
@@ -335,21 +335,17 @@ func _build_battle_layout() -> void:
 	_headline_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_headline_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_headline_lbl.clip_text = true
-	_headline_lbl.add_theme_font_size_override("font_size", 11)
-	_headline_lbl.add_theme_color_override("font_color", UiTheme.COL_TEXT)
+	CommercialUiTheme.apply_cyber_label_style(_headline_lbl, "header", CommercialUiTheme.COL_TEXT_PRIMARY, 11)
 	_headline_pill.add_child(_headline_lbl)
 
-	# Row 1: Sleek 44px Slay-the-Spire Iconic Top Forge Bar (redundant green HP bar merged into left player card!)
+	# Row 1: Sleek 44px Cosmic-Cyberpunk Top Visor Bar (authoritative HP bar lives in left player card!)
 	_top_bar = PanelContainer.new()
 	_top_bar.z_index = Z_TOP_HUD
 	_top_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_top_bar.offset_bottom = 44.0
-	var top_sb: StyleBoxFlat = UiTheme.make_box(Color(0.04, 0.06, 0.09, 0.90), Color(0.60, 0.46, 0.28, 0.85), 0, 0, 12, 3)
-	top_sb.border_width_bottom = 2
-	top_sb.shadow_color = Color(0.0, 0.0, 0.0, 0.58)
-	top_sb.shadow_size = 8
+	var top_sb: StyleBoxFlat = CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYBER_CYAN, 0.80, 6, 12, 3)
 	_top_bar.add_theme_stylebox_override("panel", top_sb)
-	CommercialUiTheme.attach_beveled_chrome(_top_bar, CommercialUiTheme.COL_GOLD_CORE, 8.0, false)
+	CommercialUiTheme.attach_cyber_plate(_top_bar, CommercialUiTheme.COL_CYBER_CYAN, 0.80, 12.0, 12.0, false, true, "cyber_header_banner_plate.png", false)
 	_battle_root.add_child(_top_bar)
 
 	var top_hb: HBoxContainer = HBoxContainer.new()
@@ -402,31 +398,32 @@ func _build_player_strip() -> HBoxContainer:
 	# Compact core title + survival goal / stage label (authoritative HP bar lives in left Player Info Card!)
 	var meta_box: PanelContainer = PanelContainer.new()
 	meta_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	meta_box.add_theme_stylebox_override("panel", UiTheme.make_box(Color(0.032, 0.115, 0.125, 0.88), Color(0.62, 0.48, 0.28, 0.72), 1, 6, 8, 3))
+	meta_box.add_theme_stylebox_override("panel", CommercialUiTheme.make_badge_pill(Color(0.032, 0.062, 0.135, 0.88), CommercialUiTheme.COL_CYAN_DIM, 8, 3))
 	hb.add_child(meta_box)
 
 	var r1: HBoxContainer = HBoxContainer.new()
 	r1.add_theme_constant_override("separation", 6)
 	meta_box.add_child(r1)
-	_core_name_lbl = _make_hud_lbl("熔炉", 12, UiTheme.COL_GOLD)
-	_core_name_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
+	_core_name_lbl = _make_hud_lbl("熔炉", 12, CommercialUiTheme.COL_GOLD_BRIGHT)
+	CommercialUiTheme.apply_cyber_label_style(_core_name_lbl, "header", CommercialUiTheme.COL_GOLD_BRIGHT, 12)
 	r1.add_child(_core_name_lbl)
-	_meta_lbl = _make_hud_lbl("", 11, UiTheme.COL_TEXT)
-	_meta_lbl.custom_minimum_size = Vector2(156.0, 0.0)
+	_meta_lbl = _make_hud_lbl("", 11, CommercialUiTheme.COL_TEXT_PRIMARY)
+	CommercialUiTheme.apply_cyber_label_style(_meta_lbl, "tactical", CommercialUiTheme.COL_TEXT_PRIMARY, 11)
+	_meta_lbl.custom_minimum_size = Vector2(166.0, 0.0)
 	_meta_lbl.clip_text = false
 	r1.add_child(_meta_lbl)
 
 	# Compact EP badge with badged commercial stat_ep icon
 	var ep_pill: PanelContainer = PanelContainer.new()
 	ep_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ep_pill.add_theme_stylebox_override("panel", UiTheme.make_box(Color(0.032, 0.115, 0.125, 0.90), Color(0.90, 0.72, 0.34, 0.78), 1, 6, 6, 2))
+	ep_pill.add_theme_stylebox_override("panel", CommercialUiTheme.make_badge_pill(Color(0.04, 0.075, 0.16, 0.90), CommercialUiTheme.COL_ENTROPY_GOLD, 6, 2))
 	hb.add_child(ep_pill)
 	var ep_hb: HBoxContainer = HBoxContainer.new()
 	ep_hb.add_theme_constant_override("separation", 4)
 	ep_pill.add_child(ep_hb)
-	ep_hb.add_child(_make_badged_icon(16.0, "stat_ep", UiTheme.COL_GOLD))
+	ep_hb.add_child(_make_badged_icon(16.0, "stat_ep", CommercialUiTheme.COL_ENTROPY_GOLD))
 	_top_ep_lbl = _make_hud_lbl("4/4", 11, Color("#FEF3C7"))
-	_top_ep_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
+	CommercialUiTheme.apply_cyber_label_style(_top_ep_lbl, "display", Color("#FEF3C7"), 11)
 	ep_hb.add_child(_top_ep_lbl)
 
 	# Heater Shield Crest badge (commercial mipmapped stat_shield.png!)
@@ -570,10 +567,11 @@ func _build_left_console_wing() -> Control:
 	turn_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	turn_plate.position = Vector2(106.0, 154.0)
 	turn_plate.size = Vector2(102.0, 38.0)
-	turn_plate.add_theme_stylebox_override("panel", UiTheme.make_box(Color(0.032, 0.105, 0.115, 0.90), Color(0.68, 0.52, 0.32, 0.84), 1, 6, 6, 3))
+	turn_plate.add_theme_stylebox_override("panel", CommercialUiTheme.make_badge_pill(Color(0.032, 0.062, 0.138, 0.90), CommercialUiTheme.COL_CYBER_CYAN, 6, 3))
 	wing.add_child(turn_plate)
 
-	_turn_lbl = _make_hud_lbl("回合 1", 13, UiTheme.COL_GOLD)
+	_turn_lbl = _make_hud_lbl("回合 1", 13, CommercialUiTheme.COL_GOLD_BRIGHT)
+	CommercialUiTheme.apply_cyber_label_style(_turn_lbl, "display", CommercialUiTheme.COL_GOLD_BRIGHT, 13)
 	_turn_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_turn_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	turn_plate.add_child(_turn_lbl)
@@ -790,11 +788,13 @@ func _build_setup_overlay() -> void:
 	vb.add_theme_constant_override("separation", 10)
 	box.add_child(vb)
 
-	var title: Label = _make_hud_lbl("逆熵-候鸟 · 战术演练", 22, UiTheme.COL_GOLD)
+	var title: Label = _make_hud_lbl("逆熵-候鸟 · 战术演练", 22, CommercialUiTheme.COL_GOLD_BRIGHT)
+	CommercialUiTheme.apply_cyber_label_style(title, "display", CommercialUiTheme.COL_GOLD_BRIGHT, 22)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(title)
 
-	var sub: Label = _make_hud_lbl("自由挑选核心芯片、遭遇关卡与成型卡组，测试连环撞击与狂暴爽杀", 12, UiTheme.COL_MUTED)
+	var sub: Label = _make_hud_lbl("自由挑选核心芯片、遭遇关卡与成型卡组，测试连环撞击与狂暴爽杀", 12, CommercialUiTheme.COL_TEXT_SECONDARY)
+	CommercialUiTheme.apply_cyber_label_style(sub, "tactical", CommercialUiTheme.COL_TEXT_SECONDARY, 12)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(sub)
 
@@ -917,11 +917,13 @@ func _build_result_overlay() -> void:
 	vb.add_theme_constant_override("separation", 12)
 	box.add_child(vb)
 
-	_result_title_lbl = _make_hud_lbl("战斗结束", 24, UiTheme.COL_GOLD)
+	_result_title_lbl = _make_hud_lbl("战斗结束", 24, CommercialUiTheme.COL_GOLD_BRIGHT)
+	CommercialUiTheme.apply_cyber_label_style(_result_title_lbl, "display", CommercialUiTheme.COL_GOLD_BRIGHT, 24)
 	_result_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(_result_title_lbl)
 
-	_result_stats_lbl = _make_hud_lbl("", 14, UiTheme.COL_TEXT)
+	_result_stats_lbl = _make_hud_lbl("", 14, CommercialUiTheme.COL_TEXT_PRIMARY)
+	CommercialUiTheme.apply_cyber_label_style(_result_stats_lbl, "tactical", CommercialUiTheme.COL_TEXT_PRIMARY, 14)
 	_result_stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(_result_stats_lbl)
 
@@ -2411,7 +2413,7 @@ func _infer_target_kind(cdef: Dictionary) -> String:
 # ---------------------------------------------------------------------------
 
 func _info_panel_style() -> StyleBoxFlat:
-	return CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.88, 6, 8, 5)
+	return CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYBER_CYAN, 0.76, 8, 10, 6)
 
 
 func _make_icon_rect(side: float, icon_id: String = "") -> TextureRect:
@@ -2460,22 +2462,38 @@ func _make_info_hp_bar(min_w: float, h: float, fill: Color) -> Array:
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bar.show_percentage = false
-	CommercialUiTheme.apply_specular_bar_styles(bar, fill, CommercialUiTheme.COL_GOLD_DIM)
+	CommercialUiTheme.apply_specular_bar_styles(bar, fill, CommercialUiTheme.COL_GUNMETAL_BEVEL)
 	bar_wrap.add_child(bar)
+
+	# Slanted tactical segment ticks drawn crisply over the cyber armor HP bar
+	var seg_ov: Control = Control.new()
+	seg_ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	seg_ov.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	seg_ov.draw.connect(func() -> void:
+		var bw: float = seg_ov.size.x
+		var bh: float = seg_ov.size.y
+		if bw < 28.0 or bh < 6.0:
+			return
+		var segs: int = 8
+		for si: int in range(1, segs):
+			var sx: float = bw * float(si) / float(segs)
+			seg_ov.draw_line(Vector2(sx + 2.0, 1.0), Vector2(sx - 2.0, bh - 1.0), Color(0.02, 0.03, 0.06, 0.55), 1.4, true)
+	)
+	bar_wrap.add_child(seg_ov)
+
 	var lbl: Label = _make_hud_lbl("", 10, Color("#FFFFFF"))
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
+	CommercialUiTheme.apply_cyber_label_style(lbl, "display", Color("#FFFFFF"), 10)
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	lbl.add_theme_color_override("font_outline_color", Color("#020305"))
 	lbl.add_theme_constant_override("outline_size", 4)
 	bar_wrap.add_child(lbl)
 	return [bar_wrap, bar, lbl]
 
 
 func _build_unit_info_bar() -> void:
-	# Left: player core panel (authoritative HP / shield / wrapping status pills — zero right clipping!)
+	# Left: player core panel (45° cut-corner Cyberpunk Armor HUD Plate, zero overlap with 680px Overcap callout!)
 	_ui_player_panel = PanelContainer.new()
 	_ui_player_panel.name = "UnitInfoPlayer"
 	_ui_player_panel.z_index = Z_TOP_HUD
@@ -2488,7 +2506,7 @@ func _build_unit_info_bar() -> void:
 	_ui_player_panel.offset_top = 48.0
 	_ui_player_panel.offset_bottom = 160.0
 	_ui_player_panel.add_theme_stylebox_override("panel", _info_panel_style())
-	CommercialUiTheme.attach_beveled_chrome(_ui_player_panel, CommercialUiTheme.COL_GOLD_CORE, 8.0, true)
+	CommercialUiTheme.attach_cyber_plate(_ui_player_panel, CommercialUiTheme.COL_CYBER_CYAN, 0.76, 14.0, 18.0, true, true, "cyber_hud_unit_frame.png", true)
 	_battle_root.add_child(_ui_player_panel)
 
 	var phb: HBoxContainer = HBoxContainer.new()
@@ -2508,20 +2526,21 @@ func _build_unit_info_bar() -> void:
 	pname_hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pname_hb.add_theme_constant_override("separation", 5)
 	pvb.add_child(pname_hb)
-	var elem_badge: PanelContainer = _make_badged_icon(16.0, "elem_kinetic", UiTheme.COL_GOLD)
+	var elem_badge: PanelContainer = _make_badged_icon(16.0, "elem_kinetic", CommercialUiTheme.COL_CYBER_CYAN)
 	_ui_player_elem_icon = elem_badge.get_meta("icon_rect") as TextureRect
 	pname_hb.add_child(elem_badge)
-	_ui_player_name = _make_hud_lbl("417", 13, UiTheme.COL_GOLD)
-	_ui_player_name.add_theme_font_override("font", UiTheme.get_ui_font_bold())
+	_ui_player_name = _make_hud_lbl("417", 13, CommercialUiTheme.COL_GOLD_BRIGHT)
+	CommercialUiTheme.apply_cyber_label_style(_ui_player_name, "header", CommercialUiTheme.COL_GOLD_BRIGHT, 13)
 	_ui_player_name.clip_text = true
 	_ui_player_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_ui_player_name.custom_minimum_size = Vector2(60.0, 0.0)
 	pname_hb.add_child(_ui_player_name)
-	var hp_parts: Array = _make_info_hp_bar(120.0, 15.0, Color("#248C66"))
+	var hp_parts: Array = _make_info_hp_bar(120.0, 15.0, Color("#1FB886"))
 	pvb.add_child(hp_parts[0] as Control)
 	_ui_player_hp_bar = hp_parts[1] as ProgressBar
 	_ui_player_hp_lbl = hp_parts[2] as Label
-	_ui_player_stats_lbl = _make_hud_lbl("", 10, UiTheme.COL_TEXT)
+	_ui_player_stats_lbl = _make_hud_lbl("", 10, CommercialUiTheme.COL_TEXT_SECONDARY)
+	CommercialUiTheme.apply_cyber_label_style(_ui_player_stats_lbl, "telemetry", CommercialUiTheme.COL_TEXT_SECONDARY, 10)
 	_ui_player_stats_lbl.clip_text = true
 	_ui_player_stats_lbl.custom_minimum_size = Vector2(60.0, 0.0)
 	pvb.add_child(_ui_player_stats_lbl)
@@ -2543,7 +2562,7 @@ func _build_unit_info_bar() -> void:
 	_ui_player_status_lbl.visible = false
 	pvb.add_child(_ui_player_status_lbl)
 
-	# Right: enemy roster (one row per enemy)
+	# Right: enemy roster (45° cut-corner Cyberpunk Armor HUD Plate, zero overlap with 680px Overcap callout!)
 	_ui_enemy_panel = PanelContainer.new()
 	_ui_enemy_panel.name = "UnitInfoEnemies"
 	_ui_enemy_panel.z_index = Z_TOP_HUD
@@ -2556,7 +2575,7 @@ func _build_unit_info_bar() -> void:
 	_ui_enemy_panel.offset_top = 48.0
 	_ui_enemy_panel.offset_bottom = 160.0
 	_ui_enemy_panel.add_theme_stylebox_override("panel", _info_panel_style())
-	CommercialUiTheme.attach_beveled_chrome(_ui_enemy_panel, CommercialUiTheme.COL_CRIMSON.lerp(CommercialUiTheme.COL_GOLD_CORE, 0.45), 8.0, true)
+	CommercialUiTheme.attach_cyber_plate(_ui_enemy_panel, CommercialUiTheme.COL_CYBER_MAGENTA.lerp(CommercialUiTheme.COL_ENTROPY_GOLD, 0.30), 0.76, 14.0, 18.0, true, true, "cyber_hud_unit_frame.png", true)
 	_battle_root.add_child(_ui_enemy_panel)
 	_ui_enemy_rows = VBoxContainer.new()
 	_ui_enemy_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2568,7 +2587,7 @@ func _build_unit_info_bar() -> void:
 func _make_status_capsule(txt: String, icon_id: String, accent: Color) -> PanelContainer:
 	var pill: PanelContainer = PanelContainer.new()
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pill.add_theme_stylebox_override("panel", UiTheme.make_box(Color(0.032, 0.115, 0.125, 0.92), Color(accent.r, accent.g, accent.b, 0.78), 1, 5, 4, 1))
+	pill.add_theme_stylebox_override("panel", CommercialUiTheme.make_badge_pill(Color(0.032, 0.062, 0.135, 0.92), Color(accent.r, accent.g, accent.b, 0.80), 4, 1))
 	var hb: HBoxContainer = HBoxContainer.new()
 	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_theme_constant_override("separation", 3)
@@ -2577,6 +2596,7 @@ func _make_status_capsule(txt: String, icon_id: String, accent: Color) -> PanelC
 		var ir: TextureRect = _make_icon_rect(12.0, icon_id)
 		hb.add_child(ir)
 	var lbl: Label = _make_hud_lbl(txt, 9, accent.lerp(Color.WHITE, 0.42))
+	CommercialUiTheme.apply_cyber_label_style(lbl, "tactical", accent.lerp(Color.WHITE, 0.42), 9)
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_child(lbl)
 	return pill
@@ -2667,9 +2687,11 @@ func _build_enemy_info_row(st: BattleState, e: Dictionary) -> HBoxContainer:
 	l1.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l1.add_theme_constant_override("separation", 3)
 	vb.add_child(l1)
-	var name_lbl: Label = _make_hud_lbl(str(e.get("name", eid)), 11, Color("#F7E6D8"))
-	name_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
+	var name_lbl: Label = _make_hud_lbl(str(e.get("name", eid)), 11, Color("#F7ECE0"))
+	CommercialUiTheme.apply_cyber_label_style(name_lbl, "header", Color("#F7ECE0"), 11)
 	name_lbl.clip_text = false
+	var min_name_w: float = UiTheme.get_ui_font_bold().get_string_size(name_lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	name_lbl.custom_minimum_size = Vector2(ceilf(min_name_w), 0.0)
 	l1.add_child(name_lbl)
 	var wr: Array[String] = []
 	var weak: String = str(e.get("weak", ""))
@@ -2698,6 +2720,7 @@ func _build_enemy_info_row(st: BattleState, e: Dictionary) -> HBoxContainer:
 	var intent_rim: Color = Color("#FF6B63") if intent_kind == "attack" else (UiTheme.COL_GOLD if intent_kind == "pursuit" or intent_kind == "hazard" else UiTheme.COL_KINETIC)
 	var intent_badge: PanelContainer = _make_badged_icon(16.0, "", intent_rim, ArtRegistry.get_intent_icon(intent_kind))
 	var intent_lbl: Label = _make_hud_lbl(_enemy_intent_text(st, e), 10, Color("#FECACA"))
+	CommercialUiTheme.apply_cyber_label_style(intent_lbl, "tactical", Color("#FECACA"), 10)
 	intent_lbl.clip_text = true
 	intent_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	intent_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -2705,7 +2728,7 @@ func _build_enemy_info_row(st: BattleState, e: Dictionary) -> HBoxContainer:
 	l1.add_child(intent_lbl)
 	l1.add_child(intent_badge)
 
-	var hp_parts: Array = _make_info_hp_bar(100.0, 14.0, Color("#B92D36"))
+	var hp_parts: Array = _make_info_hp_bar(100.0, 14.0, Color("#D62E58"))
 	vb.add_child(hp_parts[0] as Control)
 	var bar: ProgressBar = hp_parts[1] as ProgressBar
 	var hp_lbl: Label = hp_parts[2] as Label

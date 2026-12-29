@@ -81,13 +81,13 @@ func _build_ui() -> void:
 	_frame_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_card_root.add_child(_frame_rect)
 
-	_cost_lbl = _make_lbl(22, Color("#FFF8EB"))
+	_cost_lbl = _make_lbl(22, Color("#FFF8EB"), "display")
 	_cost_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cost_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_cost_lbl.add_theme_constant_override("outline_size", 5)
 	_card_root.add_child(_cost_lbl)
 
-	_name_lbl = _make_lbl(15, Color("#F7F1E3"))
+	_name_lbl = _make_lbl(15, Color("#F7F1E3"), "header")
 	_name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_name_lbl.add_theme_constant_override("outline_size", 3)
@@ -103,16 +103,16 @@ func _build_ui() -> void:
 	dvb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_desc_holder.add_child(dvb)
 
-	_stat_lbl = _make_lbl(11, UiTheme.COL_GOLD)
+	_stat_lbl = _make_lbl(11, CommercialUiTheme.COL_GOLD_BRIGHT, "telemetry")
 	_stat_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dvb.add_child(_stat_lbl)
 
-	_desc_lbl = _make_lbl(11, UiTheme.COL_TEXT)
+	_desc_lbl = _make_lbl(11, CommercialUiTheme.COL_TEXT_PRIMARY, "tactical")
 	_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_desc_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	dvb.add_child(_desc_lbl)
 
-	_mut_lbl = _make_lbl(10, Color("#FDE68A"))
+	_mut_lbl = _make_lbl(10, Color("#FDE68A"), "header")
 	_mut_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_mut_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dvb.add_child(_mut_lbl)
@@ -122,7 +122,8 @@ func _build_ui() -> void:
 	_side_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_side_panel.custom_minimum_size = Vector2(SIDE_W, 0.0)
 	_side_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_side_panel.add_theme_stylebox_override("panel", UiTheme.make_tooltip_box(UiTheme.COL_BORDER))
+	_side_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYBER_CYAN, 0.88, 8, 12, 10))
+	CommercialUiTheme.attach_cyber_plate(_side_panel, CommercialUiTheme.COL_CYBER_CYAN, 0.88, 12.0, 14.0, false, true, "", false)
 	_hbox.add_child(_side_panel)
 
 	_side_vb = VBoxContainer.new()
@@ -131,13 +132,10 @@ func _build_ui() -> void:
 	_side_panel.add_child(_side_vb)
 
 
-func _make_lbl(sz: int, col: Color) -> Label:
+func _make_lbl(sz: int, col: Color, tier: String = "tactical") -> Label:
 	var l: Label = Label.new()
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.add_theme_font_size_override("font_size", sz)
-	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_outline_color", Color("#06080C"))
-	l.add_theme_constant_override("outline_size", 2)
+	CommercialUiTheme.apply_cyber_label_style(l, tier, col, sz)
 	return l
 
 

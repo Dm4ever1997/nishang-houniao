@@ -55,6 +55,22 @@ Licensed under the **SIL Open Font License, Version 1.1** (26 February 2007):
 
 ---
 
+## 3B. Bundled Sci-Fi / Cyberpunk Display & Telemetry Fonts (SIL Open Font License 1.1)
+
+All display, tactical HUD, and telemetry typefaces below are sourced from official Google Fonts distributions under the **SIL Open Font License, Version 1.1 (OFL-1.1)**, 100% permissive for commercial embedding and redistribution:
+
+- **Orbitron** (`assets/fonts/Orbitron-Bold.ttf`, license at `assets/fonts/OFL-Orbitron.txt`):
+  - Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), with Reserved Font Name: "Orbitron".
+  - Licensed under the SIL Open Font License, Version 1.1 (http://scripts.sil.org/OFL).
+- **Chakra Petch** (`assets/fonts/ChakraPetch-Bold.ttf`, `assets/fonts/ChakraPetch-SemiBold.ttf`, license at `assets/fonts/OFL-ChakraPetch.txt`):
+  - Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git).
+  - Licensed under the SIL Open Font License, Version 1.1 (http://scripts.sil.org/OFL).
+- **Share Tech Mono** (`assets/fonts/ShareTechMono-Regular.ttf`, license at `assets/fonts/OFL-ShareTechMono.txt`):
+  - Copyright (c) 2012, Carrois Type Design, Ralph du Carrois (post@carrois.com, www.carrois.com), with Reserved Font Name 'Share'.
+  - Licensed under the SIL Open Font License, Version 1.1 (http://scripts.sil.org/OFL).
+
+---
+
 ## 4. Standard Godot Engine Runtime Libraries
 
 Exported desktop binaries built with Godot Engine 4.x statically incorporate standard permissive runtime components, including:

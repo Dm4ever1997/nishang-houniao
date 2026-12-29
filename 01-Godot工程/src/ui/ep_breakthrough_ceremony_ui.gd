@@ -50,9 +50,9 @@ func _build_ui() -> void:
 
 	var frame: PanelContainer = PanelContainer.new()
 	frame.name = "CeremonyFrame"
-	frame.custom_minimum_size = Vector2(720.0, 500.0)
-	frame.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_OVERCAP_GOLD, 0.80, 12, 32, 22))
-	CommercialUiTheme.attach_beveled_chrome(frame, CommercialUiTheme.COL_OVERCAP_GOLD, 12.0, true)
+	frame.custom_minimum_size = Vector2(736.0, 512.0)
+	frame.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_OVERCAP_GOLD, 0.76, 12, 34, 22))
+	CommercialUiTheme.attach_cyber_plate(frame, CommercialUiTheme.COL_OVERCAP_GOLD, 0.76, 22.0, 26.0, true, true, "", true)
 	center.add_child(frame)
 
 	var vb: VBoxContainer = VBoxContainer.new()
@@ -61,11 +61,9 @@ func _build_ui() -> void:
 	frame.add_child(vb)
 
 	_header_badge = Label.new()
-	_header_badge.text = "★ 逆熵核心共鸣突破 · ENTROPY BREAKTHROUGH ★"
+	_header_badge.text = "// ENTROPY.BREAKTHROUGH · 逆熵核心共鸣突破 ★"
 	_header_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_header_badge.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_header_badge.add_theme_font_size_override("font_size", 13)
-	_header_badge.add_theme_color_override("font_color", CommercialUiTheme.COL_CYAN_BRIGHT)
+	CommercialUiTheme.apply_cyber_label_style(_header_badge, "telemetry", CommercialUiTheme.COL_CYBER_CYAN, 13)
 	vb.add_child(_header_badge)
 
 	# Prominent painted golden-violet Reverse-Entropy Core emblem crest (132x132)
@@ -85,10 +83,7 @@ func _build_ui() -> void:
 	_title_lbl.name = "CeremonyTitle"
 	_title_lbl.text = "离港初鸣 · 熵能扩容"
 	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_title_lbl.add_theme_font_size_override("font_size", 28)
-	_title_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_GOLD_BRIGHT)
-	_title_lbl.add_theme_color_override("font_outline_color", Color("#05070B"))
+	CommercialUiTheme.apply_cyber_label_style(_title_lbl, "display", CommercialUiTheme.COL_GOLD_BRIGHT, 28)
 	_title_lbl.add_theme_constant_override("outline_size", 5)
 	vb.add_child(_title_lbl)
 
@@ -109,9 +104,7 @@ func _build_ui() -> void:
 	_numeral_lbl.name = "CeremonyNumeral"
 	_numeral_lbl.text = "4 EP  →  5 EP"
 	_numeral_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_numeral_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_numeral_lbl.add_theme_font_size_override("font_size", 46)
-	_numeral_lbl.add_theme_color_override("font_color", Color("#FFFDF5"))
+	CommercialUiTheme.apply_cyber_label_style(_numeral_lbl, "display", Color("#FFFDF5"), 46)
 	_numeral_lbl.add_theme_color_override("font_outline_color", Color("#260D42"))
 	_numeral_lbl.add_theme_constant_override("outline_size", 8)
 	num_vb.add_child(_numeral_lbl)
@@ -120,14 +113,12 @@ func _build_ui() -> void:
 	_overcap_lbl.name = "OvercapCeilingLabel"
 	_overcap_lbl.text = "稳态熵上限提升 · 超容突破池上限 11 EP"
 	_overcap_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_overcap_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_overcap_lbl.add_theme_font_size_override("font_size", 13)
-	_overcap_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_OVERCAP_VIOLET.lightened(0.18))
+	CommercialUiTheme.apply_cyber_label_style(_overcap_lbl, "header", CommercialUiTheme.COL_COSMIC_VIOLET.lightened(0.22), 13)
 	num_vb.add_child(_overcap_lbl)
 
 	# Narrative character quote card
 	var quote_box: PanelContainer = PanelContainer.new()
-	quote_box.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_GOLD_DIM, CommercialUiTheme.COL_TITANIUM, 0.86, 8, 18, 12))
+	quote_box.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_COSMIC_VIOLET, CommercialUiTheme.COL_NEBULA_GLASS, 0.84, 8, 18, 12))
 	vb.add_child(quote_box)
 
 	var qvb: VBoxContainer = VBoxContainer.new()
@@ -137,23 +128,19 @@ func _build_ui() -> void:
 	_speaker_lbl = Label.new()
 	_speaker_lbl.name = "CeremonySpeaker"
 	_speaker_lbl.text = "— 老陈"
-	_speaker_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	_speaker_lbl.add_theme_font_size_override("font_size", 14)
-	_speaker_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_GOLD_CORE)
+	CommercialUiTheme.apply_cyber_label_style(_speaker_lbl, "header", CommercialUiTheme.COL_ENTROPY_GOLD, 14)
 	qvb.add_child(_speaker_lbl)
 
 	_quote_lbl = Label.new()
 	_quote_lbl.name = "CeremonyQuote"
 	_quote_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_quote_lbl.add_theme_font_size_override("font_size", 14)
-	_quote_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_TEXT_PRIMARY)
+	CommercialUiTheme.apply_cyber_label_style(_quote_lbl, "tactical", CommercialUiTheme.COL_TEXT_PRIMARY, 14)
 	qvb.add_child(_quote_lbl)
 
 	_note_lbl = Label.new()
 	_note_lbl.name = "CeremonyReactorNote"
 	_note_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_note_lbl.add_theme_font_size_override("font_size", 12)
-	_note_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_EMERALD)
+	CommercialUiTheme.apply_cyber_label_style(_note_lbl, "header", CommercialUiTheme.COL_EMERALD, 12)
 	vb.add_child(_note_lbl)
 
 	var btn_hb: HBoxContainer = HBoxContainer.new()
@@ -162,9 +149,9 @@ func _build_ui() -> void:
 
 	_confirm_btn = Button.new()
 	_confirm_btn.name = "CeremonyConfirmButton"
-	_confirm_btn.text = "确认觉醒 · 继续航程 [Enter]"
-	_confirm_btn.custom_minimum_size = Vector2(280.0, 44.0)
-	CommercialUiTheme.style_cta_button(_confirm_btn, CommercialUiTheme.COL_GOLD_CORE, Color("#243A4A"))
+	_confirm_btn.text = "AWAKEN // 确认觉醒·继续航程 [Enter]"
+	_confirm_btn.custom_minimum_size = Vector2(320.0, 46.0)
+	CommercialUiTheme.style_cyber_engage_button(_confirm_btn, CommercialUiTheme.COL_OVERCAP_GOLD)
 	_confirm_btn.pressed.connect(complete_immediately)
 	btn_hb.add_child(_confirm_btn)
 

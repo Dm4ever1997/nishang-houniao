@@ -23,8 +23,8 @@ func _init() -> void:
 
 func _build_ui() -> void:
 	var box: PanelContainer = PanelContainer.new()
-	box.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.96, 10, 18, 14))
-	CommercialUiTheme.attach_beveled_chrome(box, CommercialUiTheme.COL_GOLD_CORE, 12.0, true)
+	box.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYBER_CYAN, 0.84, 10, 24, 16))
+	CommercialUiTheme.attach_cyber_plate(box, CommercialUiTheme.COL_CYBER_CYAN, 0.84, 18.0, 22.0, true, true, "", true)
 	add_child(box)
 
 	var vb: VBoxContainer = VBoxContainer.new()
@@ -36,19 +36,18 @@ func _build_ui() -> void:
 	vb.add_child(hdr)
 
 	_title_lbl = Label.new()
-	_title_lbl.add_theme_font_size_override("font_size", 18)
-	_title_lbl.add_theme_color_override("font_color", UiTheme.COL_GOLD)
+	CommercialUiTheme.apply_cyber_label_style(_title_lbl, "display", CommercialUiTheme.COL_GOLD_BRIGHT, 18)
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(_title_lbl)
 
 	_count_lbl = Label.new()
-	_count_lbl.add_theme_font_size_override("font_size", 13)
-	_count_lbl.add_theme_color_override("font_color", UiTheme.COL_MUTED)
+	CommercialUiTheme.apply_cyber_label_style(_count_lbl, "telemetry", CommercialUiTheme.COL_CYAN_BRIGHT, 12)
 	hdr.add_child(_count_lbl)
 
 	_close_btn = Button.new()
-	_close_btn.text = "关闭 (Esc)"
-	_close_btn.custom_minimum_size = Vector2(104.0, 34.0)
+	_close_btn.text = "ESC // 关闭"
+	_close_btn.custom_minimum_size = Vector2(114.0, 34.0)
+	CommercialUiTheme.style_tab_button(_close_btn, false, CommercialUiTheme.COL_ENTROPY_GOLD)
 	_close_btn.pressed.connect(close_overlay)
 	hdr.add_child(_close_btn)
 
@@ -162,9 +161,7 @@ func _build_mini_card(card_id: String, muts: Array[String], payload: Dictionary,
 	cost_l.text = str(int(roundf(float(cdef.get("cost", 0)))))
 	cost_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cost_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	cost_l.add_theme_font_size_override("font_size", 16)
-	cost_l.add_theme_color_override("font_color", Color("#FFF8EB"))
-	cost_l.add_theme_color_override("font_outline_color", Color("#05070A"))
+	CommercialUiTheme.apply_cyber_label_style(cost_l, "display", Color("#FFF8EB"), 16)
 	cost_l.add_theme_constant_override("outline_size", 4)
 	_apply_norm_rect(cost_l, sockets["cost"] as Rect2)
 	rc.add_child(cost_l)
@@ -175,9 +172,7 @@ func _build_mini_card(card_id: String, muts: Array[String], payload: Dictionary,
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_l.clip_text = true
-	name_l.add_theme_font_size_override("font_size", 11)
-	name_l.add_theme_color_override("font_color", Color("#F7F1E3"))
-	name_l.add_theme_color_override("font_outline_color", Color("#05070A"))
+	CommercialUiTheme.apply_cyber_label_style(name_l, "header", Color("#F7F1E3"), 11)
 	name_l.add_theme_constant_override("outline_size", 3)
 	_apply_norm_rect(name_l, sockets["name"] as Rect2)
 	rc.add_child(name_l)

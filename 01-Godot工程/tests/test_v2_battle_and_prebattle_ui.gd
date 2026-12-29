@@ -57,6 +57,7 @@ func _run_all() -> void:
 	var gd: GameData = loaded["data"] as GameData
 	assert_eq(gd.cards.size(), 192, "192 cards loaded")
 
+	await _test_v21_cyber_typography_and_plates()
 	await _test_prebattle_loadout_ui(gd)
 	await _test_cardview_v2_all_192_cards(gd)
 	await _test_vfx_director_all_192_cards_and_26_styles(gd)
@@ -66,6 +67,41 @@ func _run_all() -> void:
 	ArtRegistry.clear_cache()
 	CommercialUiTheme.clear_v2_cache()
 	UnitToken.clear_shared_mesh()
+
+
+func _test_v21_cyber_typography_and_plates() -> void:
+	# Verify all 4 SIL OFL-1.1 sci-fi font files exist and load cleanly
+	for fpath: String in [
+		CommercialUiTheme.FONT_ORBITRON_BOLD,
+		CommercialUiTheme.FONT_CHAKRA_BOLD,
+		CommercialUiTheme.FONT_CHAKRA_SEMIBOLD,
+		CommercialUiTheme.FONT_SHARETECH_MONO,
+	]:
+		assert_true(ResourceLoader.exists(fpath), "v2.1 OFL font exists: %s" % fpath)
+	var disp_f: Font = CommercialUiTheme.get_display_font()
+	var tact_f: Font = CommercialUiTheme.get_tactical_font(false)
+	var tact_b: Font = CommercialUiTheme.get_tactical_font(true)
+	var tele_f: Font = CommercialUiTheme.get_telemetry_font()
+	assert_true(disp_f is FontVariation, "v2.1 display font is composite FontVariation (Orbitron + emboldened NotoSansSC)")
+	assert_true(tact_f is FontVariation, "v2.1 tactical font is composite FontVariation (ChakraPetch-SemiBold + emboldened NotoSansSC)")
+	assert_true(tact_b is FontVariation, "v2.1 tactical bold font is composite FontVariation (ChakraPetch-Bold + emboldened NotoSansSC)")
+	assert_true(tele_f is FontVariation, "v2.1 telemetry font is composite FontVariation (ShareTechMono + NotoSansSC)")
+	assert_true(not (disp_f as FontVariation).fallbacks.is_empty(), "v2.1 display font carries CJK fallback")
+	assert_true(not (tact_f as FontVariation).fallbacks.is_empty(), "v2.1 tactical font carries CJK fallback")
+	assert_true(not (tele_f as FontVariation).fallbacks.is_empty(), "v2.1 telemetry font carries CJK fallback")
+
+	# Verify asymmetric 45° cut-corner polygon triangulates cleanly across small/medium/large panels
+	for sz_p: Vector2 in [Vector2(48.0, 24.0), Vector2(360.0, 112.0), Vector2(720.0, 500.0), Vector2(1880.0, 74.0)]:
+		var poly: PackedVector2Array = CommercialUiTheme.build_asymmetric_cyber_poly(Rect2(Vector2.ZERO, sz_p), 18.0, 5.0, 22.0, 5.0, true)
+		var tris: PackedInt32Array = Geometry2D.triangulate_polygon(poly)
+		assert_true(not tris.is_empty(), "v2.1 asymmetric cyber polygon triangulates cleanly at %s" % str(sz_p))
+
+	# Verify apply_cyber_label_style configures outline + shadow
+	var lbl: Label = Label.new()
+	CommercialUiTheme.apply_cyber_label_style(lbl, "display", CommercialUiTheme.COL_CYBER_CYAN, 20)
+	assert_true(lbl.get_theme_constant("outline_size") >= 3, "v2.1 display cyber label has >= 3px ink outline")
+	assert_eq(lbl.get_theme_constant("shadow_offset_y"), 2, "v2.1 display cyber label has 2px drop shadow")
+	lbl.free()
 
 
 func _test_prebattle_loadout_ui(gd: GameData) -> void:
@@ -120,6 +156,13 @@ func _test_prebattle_loadout_ui(gd: GameData) -> void:
 	assert_eq(pre._weather_desc_lbl.clip_text, false, "P1-3 weather forecast label disables clip_text")
 	assert_eq(pre._weather_desc_lbl.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART, "P1-3 weather forecast label enables smart wrap")
 	assert_true(pre._weather_desc_lbl.custom_minimum_size.x >= 360.0, "P1-3 weather forecast label wide enough for full TOI-700d text")
+
+	# v2.1 Cosmic-Cyberpunk PreBattle Console verification
+	assert_true(pre._holo_stage_ctrl != null and pre._holo_stage_ctrl.size.y >= 180.0, "v2.1 HoloTargetProjectionStage renders heroic projection height >= 180px")
+	assert_true(pre._holo_sprite_rect != null and pre._holo_sprite_rect.texture != null, "v2.1 HoloEnemySprite displays projected boss/enemy artwork")
+	assert_true(pre._triad_reactor_ctrl != null and pre._triad_reactor_ctrl.size.y >= 70.0, "v2.1 TriadHexReactorMatrix mounted above element arsenal")
+	assert_true(pre._deck_list_vb.get_child_count() >= 5, "v2.1 Panoramic Card-Art Decklist cartridges populated")
+	assert_true(pre._engage_btn.find_child("CyberEngageBackdrop", false, false) != null, "v2.1 Mecha Ignition ENGAGE trigger backdrop mounted")
 
 	# 3-element selection limit enforcement
 	assert_eq(pre.get_equipped_elements().size(), 3, "initial preset equips 3 elements")

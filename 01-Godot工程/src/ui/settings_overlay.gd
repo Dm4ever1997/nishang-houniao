@@ -60,9 +60,9 @@ func _build_ui() -> void:
 	add_child(center)
 
 	var box: PanelContainer = PanelContainer.new()
-	box.custom_minimum_size = Vector2(640.0, 500.0)
-	box.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.96, 10, 22, 18))
-	CommercialUiTheme.attach_beveled_chrome(box, CommercialUiTheme.COL_GOLD_CORE, 12.0, true)
+	box.custom_minimum_size = Vector2(656.0, 504.0)
+	box.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYBER_CYAN, 0.84, 10, 26, 20))
+	CommercialUiTheme.attach_cyber_plate(box, CommercialUiTheme.COL_CYBER_CYAN, 0.84, 18.0, 22.0, true, true, "", true)
 	center.add_child(box)
 
 	var vb: VBoxContainer = VBoxContainer.new()
@@ -72,21 +72,29 @@ func _build_ui() -> void:
 	var hdr: HBoxContainer = HBoxContainer.new()
 	vb.add_child(hdr)
 
+	var title_vb: VBoxContainer = VBoxContainer.new()
+	title_vb.add_theme_constant_override("separation", 1)
+	hdr.add_child(title_vb)
+
+	var tag: Label = Label.new()
+	tag.text = "// SYS.CONFIG · 逆熵终端配置"
+	CommercialUiTheme.apply_cyber_label_style(tag, "telemetry", CommercialUiTheme.COL_CYBER_CYAN, 10)
+	title_vb.add_child(tag)
+
 	var title: Label = Label.new()
 	title.text = "系统设置 · 显示与音频"
-	title.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	title.add_theme_font_size_override("font_size", 20)
-	title.add_theme_color_override("font_color", UiTheme.COL_GOLD)
-	hdr.add_child(title)
+	CommercialUiTheme.apply_cyber_label_style(title, "display", CommercialUiTheme.COL_GOLD_BRIGHT, 19)
+	title_vb.add_child(title)
 
 	var sp: Control = Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(sp)
 
 	_close_btn = Button.new()
-	_close_btn.text = "完成并返回 [Esc]"
-	_close_btn.custom_minimum_size = Vector2(148.0, 34.0)
-	PrologueTheme.style_primary_button(_close_btn)
+	_close_btn.text = "ESC // 完成并返回"
+	_close_btn.custom_minimum_size = Vector2(156.0, 36.0)
+	_close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	CommercialUiTheme.style_cta_button(_close_btn, CommercialUiTheme.COL_ENTROPY_GOLD, Color("#102A3E"))
 	_close_btn.pressed.connect(close_overlay)
 	hdr.add_child(_close_btn)
 

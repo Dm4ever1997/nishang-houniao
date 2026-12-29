@@ -280,16 +280,18 @@ class _ElementSwitch extends Control:
 		_draw_badge(ic, isz, col)
 		if _locked:
 			_draw_lock_glyph(ic + Vector2(isz * 0.32, isz * 0.30), 8.0)
-		var font: Font = UiTheme.get_ui_font()
+		var font: Font = CommercialUiTheme.get_tactical_font(true)
+		var dfont: Font = CommercialUiTheme.get_display_font()
 		if font != null:
-			var label_col: Color = Color("#FFF8EB") if _is_active else (Color("#5E5A52") if _locked else (Color("#F2E8D6") if _can_shift else Color("#7A766D")))
+			var label_col: Color = Color("#FFFDF5") if _is_active else (Color("#526075") if _locked else (Color("#F2F6FC") if _can_shift else Color("#6E7D92")))
 			var name_y: float = minf(r.end.y - 7.0, ic.y + isz * 0.5 + 12.0)
 			draw_string(font, Vector2(r.position.x, name_y), UiTheme.element_cn(_elem), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 10, label_col)
-			draw_string(font, Vector2(r.position.x + 3.0, r.position.y + 8.0), _keycap, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.85, 0.80, 0.68, 0.70 if not _locked else 0.35))
+			if dfont != null:
+				draw_string(dfont, Vector2(r.position.x + 3.0, r.position.y + 8.0), _keycap, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(CommercialUiTheme.COL_CYAN_BRIGHT.r, CommercialUiTheme.COL_CYAN_BRIGHT.g, CommercialUiTheme.COL_CYAN_BRIGHT.b, 0.78 if not _locked else 0.35))
 			if _is_active:
-				draw_circle(Vector2(r.end.x - 4.5, r.position.y + 5.0), 2.2, col.lerp(Color.WHITE, 0.3))
-			elif _cost == 0 and _can_shift and not _locked:
-				draw_string(font, Vector2(r.end.x - 9.0, r.position.y + 8.0), "0", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, UiTheme.COL_TARGET)
+				draw_circle(Vector2(r.end.x - 4.5, r.position.y + 5.0), 2.2, col.lerp(Color.WHITE, 0.35))
+			elif _cost == 0 and _can_shift and not _locked and dfont != null:
+				draw_string(dfont, Vector2(r.end.x - 9.0, r.position.y + 8.0), "0", HORIZONTAL_ALIGNMENT_LEFT, -1, 7, CommercialUiTheme.COL_EMERALD)
 
 	func _draw_list() -> void:
 		var w: float = size.x
@@ -320,13 +322,15 @@ class _ElementSwitch extends Control:
 		draw_circle(Vector2(r.end.x - 4.0, r.position.y + 4.0), 1.4, Color(0.75, 0.58, 0.34, 0.7))
 		draw_circle(Vector2(r.end.x - 4.0, r.end.y - 4.0), 1.4, Color(0.75, 0.58, 0.34, 0.7))
 
-		var font: Font = UiTheme.get_ui_font()
+		var font: Font = CommercialUiTheme.get_tactical_font(true)
+		var dfont: Font = CommercialUiTheme.get_display_font()
 		if font != null:
-			var label_col: Color = Color("#FFF8EB") if (_is_active or _can_shift) else Color("#6E6A61")
+			var label_col: Color = Color("#FFFDF5") if (_is_active or _can_shift) else Color("#66748A")
 			draw_string(font, Vector2(r.position.x + 31.0, r.position.y + r.size.y * 0.5 + 4.0), UiTheme.element_cn(_elem), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, label_col)
 			# Small right keycap or cost chip
 			var tag: String = "●" if _is_active else ("锁" if _locked else ("0" if _cost == 0 else "%dEP" % _cost))
-			var tag_col: Color = col if _is_active else (UiTheme.COL_TARGET if (_cost == 0 and _can_shift) else (UiTheme.COL_GOLD if _can_shift else Color("#5A564E")))
-			draw_string(font, Vector2(r.end.x - 36.0, r.position.y + r.size.y * 0.5 + 4.0), tag, HORIZONTAL_ALIGNMENT_RIGHT, 28.0, 10, tag_col)
+			var tag_col: Color = col if _is_active else (CommercialUiTheme.COL_EMERALD if (_cost == 0 and _can_shift) else (CommercialUiTheme.COL_ENTROPY_GOLD if _can_shift else Color("#526074")))
+			draw_string(dfont if (dfont != null and not _is_active and not _locked) else font, Vector2(r.end.x - 38.0, r.position.y + r.size.y * 0.5 + 4.0), tag, HORIZONTAL_ALIGNMENT_RIGHT, 30.0, 9, tag_col)
 			# Tiny corner keycap number
-			draw_string(font, Vector2(r.position.x + 8.0, r.position.y + 8.5), _keycap, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(0.85, 0.80, 0.68, 0.65))
+			if dfont != null:
+				draw_string(dfont, Vector2(r.position.x + 8.0, r.position.y + 8.5), _keycap, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color(CommercialUiTheme.COL_CYAN_BRIGHT.r, CommercialUiTheme.COL_CYAN_BRIGHT.g, CommercialUiTheme.COL_CYAN_BRIGHT.b, 0.72))

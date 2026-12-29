@@ -1,6 +1,12 @@
 class_name PreBattleLoadoutUI
 extends Control
-## Flagship Pre-Battle Tactical Briefing & 3-Element / 5x30-Card Loadout War-Room.
+## Flagship v2.1 Cosmic-Cyberpunk Starship Bridge Tactical Briefing & 3-Element / 5x30 Loadout Console.
+## Features:
+## - Asymmetric 45° cut-corner hand-inked cosmic-nebula armor plates (letting painted holotable breathe)
+## - Live Holographic Boss/Enemy Scanner Projection Stage with glowing emitter pedestal & segmented HP/Shield bar
+## - Interlocking 3-Element Hexagonal Triad Reactor Matrix with glowing synergy plasma conduits
+## - Glowing Neon Cyber-Equalizer Cost-Curve Spectrum (0-1..11-14 Overcap)
+## - Commercial CCG Panoramic Card-Art Magazine Decklist Cartridges + Mecha Ignition ENGAGE Trigger
 ## Responsive from 1280x720 up to 1920x1080 with zero plain ColorRect placeholders.
 
 signal loadout_confirmed(equipped_elements: Array, deck_cards: Array, active_preset_idx: int)
@@ -28,6 +34,7 @@ var _active_preset_idx: int = 0
 var _equipped_elements: Array[String] = []
 var _deck_cards: Array[String] = []
 var _drawer_expanded: bool = false
+var _selected_enemy_idx: int = 0
 
 var _bg_tex: Texture2D = null
 var _anim_t: float = 0.0
@@ -37,20 +44,30 @@ var _title_lbl: Label = null
 var _tier_badge: Label = null
 var _weather_lbl: Label = null
 var _weather_desc_lbl: Label = null
+var _weather_glyph_ctrl: Control = null
 var _back_btn: Button = null
 
-# Left column: Opponent Dossier
+# Left column: Live Holographic Target Scanner & Enemy Roster
+var _holo_stage_ctrl: Control = null
+var _holo_sprite_rect: TextureRect = null
+var _holo_name_lbl: Label = null
+var _holo_tags_lbl: Label = null
+var _holo_hp_bar_ctrl: Control = null
+var _holo_wr_hb: HBoxContainer = null
+var _holo_intents_hb: HBoxContainer = null
 var _enemy_list_vb: VBoxContainer = null
 var _hints_lbl: Label = null
 
-# Center-top: 3-Element Loadout Rack
+# Center-top: Interlocking Hexagonal 3-Element Triad Reactor + 7-Element Cartridge Arsenal
+var _triad_reactor_ctrl: Control = null
+var _triad_slot_rects: Array[Rect2] = []
 var _elem_grid: GridContainer = null
 var _elem_cards: Dictionary[String, Button] = {}
 var _counter_match_lbl: Label = null
 var _resonance_lbl: Label = null
 var _elem_slot_lbl: Label = null
 
-# Center-bottom & Right: 5x30 Presets, Curve & Deck Customizer
+# Center-bottom & Right: 5x30 Presets, Cyber-Equalizer Curve & Panoramic Card-Art Decklist
 var _preset_tabs: Array[Button] = []
 var _preset_name_edit: LineEdit = null
 var _smart_build_btn: Button = null
@@ -78,25 +95,27 @@ func _init() -> void:
 func _build_ui() -> void:
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 18)
-	margin.add_theme_constant_override("margin_right", 18)
-	margin.add_theme_constant_override("margin_top", 14)
-	margin.add_theme_constant_override("margin_bottom", 14)
+	margin.add_theme_constant_override("margin_left", 16)
+	margin.add_theme_constant_override("margin_right", 16)
+	margin.add_theme_constant_override("margin_top", 12)
+	margin.add_theme_constant_override("margin_bottom", 12)
 	add_child(margin)
 
 	var root_vb: VBoxContainer = VBoxContainer.new()
-	root_vb.add_theme_constant_override("separation", 10)
+	root_vb.add_theme_constant_override("separation", 9)
 	margin.add_child(root_vb)
 
-	# --- TOP HEADER BAR ---
+	# =========================================================================
+	# 1. TOP COMMAND MASTHEAD (Angled Cyberpunk HUD Visor Bar)
+	# =========================================================================
 	var hdr_panel: PanelContainer = PanelContainer.new()
 	hdr_panel.name = "PreBattleHeader"
-	hdr_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.85, 8, 24, 15))
-	CommercialUiTheme.attach_beveled_chrome(hdr_panel, CommercialUiTheme.COL_GOLD_CORE, 9.0, true)
+	hdr_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYBER_CYAN, 0.72, 10, 24, 14))
+	CommercialUiTheme.attach_cyber_plate(hdr_panel, CommercialUiTheme.COL_CYBER_CYAN, 0.72, 18.0, 22.0, false, true, "cyber_header_banner_plate.png", true)
 	root_vb.add_child(hdr_panel)
 
 	var hdr_hb: HBoxContainer = HBoxContainer.new()
-	hdr_hb.add_theme_constant_override("separation", 14)
+	hdr_hb.add_theme_constant_override("separation", 12)
 	hdr_panel.add_child(hdr_hb)
 
 	var title_vb: VBoxContainer = VBoxContainer.new()
@@ -108,31 +127,42 @@ func _build_ui() -> void:
 	title_row.add_theme_constant_override("separation", 8)
 	title_vb.add_child(title_row)
 
-	var k_lbl: Label = _make_lbl("战前战术整备 · TACTICAL BRIEFING", 11, CommercialUiTheme.COL_CYAN_BRIGHT, true)
+	var k_lbl: Label = _make_cyber_lbl("// TACTICAL.BRIEFING · 逆熵战前整备", 11, CommercialUiTheme.COL_CYBER_CYAN, "telemetry")
 	title_row.add_child(k_lbl)
 
-	_tier_badge = _make_lbl("常规遭遇", 10, CommercialUiTheme.COL_GOLD_BRIGHT, true)
+	_tier_badge = _make_cyber_lbl("【战术遭遇】", 10, CommercialUiTheme.COL_GOLD_BRIGHT, "header")
 	title_row.add_child(_tier_badge)
 
-	_title_lbl = _make_lbl("未知战区", 20, CommercialUiTheme.COL_GOLD_BRIGHT, true)
+	_title_lbl = _make_cyber_lbl("未知战区", 20, CommercialUiTheme.COL_GOLD_BRIGHT, "display")
 	title_vb.add_child(_title_lbl)
 
-	# Weather / Star-Sign forecast pill (wide + smart 2-line wrap so ZERO characters truncate)
+	# Holographic Star-Sign Astrolabe Capsule (wide + smart 2-line wrap, 0 truncation)
 	var w_panel: PanelContainer = PanelContainer.new()
 	w_panel.name = "WeatherForecastPanel"
-	w_panel.custom_minimum_size = Vector2(410.0, 0.0)
-	w_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_CYAN_HOLO, CommercialUiTheme.COL_TITANIUM, 0.86, 6, 14, 7))
+	w_panel.custom_minimum_size = Vector2(424.0, 0.0)
+	w_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_CYBER_CYAN, CommercialUiTheme.COL_NEBULA_GLASS, 0.78, 7, 12, 6))
 	hdr_hb.add_child(w_panel)
 
-	var w_vb: VBoxContainer = VBoxContainer.new()
-	w_vb.add_theme_constant_override("separation", 2)
-	w_panel.add_child(w_vb)
+	var w_outer_hb: HBoxContainer = HBoxContainer.new()
+	w_outer_hb.add_theme_constant_override("separation", 8)
+	w_panel.add_child(w_outer_hb)
 
-	_weather_lbl = _make_lbl("星象预报 · 静谧", 12, CommercialUiTheme.COL_CYAN_BRIGHT, true)
+	_weather_glyph_ctrl = Control.new()
+	_weather_glyph_ctrl.custom_minimum_size = Vector2(30.0, 30.0)
+	_weather_glyph_ctrl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_weather_glyph_ctrl.draw.connect(_draw_weather_astrolabe_emblem)
+	w_outer_hb.add_child(_weather_glyph_ctrl)
+
+	var w_vb: VBoxContainer = VBoxContainer.new()
+	w_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	w_vb.add_theme_constant_override("separation", 1)
+	w_outer_hb.add_child(w_vb)
+
+	_weather_lbl = _make_cyber_lbl("星象预报 · 静谧", 11, CommercialUiTheme.COL_CYAN_BRIGHT, "header")
 	w_vb.add_child(_weather_lbl)
 
-	_weather_desc_lbl = _make_lbl("常规星象环境", 10, CommercialUiTheme.COL_TEXT_SECONDARY, false)
-	_weather_desc_lbl.custom_minimum_size = Vector2(382.0, 0.0)
+	_weather_desc_lbl = _make_cyber_lbl("常规星象环境", 10, CommercialUiTheme.COL_TEXT_SECONDARY, "tactical")
+	_weather_desc_lbl.custom_minimum_size = Vector2(368.0, 0.0)
 	_weather_desc_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_weather_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_weather_desc_lbl.clip_text = false
@@ -140,63 +170,131 @@ func _build_ui() -> void:
 
 	_back_btn = Button.new()
 	_back_btn.name = "BackButton"
-	_back_btn.text = "返回 [Esc]"
-	_back_btn.custom_minimum_size = Vector2(104.0, 36.0)
-	CommercialUiTheme.style_tab_button(_back_btn, false, CommercialUiTheme.COL_GOLD_DIM)
+	_back_btn.text = "ESC // 返回"
+	_back_btn.custom_minimum_size = Vector2(108.0, 36.0)
+	_back_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	CommercialUiTheme.style_tab_button(_back_btn, false, CommercialUiTheme.COL_ENTROPY_GOLD)
 	_back_btn.pressed.connect(close_cancelled)
 	hdr_hb.add_child(_back_btn)
 
-	# --- MAIN 3-COLUMN WAR-ROOM BODY ---
+	# =========================================================================
+	# 2. MAIN 3-COLUMN STARSHIP BRIDGE BODY
+	# =========================================================================
 	var body_hb: HBoxContainer = HBoxContainer.new()
 	body_hb.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body_hb.add_theme_constant_override("separation", 12)
+	body_hb.add_theme_constant_override("separation", 11)
 	root_vb.add_child(body_hb)
 
-	# 1. LEFT COLUMN: Opponent Tactical Dossier
+	# -------------------------------------------------------------------------
+	# LEFT BAY (340px-380px): Live Holographic Boss/Enemy Scanner Projection
+	# -------------------------------------------------------------------------
 	var left_panel: PanelContainer = PanelContainer.new()
 	left_panel.name = "OpponentDossierPanel"
 	left_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_panel.size_flags_stretch_ratio = 1.05
-	left_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CRIMSON.lerp(CommercialUiTheme.COL_GOLD_CORE, 0.35), 0.85, 8, 24, 15))
-	CommercialUiTheme.attach_beveled_chrome(left_panel, CommercialUiTheme.COL_GOLD_CORE, 9.0, true)
+	left_panel.size_flags_stretch_ratio = 1.06
+	left_panel.custom_minimum_size = Vector2(340.0, 0.0)
+	left_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYBER_MAGENTA, 0.72, 10, 24, 14))
+	CommercialUiTheme.attach_cyber_plate(left_panel, CommercialUiTheme.COL_CYBER_MAGENTA.lerp(CommercialUiTheme.COL_ENTROPY_GOLD, 0.25), 0.72, 18.0, 22.0, true, true, "", true)
 	body_hb.add_child(left_panel)
 
 	var left_vb: VBoxContainer = VBoxContainer.new()
-	left_vb.add_theme_constant_override("separation", 8)
+	left_vb.add_theme_constant_override("separation", 6)
 	left_panel.add_child(left_vb)
 
-	left_vb.add_child(_make_lbl("敌情战术简报 · OPPONENT DOSSIER", 13, CommercialUiTheme.COL_GOLD_BRIGHT, true))
+	var left_hdr: HBoxContainer = HBoxContainer.new()
+	left_hdr.add_theme_constant_override("separation", 6)
+	left_vb.add_child(left_hdr)
+	var left_title: Label = _make_cyber_lbl("// TARGET.SCAN · 敌情全息扫描", 12, CommercialUiTheme.COL_GOLD_BRIGHT, "header")
+	left_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_hdr.add_child(left_title)
+	var scan_tag: Label = _make_cyber_lbl("LOCK-ON", 10, CommercialUiTheme.COL_CYBER_MAGENTA, "telemetry")
+	left_hdr.add_child(scan_tag)
 
+	# Heroic Holographic Target Projection Stage (~196..260px tall, zero empty black void!)
+	_holo_stage_ctrl = Control.new()
+	_holo_stage_ctrl.name = "HoloTargetProjectionStage"
+	_holo_stage_ctrl.custom_minimum_size = Vector2(0.0, 188.0)
+	_holo_stage_ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_holo_stage_ctrl.size_flags_stretch_ratio = 1.65
+	_holo_stage_ctrl.clip_contents = true
+	_holo_stage_ctrl.draw.connect(_draw_holo_projection_stage)
+	left_vb.add_child(_holo_stage_ctrl)
+
+	_holo_sprite_rect = TextureRect.new()
+	_holo_sprite_rect.name = "HoloEnemySprite"
+	_holo_sprite_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_holo_sprite_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_holo_sprite_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_holo_sprite_rect.anchor_left = 0.14
+	_holo_sprite_rect.anchor_right = 0.86
+	_holo_sprite_rect.anchor_top = 0.05
+	_holo_sprite_rect.anchor_bottom = 0.86
+	_holo_stage_ctrl.add_child(_holo_sprite_rect)
+
+	# Active Target Identity + Segmented Cyber-Armor HP/Shield Bar
+	var target_hdr_hb: HBoxContainer = HBoxContainer.new()
+	target_hdr_hb.add_theme_constant_override("separation", 6)
+	left_vb.add_child(target_hdr_hb)
+	_holo_name_lbl = _make_cyber_lbl("敌方目标", 15, CommercialUiTheme.COL_TEXT_PRIMARY, "display")
+	_holo_name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_holo_name_lbl.clip_text = true
+	target_hdr_hb.add_child(_holo_name_lbl)
+	_holo_tags_lbl = _make_cyber_lbl("◆ 机械", 10, CommercialUiTheme.COL_CYAN_BRIGHT, "telemetry")
+	target_hdr_hb.add_child(_holo_tags_lbl)
+
+	_holo_hp_bar_ctrl = Control.new()
+	_holo_hp_bar_ctrl.name = "HoloSegmentedHpBar"
+	_holo_hp_bar_ctrl.custom_minimum_size = Vector2(0.0, 26.0)
+	_holo_hp_bar_ctrl.draw.connect(_draw_holo_hp_bar)
+	left_vb.add_child(_holo_hp_bar_ctrl)
+
+	# Glowing Weakness & Resistance Neon Chips
+	_holo_wr_hb = HBoxContainer.new()
+	_holo_wr_hb.add_theme_constant_override("separation", 6)
+	left_vb.add_child(_holo_wr_hb)
+
+	# Deterministic Tactical Intent Timeline Cards (T1 / T2)
+	_holo_intents_hb = HBoxContainer.new()
+	_holo_intents_hb.name = "HoloIntentTimeline"
+	_holo_intents_hb.add_theme_constant_override("separation", 5)
+	left_vb.add_child(_holo_intents_hb)
+
+	# Selectable Enemy Roster List (1 compact cyber-chip per enemy in encounter)
 	var enemy_sc: ScrollContainer = ScrollContainer.new()
+	enemy_sc.custom_minimum_size = Vector2(0.0, 52.0)
 	enemy_sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	enemy_sc.size_flags_stretch_ratio = 0.72
 	left_vb.add_child(enemy_sc)
 
 	_enemy_list_vb = VBoxContainer.new()
 	_enemy_list_vb.name = "EnemyRosterList"
 	_enemy_list_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_enemy_list_vb.add_theme_constant_override("separation", 8)
+	_enemy_list_vb.add_theme_constant_override("separation", 4)
 	enemy_sc.add_child(_enemy_list_vb)
 
+	# Bottom AI Tactical Counter-Tip
 	var hint_box: PanelContainer = PanelContainer.new()
-	hint_box.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_CYAN_DIM, CommercialUiTheme.COL_OBSIDIAN, 0.92, 6, 10, 6))
+	hint_box.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_CYAN_DIM, CommercialUiTheme.COL_NEBULA_GLASS, 0.84, 6, 10, 5))
 	left_vb.add_child(hint_box)
 
-	_hints_lbl = _make_lbl("战术提示：针对敌方弱点配置 3 元素与 30 张构筑卡组。", 11, CommercialUiTheme.COL_TEXT_SECONDARY, false)
+	_hints_lbl = _make_cyber_lbl("战术提示：针对敌方弱点配置 3 元素与 30 张构筑卡组。", 10, CommercialUiTheme.COL_TEXT_SECONDARY, "tactical")
 	_hints_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint_box.add_child(_hints_lbl)
 
-	# 2. CENTER COLUMN: 3-Element Rack (Top) + Preset/Curve/Controls (Bottom)
+	# -------------------------------------------------------------------------
+	# CENTER BAY: Interlocking Hexagonal Triad Reactor + Cyber-Spectrum Presets
+	# -------------------------------------------------------------------------
 	var center_vb: VBoxContainer = VBoxContainer.new()
 	center_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	center_vb.size_flags_stretch_ratio = 1.45
-	center_vb.add_theme_constant_override("separation", 10)
+	center_vb.size_flags_stretch_ratio = 1.46
+	center_vb.add_theme_constant_override("separation", 9)
 	body_hb.add_child(center_vb)
 
-	# Center-Top: 3-Element Tactical Loadout Rack
+	# Center-Top: 3-Element Triad Reactor Matrix
 	var elem_panel: PanelContainer = PanelContainer.new()
 	elem_panel.name = "ElementLoadoutRack"
-	elem_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYAN_HOLO, 0.85, 8, 24, 15))
-	CommercialUiTheme.attach_beveled_chrome(elem_panel, CommercialUiTheme.COL_CYAN_HOLO, 9.0, true)
+	elem_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_CYBER_CYAN, 0.72, 10, 24, 14))
+	CommercialUiTheme.attach_cyber_plate(elem_panel, CommercialUiTheme.COL_CYBER_CYAN, 0.72, 18.0, 22.0, true, true, "", true)
 	center_vb.add_child(elem_panel)
 
 	var elem_vb: VBoxContainer = VBoxContainer.new()
@@ -205,49 +303,61 @@ func _build_ui() -> void:
 
 	var elem_hdr: HBoxContainer = HBoxContainer.new()
 	elem_vb.add_child(elem_hdr)
-	var el_t: Label = _make_lbl("三元素挂载槽位 · 3-ELEMENT TRIAD RACK", 13, CommercialUiTheme.COL_CYAN_BRIGHT, true)
+	var el_t: Label = _make_cyber_lbl("// TRIAD.REACTOR · 三元炉心挂载矩阵", 12, CommercialUiTheme.COL_CYAN_BRIGHT, "header")
 	el_t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	elem_hdr.add_child(el_t)
-	_elem_slot_lbl = _make_lbl("已挂载 0 / 3", 12, CommercialUiTheme.COL_GOLD_BRIGHT, true)
+	_elem_slot_lbl = _make_cyber_lbl("0 / 3", 13, CommercialUiTheme.COL_GOLD_BRIGHT, "display")
 	elem_hdr.add_child(_elem_slot_lbl)
 
+	# 3 Interlocking Sculptural Hexagonal Reactor Cores with Glowing Plasma Conduits
+	_triad_reactor_ctrl = Control.new()
+	_triad_reactor_ctrl.name = "TriadHexReactorMatrix"
+	_triad_reactor_ctrl.custom_minimum_size = Vector2(0.0, 74.0)
+	_triad_reactor_ctrl.mouse_filter = Control.MOUSE_FILTER_STOP
+	_triad_reactor_ctrl.draw.connect(_draw_triad_hex_reactor)
+	_triad_reactor_ctrl.gui_input.connect(_on_triad_reactor_input)
+	elem_vb.add_child(_triad_reactor_ctrl)
+
+	# 7-Element Cartridge Arsenal Grid
 	_elem_grid = GridContainer.new()
 	_elem_grid.name = "ElementGrid"
 	_elem_grid.columns = 4
 	_elem_grid.add_theme_constant_override("h_separation", 6)
-	_elem_grid.add_theme_constant_override("v_separation", 6)
+	_elem_grid.add_theme_constant_override("v_separation", 5)
 	elem_vb.add_child(_elem_grid)
 
 	var syn_box: PanelContainer = PanelContainer.new()
-	syn_box.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_GOLD_DIM, CommercialUiTheme.COL_OBSIDIAN, 0.92, 6, 10, 6))
+	syn_box.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_COSMIC_VIOLET, CommercialUiTheme.COL_NEBULA_GLASS, 0.84, 6, 10, 5))
 	elem_vb.add_child(syn_box)
 
 	var syn_vb: VBoxContainer = VBoxContainer.new()
 	syn_vb.add_theme_constant_override("separation", 2)
 	syn_box.add_child(syn_vb)
 
-	_counter_match_lbl = _make_lbl("克制分析加载中...", 11, CommercialUiTheme.COL_EMERALD, true)
+	_counter_match_lbl = _make_cyber_lbl("克制分析加载中...", 11, CommercialUiTheme.COL_EMERALD, "header")
 	_counter_match_lbl.name = "CounterMatchLabel"
 	syn_vb.add_child(_counter_match_lbl)
 
-	_resonance_lbl = _make_lbl("", 10, CommercialUiTheme.COL_TEXT_SECONDARY, false)
+	_resonance_lbl = _make_cyber_lbl("", 10, CommercialUiTheme.COL_TEXT_SECONDARY, "tactical")
 	_resonance_lbl.name = "ResonancePreviewLabel"
 	_resonance_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	syn_vb.add_child(_resonance_lbl)
 
-	# Center-Bottom: 5x30 Preset Switcher & Cost Curve + Collection Drawer
+	# Center-Bottom: 5x30 Tactical Presets & Glowing Cyber-Equalizer Spectrum
 	var preset_panel: PanelContainer = PanelContainer.new()
 	preset_panel.name = "PresetWorkbenchPanel"
 	preset_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	preset_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.85, 8, 24, 15))
-	CommercialUiTheme.attach_beveled_chrome(preset_panel, CommercialUiTheme.COL_GOLD_CORE, 9.0, true)
+	preset_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_ENTROPY_GOLD, 0.72, 10, 24, 14))
+	CommercialUiTheme.attach_cyber_plate(preset_panel, CommercialUiTheme.COL_ENTROPY_GOLD, 0.72, 18.0, 22.0, true, true, "", true)
 	center_vb.add_child(preset_panel)
 
 	var pr_vb: VBoxContainer = VBoxContainer.new()
-	pr_vb.add_theme_constant_override("separation", 7)
+	pr_vb.add_theme_constant_override("separation", 6)
 	preset_panel.add_child(pr_vb)
 
-	# 5 Preset Tabs
+	var pr_hdr: Label = _make_cyber_lbl("// LOADOUT.PRESETS · 战术构筑预设 & 能耗频谱", 11, CommercialUiTheme.COL_GOLD_BRIGHT, "header")
+	pr_vb.add_child(pr_hdr)
+
 	var tab_hb: HBoxContainer = HBoxContainer.new()
 	tab_hb.name = "PresetTabs"
 	tab_hb.add_theme_constant_override("separation", 5)
@@ -258,57 +368,59 @@ func _build_ui() -> void:
 		tb.name = "PresetTab_%d" % i
 		tb.text = "预设 %s" % ROMAN_SLOTS[i]
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tb.custom_minimum_size = Vector2(0.0, 30.0)
+		tb.custom_minimum_size = Vector2(0.0, 28.0)
 		var slot_cap: int = i
 		tb.pressed.connect(func() -> void: select_preset(slot_cap))
 		tab_hb.add_child(tb)
 		_preset_tabs.append(tb)
 
-	# Preset rename + Smart Counter-Build + Save + Drawer toggle
 	var act_hb: HBoxContainer = HBoxContainer.new()
 	act_hb.add_theme_constant_override("separation", 6)
 	pr_vb.add_child(act_hb)
 
 	_preset_name_edit = LineEdit.new()
 	_preset_name_edit.name = "PresetNameEdit"
-	_preset_name_edit.placeholder_text = "预设名称"
+	_preset_name_edit.placeholder_text = "预设代号"
 	_preset_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_preset_name_edit.custom_minimum_size = Vector2(110.0, 30.0)
+	_preset_name_edit.custom_minimum_size = Vector2(102.0, 30.0)
+	_preset_name_edit.add_theme_font_override("font", CommercialUiTheme.get_tactical_font(false))
+	_preset_name_edit.add_theme_stylebox_override("normal", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_GUNMETAL_BEVEL, CommercialUiTheme.COL_OBSIDIAN_DEEP, 0.90, 5, 8, 4))
+	_preset_name_edit.add_theme_stylebox_override("focus", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_CYBER_CYAN, CommercialUiTheme.COL_OBSIDIAN_DEEP, 0.95, 5, 8, 4))
 	_preset_name_edit.text_changed.connect(_on_preset_name_changed)
 	act_hb.add_child(_preset_name_edit)
 
 	_smart_build_btn = Button.new()
 	_smart_build_btn.name = "SmartRecommendButton"
-	_smart_build_btn.text = "★ 针对敌情智能配卡"
-	_smart_build_btn.custom_minimum_size = Vector2(158.0, 30.0)
-	CommercialUiTheme.style_cta_button(_smart_build_btn, CommercialUiTheme.COL_CYAN_HOLO, Color("#0E3A44"))
+	_smart_build_btn.text = "★ 智能针对配卡"
+	_smart_build_btn.custom_minimum_size = Vector2(142.0, 30.0)
+	CommercialUiTheme.style_cta_button(_smart_build_btn, CommercialUiTheme.COL_CYBER_CYAN, Color("#0A2D42"))
 	_smart_build_btn.pressed.connect(apply_smart_recommendation)
 	act_hb.add_child(_smart_build_btn)
 
 	_save_preset_btn = Button.new()
 	_save_preset_btn.name = "SavePresetButton"
 	_save_preset_btn.text = "保存预设"
-	_save_preset_btn.custom_minimum_size = Vector2(82.0, 30.0)
-	CommercialUiTheme.style_tab_button(_save_preset_btn, true, CommercialUiTheme.COL_GOLD_CORE)
+	_save_preset_btn.custom_minimum_size = Vector2(78.0, 30.0)
+	CommercialUiTheme.style_tab_button(_save_preset_btn, true, CommercialUiTheme.COL_ENTROPY_GOLD)
 	_save_preset_btn.pressed.connect(save_current_preset)
 	act_hb.add_child(_save_preset_btn)
 
 	_toggle_drawer_btn = Button.new()
 	_toggle_drawer_btn.name = "ToggleCollectionDrawerButton"
-	_toggle_drawer_btn.text = "展开牌库"
-	_toggle_drawer_btn.custom_minimum_size = Vector2(82.0, 30.0)
-	CommercialUiTheme.style_tab_button(_toggle_drawer_btn, false, CommercialUiTheme.COL_CYAN_HOLO)
+	_toggle_drawer_btn.text = "展开全牌库"
+	_toggle_drawer_btn.custom_minimum_size = Vector2(88.0, 30.0)
+	CommercialUiTheme.style_tab_button(_toggle_drawer_btn, false, CommercialUiTheme.COL_COSMIC_VIOLET)
 	_toggle_drawer_btn.pressed.connect(toggle_collection_drawer)
 	act_hb.add_child(_toggle_drawer_btn)
 
-	# Cost-curve mini bar chart (0-1, 2-3, 4-6, 7-10, 11-14 超限)
+	# Glowing Neon Cyber-Equalizer Cost-Curve Spectrum
 	var curve_box: PanelContainer = PanelContainer.new()
-	curve_box.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_GOLD_DIM, CommercialUiTheme.COL_OBSIDIAN, 0.92, 6, 8, 6))
+	curve_box.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_CYAN_DIM, CommercialUiTheme.COL_OBSIDIAN_DEEP, 0.86, 6, 8, 5))
 	pr_vb.add_child(curve_box)
 
 	_curve_chart = Control.new()
 	_curve_chart.name = "CostCurveChart"
-	_curve_chart.custom_minimum_size = Vector2(0.0, 86.0)
+	_curve_chart.custom_minimum_size = Vector2(0.0, 82.0)
 	_curve_chart.draw.connect(_draw_cost_curve)
 	curve_box.add_child(_curve_chart)
 
@@ -317,7 +429,7 @@ func _build_ui() -> void:
 	_collection_drawer_panel.name = "CollectionSwapDrawer"
 	_collection_drawer_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_collection_drawer_panel.visible = false
-	_collection_drawer_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_CYAN_DIM, CommercialUiTheme.COL_OBSIDIAN, 0.94, 6, 8, 6))
+	_collection_drawer_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_COSMIC_VIOLET, CommercialUiTheme.COL_OBSIDIAN_DEEP, 0.90, 6, 8, 6))
 	pr_vb.add_child(_collection_drawer_panel)
 
 	var col_sc: ScrollContainer = ScrollContainer.new()
@@ -329,33 +441,35 @@ func _build_ui() -> void:
 	_collection_list_vb.add_theme_constant_override("separation", 4)
 	col_sc.add_child(_collection_list_vb)
 
-	_status_toast_lbl = _make_lbl("", 11, CommercialUiTheme.COL_GOLD_BRIGHT, false)
+	_status_toast_lbl = _make_cyber_lbl("", 10, CommercialUiTheme.COL_GOLD_BRIGHT, "tactical")
 	_status_toast_lbl.name = "StatusToastLabel"
 	pr_vb.add_child(_status_toast_lbl)
 
-	# 3. RIGHT COLUMN: Active 30-Card Deck + ENGAGE CTA
+	# -------------------------------------------------------------------------
+	# RIGHT BAY: Panoramic Card-Art Magazine Decklist (30/30) + Mecha ENGAGE
+	# -------------------------------------------------------------------------
 	var right_panel: PanelContainer = PanelContainer.new()
 	right_panel.name = "ActiveDeckPanel"
 	right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_panel.size_flags_stretch_ratio = 1.05
-	right_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_GOLD_CORE, 0.85, 8, 24, 15))
-	CommercialUiTheme.attach_beveled_chrome(right_panel, CommercialUiTheme.COL_GOLD_CORE, 9.0, true)
+	right_panel.size_flags_stretch_ratio = 1.08
+	right_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_beveled_panel(CommercialUiTheme.COL_ENTROPY_GOLD, 0.72, 10, 24, 14))
+	CommercialUiTheme.attach_cyber_plate(right_panel, CommercialUiTheme.COL_ENTROPY_GOLD, 0.72, 18.0, 22.0, true, true, "", true)
 	body_hb.add_child(right_panel)
 
 	var right_vb: VBoxContainer = VBoxContainer.new()
-	right_vb.add_theme_constant_override("separation", 7)
+	right_vb.add_theme_constant_override("separation", 6)
 	right_panel.add_child(right_vb)
 
 	var d_hdr: HBoxContainer = HBoxContainer.new()
 	right_vb.add_child(d_hdr)
-	var d_title: Label = _make_lbl("当前构筑卡组 · 30-CARD DECK", 13, CommercialUiTheme.COL_GOLD_BRIGHT, true)
+	var d_title: Label = _make_cyber_lbl("// DECK.MAGAZINE · 构筑弹匣", 12, CommercialUiTheme.COL_GOLD_BRIGHT, "header")
 	d_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	d_hdr.add_child(d_title)
-	_deck_count_lbl = _make_lbl("30 / 30", 13, CommercialUiTheme.COL_EMERALD, true)
+	_deck_count_lbl = _make_cyber_lbl("30 / 30", 15, CommercialUiTheme.COL_EMERALD, "display")
 	_deck_count_lbl.name = "DeckCountLabel"
 	d_hdr.add_child(_deck_count_lbl)
 
-	_validation_lbl = _make_lbl("✓ 构筑合法", 11, CommercialUiTheme.COL_EMERALD, false)
+	_validation_lbl = _make_cyber_lbl("✓ 构筑合法", 10, CommercialUiTheme.COL_EMERALD, "tactical")
 	_validation_lbl.name = "DeckValidationLabel"
 	right_vb.add_child(_validation_lbl)
 
@@ -371,12 +485,16 @@ func _build_ui() -> void:
 
 	_engage_btn = Button.new()
 	_engage_btn.name = "EngageBattleButton"
-	_engage_btn.text = "确认配装 · 投入战斗 (ENGAGE)"
-	_engage_btn.custom_minimum_size = Vector2(0.0, 48.0)
-	CommercialUiTheme.style_cta_button(_engage_btn, CommercialUiTheme.COL_GOLD_CORE, Color("#13524C"))
+	_engage_btn.text = "ENGAGE // 确认配装·出击"
+	_engage_btn.custom_minimum_size = Vector2(0.0, 50.0)
+	CommercialUiTheme.style_cyber_engage_button(_engage_btn, CommercialUiTheme.COL_ENTROPY_GOLD)
 	_engage_btn.pressed.connect(confirm_loadout)
 	right_vb.add_child(_engage_btn)
 
+
+# ============================================================================
+# PUBLIC API (100% BACKWARDS-COMPATIBLE WITH BATTLESCREEN & HEADLESS TESTS)
+# ============================================================================
 
 func open_briefing(
 	gd: GameData,
@@ -395,6 +513,7 @@ func open_briefing(
 	_encounter_id = encounter_id
 	_battle_opts = battle_opts.duplicate(true)
 	_bg_tex = CommercialUiTheme.load_v2_texture_safe("ui/prebattle_holotable_bg.png")
+	_selected_enemy_idx = 0
 
 	_unlocked_elements = []
 	for el: String in unlocked_elements:
@@ -539,8 +658,8 @@ func toggle_collection_drawer() -> void:
 	if _collection_drawer_panel != null:
 		_collection_drawer_panel.visible = _drawer_expanded
 	if _toggle_drawer_btn != null:
-		_toggle_drawer_btn.text = "收起牌库" if _drawer_expanded else "展开牌库"
-		CommercialUiTheme.style_tab_button(_toggle_drawer_btn, _drawer_expanded, CommercialUiTheme.COL_CYAN_HOLO)
+		_toggle_drawer_btn.text = "收起全牌库" if _drawer_expanded else "展开全牌库"
+		CommercialUiTheme.style_tab_button(_toggle_drawer_btn, _drawer_expanded, CommercialUiTheme.COL_COSMIC_VIOLET)
 	if _drawer_expanded:
 		_refresh_collection_drawer()
 
@@ -583,7 +702,7 @@ func confirm_loadout() -> bool:
 		return false
 	var vres: Dictionary = DeckBuilder.validate_deck(_gd, _deck_cards, _equipped_elements, _collection, false)
 	if not bool(vres.get("ok", false)):
-		_set_toast("构筑尚未合法，可点击「★ 针对敌情智能配卡」一键补齐。")
+		_set_toast("构筑尚未合法，可点击「★ 智能针对配卡」一键补齐。")
 		return false
 	save_current_preset()
 	if _prologue_state != null:
@@ -598,6 +717,10 @@ func close_cancelled() -> void:
 	visible = false
 	cancelled.emit()
 
+
+# ============================================================================
+# INTERNAL STATE & REBUILDERS
+# ============================================================================
 
 func _load_preset_into_editor(slot_idx: int) -> void:
 	var pr: Dictionary = _presets[slot_idx]
@@ -640,117 +763,196 @@ func _on_preset_name_changed(new_txt: String) -> void:
 		_presets[_active_preset_idx]["name"] = new_txt
 
 
+func _get_active_enemy() -> Dictionary:
+	var enemies: Array = _briefing.get("enemies", []) as Array
+	if enemies.is_empty():
+		return {}
+	var idx: int = clampi(_selected_enemy_idx, 0, enemies.size() - 1)
+	return enemies[idx] as Dictionary
+
+
+func _select_enemy_target(idx: int) -> void:
+	var enemies: Array = _briefing.get("enemies", []) as Array
+	if enemies.is_empty():
+		return
+	_selected_enemy_idx = clampi(idx, 0, enemies.size() - 1)
+	_refresh_holo_target_stage()
+	_rebuild_enemy_roster_chips()
+
+
 func _rebuild_header_and_dossier() -> void:
 	var enc: Dictionary = _gd.get_encounter(_encounter_id) if _gd != null else {}
 	_title_lbl.text = str(enc.get("name", _encounter_id))
 	var tier: String = str(_briefing.get("tier", "normal"))
 	_tier_badge.text = "【首领决战】" if tier == "boss" else ("【精英强敌】" if tier == "elite" else "【战术遭遇】")
-	_tier_badge.add_theme_color_override("font_color", CommercialUiTheme.COL_CRIMSON if tier == "boss" else CommercialUiTheme.COL_GOLD_BRIGHT)
+	_tier_badge.add_theme_color_override("font_color", CommercialUiTheme.COL_CYBER_MAGENTA if tier == "boss" else CommercialUiTheme.COL_GOLD_BRIGHT)
 	_weather_lbl.text = "星象预报 · %s" % str(_briefing.get("weather_name", "静谧"))
 	_weather_desc_lbl.text = str(_briefing.get("weather_desc", ""))
+	if _weather_glyph_ctrl != null:
+		_weather_glyph_ctrl.queue_redraw()
 
-	for ch: Node in _enemy_list_vb.get_children():
-		ch.queue_free()
-
-	var enemies: Array = _briefing.get("enemies", []) as Array
-	for e_raw: Variant in enemies:
-		var e: Dictionary = e_raw as Dictionary
-		_enemy_list_vb.add_child(_build_enemy_dossier_card(e))
+	_selected_enemy_idx = 0
+	_refresh_holo_target_stage()
+	_rebuild_enemy_roster_chips()
 
 	var hints: Array = _briefing.get("tactical_hints", []) as Array
 	if not hints.is_empty():
-		_hints_lbl.text = "战术情报：" + "  ".join(hints)
+		_hints_lbl.text = "AI 战术建议：" + "  ".join(hints)
 	else:
 		var wks: Array = _briefing.get("weak_elements", []) as Array
 		var wk_names: Array[String] = []
 		for wv: Variant in wks:
 			wk_names.append(UiTheme.element_cn(str(wv)))
-		_hints_lbl.text = ("建议优先挂载敌方弱点元素：%s（×1.5 伤害）。" % " / ".join(wk_names)) if not wk_names.is_empty() else "建议保持低/中/高费平衡与蓄容终结手段。"
+		_hints_lbl.text = ("AI 战术建议：优先挂载弱点元素 %s（×1.5 伤害）。" % " / ".join(wk_names)) if not wk_names.is_empty() else "AI 战术建议：保持低/中/高费平衡与蓄容终结手段。"
 
 
-func _build_enemy_dossier_card(e: Dictionary) -> PanelContainer:
+func _refresh_holo_target_stage() -> void:
+	var e: Dictionary = _get_active_enemy()
+	if e.is_empty():
+		_holo_sprite_rect.texture = null
+		_holo_name_lbl.text = "无目标"
+		_holo_tags_lbl.text = ""
+		return
 	var eid: String = str(e.get("enemy_id", ""))
+	var full_tex: Texture2D = ArtRegistry.get_unit_texture("enemy", eid)
+	if full_tex == null:
+		full_tex = ArtRegistry.get_unit_avatar("enemy", eid)
+	_holo_sprite_rect.texture = full_tex
+	_holo_name_lbl.text = str(e.get("name", eid))
+
 	var tags: Array = e.get("tags", []) as Array
 	var is_mech: bool = tags.has("mechanical")
+	var sz_t: int = int(e.get("size_tiles", 1))
+	var tag_parts: Array[String] = ["◆ 机械" if is_mech else "● 有机"]
+	if sz_t >= 2:
+		tag_parts.append("大型%d格" % sz_t)
+	_holo_tags_lbl.text = " · ".join(tag_parts)
+	_holo_tags_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_CYAN_BRIGHT if is_mech else CommercialUiTheme.COL_EMERALD)
+
+	# Weak & Resist glowing neon chips
+	for ch: Node in _holo_wr_hb.get_children():
+		ch.queue_free()
 	var weak: String = str(e.get("weak", ""))
 	var resist: String = str(e.get("resist", ""))
+	if weak != "":
+		var wc: Color = UiTheme.element_color(weak)
+		var wp: PanelContainer = PanelContainer.new()
+		wp.add_theme_stylebox_override("panel", CommercialUiTheme.make_badge_pill(Color(wc.r * 0.24, wc.g * 0.24, wc.b * 0.26, 0.92), wc.lightened(0.20), 8, 2))
+		wp.add_child(_make_cyber_lbl("★ 弱 %s ×1.5" % UiTheme.element_cn(weak), 11, wc.lerp(Color.WHITE, 0.30), "header"))
+		_holo_wr_hb.add_child(wp)
+	if resist != "":
+		var rp: PanelContainer = PanelContainer.new()
+		rp.add_theme_stylebox_override("panel", CommercialUiTheme.make_badge_pill(Color(0.08, 0.11, 0.18, 0.92), Color("#64748B"), 8, 2))
+		rp.add_child(_make_cyber_lbl("■ 抗 %s ×0.5" % UiTheme.element_cn(resist), 10, Color("#CBD5E1"), "tactical"))
+		_holo_wr_hb.add_child(rp)
+
+	# Deterministic Tactical Intent Timeline Cards (T1 / T2)
+	for ch2: Node in _holo_intents_hb.get_children():
+		ch2.queue_free()
+	var intents: Array = e.get("preview_intents", []) as Array
+	var max_show: int = mini(intents.size(), 2)
+	for ii: int in range(max_show):
+		var ir: Dictionary = intents[ii] as Dictionary
+		var d: int = int(ir.get("damage", 0))
+		var iname: String = str(ir.get("name", "行动"))
+		var turn_n: int = int(ir.get("turn", ii + 1))
+		var icard: PanelContainer = PanelContainer.new()
+		icard.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var icol: Color = CommercialUiTheme.COL_CRIMSON if d > 0 else CommercialUiTheme.COL_CYBER_CYAN
+		icard.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(Color(icol.r, icol.g, icol.b, 0.72), CommercialUiTheme.COL_OBSIDIAN_DEEP, 0.88, 5, 7, 3))
+		var ivb: VBoxContainer = VBoxContainer.new()
+		ivb.add_theme_constant_override("separation", 0)
+		icard.add_child(ivb)
+		var itop: HBoxContainer = HBoxContainer.new()
+		itop.add_theme_constant_override("separation", 4)
+		ivb.add_child(itop)
+		itop.add_child(_make_cyber_lbl("T%d" % turn_n, 10, CommercialUiTheme.COL_GOLD_BRIGHT, "display"))
+		var nm_l: Label = _make_cyber_lbl(iname, 10, CommercialUiTheme.COL_TEXT_PRIMARY, "tactical")
+		nm_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nm_l.clip_text = true
+		itop.add_child(nm_l)
+		if d > 0:
+			itop.add_child(_make_cyber_lbl("%d" % d, 10, Color("#FF7B9C"), "display"))
+		_holo_intents_hb.add_child(icard)
+
+	if _holo_stage_ctrl != null:
+		_holo_stage_ctrl.queue_redraw()
+	if _holo_hp_bar_ctrl != null:
+		_holo_hp_bar_ctrl.queue_redraw()
+
+
+func _rebuild_enemy_roster_chips() -> void:
+	for ch: Node in _enemy_list_vb.get_children():
+		_enemy_list_vb.remove_child(ch)
+		ch.queue_free()
+
+	var enemies: Array = _briefing.get("enemies", []) as Array
+	for idx: int in range(enemies.size()):
+		var e: Dictionary = enemies[idx] as Dictionary
+		_enemy_list_vb.add_child(_build_enemy_roster_chip(e, idx))
+
+
+func _build_enemy_roster_chip(e: Dictionary, idx: int) -> PanelContainer:
+	var eid: String = str(e.get("enemy_id", ""))
+	var weak: String = str(e.get("weak", ""))
 	var hp: int = int(e.get("hp", 0))
 	var sh: int = int(e.get("shield", 0))
-	var sz_t: int = int(e.get("size_tiles", 1))
+	var is_sel: bool = (idx == _selected_enemy_idx)
+	var accent: Color = CommercialUiTheme.COL_CYBER_CYAN if is_sel else (UiTheme.element_color(weak) if weak != "" else CommercialUiTheme.COL_GUNMETAL_BEVEL)
 
 	var card: PanelContainer = PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(
-		UiTheme.element_color(weak) if weak != "" else CommercialUiTheme.COL_GOLD_DIM,
-		CommercialUiTheme.COL_TITANIUM, 0.90, 7, 10, 8
+		accent,
+		Color("#10243C") if is_sel else CommercialUiTheme.COL_OBSIDIAN_DEEP,
+		0.92 if is_sel else 0.78, 5, 7, 4
 	))
+	var idx_cap: int = idx
+	card.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton:
+			var mb: InputEventMouseButton = ev as InputEventMouseButton
+			if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+				_select_enemy_target(idx_cap)
+	)
 
 	var hb: HBoxContainer = HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 10)
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_theme_constant_override("separation", 7)
 	card.add_child(hb)
 
-	# Portrait inside beveled frame
-	var av_frame: PanelContainer = PanelContainer.new()
-	av_frame.custom_minimum_size = Vector2(56.0, 56.0)
-	av_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	av_frame.add_theme_stylebox_override("panel", CommercialUiTheme.make_badge_pill(CommercialUiTheme.COL_OBSIDIAN_DEEP, CommercialUiTheme.COL_GOLD_DIM, 2, 2))
-	hb.add_child(av_frame)
-
 	var av: TextureRect = TextureRect.new()
+	av.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	av.custom_minimum_size = Vector2(30.0, 30.0)
 	av.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	av.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	av.texture = ArtRegistry.get_unit_avatar("enemy", eid)
-	av_frame.add_child(av)
+	hb.add_child(av)
 
 	var info_vb: VBoxContainer = VBoxContainer.new()
+	info_vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info_vb.add_theme_constant_override("separation", 3)
+	info_vb.add_theme_constant_override("separation", 1)
 	hb.add_child(info_vb)
 
-	# Row 1: Name + Armor Badge + Size
 	var r1: HBoxContainer = HBoxContainer.new()
-	r1.add_theme_constant_override("separation", 6)
+	r1.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r1.add_theme_constant_override("separation", 5)
 	info_vb.add_child(r1)
-	var nm_lbl: Label = _make_lbl(str(e.get("name", eid)), 13, CommercialUiTheme.COL_TEXT_PRIMARY, true)
+	var nm_lbl: Label = _make_cyber_lbl(str(e.get("name", eid)), 11, CommercialUiTheme.COL_GOLD_BRIGHT if is_sel else CommercialUiTheme.COL_TEXT_PRIMARY, "header")
+	nm_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nm_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm_lbl.clip_text = true
 	r1.add_child(nm_lbl)
-	var armor_lbl: Label = _make_lbl("◆ 机械" if is_mech else "● 有机", 10, Color("#93C5FD") if is_mech else Color("#86EFAC"), true)
-	r1.add_child(armor_lbl)
-	if sz_t >= 2:
-		r1.add_child(_make_lbl("大型%d格" % sz_t, 10, CommercialUiTheme.COL_GOLD_BRIGHT, true))
 
-	# Row 2: HP & Shield (exact BattleScreen integer scale)
-	var stat_txt: String = "HP %d" % hp
-	if sh > 0:
-		stat_txt += "  ·  护盾 %d" % sh
-	info_vb.add_child(_make_lbl(stat_txt, 11, Color("#FCA5A5"), true))
+	var hp_txt: String = "HP %d%s" % [hp, (" / SH %d" % sh) if sh > 0 else ""]
+	var stat_l: Label = _make_cyber_lbl(hp_txt, 10, Color("#FF94B2"), "telemetry")
+	stat_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r1.add_child(stat_l)
 
-	# Row 3: Weak ×1.5 & Resist ×0.5 badges
-	var wr_hb: HBoxContainer = HBoxContainer.new()
-	wr_hb.add_theme_constant_override("separation", 6)
-	info_vb.add_child(wr_hb)
 	if weak != "":
-		var wp: PanelContainer = PanelContainer.new()
-		var wc: Color = UiTheme.element_color(weak)
-		wp.add_theme_stylebox_override("panel", CommercialUiTheme.make_badge_pill(Color(wc.r * 0.22, wc.g * 0.22, wc.b * 0.22, 0.94), wc, 6, 1))
-		wp.add_child(_make_lbl("★ 弱 %s ×1.5" % UiTheme.element_cn(weak), 10, wc.lerp(Color.WHITE, 0.25), true))
-		wr_hb.add_child(wp)
-	if resist != "":
-		var rp: PanelContainer = PanelContainer.new()
-		rp.add_theme_stylebox_override("panel", CommercialUiTheme.make_badge_pill(Color(0.08, 0.11, 0.16, 0.94), Color("#64748B"), 6, 1))
-		rp.add_child(_make_lbl("■ 抗 %s ×0.5" % UiTheme.element_cn(resist), 10, Color("#CBD5E1"), false))
-		wr_hb.add_child(rp)
-
-	# Row 4: Signature Intent Preview list
-	var intents: Array = e.get("preview_intents", []) as Array
-	if not intents.is_empty():
-		var iparts: Array[String] = []
-		for ir_v: Variant in intents:
-			var ir: Dictionary = ir_v as Dictionary
-			var d: int = int(ir.get("damage", 0))
-			var iname: String = str(ir.get("name", ""))
-			iparts.append("T%d:%s%s" % [int(ir.get("turn", 1)), iname, ("(%d)" % d) if d > 0 else ""])
-		var il: Label = _make_lbl("意图: " + " / ".join(iparts), 10, CommercialUiTheme.COL_TEXT_MUTED, false)
-		il.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		info_vb.add_child(il)
+		var w_lbl: Label = _make_cyber_lbl("弱 %s ×1.5" % UiTheme.element_cn(weak), 9, UiTheme.element_color(weak).lerp(Color.WHITE, 0.25), "tactical")
+		w_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		info_vb.add_child(w_lbl)
 
 	return card
 
@@ -775,25 +977,27 @@ func _rebuild_element_rack() -> void:
 		var btn: Button = Button.new()
 		btn.name = "ElemBtn_%s" % el
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.custom_minimum_size = Vector2(0.0, 56.0)
+		btn.custom_minimum_size = Vector2(0.0, 48.0)
 		btn.disabled = not unlocked
-		var slot_tag: String = " [槽%d]" % (equipped_idx + 1) if is_eq else (" [弱点克制]" if (unlocked and is_counter) else "")
-		var sub_txt: String = CommercialUiTheme.element_short_role(el) if unlocked else ("CH%02d 解锁" % unlock_ch)
+		var slot_tag: String = " [0%d]" % (equipped_idx + 1) if is_eq else (" [弱点]" if (unlocked and is_counter) else "")
+		var sub_txt: String = CommercialUiTheme.element_short_role(el) if unlocked else ("[锁] CH%02d" % unlock_ch)
 		btn.text = "%s%s\n%s" % [UiTheme.element_cn(el), slot_tag, sub_txt]
 		btn.tooltip_text = CommercialUiTheme.element_tagline(el)
-		btn.add_theme_font_size_override("font_size", 11)
+		btn.add_theme_font_size_override("font_size", 10)
 		if not unlocked:
-			CommercialUiTheme.style_tab_button(btn, false, Color("#334155"))
+			CommercialUiTheme.style_tab_button(btn, false, Color("#293448"))
 		elif is_eq:
-			CommercialUiTheme.style_cta_button(btn, el_col.lightened(0.18), Color(el_col.r * 0.24, el_col.g * 0.24, el_col.b * 0.24, 0.96))
+			CommercialUiTheme.style_cta_button(btn, el_col.lightened(0.22), Color(el_col.r * 0.24 + 0.04, el_col.g * 0.24 + 0.05, el_col.b * 0.28 + 0.08, 0.96))
 		else:
-			CommercialUiTheme.style_tab_button(btn, false, el_col if is_counter else CommercialUiTheme.COL_GOLD_DIM)
+			CommercialUiTheme.style_tab_button(btn, false, el_col if is_counter else CommercialUiTheme.COL_GUNMETAL_BEVEL)
 		var el_cap: String = el
 		btn.pressed.connect(func() -> void: toggle_element(el_cap))
 		_elem_grid.add_child(btn)
 		_elem_cards[el] = btn
 
-	_elem_slot_lbl.text = "已挂载 %d / %d" % [_equipped_elements.size(), DeckBuilder.MAX_EQUIPPED_ELEMENTS]
+	_elem_slot_lbl.text = "%d / %d" % [_equipped_elements.size(), DeckBuilder.MAX_EQUIPPED_ELEMENTS]
+	if _triad_reactor_ctrl != null:
+		_triad_reactor_ctrl.queue_redraw()
 
 	# Counter-match indicator & Tri-element resonance preview
 	var matched_weaks: Array[String] = []
@@ -809,9 +1013,9 @@ func _rebuild_element_rack() -> void:
 		for wv2: Variant in weak_list:
 			w_cns.append(UiTheme.element_cn(str(wv2)))
 		_counter_match_lbl.text = "⚠ 未挂载敌方弱点元素（敌弱：%s）" % " / ".join(w_cns)
-		_counter_match_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_GOLD_CORE)
+		_counter_match_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_ENTROPY_GOLD)
 	else:
-		_counter_match_lbl.text = "◆ 自由元素配装 · 已就绪"
+		_counter_match_lbl.text = "◆ 三元矩阵同步就绪"
 		_counter_match_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_CYAN_BRIGHT)
 
 	_resonance_lbl.text = CommercialUiTheme.describe_triad_resonance(_equipped_elements)
@@ -823,7 +1027,7 @@ func _refresh_preset_tabs() -> void:
 		var active: bool = (i == _active_preset_idx)
 		var nm: String = str(_presets[i].get("name", "预设 %s" % ROMAN_SLOTS[i])) if i < _presets.size() else ("预设 %s" % ROMAN_SLOTS[i])
 		tb.text = "%s·%s" % [ROMAN_SLOTS[i], nm.left(4)]
-		CommercialUiTheme.style_tab_button(tb, active, CommercialUiTheme.COL_GOLD_CORE)
+		CommercialUiTheme.style_tab_button(tb, active, CommercialUiTheme.COL_ENTROPY_GOLD)
 
 
 func _refresh_deck_and_curve() -> void:
@@ -842,11 +1046,13 @@ func _refresh_deck_and_curve() -> void:
 		_validation_lbl.text = "× 构筑未合法（%d 项待修正）" % errs.size()
 		_validation_lbl.add_theme_color_override("font_color", CommercialUiTheme.COL_CRIMSON)
 	_engage_btn.disabled = not is_ok
+	var eng_bg: Control = _engage_btn.find_child("CyberEngageBackdrop", false, false) as Control
+	if eng_bg != null:
+		eng_bg.queue_redraw()
 
 	for ch: Node in _deck_list_vb.get_children():
 		ch.queue_free()
 
-	# Group active deck cards by card_id sorted by cost then name
 	var counts: Dictionary = {}
 	for cid: String in _deck_cards:
 		counts[cid] = int(counts.get(cid, 0)) + 1
@@ -862,43 +1068,123 @@ func _refresh_deck_and_curve() -> void:
 	)
 
 	for cid: String in unique_ids:
-		var cdef: Dictionary = _gd.get_card(cid)
-		var cost: int = int(roundf(float(cdef.get("cost", 0))))
-		var is_overcap: bool = (cost >= 11 or str(cdef.get("rarity", "")) == "mythic")
-		var el: String = str(cdef.get("element", ""))
-		var accent: Color = CommercialUiTheme.COL_OVERCAP_VIOLET if is_overcap else UiTheme.element_color(el if el != "" else str(cdef.get("scope", "universal")))
-		var cnt: int = int(counts[cid])
-
-		var row_p: PanelContainer = PanelContainer.new()
-		row_p.add_theme_stylebox_override("panel", CommercialUiTheme.make_badge_pill(Color(0.05, 0.11, 0.15, 0.90), Color(accent.r, accent.g, accent.b, 0.65), 8, 3))
-		_deck_list_vb.add_child(row_p)
-
-		var rhb: HBoxContainer = HBoxContainer.new()
-		rhb.add_theme_constant_override("separation", 6)
-		row_p.add_child(rhb)
-
-		var cost_l: Label = _make_lbl("%d" % cost, 11, CommercialUiTheme.COL_OVERCAP_GOLD if is_overcap else CommercialUiTheme.COL_GOLD_BRIGHT, true)
-		cost_l.custom_minimum_size = Vector2(20.0, 0.0)
-		cost_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		rhb.add_child(cost_l)
-
-		var name_l: Label = _make_lbl(str(cdef.get("name", cid)) + (" ★超限" if is_overcap else ""), 11, CommercialUiTheme.COL_TEXT_PRIMARY, false)
-		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_l.clip_text = true
-		rhb.add_child(name_l)
-
-		var cnt_l: Label = _make_lbl("×%d" % cnt, 11, accent.lerp(Color.WHITE, 0.30), true)
-		rhb.add_child(cnt_l)
-
-		var rem_btn: Button = Button.new()
-		rem_btn.text = "−"
-		rem_btn.custom_minimum_size = Vector2(24.0, 22.0)
-		var cid_cap: String = cid
-		rem_btn.pressed.connect(func() -> void: remove_card_from_deck(cid_cap))
-		rhb.add_child(rem_btn)
+		_deck_list_vb.add_child(_build_deck_art_cartridge(cid, int(counts[cid])))
 
 	if _curve_chart != null:
 		_curve_chart.queue_redraw()
+
+
+## Commercial CCG Panoramic Mini-Card Art Cartridge (height 39px, 45° cut right corner):
+## Left angular element-colored cost crystal + panoramic cropped card artwork strip with
+## smooth horizontal dark-to-transparent gradient fade + bold outlined title + ×N chip + − eject.
+func _build_deck_art_cartridge(cid: String, cnt: int) -> Control:
+	var cdef: Dictionary = _gd.get_card(cid)
+	var cost: int = int(roundf(float(cdef.get("cost", 0))))
+	var is_overcap: bool = (cost >= 11 or str(cdef.get("rarity", "")) == "mythic")
+	var el: String = str(cdef.get("element", ""))
+	var accent: Color = CommercialUiTheme.COL_OVERCAP_VIOLET if is_overcap else UiTheme.element_color(el if el != "" else str(cdef.get("scope", "universal")))
+	var art_tex: Texture2D = ArtRegistry.get_card_texture(cid)
+
+	var cart: Control = Control.new()
+	cart.custom_minimum_size = Vector2(0.0, 39.0)
+	cart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cart.clip_contents = true
+
+	# Custom-drawn panoramic artwork + smooth gradient fade + 45° chamfered cartridge silhouette
+	cart.draw.connect(func() -> void:
+		var r: Rect2 = Rect2(Vector2.ZERO, cart.size)
+		if r.size.x < 32.0 or r.size.y < 14.0:
+			return
+		var cut_r: float = 10.0
+		var poly: PackedVector2Array = PackedVector2Array([
+			Vector2(r.position.x + 2.0, r.position.y + 1.0),
+			Vector2(r.end.x - cut_r, r.position.y + 1.0),
+			Vector2(r.end.x - 1.0, r.position.y + cut_r),
+			Vector2(r.end.x - 1.0, r.end.y - 1.0),
+			Vector2(r.position.x + 2.0, r.end.y - 1.0),
+		])
+		CommercialUiTheme.safe_draw_polygon(cart, poly, Color(0.042, 0.068, 0.135, 0.94))
+
+		# Right-side panoramic cropped card artwork strip (masked cleanly inside cartridge)
+		if art_tex != null:
+			var art_x: float = r.size.x * 0.30
+			var art_w: float = maxf(24.0, r.size.x - art_x - 2.0)
+			var tex_sz: Vector2 = art_tex.get_size()
+			var src_h: float = minf(tex_sz.y, tex_sz.x * (r.size.y / maxf(1.0, art_w)) * 1.35)
+			var src_y: float = maxf(0.0, (tex_sz.y - src_h) * 0.28)
+			var src_r: Rect2 = Rect2(0.0, src_y, tex_sz.x, src_h)
+			cart.draw_texture_rect_region(art_tex, Rect2(art_x, 2.0, art_w, r.size.y - 4.0), src_r, Color(1.0, 1.0, 1.0, 0.88))
+
+		# Smooth horizontal dark-to-transparent gradient fade so left card title reads at 100% contrast
+		var grad_x0: float = r.size.x * 0.26
+		var grad_w: float = r.size.x * 0.42
+		var steps: int = 8
+		for gi: int in range(steps):
+			var u0: float = float(gi) / float(steps)
+			var u1: float = float(gi + 1) / float(steps)
+			var a: float = pow(1.0 - u0, 1.55) * 0.94
+			cart.draw_rect(Rect2(grad_x0 + grad_w * u0, 2.0, grad_w * (u1 - u0) + 1.0, r.size.y - 4.0), Color(0.042, 0.068, 0.135, a))
+		# Subtle right-edge dark vignette behind ×N chip & eject button
+		cart.draw_rect(Rect2(r.end.x - 74.0, 2.0, 73.0, r.size.y - 4.0), Color(0.032, 0.052, 0.112, 0.56))
+
+		# Left element-colored angular cost crystal housing
+		var gem_w: float = 34.0
+		var gem_poly: PackedVector2Array = PackedVector2Array([
+			Vector2(r.position.x + 2.0, r.position.y + 1.0),
+			Vector2(r.position.x + gem_w, r.position.y + 1.0),
+			Vector2(r.position.x + gem_w - 7.0, r.end.y - 1.0),
+			Vector2(r.position.x + 2.0, r.end.y - 1.0),
+		])
+		var gem_fill: Color = Color(0.24, 0.09, 0.44, 0.96) if is_overcap else Color(accent.r * 0.34, accent.g * 0.34, accent.b * 0.38, 0.95)
+		CommercialUiTheme.safe_draw_polygon(cart, gem_poly, gem_fill)
+		cart.draw_line(Vector2(r.position.x + 2.0, r.position.y + 2.0), Vector2(r.position.x + 2.0, r.end.y - 2.0), CommercialUiTheme.COL_OVERCAP_GOLD if is_overcap else accent.lightened(0.25), 3.0)
+
+		# Hand-inked outer contour + glowing accent trim
+		var loop: PackedVector2Array = poly.duplicate()
+		loop.append(poly[0])
+		cart.draw_polyline(loop, CommercialUiTheme.COL_INK_OUTLINE, 2.8, true)
+		cart.draw_polyline(loop, Color(CommercialUiTheme.COL_OVERCAP_GOLD.r, CommercialUiTheme.COL_OVERCAP_GOLD.g, CommercialUiTheme.COL_OVERCAP_GOLD.b, 0.90) if is_overcap else Color(accent.r, accent.g, accent.b, 0.72), 1.4, true)
+	)
+
+	var rhb: HBoxContainer = HBoxContainer.new()
+	rhb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rhb.offset_left = 4.0
+	rhb.offset_right = -6.0
+	rhb.offset_top = 2.0
+	rhb.offset_bottom = -2.0
+	rhb.add_theme_constant_override("separation", 6)
+	cart.add_child(rhb)
+
+	var cost_l: Label = _make_cyber_lbl("%d" % cost, 14, CommercialUiTheme.COL_OVERCAP_GOLD if is_overcap else Color("#FFFDF4"), "display")
+	cost_l.custom_minimum_size = Vector2(24.0, 0.0)
+	cost_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cost_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	rhb.add_child(cost_l)
+
+	var title_txt: String = str(cdef.get("name", cid)) + (" ★超限" if is_overcap else "")
+	var name_l: Label = _make_cyber_lbl(title_txt, 12, CommercialUiTheme.COL_OVERCAP_GOLD if is_overcap else Color("#FFFFFF"), "header")
+	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name_l.clip_text = true
+	rhb.add_child(name_l)
+
+	var cnt_pill: PanelContainer = PanelContainer.new()
+	cnt_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cnt_pill.add_theme_stylebox_override("panel", CommercialUiTheme.make_badge_pill(Color(0.05, 0.09, 0.18, 0.92), accent.lightened(0.18), 6, 1))
+	var cnt_l: Label = _make_cyber_lbl("×%d" % cnt, 11, accent.lerp(Color.WHITE, 0.42), "display")
+	cnt_pill.add_child(cnt_l)
+	rhb.add_child(cnt_pill)
+
+	var rem_btn: Button = Button.new()
+	rem_btn.text = "−"
+	rem_btn.custom_minimum_size = Vector2(24.0, 24.0)
+	rem_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	CommercialUiTheme.style_tab_button(rem_btn, false, CommercialUiTheme.COL_CRIMSON)
+	var cid_cap: String = cid
+	rem_btn.pressed.connect(func() -> void: remove_card_from_deck(cid_cap))
+	rhb.add_child(rem_btn)
+
+	return cart
 
 
 func _refresh_collection_drawer() -> void:
@@ -939,18 +1225,19 @@ func _refresh_collection_drawer() -> void:
 		rhb.add_theme_constant_override("separation", 6)
 		_collection_list_vb.add_child(rhb)
 
-		var c_lbl: Label = _make_lbl("[%dEP] %s" % [cost, str(cdef.get("name", cid))], 10, CommercialUiTheme.COL_TEXT_PRIMARY, false)
+		var c_lbl: Label = _make_cyber_lbl("[%dEP] %s" % [cost, str(cdef.get("name", cid))], 10, CommercialUiTheme.COL_TEXT_PRIMARY, "tactical")
 		c_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		c_lbl.clip_text = true
 		rhb.add_child(c_lbl)
 
-		var u_lbl: Label = _make_lbl("%d/%d" % [in_deck, lim], 10, CommercialUiTheme.COL_TEXT_MUTED, true)
+		var u_lbl: Label = _make_cyber_lbl("%d/%d" % [in_deck, lim], 10, CommercialUiTheme.COL_CYAN_BRIGHT, "telemetry")
 		rhb.add_child(u_lbl)
 
 		var add_btn: Button = Button.new()
 		add_btn.text = "+"
 		add_btn.custom_minimum_size = Vector2(24.0, 22.0)
 		add_btn.disabled = (in_deck >= lim or _deck_cards.size() >= DeckBuilder.DECK_SIZE)
+		CommercialUiTheme.style_tab_button(add_btn, false, CommercialUiTheme.COL_EMERALD)
 		var cid_cap: String = cid
 		add_btn.pressed.connect(func() -> void: add_card_to_deck(cid_cap))
 		rhb.add_child(add_btn)
@@ -969,6 +1256,145 @@ func _set_toast(msg: String) -> void:
 		_status_toast_lbl.text = msg
 
 
+# ============================================================================
+# BESPOKE COSMIC-CYBERPUNK CANVAS RENDERERS
+# ============================================================================
+
+func _draw_weather_astrolabe_emblem() -> void:
+	if _weather_glyph_ctrl == null:
+		return
+	var c: Vector2 = _weather_glyph_ctrl.size * 0.5
+	var r: float = minf(c.x, c.y) - 2.0
+	var wid: String = str(_briefing.get("weather_id", "calm"))
+	var col: Color = UiTheme.weather_badge_color(wid)
+	_weather_glyph_ctrl.draw_circle(c, r, Color(0.03, 0.06, 0.12, 0.92))
+	_weather_glyph_ctrl.draw_arc(c, r, 0.0, TAU, 24, col, 1.8, true)
+	_weather_glyph_ctrl.draw_arc(c, r * 0.62, _anim_t * 0.7, _anim_t * 0.7 + TAU * 0.72, 18, CommercialUiTheme.COL_ENTROPY_GOLD, 1.2, true)
+	var star: PackedVector2Array = PackedVector2Array([
+		c + Vector2(0.0, -r * 0.48), c + Vector2(r * 0.16, -r * 0.16),
+		c + Vector2(r * 0.48, 0.0), c + Vector2(r * 0.16, r * 0.16),
+		c + Vector2(0.0, r * 0.48), c + Vector2(-r * 0.16, r * 0.16),
+		c + Vector2(-r * 0.48, 0.0), c + Vector2(-r * 0.16, -r * 0.16),
+	])
+	CommercialUiTheme.safe_draw_polygon(_weather_glyph_ctrl, star, col.lerp(Color.WHITE, 0.35))
+
+
+func _draw_holo_projection_stage() -> void:
+	if _holo_stage_ctrl == null:
+		return
+	var r: Rect2 = Rect2(Vector2.ZERO, _holo_stage_ctrl.size)
+	if r.size.x < 40.0 or r.size.y < 40.0:
+		return
+	var e: Dictionary = _get_active_enemy()
+	var weak: String = str(e.get("weak", ""))
+	var accent: Color = UiTheme.element_color(weak) if weak != "" else CommercialUiTheme.COL_CYBER_CYAN
+	var threat: Color = CommercialUiTheme.COL_CYBER_MAGENTA if str(_briefing.get("tier", "")) == "boss" else CommercialUiTheme.COL_ENTROPY_GOLD
+
+	# Translucent holographic scanner chamber backing
+	var chamber: PackedVector2Array = CommercialUiTheme.build_asymmetric_cyber_poly(r.grow(-1.0), 12.0, 4.0, 12.0, 4.0, false)
+	CommercialUiTheme.safe_draw_polygon(_holo_stage_ctrl, chamber, Color(0.025, 0.048, 0.105, 0.74))
+	CommercialUiTheme.draw_holo_emitter_pedestal(_holo_stage_ctrl, r, accent, threat, _anim_t)
+
+	var loop: PackedVector2Array = chamber.duplicate()
+	loop.append(chamber[0])
+	_holo_stage_ctrl.draw_polyline(loop, CommercialUiTheme.COL_INK_OUTLINE, 2.4, true)
+	_holo_stage_ctrl.draw_polyline(loop, Color(accent.r, accent.g, accent.b, 0.45), 1.2, true)
+
+	# Micro telemetry tags in upper corners of projection stage
+	var mfont: Font = CommercialUiTheme.get_telemetry_font()
+	if mfont != null:
+		_holo_stage_ctrl.draw_string(mfont, Vector2(20.0, 22.0), "// HOLO.PROJ", HORIZONTAL_ALIGNMENT_LEFT, 110.0, 9, Color(accent.r, accent.g, accent.b, 0.78))
+		_holo_stage_ctrl.draw_string(mfont, Vector2(r.size.x - 102.0, 22.0), "SCAN.100%", HORIZONTAL_ALIGNMENT_RIGHT, 82.0, 9, Color(CommercialUiTheme.COL_GOLD_BRIGHT.r, CommercialUiTheme.COL_GOLD_BRIGHT.g, CommercialUiTheme.COL_GOLD_BRIGHT.b, 0.75))
+
+
+func _draw_holo_hp_bar() -> void:
+	if _holo_hp_bar_ctrl == null:
+		return
+	var r: Rect2 = Rect2(Vector2.ZERO, _holo_hp_bar_ctrl.size)
+	if r.size.x < 40.0 or r.size.y < 14.0:
+		return
+	var e: Dictionary = _get_active_enemy()
+	var hp: int = int(e.get("hp", 0))
+	var sh: int = int(e.get("shield", 0))
+	var sh_ratio: float = clampf(float(sh) / float(maxi(1, hp)), 0.0, 1.0)
+	var bar_r: Rect2 = Rect2(0.0, 12.0, r.size.x, r.size.y - 12.0)
+	CommercialUiTheme.draw_segmented_cyber_bar(_holo_hp_bar_ctrl, bar_r, 1.0, Color("#E6325F"), sh_ratio, 14, 5.0)
+
+	var dfont: Font = CommercialUiTheme.get_display_font()
+	if dfont != null:
+		_holo_hp_bar_ctrl.draw_string(dfont, Vector2(2.0, 10.0), "HP %d" % hp, HORIZONTAL_ALIGNMENT_LEFT, r.size.x * 0.56, 11, Color("#FF94B2"))
+		if sh > 0:
+			_holo_hp_bar_ctrl.draw_string(dfont, Vector2(r.size.x * 0.45, 10.0), "SHIELD %d" % sh, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x * 0.55 - 2.0, 11, CommercialUiTheme.COL_CYAN_BRIGHT)
+
+
+func _draw_triad_hex_reactor() -> void:
+	if _triad_reactor_ctrl == null:
+		return
+	var r: Rect2 = Rect2(Vector2.ZERO, _triad_reactor_ctrl.size)
+	if r.size.x < 120.0 or r.size.y < 48.0:
+		return
+	var weak_list: Array = _briefing.get("weak_elements", []) as Array
+	var has_syn: bool = CommercialUiTheme.has_triad_synergy(_equipped_elements)
+	var pulse: float = 0.72 + 0.28 * sin(_anim_t * 4.2)
+
+	# 3 evenly spaced sculptural hexagonal reactor sockets across the horizontal chamber
+	var cy: float = r.size.y * 0.48
+	var hex_r: float = minf(26.0, r.size.y * 0.36)
+	var span: float = minf(r.size.x * 0.64, 240.0)
+	var c0: Vector2 = Vector2(r.size.x * 0.5 - span * 0.5, cy)
+	var c1: Vector2 = Vector2(r.size.x * 0.5, cy)
+	var c2: Vector2 = Vector2(r.size.x * 0.5 + span * 0.5, cy)
+	var centers: Array[Vector2] = [c0, c1, c2]
+
+	_triad_slot_rects.clear()
+	for c: Vector2 in centers:
+		_triad_slot_rects.append(Rect2(c - Vector2(hex_r + 6.0, hex_r + 6.0), Vector2((hex_r + 6.0) * 2.0, (hex_r + 6.0) * 2.0)))
+
+	# Glowing plasma energy conduits linking the 3 reactor cores
+	var conduit_col: Color = CommercialUiTheme.COL_ENTROPY_GOLD if has_syn else CommercialUiTheme.COL_CYBER_CYAN
+	var lit_01: bool = _equipped_elements.size() >= 2
+	var lit_12: bool = _equipped_elements.size() >= 3
+	for pair_i: int in range(2):
+		var pa: Vector2 = centers[pair_i] + Vector2(hex_r + 2.0, 0.0)
+		var pb: Vector2 = centers[pair_i + 1] - Vector2(hex_r + 2.0, 0.0)
+		var is_lit: bool = lit_01 if pair_i == 0 else lit_12
+		if is_lit:
+			_triad_reactor_ctrl.draw_line(pa, pb, Color(conduit_col.r, conduit_col.g, conduit_col.b, 0.32 * pulse), 7.0, true)
+			_triad_reactor_ctrl.draw_line(pa, pb, conduit_col.lerp(Color.WHITE, 0.35), 2.4, true)
+			# Travelling plasma pulse node along conduit
+			var t_u: float = fmod(_anim_t * 0.85 + float(pair_i) * 0.5, 1.0)
+			var pulse_p: Vector2 = pa.lerp(pb, t_u)
+			_triad_reactor_ctrl.draw_circle(pulse_p, 3.2, Color("#FFFFFF"))
+		else:
+			_triad_reactor_ctrl.draw_line(pa, pb, Color(CommercialUiTheme.COL_GUNMETAL_BEVEL.r, CommercialUiTheme.COL_GUNMETAL_BEVEL.g, CommercialUiTheme.COL_GUNMETAL_BEVEL.b, 0.55), 2.0, true)
+
+	var dfont: Font = CommercialUiTheme.get_display_font()
+	var tfont: Font = CommercialUiTheme.get_tactical_font(true)
+	for si: int in range(3):
+		var el: String = _equipped_elements[si] if si < _equipped_elements.size() else ""
+		var is_counter: bool = (el != "" and weak_list.has(el))
+		CommercialUiTheme.draw_hex_reactor_socket(_triad_reactor_ctrl, centers[si], hex_r, el, el != "", is_counter, si, _anim_t)
+		if el != "":
+			var col: Color = UiTheme.element_color(el)
+			if tfont != null:
+				_triad_reactor_ctrl.draw_string(tfont, Vector2(centers[si].x - 36.0, r.size.y - 2.0), UiTheme.element_cn(el), HORIZONTAL_ALIGNMENT_CENTER, 72.0, 10, col.lerp(Color.WHITE, 0.35))
+			if is_counter and dfont != null:
+				_triad_reactor_ctrl.draw_string(dfont, Vector2(centers[si].x + hex_r * 0.45, centers[si].y - hex_r * 0.55), "×1.5", HORIZONTAL_ALIGNMENT_LEFT, 42.0, 9, CommercialUiTheme.COL_ENTROPY_GOLD)
+		elif dfont != null:
+			_triad_reactor_ctrl.draw_string(dfont, Vector2(centers[si].x - 24.0, centers[si].y + 4.0), "0%d" % (si + 1), HORIZONTAL_ALIGNMENT_CENTER, 48.0, 10, CommercialUiTheme.COL_TEXT_MUTED)
+
+
+func _on_triad_reactor_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			for si: int in range(mini(_triad_slot_rects.size(), _equipped_elements.size())):
+				if _triad_slot_rects[si].has_point(mb.position):
+					toggle_element(_equipped_elements[si])
+					return
+
+
+## Glowing Neon Cyber-Equalizer Cost-Curve Spectrum (segmented equalizer bars + gridlines + Orbitron counts).
 func _draw_cost_curve() -> void:
 	if _curve_chart == null:
 		return
@@ -977,7 +1403,8 @@ func _draw_cost_curve() -> void:
 	var h: float = _curve_chart.size.y
 	if w < 40.0 or h < 30.0:
 		return
-	var font: Font = UiTheme.get_ui_font()
+	var dfont: Font = CommercialUiTheme.get_display_font()
+	var tfont: Font = CommercialUiTheme.get_tactical_font(false)
 	var max_v: int = 1
 	for bk: String in CURVE_BUCKETS:
 		max_v = maxi(max_v, int(curve.get(bk, 0)))
@@ -987,30 +1414,49 @@ func _draw_cost_curve() -> void:
 	var base_y: float = h - 18.0
 	var avail_h: float = maxf(18.0, base_y - top_y)
 	var col_w: float = (w - pad_x * 2.0) / float(CURVE_BUCKETS.size())
-	_curve_chart.draw_line(Vector2(pad_x, base_y), Vector2(w - pad_x, base_y), Color(CommercialUiTheme.COL_GOLD_DIM.r, CommercialUiTheme.COL_GOLD_DIM.g, CommercialUiTheme.COL_GOLD_DIM.b, 0.55), 1.2)
+
+	# Subtle equalizer horizontal gridlines
+	for gl: int in range(3):
+		var gy: float = lerpf(top_y, base_y, float(gl) / 2.0)
+		_curve_chart.draw_line(Vector2(pad_x, gy), Vector2(w - pad_x, gy), Color(CommercialUiTheme.COL_CYBER_CYAN.r, CommercialUiTheme.COL_CYBER_CYAN.g, CommercialUiTheme.COL_CYBER_CYAN.b, 0.14), 1.0)
+	_curve_chart.draw_line(Vector2(pad_x, base_y), Vector2(w - pad_x, base_y), Color(CommercialUiTheme.COL_GUNMETAL_BEVEL.r, CommercialUiTheme.COL_GUNMETAL_BEVEL.g, CommercialUiTheme.COL_GUNMETAL_BEVEL.b, 0.85), 1.5)
+
+	var total_cells: int = 8
+	var cell_gap: float = 2.0
+	var cell_h: float = maxf(2.0, (avail_h - cell_gap * float(total_cells - 1)) / float(total_cells))
 
 	for i: int in range(CURVE_BUCKETS.size()):
 		var bk: String = CURVE_BUCKETS[i]
 		var val: int = int(curve.get(bk, 0))
-		var bar_h: float = (float(val) / float(max_v)) * avail_h if val > 0 else 2.0
-		var bw: float = minf(34.0, col_w - 14.0)
+		var ratio: float = float(val) / float(max_v) if val > 0 else 0.0
+		var lit_cells: int = clampi(int(ceil(ratio * float(total_cells))), 0, total_cells) if val > 0 else 0
+		var bw: float = minf(38.0, col_w - 14.0)
 		var bx: float = pad_x + float(i) * col_w + (col_w - bw) * 0.5
-		var bar_r: Rect2 = Rect2(bx, base_y - bar_h, bw, bar_h)
-		var bar_col: Color = CommercialUiTheme.COL_OVERCAP_VIOLET if i == 4 else (CommercialUiTheme.COL_GOLD_CORE if i == 3 else CommercialUiTheme.COL_CYAN_HOLO)
-		_curve_chart.draw_rect(bar_r, Color(bar_col.r, bar_col.g, bar_col.b, 0.85 if val > 0 else 0.20))
-		_curve_chart.draw_line(bar_r.position, Vector2(bar_r.end.x, bar_r.position.y), bar_col.lightened(0.35), 2.0)
-		if font != null:
-			_curve_chart.draw_string(font, Vector2(bx - 8.0, base_y - bar_h - 4.0), str(val), HORIZONTAL_ALIGNMENT_CENTER, bw + 16.0, 10, CommercialUiTheme.COL_TEXT_PRIMARY)
-			_curve_chart.draw_string(font, Vector2(pad_x + float(i) * col_w, h - 3.0), CURVE_LABELS[i], HORIZONTAL_ALIGNMENT_CENTER, col_w, 9, CommercialUiTheme.COL_OVERCAP_GOLD if i == 4 else CommercialUiTheme.COL_TEXT_MUTED)
+		var bar_col: Color = CommercialUiTheme.COL_COSMIC_VIOLET if i == 4 else (CommercialUiTheme.COL_ENTROPY_GOLD if i == 3 else CommercialUiTheme.COL_CYBER_CYAN)
+
+		for ci: int in range(total_cells):
+			var cy_bot: float = base_y - float(ci) * (cell_h + cell_gap)
+			var cell_r: Rect2 = Rect2(bx, cy_bot - cell_h, bw, cell_h)
+			if ci < lit_cells:
+				var top_boost: float = float(ci) / float(maxi(1, lit_cells - 1)) if lit_cells > 1 else 1.0
+				var c_col: Color = bar_col.lerp(CommercialUiTheme.COL_OVERCAP_GOLD if i == 4 else Color.WHITE, top_boost * 0.28)
+				_curve_chart.draw_rect(cell_r, Color(c_col.r, c_col.g, c_col.b, 0.90))
+			else:
+				_curve_chart.draw_rect(cell_r, Color(0.08, 0.13, 0.22, 0.34))
+
+		var peak_y: float = base_y - float(lit_cells) * (cell_h + cell_gap)
+		if lit_cells > 0:
+			_curve_chart.draw_line(Vector2(bx, peak_y), Vector2(bx + bw, peak_y), bar_col.lightened(0.45), 2.0)
+		if dfont != null:
+			_curve_chart.draw_string(dfont, Vector2(bx - 8.0, peak_y - 3.0), str(val), HORIZONTAL_ALIGNMENT_CENTER, bw + 16.0, 10, CommercialUiTheme.COL_OVERCAP_GOLD if (i == 4 and val > 0) else CommercialUiTheme.COL_TEXT_PRIMARY)
+		if tfont != null:
+			_curve_chart.draw_string(tfont, Vector2(pad_x + float(i) * col_w, h - 3.0), CURVE_LABELS[i], HORIZONTAL_ALIGNMENT_CENTER, col_w, 9, CommercialUiTheme.COL_OVERCAP_GOLD if i == 4 else CommercialUiTheme.COL_TEXT_MUTED)
 
 
-func _make_lbl(txt: String, sz: int, col: Color, bold: bool) -> Label:
+func _make_cyber_lbl(txt: String, sz: int, col: Color, tier: String = "tactical") -> Label:
 	var l: Label = Label.new()
 	l.text = txt
-	if bold:
-		l.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	l.add_theme_font_size_override("font_size", sz)
-	l.add_theme_color_override("font_color", col)
+	CommercialUiTheme.apply_cyber_label_style(l, tier, col, sz)
 	return l
 
 
@@ -1018,6 +1464,12 @@ func _process(delta: float) -> void:
 	if not visible or DisplayServer.get_name() == "headless":
 		return
 	_anim_t += delta
+	if _holo_stage_ctrl != null:
+		_holo_stage_ctrl.queue_redraw()
+	if _triad_reactor_ctrl != null:
+		_triad_reactor_ctrl.queue_redraw()
+	if _weather_glyph_ctrl != null:
+		_weather_glyph_ctrl.queue_redraw()
 	queue_redraw()
 
 
@@ -1035,6 +1487,7 @@ func _draw() -> void:
 	var rect: Rect2 = Rect2(Vector2.ZERO, size)
 	if _bg_tex != null:
 		draw_texture_rect(_bg_tex, rect, false)
-		draw_rect(rect, Color(0.02, 0.05, 0.08, 0.56))
+		# Lighter cosmic-navy atmospheric tint (alpha 0.36) so the painted holotable shines vividly!
+		draw_rect(rect, Color(0.020, 0.035, 0.080, 0.36))
 	else:
-		CommercialUiTheme.draw_holo_astrolabe_bg(self, rect, CommercialUiTheme.COL_GOLD_CORE, _anim_t)
+		CommercialUiTheme.draw_holo_astrolabe_bg(self, rect, CommercialUiTheme.COL_CYBER_CYAN, _anim_t)

@@ -39,11 +39,11 @@ func _gui_input(event: InputEvent) -> void:
 func _draw() -> void:
 	var c: Vector2 = size * 0.5
 	var r: Rect2 = Rect2(1.0, 1.0, size.x - 2.0, size.y - 2.0)
-	var bg: Color = Color(0.16, 0.19, 0.24, 0.96) if _hovered else Color(0.04, 0.10, 0.14, 0.92)
-	var bd: Color = CommercialUiTheme.COL_GOLD_BRIGHT if _hovered else CommercialUiTheme.COL_GOLD_DIM
-	CommercialUiTheme.draw_chamfered_frame(self, r, bd, bg, 5.0, true, false, 0.0)
+	var bg: Color = Color(0.10, 0.18, 0.30, 0.96) if _hovered else Color(0.032, 0.058, 0.118, 0.90)
+	var bd: Color = CommercialUiTheme.COL_CYBER_CYAN if _hovered else CommercialUiTheme.COL_GUNMETAL_BEVEL
+	CommercialUiTheme.draw_chamfered_frame(self, r, bd, bg, 6.0, true, false, 0.0)
 
-	var fg: Color = Color("#FFF4D6") if _hovered else Color("#D8C7A6")
+	var fg: Color = CommercialUiTheme.COL_CYAN_BRIGHT if _hovered else Color("#DCE6F2")
 	match _icon_kind:
 		"deck":
 			draw_rect(Rect2(c.x - 8.0, c.y - 9.0, 12.0, 15.0), Color(0.12, 0.15, 0.20))

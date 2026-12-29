@@ -109,7 +109,7 @@ func select_tab(idx: int) -> void:
 		_pages[i].visible = (i == _active_tab)
 		var b: Button = _tab_btns[i]
 		var active: bool = (i == _active_tab)
-		CommercialUiTheme.style_tab_button(b, active, CommercialUiTheme.COL_GOLD_CORE)
+		CommercialUiTheme.style_tab_button(b, active, CommercialUiTheme.COL_CYBER_CYAN)
 
 
 func _build_display_page() -> VBoxContainer:
@@ -326,14 +326,13 @@ func _build_gameplay_page() -> VBoxContainer:
 	vb.add_child(flash_chk)
 
 	var hk_panel: PanelContainer = PanelContainer.new()
-	hk_panel.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.024, 0.088, 0.096, 0.92), PrologueTheme.COL_GOLD_DIM, 1, 6, 12, 8))
+	hk_panel.add_theme_stylebox_override("panel", CommercialUiTheme.make_glass_card(CommercialUiTheme.COL_CYAN_DIM, CommercialUiTheme.COL_OBSIDIAN_DEEP, 0.88, 6, 12, 8))
 	vb.add_child(hk_panel)
 
 	_hotkey_lbl = Label.new()
 	_hotkey_lbl.text = "探索：WASD 移动 · E 交互 · M 地图 · Tab 线索 · Esc 菜单\n战斗：1–7 切主元素 · E 结束回合 · D 牌组 · L 日志 · Alt+Enter / F11 全屏"
 	_hotkey_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hotkey_lbl.add_theme_font_size_override("font_size", 12)
-	_hotkey_lbl.add_theme_color_override("font_color", PrologueTheme.COL_MUTED)
+	CommercialUiTheme.apply_cyber_label_style(_hotkey_lbl, "telemetry", CommercialUiTheme.COL_TEXT_SECONDARY, 12)
 	hk_panel.add_child(_hotkey_lbl)
 
 	return vb
@@ -347,8 +346,7 @@ func _make_row(parent: VBoxContainer, label_txt: String) -> HBoxContainer:
 	var lbl: Label = Label.new()
 	lbl.text = label_txt
 	lbl.custom_minimum_size = Vector2(96.0, 0.0)
-	lbl.add_theme_font_size_override("font_size", 14)
-	lbl.add_theme_color_override("font_color", PrologueTheme.COL_TEXT)
+	CommercialUiTheme.apply_cyber_label_style(lbl, "header", CommercialUiTheme.COL_TEXT_PRIMARY, 13)
 	hb.add_child(lbl)
 	return hb
 
@@ -366,11 +364,9 @@ func _add_slider_row(parent: VBoxContainer, key: String, label_txt: String, init
 
 	var pct_lbl: Label = Label.new()
 	pct_lbl.text = "%d%%" % int(roundf(init_val * 100.0))
-	pct_lbl.custom_minimum_size = Vector2(44.0, 0.0)
+	pct_lbl.custom_minimum_size = Vector2(48.0, 0.0)
 	pct_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	pct_lbl.add_theme_font_override("font", UiTheme.get_ui_font_bold())
-	pct_lbl.add_theme_font_size_override("font_size", 13)
-	pct_lbl.add_theme_color_override("font_color", PrologueTheme.COL_GOLD_BRIGHT)
+	CommercialUiTheme.apply_cyber_label_style(pct_lbl, "display", CommercialUiTheme.COL_CYAN_BRIGHT, 13)
 	hb.add_child(pct_lbl)
 	_pct_lbls[key] = pct_lbl
 
