@@ -358,6 +358,8 @@ func _test_05_all_28_v3_qa_stages() -> void:
 		var tel: Dictionary = main.last_v3_qa_telemetry
 		_assert(str(tel.get("stage", "")) == sid, "QA stage %s emitted [V3_QA_READY] telemetry" % sid)
 		_assert(int(tel.get("errors", -1)) == 0, "QA stage %s reported 0 errors" % sid)
+		if bool(tel.get("in_battle", false)):
+			_assert(not bool(tel.get("intro_splash_active", true)), "QA battle stage %s cleared transient intro splash before [V3_QA_READY]" % sid)
 
 		match sid:
 			"v3_01_battle_front417_prosthetic_overdrive":
@@ -367,6 +369,8 @@ func _test_05_all_28_v3_qa_stages() -> void:
 			"v3_02_battle_flipbook_prosthetic_cannon", "v3_03_battle_flipbook_thermal_supernova", "v3_04_battle_subboss_mars_gravity_vfx", "v3_15_deep_sector_venus_subboss_warden", "v3_17_subboss_pink_crystal_archon", "v3_21_subboss_chronos_void_sanctum":
 				var fb_info: Dictionary = tel.get("flipbook", {}) as Dictionary
 				_assert(bool(fb_info.get("using_painted_png", false)), "%s: real painted VFX flipbook active" % sid)
+				if sid == "v3_21_subboss_chronos_void_sanctum":
+					_assert(str(tel.get("hero_hud_name", "")).begins_with("星河 · "), "%s: post-naming CH12 hero HUD displays custom name 星河 (got %s)" % [sid, str(tel.get("hero_hud_name", ""))])
 			"v3_05_battle_mulligan_overlay":
 				_assert(bool(tel.get("mulligan_visible", false)), "%s: MulliganOverlay visible" % sid)
 			"v3_06_settings_tab1_clarity_display", "v3_07_settings_tab2_audio_5bus", "v3_08_settings_tab4_keybinds", "v3_20_pause_3slot_manual_saves":
@@ -1393,3 +1397,119 @@ func _test_12_v302_grounded_combat_and_hover_grid() -> void:
 	vp.queue_free()
 	GameSettingsV3.battle_grid_mode = orig_grid_mode
 	await process_frame
+
+	# 4. v3.0.2 Wave 2B MANDATORY REGRESSION: 100.0% of ALL enemies in data/enemies.json (base + campaign_v3_enemies),
+	#    ALL obstacles in data/tiles.json & ALL summons in data/cards.json resolve valid >=64x64 painted textures & avatars!
+	var en_doc_all: Dictionary = _read_json("res://data/enemies.json")
+	var total_enemies_checked: int = 0
+	for list_k: String in ["enemies", "campaign_v3_enemies"]:
+		for e_entry_v: Variant in (en_doc_all.get(list_k, []) as Array):
+			var e_entry: Dictionary = e_entry_v as Dictionary
+			var eid_chk: String = str(e_entry.get("id", ""))
+			_assert(eid_chk != "", "enemies.json [%s] entry has non-empty id" % list_k)
+			var etex: Texture2D = ArtRegistry.get_unit_texture("enemy", eid_chk)
+			_assert(etex != null and etex.get_width() >= 64 and etex.get_height() >= 64,
+				"Enemy %s (%s) resolves valid >=64x64 painted texture via ArtRegistry.get_unit_texture()" % [eid_chk, str(e_entry.get("name", ""))])
+			var eav: Texture2D = ArtRegistry.get_unit_avatar("enemy", eid_chk)
+			_assert(eav != null and eav.get_width() >= 64 and eav.get_height() >= 64,
+				"Enemy %s (%s) resolves valid >=64x64 Enemy HUD avatar via ArtRegistry.get_unit_avatar()" % [eid_chk, str(e_entry.get("name", ""))])
+			var emeta: Dictionary = ArtRegistry.get_unit_meta("enemy", eid_chk)
+			var efn: float = float(emeta.get("foot_row_norm", 0.0))
+			_assert(efn >= 0.95 and efn <= 1.0, "Enemy %s exact foot_row_norm in [0.95, 1.0] (got %.4f)" % [eid_chk, efn])
+			total_enemies_checked += 1
+	_assert(total_enemies_checked >= 94, "Audited 100%% of all enemies in data/enemies.json (%d >= 94)" % total_enemies_checked)
+
+	var tiles_doc_all: Dictionary = _read_json("res://data/tiles.json")
+	for obs_v: Variant in (tiles_doc_all.get("obstacles", []) as Array):
+		var oid_chk: String = str((obs_v as Dictionary).get("id", ""))
+		var otex: Texture2D = ArtRegistry.get_unit_texture("obstacle", oid_chk)
+		_assert(otex != null and otex.get_width() >= 64 and otex.get_height() >= 64, "Obstacle %s resolves valid >=64x64 painted texture" % oid_chk)
+
+	var cards_doc_all: Dictionary = _read_json("res://data/cards.json")
+	var seen_summons: Dictionary = {}
+	for c_raw_s: Variant in (cards_doc_all.get("cards", []) as Array):
+		for op_s: Variant in ((c_raw_s as Dictionary).get("ops", []) as Array):
+			var od_s: Dictionary = op_s as Dictionary
+			var sid_s: String = str(od_s.get("summon_id", ""))
+			if sid_s != "":
+				seen_summons[sid_s] = true
+	for sid_k: Variant in seen_summons.keys():
+		var stex: Texture2D = ArtRegistry.get_unit_texture("summon", str(sid_k))
+		_assert(stex != null and stex.get_width() >= 64 and stex.get_height() >= 64, "Summon %s resolves valid >=64x64 painted texture" % str(sid_k))
+
+	# 5. v3.0.2 Wave 2B: Verify 2nd-enemy sprites in v3_ch01_subboss (裂谷迫击炮), v3_ch08_subboss (晶峡折射炮),
+	#    v3_ch12_subboss (深空净除机) render non-null & 0.0px grounded + centered 危 centroid pills + Mulligan button
+	#    docked cleanly above End Turn with 0 overlap against floor tiles, End Turn, or 10-card FannedHand at 720p & 1080p!
+	ChapterCampaignDirector.inject_v3_content_into_game_data(gd)
+	for v3_enc_chk: String in ["v3_ch01_subboss", "v3_ch08_subboss", "v3_ch12_subboss"]:
+		var vp_v3: SubViewport = SubViewport.new()
+		vp_v3.size = Vector2i(1280, 720)
+		root.add_child(vp_v3)
+		var bs_v3: BattleScreen = bs_packed.instantiate() as BattleScreen
+		vp_v3.add_child(bs_v3)
+		await process_frame
+		var eng_v3: BattleEngine = BattleEngine.create_battle(gd, v3_enc_chk, "furnace", 417309, p_cards, [], {
+			"equipped_elements": ["thermal", "kinetic", "gravity"],
+			"backdrop_override": ArtRegistry.V3_BATTLE_DECK_REACTOR,
+		})
+		bs_v3.prepare_external_mode(true)
+		bs_v3.start_external_battle(eng_v3, { "node_label": v3_enc_chk })
+		await process_frame
+		await process_frame
+		var alive_v3: Array[Dictionary] = eng_v3.state.get_alive_enemies()
+		_assert(alive_v3.size() >= 2, "%s spawns >= 2 enemies (%d)" % [v3_enc_chk, alive_v3.size()])
+		for ae_v3: Dictionary in alive_v3:
+			var etok_v3: UnitToken = bs_v3._stage.get_token_for_tile(int(ae_v3.get("tile", 0)))
+			_assert(etok_v3 != null and etok_v3.get_sprite_texture() != null,
+				"%s enemy %s renders non-null UnitToken sprite on stage" % [v3_enc_chk, str(ae_v3.get("enemy_id", ""))])
+			if etok_v3 != null:
+				var egap: float = absf(etok_v3.get_boot_sole_local_y() - etok_v3.get_foot_contact_local_y())
+				_assert(egap < 0.5, "%s enemy %s grounded < 0.5px (got %.3fpx)" % [v3_enc_chk, str(ae_v3.get("enemy_id", "")), egap])
+		vp_v3.queue_free()
+		await process_frame
+
+	for vp_mul_sz: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		var vp_m: SubViewport = SubViewport.new()
+		vp_m.size = vp_mul_sz
+		root.add_child(vp_m)
+		var bs_m: BattleScreen = bs_packed.instantiate() as BattleScreen
+		vp_m.add_child(bs_m)
+		await process_frame
+		var eng_m: BattleEngine = BattleEngine.create_battle(gd, "v3_ch01_subboss", "furnace", 417310, p_cards, [], {
+			"equipped_elements": ["thermal", "kinetic", "gravity"],
+			"backdrop_override": ArtRegistry.V3_BATTLE_DECK_REACTOR,
+		})
+		bs_m.prepare_external_mode(true)
+		bs_m.start_external_battle(eng_m, { "node_label": "mulligan_dock_audit" })
+		# Fill hand to max 10 cards on Turn 1 before playing any card to stress-test FannedHand vs Mulligan button!
+		while eng_m.state.hand.size() < 10:
+			eng_m._create_card_instance("pulse", [], eng_m.state.hand)
+		bs_m.refresh_all(false)
+		await process_frame
+		await process_frame
+		var stg_m: BattleStage = bs_m._stage
+		# Verify all 18 tile hazard pills are centered at exact 4-corner perspective centroid
+		for ti_m: int in range(BattleStage.GRID_SIZE):
+			var q_m: PackedVector2Array = stg_m.get_tile_quad(ti_m)
+			var cent_m: Vector2 = (q_m[0] + q_m[1] + q_m[2] + q_m[3]) * 0.25
+			var pill_m: Rect2 = stg_m.get_tile_hazard_pill_rect(ti_m)
+			_assert(pill_m.get_center().distance_to(cent_m) < 0.5,
+				"Wave2B (%s): tile %d 危 pill centered at 4-corner centroid (err=%.2fpx)" % [str(vp_mul_sz), ti_m, pill_m.get_center().distance_to(cent_m)])
+		# Verify Turn-1 Mulligan button sits cleanly above End Turn with 0 overlap against End Turn, 10-card FannedHand, or ANY floor tile
+		_assert(bs_m._mulligan_btn.visible, "Wave2B (%s): Turn-1 Mulligan button visible" % str(vp_mul_sz))
+		var mul_r: Rect2 = bs_m._mulligan_btn.get_global_rect()
+		var end_r: Rect2 = bs_m._end_turn_btn.get_global_rect()
+		var hand_r: Rect2 = bs_m._hand.get_global_rect()
+		_assert(mul_r.position.x >= 0.0 and mul_r.end.x <= float(vp_mul_sz.x) and mul_r.position.y >= 0.0 and mul_r.end.y <= float(vp_mul_sz.y),
+			"Wave2B (%s): Mulligan button inside viewport %s" % [str(vp_mul_sz), str(mul_r)])
+		_assert(not mul_r.intersects(end_r) and mul_r.end.y <= end_r.position.y,
+			"Wave2B (%s): Mulligan button (%s) sits cleanly above End Turn (%s)" % [str(vp_mul_sz), str(mul_r), str(end_r)])
+		_assert(not mul_r.intersects(hand_r),
+			"Wave2B (%s): Mulligan button (%s) has 0 overlap with 10-card FannedHand (%s)" % [str(vp_mul_sz), str(mul_r), str(hand_r)])
+		for ti_f: int in range(BattleStage.GRID_SIZE):
+			var tr_f: Rect2 = stg_m.get_tile_rect(ti_f)
+			var tr_g: Rect2 = Rect2(stg_m.global_position + tr_f.position, tr_f.size)
+			_assert(not mul_r.intersects(tr_g),
+				"Wave2B (%s): Mulligan button (%s) has 0 overlap with floor tile %d (%s)" % [str(vp_mul_sz), str(mul_r), ti_f, str(tr_g)])
+		vp_m.queue_free()
+		await process_frame

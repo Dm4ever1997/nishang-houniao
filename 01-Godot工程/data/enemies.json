@@ -2931,7 +2931,8 @@
       ],
       "chapter_num": 1,
       "zone": 1,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/mars_sweeper.png"
     },
     {
       "id": "v3_mars_rail_mortar",
@@ -2971,7 +2972,8 @@
       ],
       "chapter_num": 1,
       "zone": 1,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/mortar_unit.png"
     },
     {
       "id": "v3_subboss_mars_warden",
@@ -3079,7 +3081,8 @@
       ],
       "chapter_num": 2,
       "zone": 1,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/venus_pressure_valve.png"
     },
     {
       "id": "v3_venus_steam_lancer",
@@ -3120,7 +3123,8 @@
       ],
       "chapter_num": 2,
       "zone": 1,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/venus_furnace_unit.png"
     },
     {
       "id": "v3_subboss_venus_arbiter",
@@ -3226,7 +3230,8 @@
       ],
       "chapter_num": 3,
       "zone": 1,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/proxima_day_guard.png"
     },
     {
       "id": "v3_proxima_shadow_hound",
@@ -3267,7 +3272,8 @@
       ],
       "chapter_num": 3,
       "zone": 1,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/proxima_stalker.png"
     },
     {
       "id": "v3_subboss_proxima_warden",
@@ -3375,7 +3381,8 @@
       ],
       "chapter_num": 4,
       "zone": 2,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/tauceti_sweeper.png"
     },
     {
       "id": "v3_tauceti_sling_turret",
@@ -3415,7 +3422,8 @@
       ],
       "chapter_num": 4,
       "zone": 2,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/tauceti_reclaimer.png"
     },
     {
       "id": "v3_subboss_tauceti_warden",
@@ -3521,7 +3529,8 @@
       ],
       "chapter_num": 5,
       "zone": 2,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/teegarden_patrol.png"
     },
     {
       "id": "v3_teegarden_vent_blaster",
@@ -3562,7 +3571,8 @@
       ],
       "chapter_num": 5,
       "zone": 2,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/teegarden_recycler.png"
     },
     {
       "id": "v3_subboss_teegarden_warden",
@@ -3672,7 +3682,8 @@
       ],
       "chapter_num": 6,
       "zone": 2,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/trappist_mag_guard.png"
     },
     {
       "id": "v3_trappist_pulse_hound",
@@ -3714,7 +3725,8 @@
       ],
       "chapter_num": 6,
       "zone": 2,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/trappist_reclaimer.png"
     },
     {
       "id": "v3_subboss_trappist_warden",
@@ -3825,7 +3837,8 @@
       ],
       "chapter_num": 7,
       "zone": 2,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/lhs_ore_hauler.png"
     },
     {
       "id": "v3_lhs_anchor_drone",
@@ -3865,7 +3878,8 @@
       ],
       "chapter_num": 7,
       "zone": 2,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/lhs_mine_guard.png"
     },
     {
       "id": "v3_subboss_lhs_warden",
@@ -3971,7 +3985,8 @@
       ],
       "chapter_num": 8,
       "zone": 2,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/toi700_night_guard.png"
     },
     {
       "id": "v3_toi700_crystal_turret",
@@ -4009,7 +4024,8 @@
       ],
       "chapter_num": 8,
       "zone": 2,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/toi700_reclaimer.png"
     },
     {
       "id": "v3_subboss_toi700_warden",
@@ -4114,7 +4130,8 @@
       ],
       "chapter_num": 9,
       "zone": 2,
-      "is_mechanical": false
+      "is_mechanical": false,
+      "art_path": "res://assets/art/units/k218b_biomass.png"
     },
     {
       "id": "v3_k218_hydro_turret",
@@ -4152,7 +4169,8 @@
       ],
       "chapter_num": 9,
       "zone": 2,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/k218b_diver.png"
     },
     {
       "id": "v3_subboss_k218_warden",
@@ -4255,7 +4273,8 @@
       ],
       "chapter_num": 10,
       "zone": 3,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/k186_coast_guard.png"
     },
     {
       "id": "v3_k186_geyser_mortar",
@@ -4295,7 +4314,8 @@
       ],
       "chapter_num": 10,
       "zone": 3,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/k186_reclaimer.png"
     },
     {
       "id": "v3_subboss_k186_warden",
@@ -4402,7 +4422,8 @@
       ],
       "chapter_num": 11,
       "zone": 3,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/k442_long_guard.png"
     },
     {
       "id": "v3_k442_prism_weaver",
@@ -4443,7 +4464,8 @@
       ],
       "chapter_num": 11,
       "zone": 3,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/k442_reclaimer.png"
     },
     {
       "id": "v3_subboss_k442_warden",
@@ -4548,7 +4570,8 @@
       ],
       "chapter_num": 12,
       "zone": 3,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/k452_guard.png"
     },
     {
       "id": "v3_k452_void_reclaimer",
@@ -4589,7 +4612,8 @@
       ],
       "chapter_num": 12,
       "zone": 3,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/k452_reclaimer.png"
     },
     {
       "id": "v3_subboss_k452_warden",
@@ -4695,7 +4719,8 @@
       ],
       "chapter_num": 13,
       "zone": 3,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/earth_guard.png"
     },
     {
       "id": "v3_earth_relay_enforcer",
@@ -4733,7 +4758,8 @@
       ],
       "chapter_num": 13,
       "zone": 3,
-      "is_mechanical": true
+      "is_mechanical": true,
+      "art_path": "res://assets/art/units/earth_reclaimer.png"
     },
     {
       "id": "v3_subboss_earth_warden",
@@ -4839,7 +4865,8 @@
       ],
       "chapter_num": 14,
       "zone": 3,
-      "is_mechanical": false
+      "is_mechanical": false,
+      "art_path": "res://assets/art/units/rail_enforcer.png"
     },
     {
       "id": "v3_guichao_amber_weaver",
@@ -4879,7 +4906,8 @@
       ],
       "chapter_num": 14,
       "zone": 3,
-      "is_mechanical": false
+      "is_mechanical": false,
+      "art_path": "res://assets/art/units/steam_walker.png"
     },
     {
       "id": "v3_subboss_guichao_warden",

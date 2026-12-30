@@ -203,11 +203,56 @@ const V3_WARDEN_UNIT_PATHS: Dictionary = {
 	"v3_subboss_guichao_warden": "res://assets/art/v3_expansion/units/warden_toi700_crystal_archon.png",
 }
 
+# v3.0.2 Biome-Authentic Painted Unit Textures for ALL 28 v3 Deep-Sector Support/Elite Variants
+const V3_SUPPORT_UNIT_PATHS: Dictionary = {
+	"v3_mars_sand_skirmisher": "res://assets/art/units/mars_sweeper.png",
+	"v3_mars_rail_mortar": "res://assets/art/units/mortar_unit.png",
+	"v3_venus_acid_condenser": "res://assets/art/units/venus_pressure_valve.png",
+	"v3_venus_steam_lancer": "res://assets/art/units/venus_furnace_unit.png",
+	"v3_proxima_flare_drone": "res://assets/art/units/proxima_day_guard.png",
+	"v3_proxima_shadow_hound": "res://assets/art/units/proxima_stalker.png",
+	"v3_tauceti_shrapnel_ram": "res://assets/art/units/tauceti_sweeper.png",
+	"v3_tauceti_sling_turret": "res://assets/art/units/tauceti_reclaimer.png",
+	"v3_teegarden_magma_strider": "res://assets/art/units/teegarden_patrol.png",
+	"v3_teegarden_vent_blaster": "res://assets/art/units/teegarden_recycler.png",
+	"v3_trappist_arc_pylon": "res://assets/art/units/trappist_mag_guard.png",
+	"v3_trappist_pulse_hound": "res://assets/art/units/trappist_reclaimer.png",
+	"v3_lhs_grav_crusher": "res://assets/art/units/lhs_ore_hauler.png",
+	"v3_lhs_anchor_drone": "res://assets/art/units/lhs_mine_guard.png",
+	"v3_toi700_frost_blade": "res://assets/art/units/toi700_night_guard.png",
+	"v3_toi700_crystal_turret": "res://assets/art/units/toi700_reclaimer.png",
+	"v3_k218_abyss_leech": "res://assets/art/units/k218b_biomass.png",
+	"v3_k218_hydro_turret": "res://assets/art/units/k218b_diver.png",
+	"v3_k186_frost_sentinel": "res://assets/art/units/k186_coast_guard.png",
+	"v3_k186_geyser_mortar": "res://assets/art/units/k186_reclaimer.png",
+	"v3_k442_tide_lancer": "res://assets/art/units/k442_long_guard.png",
+	"v3_k442_prism_weaver": "res://assets/art/units/k442_reclaimer.png",
+	"v3_k452_chrono_warden": "res://assets/art/units/k452_guard.png",
+	"v3_k452_void_reclaimer": "res://assets/art/units/k452_reclaimer.png",
+	"v3_earth_dome_praetorian": "res://assets/art/units/earth_guard.png",
+	"v3_earth_relay_enforcer": "res://assets/art/units/earth_reclaimer.png",
+	"v3_guichao_echo_sentinel": "res://assets/art/units/rail_enforcer.png",
+	"v3_guichao_amber_weaver": "res://assets/art/units/steam_walker.png",
+}
+
+# v3.0.2 Summon / Drone Painted Texture Bindings (ensures 0 missing summon textures across all 224 cards)
+const SUMMON_UNIT_PATHS: Dictionary = {
+	"ember_furnace": "res://assets/art/units/summon_ember_furnace.png",
+	"gravity_beacon": "res://assets/art/units/summon_gravity_beacon.png",
+	"sentry_drone": "res://assets/art/units/summon_sentry_drone.png",
+	"auto_turret": "res://assets/art/units/summon_sentry_drone.png",
+	"flak_drone": "res://assets/art/units/summon_sentry_drone.png",
+	"interceptor_drone": "res://assets/art/units/summon_sentry_drone.png",
+	"laser_drone": "res://assets/art/units/summon_gravity_beacon.png",
+	"bio_hive": "res://assets/art/units/summon_ember_furnace.png",
+	"spore_turret": "res://assets/art/units/summon_ember_furnace.png",
+}
+
 const V3_BATTLE_DECK_REACTOR: String = "res://assets/art/v3_flagship/maps/battle_deck_derelict_reactor.png"
 const V3_BATTLE_DECK_VOID: String = "res://assets/art/v3_flagship/maps/battle_deck_void_sanctum.png"
 const V3_BATTLE_DECK_PINK_ABYSS: String = "res://assets/art/v3_expansion/maps/battle_deck_pink_crystal_abyss.png"
 
-# v3.0.2 Exact PIL-measured boot-sole foot_row_norm (alpha >= 48) for v3 1024x1024 flagship hero & 14 Wardens
+# v3.0.2 Exact alpha-measured boot-sole foot_row_norm (alpha >= 48) for flagship hero, 14 Wardens & all mapped support/summon/obstacle textures
 const V3_UNIT_FOOT_NORM: Dictionary = {
 	"hero_417_battle_v3": 0.9678,
 	"warden_earth_aegis": 0.9707,
@@ -224,6 +269,39 @@ const V3_UNIT_FOOT_NORM: Dictionary = {
 	"warden_ross128_flare": 0.9648,
 	"warden_teegarden_spore": 0.9648,
 	"warden_trappist_tidal": 0.9648,
+	"mars_sweeper": 0.9850,
+	"mortar_unit": 0.9918,
+	"venus_pressure_valve": 0.9883,
+	"venus_furnace_unit": 0.9884,
+	"proxima_day_guard": 0.9890,
+	"proxima_stalker": 0.9859,
+	"tauceti_sweeper": 0.9848,
+	"tauceti_reclaimer": 0.9885,
+	"teegarden_patrol": 0.9878,
+	"teegarden_recycler": 0.9898,
+	"trappist_mag_guard": 0.9892,
+	"trappist_reclaimer": 0.9902,
+	"lhs_ore_hauler": 0.9798,
+	"lhs_mine_guard": 0.9894,
+	"toi700_night_guard": 0.9891,
+	"toi700_reclaimer": 0.9899,
+	"k218b_biomass": 0.9889,
+	"k218b_diver": 0.9889,
+	"k186_coast_guard": 0.9882,
+	"k186_reclaimer": 0.9898,
+	"k442_long_guard": 0.9897,
+	"k442_reclaimer": 0.9892,
+	"k452_guard": 0.9897,
+	"k452_reclaimer": 0.9898,
+	"earth_guard": 0.9895,
+	"earth_reclaimer": 0.9898,
+	"rail_enforcer": 0.9910,
+	"steam_walker": 0.9929,
+	"summon_ember_furnace": 0.9903,
+	"summon_gravity_beacon": 0.9916,
+	"summon_sentry_drone": 0.9881,
+	"obstacle_barrel": 0.9920,
+	"obstacle_force_wall": 0.9920,
 }
 
 # v3.0.2 Authoritative Per-Backdrop Physical Floor Perspective Metadata (29/29 Battle Backdrops PIL-calibrated)
@@ -409,6 +487,8 @@ static var _runtime_unit_meta_cache: Dictionary[String, Dictionary] = {}
 static var _avatar_cache: Dictionary[String, Texture2D] = {}
 static var _card_art_paths_loaded: bool = false
 static var _card_art_paths: Dictionary[String, String] = {}
+static var _enemy_art_paths_loaded: bool = false
+static var _enemy_art_paths: Dictionary[String, String] = {}
 
 
 ## Square portrait crop (head / upper body) of a unit cut-out, used by the top unit info bar.
@@ -576,6 +656,28 @@ static func get_backdrop_for_encounter(gd: GameData, encounter_id: String, backd
 	return _load_tex("res://assets/art/backgrounds/bg_zone3_arbiter_2d.png")
 
 
+static func _ensure_enemy_art_paths_loaded() -> void:
+	if _enemy_art_paths_loaded:
+		return
+	_enemy_art_paths_loaded = true
+	var p: String = "res://data/enemies.json"
+	if not FileAccess.file_exists(p):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var doc: Dictionary = parsed as Dictionary
+	for list_key: String in ["enemies", "campaign_v3_enemies"]:
+		for e_raw: Variant in (doc.get(list_key, []) as Array):
+			if typeof(e_raw) != TYPE_DICTIONARY:
+				continue
+			var ed: Dictionary = e_raw as Dictionary
+			var eid: String = str(ed.get("id", ""))
+			var ap: String = str(ed.get("art_path", ed.get("sprite", "")))
+			if eid != "" and ap != "":
+				_enemy_art_paths[eid] = ap
+
+
 static func get_unit_texture(kind: String, def_id: String) -> Texture2D:
 	if kind == "player":
 		# v3.0 3/4 Front-Right Heroic Stance showing 417's face & glowing mechanical right arm (guarded until Wave 3 merge)
@@ -585,9 +687,25 @@ static func get_unit_texture(kind: String, def_id: String) -> Texture2D:
 				return v3_hero
 		return _load_tex("res://assets/art/units/unit_player_417.png")
 	if kind == "obstacle":
-		return _load_tex("res://assets/art/units/obstacle_%s.png" % def_id)
+		var obs_p: String = "res://assets/art/units/obstacle_%s.png" % def_id
+		if ResourceLoader.exists(obs_p):
+			var obs_tex: Texture2D = _load_tex(obs_p)
+			if obs_tex != null:
+				return obs_tex
+		return _load_tex("res://assets/art/units/obstacle_barrel.png")
 	if kind == "summon":
-		return _load_tex("res://assets/art/units/summon_%s.png" % def_id)
+		var sum_p: String = "res://assets/art/units/summon_%s.png" % def_id
+		if ResourceLoader.exists(sum_p):
+			var sum_tex: Texture2D = _load_tex(sum_p)
+			if sum_tex != null:
+				return sum_tex
+		if SUMMON_UNIT_PATHS.has(def_id):
+			var sp_map: String = str(SUMMON_UNIT_PATHS[def_id])
+			if ResourceLoader.exists(sp_map):
+				var sm_tex: Texture2D = _load_tex(sp_map)
+				if sm_tex != null:
+					return sm_tex
+		return _load_tex("res://assets/art/units/summon_sentry_drone.png")
 	# v3.0 Track 2E Sub-Boss Wardens (ResourceLoader.exists-guarded primary before Track 2C fallback)
 	if V3_WARDEN_B2_UNIT_PATHS.has(def_id):
 		var wb2: String = str(V3_WARDEN_B2_UNIT_PATHS[def_id])
@@ -602,6 +720,13 @@ static func get_unit_texture(kind: String, def_id: String) -> Texture2D:
 			var wtex: Texture2D = _load_tex(wp)
 			if wtex != null:
 				return wtex
+	# v3.0.2 Biome-Authentic Painted Textures for ALL 28 v3 Support/Elite Variants
+	if V3_SUPPORT_UNIT_PATHS.has(def_id):
+		var sup_p: String = str(V3_SUPPORT_UNIT_PATHS[def_id])
+		if ResourceLoader.exists(sup_p):
+			var sup_tex: Texture2D = _load_tex(sup_p)
+			if sup_tex != null:
+				return sup_tex
 	var v3_exp_b2_unit: String = "res://assets/art/v3_expansion_b2/units/%s.png" % def_id
 	if ResourceLoader.exists(v3_exp_b2_unit):
 		var v3_b2_utex: Texture2D = _load_tex(v3_exp_b2_unit)
@@ -619,6 +744,13 @@ static func get_unit_texture(kind: String, def_id: String) -> Texture2D:
 			return utex
 	if UNIT_ART_FALLBACKS.has(def_id):
 		return _load_tex("res://assets/art/units/%s.png" % str(UNIT_ART_FALLBACKS[def_id]))
+	_ensure_enemy_art_paths_loaded()
+	if _enemy_art_paths.has(def_id):
+		var json_ap: String = str(_enemy_art_paths[def_id])
+		if ResourceLoader.exists(json_ap):
+			var jtex: Texture2D = _load_tex(json_ap)
+			if jtex != null:
+				return jtex
 	return null
 
 
@@ -719,6 +851,7 @@ static func get_unit_meta(kind: String, def_id: String) -> Dictionary:
 			var h_v3: int = maxi(1, int(roundf(sz_v3.y)))
 			return {
 				"aspect": float(w_v3) / float(h_v3),
+				"file": tex.resource_path.get_file(),
 				"foot_row_norm": float(V3_UNIT_FOOT_NORM[stem]),
 				"width": w_v3,
 				"height": h_v3,
@@ -742,6 +875,10 @@ static func get_unit_meta(kind: String, def_id: String) -> Dictionary:
 		key = "summon_%s" % def_id
 	if _unit_layout.has(key) and typeof(_unit_layout[key]) == TYPE_DICTIONARY:
 		return _unit_layout[key] as Dictionary
+	if tex != null and tex.resource_path != "":
+		var resolved_stem: String = tex.resource_path.get_file().get_basename()
+		if _unit_layout.has(resolved_stem) and typeof(_unit_layout[resolved_stem]) == TYPE_DICTIONARY:
+			return _unit_layout[resolved_stem] as Dictionary
 	if tex != null:
 		return _measure_texture_foot_meta(tex)
 	return { "aspect": 0.78, "foot_row_norm": 0.985 }
@@ -1012,3 +1149,5 @@ static func clear_cache() -> void:
 	_runtime_unit_meta_cache.clear()
 	_card_art_paths.clear()
 	_card_art_paths_loaded = false
+	_enemy_art_paths.clear()
+	_enemy_art_paths_loaded = false

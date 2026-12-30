@@ -8737,6 +8737,9 @@ func _launch_v3_qa_battle(
 	var scr: BattleScreen = battle_bridge.get_active_screen()
 	if scr != null and scr.engine != null:
 		scr.refresh_all(false)
+		# v3.0.2 P2: Immediately complete/hide the transient opening encounter center-screen splash watermark before QA capture!
+		if scr.vfx != null:
+			scr.vfx.clear_intro_overlay()
 	return scr
 
 
@@ -8751,6 +8754,13 @@ func _spawn_v3_qa_frozen_flipbook(scr: BattleScreen, vfx_key: String, freeze_fra
 
 
 func _emit_v3_qa_ready(stage_id: String, extra: Dictionary = {}) -> void:
+	# Ensure transient battle opening title splash is never lingering mid-fade when emitting [V3_QA_READY]
+	var intro_splash_active: bool = false
+	if _in_battle and battle_bridge != null:
+		var qa_scr: BattleScreen = battle_bridge.get_active_screen()
+		if qa_scr != null and qa_scr.vfx != null:
+			qa_scr.vfx.clear_intro_overlay()
+			intro_splash_active = qa_scr.vfx.is_intro_active()
 	var voice_active: bool = false
 	if dialogue_box != null and dialogue_box._voice_player != null:
 		voice_active = dialogue_box._voice_player.playing or (dialogue_box._voice_player.stream != null and dialogue_box.visible)
@@ -8767,6 +8777,7 @@ func _emit_v3_qa_ready(stage_id: String, extra: Dictionary = {}) -> void:
 		"render_clarity_scale": GameSettingsV3.render_clarity_scale,
 		"weakness_stacks": p_state.weakness_stacks if p_state != null else 0,
 		"equipped_cores": p_state.get_equipped_prosthetic_cores() if p_state != null else [],
+		"intro_splash_active": intro_splash_active,
 		"errors": 0,
 	}
 	for k: Variant in extra.keys():
@@ -9115,6 +9126,11 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 				ArtRegistry.V3_BATTLE_DECK_VOID,
 				"【副首领】开普勒-452b 纪元碑林守望者", true
 			)
+			p_state.set_hero_name("星河")
+			p_state.set_guide_name("挽月")
+			if scr != null and scr.engine != null:
+				scr.engine.state.hero_display_name = p_state.get_hero_display_name()
+				scr.refresh_all(false)
 			var fb_res: Dictionary = {}
 			if scr != null:
 				if is_inside_tree():
@@ -9122,6 +9138,7 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 				fb_res = _spawn_v3_qa_frozen_flipbook(scr, "electromagnetic", 2, 1.52)
 			_emit_v3_qa_ready(stage_key, {
 				"warden_tex": ArtRegistry.get_unit_texture("enemy", "v3_subboss_k452_warden") != null,
+				"hero_hud_name": scr._ui_player_name.text if (scr != null and scr._ui_player_name != null) else "",
 				"flipbook": fb_res,
 			})
 

@@ -464,20 +464,21 @@ func _build_battle_layout() -> void:
 	)
 	_battle_root.add_child(_prosthetic_widget)
 
-	# v3.0 Turn-1 Optional Pre-Combat Mulligan Trigger (non-blocking, floats cleanly above opening hand)
+	# v3.0.2 Turn-1 Optional Pre-Combat Mulligan Trigger (docked cleanly in bottom-right tactical HUD directly above End Turn — 0 overlap with floor deck, front-row units, FannedHand, or End Turn!)
 	_mulligan_btn = Button.new()
 	_mulligan_btn.name = "Turn1MulliganButton"
-	_mulligan_btn.text = "【起手战术调度 (可换最多 3 张)】"
+	_mulligan_btn.text = "【起手调度 · 换3张】"
 	_mulligan_btn.z_index = Z_BOTTOM_HUD
 	_mulligan_btn.visible = false
-	_mulligan_btn.anchor_left = 0.5
-	_mulligan_btn.anchor_right = 0.5
+	_mulligan_btn.anchor_left = 1.0
+	_mulligan_btn.anchor_right = 1.0
 	_mulligan_btn.anchor_top = 1.0
 	_mulligan_btn.anchor_bottom = 1.0
-	_mulligan_btn.offset_left = -164.0
-	_mulligan_btn.offset_right = 164.0
-	_mulligan_btn.offset_top = -276.0
-	_mulligan_btn.offset_bottom = -242.0
+	_mulligan_btn.offset_left = -192.0
+	_mulligan_btn.offset_right = -10.0
+	_mulligan_btn.offset_top = -234.0
+	_mulligan_btn.offset_bottom = -198.0
+	_mulligan_btn.add_theme_font_size_override("font_size", 11)
 	CommercialUiTheme.style_cta_button(_mulligan_btn, CommercialUiTheme.COL_CYBER_CYAN, Color("#0E3044"))
 	_mulligan_btn.pressed.connect(open_mulligan_overlay)
 	_battle_root.add_child(_mulligan_btn)

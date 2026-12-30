@@ -91,6 +91,34 @@ const UNIT_HEIGHT_SCALE: Dictionary = {
 	"warden_toi700_crystal": 1.18,
 	"warden_k218b_leviathan": 1.20,
 	"warden_earth_sentinel": 1.20,
+	"v3_mars_sand_skirmisher": 0.86,
+	"v3_mars_rail_mortar": 0.84,
+	"v3_venus_acid_condenser": 0.90,
+	"v3_venus_steam_lancer": 0.94,
+	"v3_proxima_flare_drone": 0.90,
+	"v3_proxima_shadow_hound": 0.86,
+	"v3_tauceti_shrapnel_ram": 0.88,
+	"v3_tauceti_sling_turret": 0.92,
+	"v3_teegarden_magma_strider": 0.90,
+	"v3_teegarden_vent_blaster": 0.92,
+	"v3_trappist_arc_pylon": 0.92,
+	"v3_trappist_pulse_hound": 0.90,
+	"v3_lhs_grav_crusher": 0.88,
+	"v3_lhs_anchor_drone": 0.92,
+	"v3_toi700_frost_blade": 0.90,
+	"v3_toi700_crystal_turret": 0.92,
+	"v3_k218_abyss_leech": 0.88,
+	"v3_k218_hydro_turret": 0.92,
+	"v3_k186_frost_sentinel": 0.92,
+	"v3_k186_geyser_mortar": 0.92,
+	"v3_k442_tide_lancer": 0.92,
+	"v3_k442_prism_weaver": 0.92,
+	"v3_k452_chrono_warden": 0.92,
+	"v3_k452_void_reclaimer": 0.92,
+	"v3_earth_dome_praetorian": 0.92,
+	"v3_earth_relay_enforcer": 0.94,
+	"v3_guichao_echo_sentinel": 0.94,
+	"v3_guichao_amber_weaver": 0.96,
 }
 
 var _state: BattleState = null
@@ -254,14 +282,14 @@ func get_prosthetic_guard_rect() -> Rect2:
 	return Rect2(4.0, maxf(0.0, size.y - 320.0), 238.0, 86.0)
 
 
-## Exact stage-local rect of the top-right "危 N" hazard pill for any of the 18 battlefield tiles.
+## Exact stage-local rect of the centered "危 N" hazard pill for any of the 18 battlefield tiles.
+## Centered at the exact 4-corner perspective centroid (tl + tr + br + bl) * 0.25 of the floor tile.
 func get_tile_hazard_pill_rect(tile_idx: int) -> Rect2:
 	var q: PackedVector2Array = get_tile_quad(tile_idx)
-	var dp_w: float = 48.0
-	var dp_h: float = 15.0
-	var dp_x: float = clampf(q[1].x - dp_w - 3.0, q[0].x + 2.0, q[1].x - dp_w)
-	var dp_y: float = q[1].y + 2.0
-	return Rect2(dp_x, dp_y, dp_w, dp_h)
+	var centroid: Vector2 = (q[0] + q[1] + q[2] + q[3]) * 0.25
+	var dp_w: float = 58.0
+	var dp_h: float = 18.0
+	return Rect2(centroid.x - dp_w * 0.5, centroid.y - dp_h * 0.5, dp_w, dp_h)
 
 
 ## Exact stage-local rect of row badge ry (0=后排, 1=中排, 2=前排), guaranteed outside all 18 tile hazard pills
@@ -1802,46 +1830,68 @@ func _draw_stage_overlay() -> void:
 		var enemy_side: bool = (i % GRID_W) >= 3
 
 		if is_enemy_atk_tile and _hovered_enemy_attack_dmg <= 0 and _hovered_enemy_intent_tag == "前压追击":
-			# Hovered enemy's pursuit landing tile (amber-gold)
-			var pp_p: float = (0.72 + 0.28 * sin(_anim_t * 5.6)) * ov_a
-			_stage_overlay.draw_colored_polygon(q, Color(0.95, 0.62, 0.16, 0.28 * pp_p))
-			_stage_overlay.draw_polyline(outline, Color(1.55, 0.92, 0.28, 0.90 * pp_p), 2.2, true)
+			# Hovered enemy's pursuit landing tile (clean perspective amber-gold floor quad)
+			var pp_p: float = (0.76 + 0.24 * sin(_anim_t * 5.6)) * ov_a
+			var p_cent: Vector2 = (q[0] + q[1] + q[2] + q[3]) * 0.25
+			var p_in: PackedVector2Array = PackedVector2Array([
+				q[0].lerp(p_cent, 0.055), q[1].lerp(p_cent, 0.055),
+				q[2].lerp(p_cent, 0.055), q[3].lerp(p_cent, 0.055),
+				q[0].lerp(p_cent, 0.055),
+			])
+			CommercialUiTheme.safe_draw_polygon(_stage_overlay, q, Color(0.95, 0.62, 0.16, 0.24 * pp_p))
+			_stage_overlay.draw_polyline(p_in, Color(1.55, 0.92, 0.28, 0.90 * pp_p), 2.0, true)
 		elif is_danger and not is_legal:
-			var dp: float = (0.72 + 0.28 * sin(_anim_t * 6.0)) * ov_a
-			var soft_k: float = 0.65 if (not is_enemy_atk_tile and not always_on) else 1.0
-			_stage_overlay.draw_colored_polygon(q, Color(0.82, 0.14, 0.16, 0.34 * dp * soft_k))
-			_stage_overlay.draw_polyline(outline, Color(1.52, 0.34, 0.28, 0.88 * dp * soft_k), 2.2, true)
-			# Sleek perspective danger corner-brackets + subtle diagonal hatching
-			var br_t: float = 0.20
-			var br_c: Color = Color(1.65, 0.56, 0.32, 0.92 * dp * soft_k)
-			_stage_overlay.draw_line(q[3], q[3].lerp(q[2], br_t), br_c, 2.6)
-			_stage_overlay.draw_line(q[2], q[2].lerp(q[3], br_t), br_c, 2.6)
-			for s_idx: int in range(4):
-				var t0: float = fmod(float(s_idx) / 4.0 + _anim_t * 0.08, 1.0)
-				var a: Vector2 = q[3].lerp(q[2], t0)
-				var b: Vector2 = q[0].lerp(q[1], clampf(t0 + 0.12, 0.0, 1.0))
-				_stage_overlay.draw_line(a, b, Color(1.45, 0.42, 0.32, 0.26 * dp * soft_k), 1.5)
+			# v3.0.2 Clean ground-hugged 1-point-perspective floor quad (zero air spiderweb lines, zero hatching clutter!)
+			var dp: float = (0.82 + 0.18 * sin(_anim_t * 5.4)) * ov_a
+			var soft_k: float = 0.72 if (not is_enemy_atk_tile and not always_on) else 1.0
+			var cent: Vector2 = (q[0] + q[1] + q[2] + q[3]) * 0.25
+			var iq: PackedVector2Array = PackedVector2Array([
+				q[0].lerp(cent, 0.055), q[1].lerp(cent, 0.055),
+				q[2].lerp(cent, 0.055), q[3].lerp(cent, 0.055),
+				q[0].lerp(cent, 0.055),
+			])
+			CommercialUiTheme.safe_draw_polygon(_stage_overlay, q, Color(0.88, 0.18, 0.16, 0.24 * dp * soft_k))
+			_stage_overlay.draw_polyline(iq, Color(1.52, 0.34, 0.26, 0.88 * dp * soft_k), 1.8, true)
+			# 4 tactical corner ticks lying flat on the perspective floor deck
+			var br_t: float = 0.18
+			var br_c: Color = Color(1.68, 0.56, 0.32, 0.94 * dp * soft_k)
+			_stage_overlay.draw_line(q[0], q[0].lerp(q[1], br_t), br_c, 2.2)
+			_stage_overlay.draw_line(q[0], q[0].lerp(q[3], br_t * 1.4), br_c, 2.2)
+			_stage_overlay.draw_line(q[1], q[1].lerp(q[0], br_t), br_c, 2.2)
+			_stage_overlay.draw_line(q[1], q[1].lerp(q[2], br_t * 1.4), br_c, 2.2)
+			_stage_overlay.draw_line(q[2], q[2].lerp(q[3], br_t), br_c, 2.4)
+			_stage_overlay.draw_line(q[2], q[2].lerp(q[1], br_t * 1.4), br_c, 2.4)
+			_stage_overlay.draw_line(q[3], q[3].lerp(q[2], br_t), br_c, 2.4)
+			_stage_overlay.draw_line(q[3], q[3].lerp(q[0], br_t * 1.4), br_c, 2.4)
 			if font != null and danger_val > 0:
 				var dp_r: Rect2 = get_tile_hazard_pill_rect(i)
-				var dp_sb: StyleBoxFlat = UiTheme.make_box(Color(0.18, 0.03, 0.05, 0.90 * ov_a), Color(0.98, 0.34, 0.30, 0.92 * ov_a), 1, 4, 0, 0)
+				var dp_sb: StyleBoxFlat = UiTheme.make_box(Color(0.16, 0.03, 0.05, 0.92 * ov_a), Color(1.0, 0.38, 0.32, 0.94 * ov_a), 1, 5, 0, 0)
 				_stage_overlay.draw_style_box(dp_sb, dp_r)
-				_stage_overlay.draw_string(font, Vector2(dp_r.position.x, dp_r.position.y + 11.0), "危 %d" % danger_val, HORIZONTAL_ALIGNMENT_CENTER, dp_r.size.x, 9, Color(0.996, 0.949, 0.949, ov_a))
+				_stage_overlay.draw_string(font, Vector2(dp_r.position.x, dp_r.position.y + 13.0), "危 %d" % danger_val, HORIZONTAL_ALIGNMENT_CENTER, dp_r.size.x, 10, Color(0.996, 0.955, 0.945, ov_a))
 		elif is_legal or is_preview_tile:
 			var lp: float = (0.74 + 0.26 * sin(_anim_t * 5.2)) * ov_a
 			var is_cyan_mv: bool = (_preview_card_kind == "move" or (is_legal and _preview_card_show_danger))
 			var is_gold_act: bool = (_preview_card_kind == "prosthetic" or _preview_card_kind == "push")
-			var base_fill: Color = Color(0.10, 0.46, 0.56, 0.34 * ov_a) if is_cyan_mv else (Color(0.50, 0.36, 0.08, 0.32 * ov_a) if is_gold_act else Color(0.10, 0.42, 0.28, (0.40 if is_hover else 0.26) * ov_a))
+			var base_fill: Color = Color(0.10, 0.46, 0.56, 0.30 * ov_a) if is_cyan_mv else (Color(0.50, 0.36, 0.08, 0.28 * ov_a) if is_gold_act else Color(0.10, 0.42, 0.28, (0.36 if is_hover else 0.24) * ov_a))
 			var lcol: Color = Color(0.32, 1.48, 1.65, 0.92 * lp) if is_cyan_mv else (Color(1.52, 1.12, 0.32, 0.94 * lp) if (is_hover or is_gold_act) else Color(0.28, 1.38, 0.86, 0.88 * lp))
 			if is_danger:
 				# Legal landing tile that is ALSO currently under threat -> dual cyan/amber warning tint
-				base_fill = Color(0.58, 0.18, 0.16, 0.30 * ov_a)
-			_stage_overlay.draw_colored_polygon(q, base_fill)
-			_stage_overlay.draw_polyline(outline, lcol, 2.5, true)
+				base_fill = Color(0.58, 0.18, 0.16, 0.26 * ov_a)
+			CommercialUiTheme.safe_draw_polygon(_stage_overlay, q, base_fill)
+			_stage_overlay.draw_polyline(outline, lcol, 2.2, true)
 			var tick: float = 0.18
-			_stage_overlay.draw_line(q[3], q[3].lerp(q[2], tick), lcol, 3.0)
-			_stage_overlay.draw_line(q[3], q[3].lerp(q[0], tick * 2.0), lcol, 3.0)
-			_stage_overlay.draw_line(q[2], q[2].lerp(q[3], tick), lcol, 3.0)
-			_stage_overlay.draw_line(q[2], q[2].lerp(q[1], tick * 2.0), lcol, 3.0)
+			_stage_overlay.draw_line(q[3], q[3].lerp(q[2], tick), lcol, 2.8)
+			_stage_overlay.draw_line(q[3], q[3].lerp(q[0], tick * 1.8), lcol, 2.8)
+			_stage_overlay.draw_line(q[2], q[2].lerp(q[3], tick), lcol, 2.8)
+			_stage_overlay.draw_line(q[2], q[2].lerp(q[1], tick * 1.8), lcol, 2.8)
+		elif is_enemy_hover_mode and not always_on:
+			# Subtle white/cyan floor corner dots on non-targeted tiles (alpha ~ 0.14) so the 6x3 layout stays effortlessly readable without wireframe clutter!
+			var dot_col: Color = Color(0.76, 0.92, 0.98, 0.15 * ov_a)
+			if i == player_tile_i:
+				CommercialUiTheme.safe_draw_polygon(_stage_overlay, q, Color(0.20, 0.78, 0.92, 0.12 * ov_a))
+				_stage_overlay.draw_polyline(outline, Color(0.42, 0.92, 1.0, 0.45 * ov_a), 1.4, true)
+			for ci_d: int in range(4):
+				_stage_overlay.draw_circle(q[ci_d], 2.0, dot_col)
 		else:
 			# Subtle low-profile perspective floor hologram brackets hugging the deck
 			var base_a: float = (0.18 if always_on else 0.11) * ov_a
@@ -1851,9 +1901,9 @@ func _draw_stage_overlay() -> void:
 			elif _state != null and _state.day_night_zones:
 				var in_day: bool = _state.is_tile_in_day_zone(i)
 				side_tint = Color(0.96, 0.28, 0.18, 0.12 * ov_a) if in_day else Color(0.18, 0.44, 0.94, 0.12 * ov_a)
-			_stage_overlay.draw_colored_polygon(q, side_tint)
+			CommercialUiTheme.safe_draw_polygon(_stage_overlay, q, side_tint)
 			if is_hover:
-				_stage_overlay.draw_colored_polygon(q, Color(1.0, 0.86, 0.50, 0.12 * ov_a))
+				CommercialUiTheme.safe_draw_polygon(_stage_overlay, q, Color(1.0, 0.86, 0.50, 0.12 * ov_a))
 			var edge_col: Color = Color(0.42, 0.92, 1.0, 0.65 * ov_a) if i == player_tile_i else (Color(0.95, 0.82, 0.52, 0.70 * ov_a) if is_hover else Color(0.56, 0.78, 0.84, base_a))
 			_stage_overlay.draw_polyline(outline, edge_col, 1.6 if (is_hover or i == player_tile_i) else 0.9, true)
 			var ch_t: float = 0.14
@@ -1981,35 +2031,30 @@ func _draw_front_terrain_fx() -> void:
 			var dq: PackedVector2Array = get_tile_quad(p_dest)
 			_front_fx_overlay.draw_polyline(PackedVector2Array([dq[0], dq[1], dq[2], dq[3], dq[0]]), Color(1.45, 0.85, 0.26, p_alpha * 0.85), 2.0, true)
 
-	# Hovered enemy targeting laser arcs + non-attack diegetic floor ring (护盾 / 蓄力 / 全场)
+	# Hovered enemy crisp ground target ring under its feet (NO messy criss-crossing air trajectory lines!)
 	if eff_hov_uid != -1 and _state != null and ov_fx_a > 0.02:
 		var he: Dictionary = _state.get_enemy_by_uid(eff_hov_uid)
 		if not he.is_empty():
 			var h_tile: int = int(he.get("tile", 0))
-			var h_foot: Vector2 = get_tile_foot_local(h_tile)
-			if not bool(he.get("planned_pursuit", false)) and not _hovered_enemy_attack_tiles.is_empty():
-				var from_p: Vector2 = get_tile_center_global(h_tile) - global_position
-				for tg: int in _hovered_enemy_attack_tiles:
-					var q_tg: PackedVector2Array = get_tile_quad(tg)
-					var top_mid: Vector2 = (q_tg[0] + q_tg[1]) * 0.5
-					var to_p: Vector2 = top_mid.lerp(get_tile_foot_local(tg), 0.42)
-					var mid: Vector2 = (from_p + to_p) * 0.5 - Vector2(0.0, 26.0)
-					_front_fx_overlay.draw_polyline(PackedVector2Array([from_p, mid, to_p]), Color(1.55, 0.30, 0.30, 0.68 * ov_fx_a), 2.4, true)
-					_front_fx_overlay.draw_arc(to_p, 6.0, 0.0, TAU, 16, Color(1.0, 0.78, 0.32, 0.82 * ov_fx_a), 1.8, true)
-			if _hovered_enemy_intent_tag != "":
-				# Clean diegetic floor ring under hovered enemy for non-attack / AoE / pursuit intent
-				var ic: Color = _hovered_enemy_intent_col
-				var ring_r: float = 52.0 if int(he.get("size_tiles", 1)) <= 1 else 74.0
-				_front_fx_overlay.draw_set_transform(h_foot, 0.0, Vector2(1.0, 0.28))
-				_front_fx_overlay.draw_circle(Vector2.ZERO, ring_r, Color(ic.r, ic.g, ic.b, 0.16 * ov_fx_a))
-				_front_fx_overlay.draw_arc(Vector2.ZERO, ring_r, 0.0, TAU, 32, Color(ic.r * 1.2, ic.g * 1.2, ic.b * 1.2, 0.88 * ov_fx_a), 2.6, true)
-				_front_fx_overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-				if font != null:
-					var tag_w: float = clampf(font.get_string_size(_hovered_enemy_intent_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 18.0, 62.0, 128.0)
-					var tag_r: Rect2 = Rect2(h_foot.x - tag_w * 0.5, h_foot.y + 8.0, tag_w, 18.0)
-					var tag_sb: StyleBoxFlat = UiTheme.make_box(Color(0.04, 0.07, 0.11, 0.90 * ov_fx_a), Color(ic.r, ic.g, ic.b, 0.90 * ov_fx_a), 1, 5, 0, 0)
-					_front_fx_overlay.draw_style_box(tag_sb, tag_r)
-					_front_fx_overlay.draw_string(font, Vector2(tag_r.position.x, tag_r.position.y + 13.0), _hovered_enemy_intent_tag, HORIZONTAL_ALIGNMENT_CENTER, tag_w, 10, Color(1.0, 0.96, 0.88, ov_fx_a))
+			var h_sz: int = maxi(1, int(he.get("size_tiles", 1)))
+			var h_tile_end: int = clampi(h_tile + h_sz - 1, 0, GRID_SIZE - 1)
+			if _tile_xy(h_tile_end).y != _tile_xy(h_tile).y:
+				h_tile_end = h_tile
+			var h_foot: Vector2 = (get_tile_foot_local(h_tile) + get_tile_foot_local(h_tile_end)) * 0.5
+			var ic: Color = _hovered_enemy_intent_col
+			var ring_r: float = 54.0 if h_sz <= 1 else 78.0
+			var pulse_r: float = 1.0 + 0.03 * sin(_anim_t * 5.0)
+			_front_fx_overlay.draw_set_transform(h_foot, 0.0, Vector2(1.0, 0.27))
+			_front_fx_overlay.draw_circle(Vector2.ZERO, ring_r * pulse_r, Color(ic.r, ic.g, ic.b, 0.14 * ov_fx_a))
+			_front_fx_overlay.draw_arc(Vector2.ZERO, ring_r * pulse_r, 0.0, TAU, 36, Color(ic.r * 1.25, ic.g * 1.25, ic.b * 1.25, 0.90 * ov_fx_a), 2.6, true)
+			_front_fx_overlay.draw_arc(Vector2.ZERO, ring_r * 0.78, _anim_t * 1.4, _anim_t * 1.4 + PI * 1.4, 24, Color(1.0, 0.88, 0.52, 0.72 * ov_fx_a), 1.6, true)
+			_front_fx_overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			if _hovered_enemy_intent_tag != "" and font != null:
+				var tag_w: float = clampf(font.get_string_size(_hovered_enemy_intent_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 18.0, 62.0, 128.0)
+				var tag_r: Rect2 = Rect2(h_foot.x - tag_w * 0.5, h_foot.y + 8.0, tag_w, 18.0)
+				var tag_sb: StyleBoxFlat = UiTheme.make_box(Color(0.04, 0.07, 0.11, 0.90 * ov_fx_a), Color(ic.r, ic.g, ic.b, 0.90 * ov_fx_a), 1, 5, 0, 0)
+				_front_fx_overlay.draw_style_box(tag_sb, tag_r)
+				_front_fx_overlay.draw_string(font, Vector2(tag_r.position.x, tag_r.position.y + 13.0), _hovered_enemy_intent_tag, HORIZONTAL_ALIGNMENT_CENTER, tag_w, 10, Color(1.0, 0.96, 0.88, ov_fx_a))
 
 	# Push / pull trajectory preview arrow (2D: away from / toward the player)
 	if _preview_push_tile >= 0 and _preview_push_delta != 0 and _state != null:

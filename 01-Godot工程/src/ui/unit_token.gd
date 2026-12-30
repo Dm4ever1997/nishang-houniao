@@ -504,7 +504,7 @@ func _profile_for_unit() -> int:
 	match unit_def_id:
 		"boss_arbiter", "boss_shepherd", "boss_keeper":
 			return 3
-		"k218b_biomass", "boss_d1":
+		"k218b_biomass", "boss_d1", "v3_k218_abyss_leech", "v3_subboss_k218_warden":
 			return 5
 		"boss_smelter", "boss_sweeper", "steam_walker", "mortar_unit", "hound_unit", \
 		"mars_sweeper", "mars_maintenance", "boss_mars_seeder", \
@@ -516,7 +516,21 @@ func _profile_for_unit() -> int:
 		"k186_coast_guard", "k186_reclaimer", "boss_furnace", \
 		"k442_long_guard", "k442_reclaimer", "boss_k11", \
 		"k452_guard", "k452_reclaimer", "boss_p12", \
-		"earth_guard", "earth_reclaimer":
+		"earth_guard", "earth_reclaimer", \
+		"v3_mars_sand_skirmisher", "v3_mars_rail_mortar", \
+		"v3_venus_acid_condenser", "v3_venus_steam_lancer", \
+		"v3_proxima_flare_drone", "v3_proxima_shadow_hound", \
+		"v3_tauceti_shrapnel_ram", "v3_tauceti_sling_turret", \
+		"v3_teegarden_magma_strider", "v3_teegarden_vent_blaster", \
+		"v3_trappist_arc_pylon", "v3_trappist_pulse_hound", \
+		"v3_lhs_grav_crusher", "v3_lhs_anchor_drone", \
+		"v3_toi700_frost_blade", "v3_toi700_crystal_turret", \
+		"v3_k218_hydro_turret", \
+		"v3_k186_frost_sentinel", "v3_k186_geyser_mortar", \
+		"v3_k442_tide_lancer", "v3_k442_prism_weaver", \
+		"v3_k452_chrono_warden", "v3_k452_void_reclaimer", \
+		"v3_earth_dome_praetorian", "v3_earth_relay_enforcer", \
+		"v3_guichao_echo_sentinel", "v3_guichao_amber_weaver":
 			return 2
 		_:
 			# Humanoid units (incl. boss_fann) use grounded breathing + coat-hem sway
