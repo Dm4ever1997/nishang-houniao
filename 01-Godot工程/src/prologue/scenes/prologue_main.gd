@@ -938,6 +938,11 @@ func _enter_gameplay_area(area_id: String, sp_id: String = "", pos_override: Vec
 	player.name = "Hero417"
 	player.step_tick.connect(func() -> void: audio.play_sfx("footstep", -15.0))
 	area_inst.y_sort_layer.add_child(player)
+	player.apply_region_posture(area_id)
+	for act_v: Variant in area_inst.actors.values():
+		var ma: PrologueMapActor = act_v as PrologueMapActor
+		if ma != null:
+			ma.apply_region_context(area_id)
 	var map_sz: Vector2 = area_inst.get_map_size()
 	player.set_map_bounds(map_sz)
 	player.set_nav_pathfinder(area_inst.get_nav_pathfinder())
@@ -8577,7 +8582,10 @@ func apply_stage_preset(stage_key: String) -> void:
 		"v3_19_voiced_dialogue_mature_crew", \
 		"v3_20_pause_3slot_manual_saves", \
 		"v3_21_subboss_chronos_void_sanctum", \
-		"v3_22_interactive_live_probe":
+		"v3_22_interactive_live_probe", \
+		"v3_23_unify_417_dialogue_standing", \
+		"v3_24_unify_417_dialogue_combat_mood", \
+		"v3_25_unify_417_battle_and_starter_cards":
 			_apply_v3_qa_stage(stage_key)
 		_:
 			show_title()
@@ -8606,6 +8614,9 @@ const V3_QA_STAGES: Array[String] = [
 	"v3_20_pause_3slot_manual_saves",
 	"v3_21_subboss_chronos_void_sanctum",
 	"v3_22_interactive_live_probe",
+	"v3_23_unify_417_dialogue_standing",
+	"v3_24_unify_417_dialogue_combat_mood",
+	"v3_25_unify_417_battle_and_starter_cards",
 ]
 
 var last_v3_qa_telemetry: Dictionary = {}
@@ -9088,6 +9099,102 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 
 		"v3_22_interactive_live_probe":
 			await _run_v3_interactive_live_probe()
+
+		"v3_23_unify_417_dialogue_standing":
+			_prep_v3_showcase_state()
+			p_state.set_hero_name("星河")
+			p_state.set_guide_name("挽月")
+			_enter_gameplay_area("p5_dock", "start")
+			var voice_ok_23: bool = false
+			if dialogue_box != null:
+				p_state.set_busy(true)
+				if hud != null:
+					hud.set_dialogue_focus(true)
+				var nodes_23: Array = [
+					{
+						"speaker": "417",
+						"portrait_id": "417",
+						"portrait_mood": "default",
+						"text": "泊位闸锁已经解封，K-7 的推进管线读数平稳。418，我们起飞。",
+						"voice": "res://assets/prologue/voice/banks/417_0.mp3",
+					},
+				]
+				dialogue_box.start_dialogue("qa_v301_417_standing_default", nodes_23, [])
+				voice_ok_23 = (dialogue_box.last_resolved_voice_stream != null)
+			print("VOICE_STREAM_ACTIVE=%s" % ("true" if voice_ok_23 else "false"))
+			_emit_v3_qa_ready(stage_key, {
+				"dialogue_visible": dialogue_box != null and dialogue_box.visible,
+				"speaker_displayed": dialogue_box._speaker_lbl.text if (dialogue_box != null and dialogue_box._speaker_lbl != null) else "",
+				"dialogue_text_displayed": dialogue_box._full_text if dialogue_box != null else "",
+				"hud_hp_label": hud._hp_status_lbl.text if (hud != null and hud._hp_status_lbl != null) else "",
+				"portrait_mood": dialogue_box.last_resolved_portrait_mood if dialogue_box != null else "",
+				"portrait_path": dialogue_box.last_resolved_portrait_path if dialogue_box != null else "",
+				"player_region_posture": player.current_region_posture if player != null else "",
+				"player_actor_path": player.active_actor_texture_path if player != null else "",
+				"VOICE_STREAM_ACTIVE": voice_ok_23,
+			})
+
+		"v3_24_unify_417_dialogue_combat_mood":
+			_prep_v3_showcase_state()
+			_enter_gameplay_area("deep_ch01_a", "start")
+			var voice_ok_24: bool = false
+			if dialogue_box != null:
+				p_state.set_busy(true)
+				if hud != null:
+					hud.set_dialogue_focus(true)
+				var nodes_24: Array = [
+					{
+						"speaker": "417",
+						"portrait_id": "417",
+						"text": "敌袭！全员稳住阵型，右臂逆熵回路已经进入战斗蓄能，跟我迎战！",
+						"voice": "res://assets/prologue/voice/banks/417_1.mp3",
+					},
+				]
+				dialogue_box.start_dialogue("qa_v301_417_standing_combat", nodes_24, [])
+				voice_ok_24 = (dialogue_box.last_resolved_voice_stream != null)
+			print("VOICE_STREAM_ACTIVE=%s" % ("true" if voice_ok_24 else "false"))
+			_emit_v3_qa_ready(stage_key, {
+				"dialogue_visible": dialogue_box != null and dialogue_box.visible,
+				"portrait_mood": dialogue_box.last_resolved_portrait_mood if dialogue_box != null else "",
+				"portrait_path": dialogue_box.last_resolved_portrait_path if dialogue_box != null else "",
+				"player_region_posture": player.current_region_posture if player != null else "",
+				"player_actor_path": player.active_actor_texture_path if player != null else "",
+				"VOICE_STREAM_ACTIVE": voice_ok_24,
+			})
+
+		"v3_25_unify_417_battle_and_starter_cards":
+			var scr25: BattleScreen = await _launch_v3_qa_battle(
+				"deep_ch01_a", 1, "v3_ch01_subboss",
+				ArtRegistry.V3_BATTLE_DECK_REACTOR,
+				"【417 画风统一检验】战斗模型 + 6张起手牌", true
+			)
+			var starter_ids: Array[String] = [
+				"phase_blink",
+				"tactical_dash",
+				"focus",
+				"hard_shell",
+				"insulation_tape",
+				"forward_lunge",
+			]
+			var bound_paths: Array[String] = []
+			if scr25 != null and scr25.engine != null:
+				var st25: BattleState = scr25.engine.state
+				st25.ep = 6
+				st25.hand.clear()
+				for scid: String in starter_ids:
+					if gd != null and gd.cards.has(scid):
+						scr25.engine._create_card_instance(scid, [], st25.hand)
+						var ctex25: Texture2D = ArtRegistry.get_card_texture(scid)
+						if ctex25 != null:
+							bound_paths.append(ctex25.resource_path)
+				scr25.engine.drain_visual_events()
+				scr25.refresh_all(false)
+			_emit_v3_qa_ready(stage_key, {
+				"avatar_v3": ArtRegistry.get_unit_avatar("player", "417") != null,
+				"unit_417_v3": ArtRegistry.get_unit_texture("player", "417") != null,
+				"starter_hand_count": bound_paths.size(),
+				"starter_card_paths": bound_paths,
+			})
 
 
 func _run_v3_interactive_live_probe() -> void:

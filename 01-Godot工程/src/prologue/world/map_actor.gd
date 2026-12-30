@@ -31,6 +31,9 @@ var _using_mature_cutout: bool = false
 var _use_seinen_npc_fallback: bool = false
 var _seinen_npc_role: String = ""
 var _npc_facing_left: bool = false
+var _region_area_id: String = ""
+var _is_hazard_region: bool = false
+var active_mature_texture_path: String = ""
 var _shadow_rx: float = 20.0
 var _shadow_ry: float = 8.5
 var _marker_y: float = -108.0
@@ -90,25 +93,16 @@ func setup_npc_sheet(
 	add_child(_anim_sprite)
 	_anim_sprite.play("idle")
 
-	# v3.0 Mature 6-Head-Tall Seinen Character Upgrade (for non-enemy NPCs):
-	# Guard-binds Track 1D 512x768 cutouts; falls back to sleek 6-head-tall adult Seinen silhouette (0 Chibi dolls!).
+	# v3.0.1 Unified Full-Cast Region-Aware 6-Head-Tall Seinen Character Upgrade (for non-enemy NPCs):
+	# Guard-binds v3_flagship + Track B v301_cast_a + Track C v301_cast_b cutouts with hub vs planetary hazard posture!
 	_using_mature_cutout = false
 	_use_seinen_npc_fallback = false
 	_seinen_npc_role = _infer_mature_role(id, sprite_file, tag)
 	if mkind != "enemy":
-		var mature_path: String = str(MATURE_NPC_PATHS.get(_seinen_npc_role, ""))
-		if mature_path != "" and ResourceLoader.exists(mature_path):
-			var mtex: Texture2D = ResourceLoader.load(mature_path) as Texture2D
-			if mtex != null and mtex.get_size().y > 0.0:
-				_mature_npc_sprite = Sprite2D.new()
-				_mature_npc_sprite.name = "MatureNpcSprite"
-				_mature_npc_sprite.texture = mtex
-				_mature_npc_sprite.centered = true
-				var mscale: float = TARGET_NPC_MATURE_HEIGHT / mtex.get_size().y
-				_mature_npc_sprite.scale = Vector2(mscale, mscale)
-				_mature_npc_sprite.offset = Vector2(0.0, -mtex.get_size().y * 0.48)
-				add_child(_mature_npc_sprite)
-				_using_mature_cutout = true
+		var detected_area: String = _region_area_id
+		if detected_area == "":
+			detected_area = _detect_parent_area_id()
+		_apply_mature_npc_texture(detected_area)
 		if not _using_mature_cutout and sprite_tex != null:
 			_use_seinen_npc_fallback = true
 		if _using_mature_cutout or _use_seinen_npc_fallback:
@@ -133,6 +127,45 @@ func setup_npc_sheet(
 	queue_redraw()
 
 
+func _detect_parent_area_id() -> String:
+	var cur: Node = get_parent()
+	while cur != null:
+		if cur is PrologueAreaBase:
+			return (cur as PrologueAreaBase).area_id
+		cur = cur.get_parent()
+	return ""
+
+
+func apply_region_context(area_id: String) -> void:
+	_region_area_id = area_id
+	_is_hazard_region = PrologueTheme.is_hazard_field_area(area_id)
+	if marker_kind != "enemy" and _seinen_npc_role != "":
+		_apply_mature_npc_texture(area_id)
+
+
+func _apply_mature_npc_texture(area_id: String) -> void:
+	_is_hazard_region = PrologueTheme.is_hazard_field_area(area_id)
+	var mature_path: String = PrologueTheme.resolve_actor_texture_path(_seinen_npc_role, area_id)
+	if mature_path == "":
+		mature_path = str(MATURE_NPC_PATHS.get(_seinen_npc_role, ""))
+	active_mature_texture_path = ""
+	if mature_path != "" and ResourceLoader.exists(mature_path):
+		var mtex: Texture2D = ResourceLoader.load(mature_path) as Texture2D
+		if mtex != null and mtex.get_size().y > 0.0:
+			if _mature_npc_sprite == null or not is_instance_valid(_mature_npc_sprite):
+				_mature_npc_sprite = Sprite2D.new()
+				_mature_npc_sprite.name = "MatureNpcSprite"
+				_mature_npc_sprite.centered = true
+				add_child(_mature_npc_sprite)
+			_mature_npc_sprite.texture = mtex
+			var mscale: float = TARGET_NPC_MATURE_HEIGHT / mtex.get_size().y
+			_mature_npc_sprite.scale = Vector2(mscale, mscale)
+			_mature_npc_sprite.offset = Vector2(0.0, -mtex.get_size().y * 0.48)
+			_mature_npc_sprite.flip_h = _npc_facing_left
+			_using_mature_cutout = true
+			active_mature_texture_path = mature_path
+
+
 static func _infer_mature_role(id: String, sprite_file: String, tag: String) -> String:
 	var joined: String = (id + " " + sprite_file + " " + tag).to_lower()
 	if joined.contains("417"): return "417"
@@ -141,6 +174,8 @@ static func _infer_mature_role(id: String, sprite_file: String, tag: String) -> 
 	if joined.contains("ines") or tag.contains("伊内斯"): return "ines"
 	if joined.contains("toma") or tag.contains("托马"): return "toma"
 	if joined.contains("miao") or tag.contains("苗岚"): return "miao"
+	if joined.contains("linyan") or tag.contains("林砚"): return "linyan"
+	if joined.contains("312"): return "312"
 	if joined.contains("seven") or joined.contains("qi") or tag.contains("7") or tag.contains("七"): return "qi"
 	return "generic_adult"
 
@@ -334,12 +369,50 @@ func _clear_visuals() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	var breathe: float = 1.0 + sin(_t * 2.6 + float(actor_id.hash() % 17)) * 0.014
+	var phase: float = float(actor_id.hash() % 17)
+	var freq: float = 2.6
+	var amp: float = 0.014
+	var sway_rot: float = 0.0
+	match _seinen_npc_role:
+		"418":
+			freq = 3.0 if _is_hazard_region else 2.2
+			amp = 0.016 if _is_hazard_region else 0.012
+			sway_rot = sin(_t * 2.8 + phase) * (0.018 if _is_hazard_region else 0.006)
+		"chen":
+			freq = 1.9
+			amp = 0.010
+		"toma":
+			freq = 2.8
+			amp = 0.015
+			sway_rot = sin(_t * 2.0 + phase) * 0.010
+		"ines":
+			freq = 2.1
+			amp = 0.011
+		"miao":
+			freq = 2.4
+			amp = 0.012
+			sway_rot = sin(_t * 1.7 + phase) * 0.007
+		"qi", "seven":
+			freq = 3.5
+			amp = 0.017
+			sway_rot = sin(_t * 3.2 + phase) * 0.012
+		"linyan":
+			freq = 2.9 if _is_hazard_region else 2.1
+			amp = 0.014
+			sway_rot = sin(_t * 2.5 + phase) * (0.016 if _is_hazard_region else 0.006)
+		"312":
+			freq = 2.2
+			amp = 0.010
+	var breathe: float = 1.0 + sin(_t * freq + phase) * amp
 	if _anim_sprite != null and _anim_sprite.visible:
 		_anim_sprite.scale = Vector2(1.0, breathe)
 	if _mature_npc_sprite != null and _mature_npc_sprite.texture != null:
 		var base_s: float = TARGET_NPC_MATURE_HEIGHT / maxf(1.0, _mature_npc_sprite.texture.get_size().y)
 		_mature_npc_sprite.scale = Vector2(base_s, base_s * breathe)
+		_mature_npc_sprite.rotation = sway_rot
+		if _seinen_npc_role == "312":
+			var holo_a: float = 0.78 + 0.14 * sin(_t * 5.2 + phase)
+			_mature_npc_sprite.modulate = Color(0.76, 0.96, 1.0, holo_a)
 	if marker_active or alert_radius > 0.0 or steam_active or highlighted or _diegetic_kind != "" or _use_seinen_npc_fallback:
 		queue_redraw()
 
@@ -481,11 +554,12 @@ func _draw() -> void:
 			var font: Font = UiTheme.get_ui_font()
 			if font != null:
 				var fsz: int = 13
-				var tsz: Vector2 = font.get_string_size(_label_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz)
+				var disp_tag: String = PrologueStateManager.format_from_tree(self, _label_tag, "", true)
+				var tsz: Vector2 = font.get_string_size(disp_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz)
 				var pill: Rect2 = Rect2(-tsz.x * 0.5 - 10.0, bc.y - 30.0, tsz.x + 20.0, 22.0)
 				draw_rect(pill, Color(0.05, 0.08, 0.14, 0.92))
 				draw_rect(pill, beacon_col, false, 1.4)
-				draw_string(font, Vector2(pill.position.x + 10.0, pill.position.y + 15.5), _label_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, PrologueTheme.COL_TEXT_WARM)
+				draw_string(font, Vector2(pill.position.x + 10.0, pill.position.y + 15.5), disp_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, PrologueTheme.COL_TEXT_WARM)
 
 
 func _draw_diegetic_emblem() -> void:

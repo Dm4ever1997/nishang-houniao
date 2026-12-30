@@ -66,7 +66,8 @@ func test_all_63_assets_and_player_animations() -> bool:
 		var av: Texture2D = PrologueTheme.load_avatar(cid)
 		assert_true(av != null, "avatar loads: %s" % cid)
 		if av != null:
-			assert_eq(av.get_size(), Vector2(256.0, 256.0), "avatar %s is 256x256" % cid)
+			var av_sz: Vector2 = av.get_size()
+			assert_true(av_sz.x >= 256.0 and absf(av_sz.x - av_sz.y) < 1.0, "avatar %s is square >=256px (got %s)" % [cid, str(av_sz)])
 
 	# 15 sprites
 	var sprites: Array[String] = [

@@ -270,6 +270,7 @@ var _detail_scroll: ScrollContainer = null
 var _detail_inner: VBoxContainer = null
 var _detail_body: Label = null
 var _detail_quote_lbl: Label = null
+var _syn_hdr_lbl: Label = null
 var _synthesis_lbl: Label = null
 var _conclusions_vb: VBoxContainer = null
 var _questions_vb: VBoxContainer = null
@@ -677,10 +678,10 @@ func _build_right_column(body_hb: HBoxContainer) -> void:
 	syn_vb.add_theme_constant_override("separation", 4)
 	syn_panel.add_child(syn_vb)
 
-	var syn_hdr: Label = Label.new()
-	syn_hdr.text = "阶段推演结论（417 & 418 当前认知层级）"
-	V2MetaUiChrome.style_cyber_title(syn_hdr, 13, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_COSMIC_VIOLET)
-	syn_vb.add_child(syn_hdr)
+	_syn_hdr_lbl = Label.new()
+	_syn_hdr_lbl.text = "阶段推演结论（417 & 418 当前认知层级）"
+	V2MetaUiChrome.style_cyber_title(_syn_hdr_lbl, 13, V2MetaUiChrome.COL_CYBER_CYAN, V2MetaUiChrome.COL_COSMIC_VIOLET)
+	syn_vb.add_child(_syn_hdr_lbl)
 
 	_synthesis_lbl = Label.new()
 	_synthesis_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1016,7 +1017,11 @@ func _refresh_epistemic_synthesis() -> void:
 		return
 	var ch_now: int = V2MetaUiChrome.infer_chapter_num(_state)
 	var sdone: Array = _state.synth_done if _state != null else []
-	_synthesis_lbl.text = get_current_epistemic_synthesis_text(ch_now, sdone)
+	var raw_syn: String = get_current_epistemic_synthesis_text(ch_now, sdone)
+	_synthesis_lbl.text = _state.format_display_text(raw_syn, "", true) if _state != null else raw_syn
+	if _syn_hdr_lbl != null:
+		var raw_hdr: String = "阶段推演结论（417 & 418 当前认知层级）"
+		_syn_hdr_lbl.text = _state.format_display_text(raw_hdr, "", true) if _state != null else raw_hdr
 
 
 func _refresh_causal_threads() -> void:
@@ -1540,12 +1545,12 @@ func _show_clue_detail(cid: String) -> void:
 		return
 	var cdef: Dictionary = _data.get_clue(cid)
 	_detail_icon.texture = _load_clue_icon(str(cdef.get("icon", "")))
-	_detail_title.text = "%s · %s" % [cid, str(cdef.get("title", ""))]
-	_detail_meta.text = _clue_meta_text(cdef)
-	_detail_body.text = str(cdef.get("text", ""))
+	_detail_title.text = _state.format_display_text("%s · %s" % [cid, str(cdef.get("title", ""))], "", true)
+	_detail_meta.text = _state.format_display_text(_clue_meta_text(cdef), "", true)
+	_detail_body.text = _state.format_display_text(str(cdef.get("text", "")), "", true)
 	if _detail_quote_lbl != null:
 		var q: String = str(SPEAKER_MEMO_QUOTES.get(cid, ""))
-		_detail_quote_lbl.text = "语音备忘：" + q if q != "" else ""
+		_detail_quote_lbl.text = _state.format_display_text("语音备忘：" + q, "", true) if q != "" else ""
 
 
 func _reset_clue_detail() -> void:
@@ -1586,10 +1591,10 @@ func _refresh_conclusions_and_questions() -> void:
 		var lbl: Label = Label.new()
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if done:
-			lbl.text = "[%s · %s]\n%s" % [sid, str(rec.get("title", "")), str(rec.get("result_text", ""))]
+			lbl.text = _state.format_display_text("[%s · %s]\n%s" % [sid, str(rec.get("title", "")), str(rec.get("result_text", ""))], "", true)
 			V2MetaUiChrome.style_cyber_label(lbl, 12, Color("#FFF7E4"), false)
 			var ql: Label = Label.new()
-			ql.text = "？ %s" % str(rec.get("question", ""))
+			ql.text = _state.format_display_text("？ %s" % str(rec.get("question", "")), "", true)
 			ql.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			V2MetaUiChrome.style_cyber_label(ql, 13, V2MetaUiChrome.COL_ENTROPY_GOLD, true)
 			_questions_vb.add_child(ql)
@@ -1601,7 +1606,7 @@ func _refresh_conclusions_and_questions() -> void:
 
 	if not has_any_question:
 		var q_def: Label = Label.new()
-		q_def.text = "？ 为什么是 417？（完成拼合 S01 解锁）"
+		q_def.text = _state.format_display_text("？ 为什么是 417？（完成拼合 S01 解锁）", "", true)
 		q_def.add_theme_font_size_override("font_size", 12)
 		q_def.add_theme_color_override("font_color", PrologueTheme.COL_MUTED)
 		_questions_vb.add_child(q_def)

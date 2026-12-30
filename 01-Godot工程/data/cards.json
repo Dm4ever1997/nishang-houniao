@@ -439,7 +439,7 @@
         "adaptive_form",
         "displacement"
       ],
-      "art_path": "res://assets/art/cards/rocket_punch.jpg",
+      "art_path": "res://assets/art/v3_flagship/cards/v301_417_rush_strike.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter"
@@ -576,7 +576,7 @@
         "adaptive_form",
         "overload_build"
       ],
-      "art_path": "res://assets/art/cards/focus.jpg",
+      "art_path": "res://assets/art/v3_flagship/cards/v301_417_focus_reactor.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -1327,7 +1327,7 @@
         "universal",
         "shield"
       ],
-      "art_path": "res://assets/art/cards/hard_shell.jpg",
+      "art_path": "res://assets/art/v3_flagship/cards/v301_417_hard_shell.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter"
@@ -1385,7 +1385,7 @@
         "sustain",
         "displacement"
       ],
-      "art_path": "res://assets/art/cards/phase_blink.jpg",
+      "art_path": "res://assets/art/v3_flagship/cards/v301_417_phase_flash.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter"
@@ -1446,7 +1446,7 @@
         "displacement",
         "shield"
       ],
-      "art_path": "res://assets/art/cards/phase_blink.jpg",
+      "art_path": "res://assets/art/v3_flagship/cards/v301_417_tactical_slide.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter"
@@ -1500,7 +1500,7 @@
         "shield",
         "draw"
       ],
-      "art_path": "res://assets/art/cards/insulation_tape.jpg",
+      "art_path": "res://assets/art/v3_flagship/cards/v301_417_field_patch.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -2591,7 +2591,7 @@
         "displacement",
         "collision"
       ],
-      "art_path": "res://assets/art/cards/rocket_punch.jpg",
+      "art_path": "res://assets/art/v3_flagship/cards/v301_417_rush_strike.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter"
@@ -7675,7 +7675,7 @@
         "shield",
         "sustain"
       ],
-      "art_path": "res://assets/art/cards/phase_blink.jpg",
+      "art_path": "res://assets/art/v3_flagship/cards/v301_417_phase_flash.png",
       "unlock_chapter": 6,
       "acquire_ways": [
         "puzzle_vault",
@@ -8133,7 +8133,7 @@
         "shield",
         "sustain"
       ],
-      "art_path": "res://assets/art/cards/hard_shell.jpg",
+      "art_path": "res://assets/art/v3_flagship/cards/v301_417_hard_shell.png",
       "unlock_chapter": 0,
       "acquire_ways": [
         "starter",
@@ -8659,7 +8659,7 @@
         "shield_break",
         "thermal_shock"
       ],
-      "art_path": "res://assets/art/cards/focus.jpg",
+      "art_path": "res://assets/art/v3_flagship/cards/v301_417_focus_reactor.png",
       "unlock_chapter": 6,
       "acquire_ways": [
         "boss_trophy",
@@ -9437,7 +9437,7 @@
         "collision",
         "draw"
       ],
-      "art_path": "res://assets/art/cards/rocket_punch.jpg",
+      "art_path": "res://assets/art/v3_flagship/cards/v301_417_rush_strike.png",
       "unlock_chapter": 10,
       "acquire_ways": [
         "boss_trophy",

@@ -242,8 +242,9 @@ func get_tooltip_data(state: BattleState) -> Dictionary:
 		var p_sts: Array[String] = []
 		for sk: Variant in state.player_statuses.keys():
 			p_sts.append(UiTheme.status_cn(str(sk), state.player_statuses[sk] as Dictionary))
+		var h_name_tt: String = _name_lbl.text if (_name_lbl != null and _name_lbl.text != "") else state.hero_display_name
 		return {
-			"title": "417 · %s" % UiTheme.element_cn(_element),
+			"title": "%s · %s" % [h_name_tt, UiTheme.element_cn(_element)],
 			"color": UiTheme.element_color(_element),
 			"body": "生命 %d/%d  ·  护盾 %d%s\n过载 %d%%  ·  闪避 %d\n站位 (%d, %d) · %s\n相变：%s%s\n状态：%s" % [
 				_hp, _max_hp, _shield,
@@ -581,7 +582,10 @@ func sync_player(state: BattleState) -> void:
 	_intent_crest.visible = false
 	_anim_phase = 0.0
 
-	_name_lbl.text = "417"
+	var h_disp_tok: String = state.hero_display_name if state.hero_display_name != "" else "417"
+	if h_disp_tok == "417":
+		h_disp_tok = PrologueStateManager.resolve_active_hero_name_from_tree(self)
+	_name_lbl.text = h_disp_tok
 	_name_lbl.add_theme_color_override("font_color", UiTheme.element_color(_element).lerp(Color.WHITE, 0.25))
 	_update_hp_bars(_hp, _max_hp, Color("#2EA075"))
 

@@ -490,15 +490,16 @@ static func format_subtitle_text(raw_text: String, font: Font, line_size: int, m
 func _apply_subtitle_text(raw_text: String) -> void:
 	if _subtitle_label == null:
 		return
+	var fmt_text: String = PrologueStateManager.format_from_tree(self, raw_text, "", true)
 	if _is_headless or size.x <= 100.0 or _font_regular == null:
-		_subtitle_label.text = raw_text
+		_subtitle_label.text = fmt_text
 		return
 	var w: float = maxf(size.x, 1.0)
 	var h: float = maxf(size.y, 1.0)
 	var margin_x: float = clampf(w * 0.055, 24.0, 140.0)
 	var line_size: int = int(clampf(roundf(h * 0.044), 20.0, 64.0))
 	var max_w: float = maxf(w - margin_x * 2.0 - 8.0, 200.0)
-	_subtitle_label.text = format_subtitle_text(raw_text, _font_regular, line_size, max_w)
+	_subtitle_label.text = format_subtitle_text(fmt_text, _font_regular, line_size, max_w)
 
 
 func _read_data(data_path: String) -> Dictionary:

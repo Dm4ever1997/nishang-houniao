@@ -23,6 +23,8 @@ var _resolved: bool = false
 var _voice_player: AudioStreamPlayer = null
 var last_voice_path: String = ""
 var last_voice_stream: AudioStream = null
+var last_resolved_portrait_mood: String = "default"
+var last_resolved_portrait_path: String = ""
 
 var _chapter_lbl: Label = null
 var _title_lbl: Label = null
@@ -101,9 +103,9 @@ func _build_ui() -> void:
 	root_vb.add_child(body_hb)
 
 	var port_frame: PanelContainer = PanelContainer.new()
-	port_frame.custom_minimum_size = Vector2(148.0, 178.0)
+	port_frame.custom_minimum_size = Vector2(168.0, 214.0)
 	port_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	port_frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.03, 0.08, 0.12, 0.94), PrologueTheme.COL_GOLD, 2, 8, 4, 4))
+	port_frame.add_theme_stylebox_override("panel", PrologueTheme.make_panel(Color(0.020, 0.044, 0.078, 0.56), Color(0.84, 0.68, 0.34, 0.58), 1, 8, 2, 2))
 	body_hb.add_child(port_frame)
 
 	_portrait_rect = TextureRect.new()
@@ -191,22 +193,28 @@ func open_dilemma(
 			continue
 		var ln: Dictionary = (ln_raw as Dictionary).duplicate(true)
 		_intro_lines.append(ln)
-		var sp: String = str(ln.get("speaker", "系统"))
-		if _p_state != null:
-			sp = _p_state.display_speaker_name(sp)
+		var raw_sp: String = str(ln.get("speaker", "系统"))
+		var sp: String = _p_state.resolve_speaker_title(raw_sp) if _p_state != null else raw_sp
 		var txt: String = str(ln.get("text", ""))
 		if _p_state != null:
-			txt = _p_state.format_text(txt)
+			txt = _p_state.format_display_text(txt, raw_sp)
 		paragraphs.append("【%s】%s" % [sp, txt])
 
 	var ch_num: int = int(_event_data.get("chapter_num", 1))
 	_chapter_lbl.text = "CH%02d DEEP SECTOR // 纵深硬科幻战术抉择" % ch_num
-	_title_lbl.text = str(_event_data.get("title", event_id))
+	var raw_title: String = str(_event_data.get("title", event_id))
+	_title_lbl.text = _p_state.format_display_text(raw_title, "", true) if _p_state != null else raw_title
 	_narrative_lbl.text = "\n\n".join(paragraphs)
 
 	var main_sp: String = str(_event_data.get("speaker", "417"))
 	var pid: String = _infer_pid(main_sp)
-	var ptex: Texture2D = PrologueTheme.load_portrait(pid) if pid != "" else null
+	var area_ctx: String = _p_state.current_area if _p_state != null else "deep_sector"
+	var weak_ctx: int = _p_state.weakness_stacks if _p_state != null else 0
+	var explicit_mood: String = str(_event_data.get("portrait_mood", ""))
+	var mood: String = PrologueTheme.infer_dialogue_mood(pid, _narrative_lbl.text, area_ctx, weak_ctx, explicit_mood, ch_num)
+	last_resolved_portrait_mood = mood
+	last_resolved_portrait_path = PrologueTheme.resolve_portrait_path(pid, mood)
+	var ptex: Texture2D = PrologueTheme.load_portrait_for_mood(pid, mood) if pid != "" else null
 	if ptex == null and pid != "":
 		ptex = PrologueTheme.load_avatar(pid)
 	_portrait_rect.texture = ptex
@@ -234,8 +242,10 @@ func _rebuild_choice_buttons() -> void:
 		var cid: String = str(c.get("id", ""))
 		var check: Dictionary = _event_engine.can_select_choice(evid, cid, player_snap)
 		var can_pick: bool = bool(check.get("ok", false))
+		var raw_clbl: String = str(c.get("label", cid))
+		var fmt_clbl: String = _p_state.format_display_text(raw_clbl, "417", true) if _p_state != null else raw_clbl
 		var btn: Button = Button.new()
-		btn.text = str(c.get("label", cid)) if can_pick else ("%s（信用点不足）" % str(c.get("label", cid)))
+		btn.text = fmt_clbl if can_pick else ("%s（信用点不足）" % fmt_clbl)
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		btn.custom_minimum_size = Vector2(0.0, 48.0)
@@ -325,7 +335,7 @@ func select_choice(choice_id: String) -> Dictionary:
 
 	var out_txt: String = str(res.get("outcome", ""))
 	if _p_state != null:
-		out_txt = _p_state.format_text(out_txt)
+		out_txt = _p_state.format_display_text(out_txt, "", true)
 	if not summary_parts.is_empty():
 		out_txt += "\n\n【结算收益】" + " ｜ ".join(summary_parts)
 	_outcome_lbl.text = out_txt
@@ -400,6 +410,7 @@ func _infer_pid(sp: String) -> String:
 	if sp == "苗岚": return "miao"
 	if sp == "7" or sp == "7 号": return "seven"
 	if sp.begins_with("林砚"): return "linyan"
+	if sp.begins_with("312"): return "312"
 	return "417"
 
 

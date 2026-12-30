@@ -83,11 +83,12 @@ func build_battle_request(
 	if not p_state.ep_milestones_claimed.is_empty():
 		bopts["ep_flags"] = p_state.flags.duplicate(true)
 		bopts["overcap_enabled"] = true
-	# v3.0 撤退【熵蚀虚弱】生命上限折减、战前补给针剂与自动元素切换
+	# v3.0 撤退【熵蚀虚弱】生命上限折减、战前补给针剂与自动元素切换 + v3.0.1 主角命名同步
 	bopts["weakness_stacks"] = p_state.weakness_stacks
 	bopts["hp_ratio_permille"] = p_state.current_hp_ratio_permille
 	bopts["auto_element_shift"] = GameSettingsV3.auto_element_shift
 	bopts["equipped_prosthetic_cores"] = p_state.get_equipped_prosthetic_cores()
+	bopts["hero_display_name"] = p_state.get_hero_display_name()
 	var stims: Dictionary = p_state.active_prebattle_stimulants
 	if int(stims.get("stored_ep", 0)) > 0:
 		bopts["prebattle_stored_ep"] = int(stims.get("stored_ep", 0))
@@ -297,6 +298,7 @@ func start_deep_campaign_battle(
 		ChapterCampaignDirector.inject_v3_content_into_game_data(engine_gd)
 	var mod_arr: Array[String] = p_state.modules.duplicate()
 	p_state.consume_prebattle_stimulants()
+	bopts["hero_display_name"] = p_state.get_hero_display_name()
 	var eng: BattleEngine = BattleEngine.create_battle(
 		engine_gd,
 		enc_id,
@@ -404,6 +406,7 @@ func start_wild_battle(
 		ChapterCampaignDirector.inject_v3_content_into_game_data(engine_gd)
 	var mod_arr: Array[String] = p_state.modules.duplicate()
 	p_state.consume_prebattle_stimulants()
+	bopts["hero_display_name"] = p_state.get_hero_display_name()
 	var eng: BattleEngine = BattleEngine.create_battle(
 		engine_gd,
 		enc_id,

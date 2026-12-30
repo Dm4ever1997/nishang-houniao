@@ -178,10 +178,12 @@ func play_ceremony(chapter_id_or_dict: Variant, sfx: SfxSynth = null) -> bool:
 	var prev_ep: int = int(data.get("prev_ep", 4))
 	var new_ep: int = int(data.get("new_ep", 5))
 	var overcap_ceil: int = EpProgression.compute_overcap_limit(new_ep)
-	var title: String = str(data.get("ceremony_title", "熵能共鸣突破"))
-	var speaker: String = str(data.get("speaker_id", "417"))
-	var quote: String = str(data.get("ceremony_text", ""))
-	var note: String = str(data.get("reactor_note", "")).replace("->", "→")
+	var title: String = PrologueStateManager.format_from_tree(self, str(data.get("ceremony_title", "熵能共鸣突破")), "", true)
+	var raw_speaker: String = str(data.get("speaker_id", "417"))
+	var ps_ep: PrologueStateManager = get_node_or_null("/root/PrologueState") as PrologueStateManager if is_inside_tree() else null
+	var speaker: String = ps_ep.resolve_speaker_title(raw_speaker) if ps_ep != null else raw_speaker
+	var quote: String = PrologueStateManager.format_from_tree(self, str(data.get("ceremony_text", "")), raw_speaker)
+	var note: String = PrologueStateManager.format_from_tree(self, str(data.get("reactor_note", "")).replace("->", "→"), "", true)
 
 	_title_lbl.text = title
 	_numeral_lbl.text = "%d EP  →  %d EP" % [prev_ep, new_ep]

@@ -533,7 +533,10 @@ func _refresh_all() -> void:
 	if _portrait_frame != null:
 		_portrait_frame.accent_color = acc
 		_portrait_frame.redraw_scanner()
-	var ptex: Texture2D = PrologueTheme.load_portrait(str(prof.get("portrait_id", "")))
+	var opp_pid: String = str(prof.get("portrait_id", ""))
+	var ptex: Texture2D = PrologueTheme.load_avatar(opp_pid)
+	if ptex == null:
+		ptex = PrologueTheme.load_portrait(opp_pid)
 	_opp_portrait.texture = ptex
 	_opp_portrait.visible = (ptex != null)
 	_bark_lbl.text = UiTheme.wrap_cjk_kinsoku("「%s」" % core.last_bark, UiTheme.get_ui_font_bold(), 14, 330.0)

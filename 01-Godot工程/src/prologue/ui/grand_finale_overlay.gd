@@ -340,12 +340,12 @@ func _build_ui() -> void:
 
 
 func _build_epilogues_for_state(p_state: PrologueStateManager) -> Array[Dictionary]:
-	var hero_n: String = p_state.hero_name if p_state != null else "江渡"
-	var guide_n: String = p_state.guide_name if p_state != null else "苏未晞"
-	return [
+	var hero_n: String = p_state.get_hero_display_name() if p_state != null else "417"
+	var guide_n: String = p_state.get_companion_display_name() if p_state != null else "418"
+	var arr: Array[Dictionary] = [
 		{
 			"id": "417",
-			"name": "417 · %s" % hero_n,
+			"name": hero_n,
 			"meta": "23 岁 · 逆熵核心第七号载体 · 锚门者",
 			"portrait_id": "417",
 			"story": "以右臂逆熵核心稳住迁徙巨门整整十二小时，直到最后一名夜城居民踏过门槛才收回手掌；回头望了一眼太阳后，晚一步跨入归巢。",
@@ -354,7 +354,7 @@ func _build_epilogues_for_state(p_state: PrologueStateManager) -> Array[Dictiona
 		},
 		{
 			"id": "418",
-			"name": "418 · %s" % guide_n,
+			"name": guide_n,
 			"meta": "23 岁 · 导航解码员 · 《名字簿》记录者",
 			"portrait_id": "418",
 			"story": "站在迁徙门旁把《名字簿》从第一页念到最后一页，第一个念出「顾长明」，把本子最后一页留给将在新天空下出生的孩子。",
@@ -416,6 +416,7 @@ func _build_epilogues_for_state(p_state: PrologueStateManager) -> Array[Dictiona
 			"voice": "res://assets/prologue/voice/lines/d_h14_epilogue_linyan_0.mp3",
 		},
 	]
+	return arr
 
 
 func open_finale(p_state: PrologueStateManager) -> void:
@@ -445,6 +446,8 @@ func open_finale(p_state: PrologueStateManager) -> void:
 		+ "铭记：顾长明（312）与所有在黑夜里替后来者留过灯的人\n" \
 		+ "开源许可声明：Godot Engine (MIT) · FreeType (FTL) · Noto Sans SC (SIL OFL-1.1) — 详见 THIRD_PARTY_LICENSES.md\n\n" \
 		+ "「名单不是命。名字才是。」 —— 感谢游玩《逆熵：候鸟》"
+	if p_state != null:
+		credits_raw = p_state.format_display_text(credits_raw, "", true)
 	_credits_lbl.text = UiTheme.wrap_cjk_kinsoku(credits_raw, f, 14, 920.0) if f != null else credits_raw
 
 	if p_state != null:
@@ -452,8 +455,8 @@ func open_finale(p_state: PrologueStateManager) -> void:
 		var secs: int = int(floor(p_state.playtime_seconds)) % 60
 		var prog: Dictionary = p_state.get_clue_progress()
 		_stats_lbl.text = "终局档案 — 主角：%s · 同伴：%s | 航程用时：%02d:%02d | 线索：%d/%d | 牌组：%d 张 | 14 星全解锁" % [
-			p_state.hero_name,
-			p_state.guide_name,
+			p_state.get_hero_display_name(),
+			p_state.get_companion_display_name(),
 			mins,
 			secs,
 			int(prog.get("total_found", 0)),
@@ -476,8 +479,8 @@ func select_crew(index: int, play_voice: bool = false) -> void:
 	var f: Font = UiTheme.get_ui_font()
 	_crew_name_lbl.text = str(item.get("name", ""))
 	_crew_meta_lbl.text = str(item.get("meta", ""))
-	var st_raw: String = str(item.get("story", ""))
-	var qt_raw: String = str(item.get("quote", ""))
+	var st_raw: String = PrologueStateManager.format_from_tree(self, str(item.get("story", "")), "", true)
+	var qt_raw: String = PrologueStateManager.format_from_tree(self, str(item.get("quote", "")), "", true)
 	_crew_story_lbl.text = UiTheme.wrap_cjk_kinsoku(st_raw, f, 15, 700.0) if f != null else st_raw
 	_crew_quote_lbl.text = UiTheme.wrap_cjk_kinsoku(qt_raw, f, 15, 680.0) if f != null else qt_raw
 	var pid: String = str(item.get("portrait_id", ""))

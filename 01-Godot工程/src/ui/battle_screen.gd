@@ -2930,7 +2930,10 @@ func _refresh_unit_info_bar() -> void:
 	_ui_player_avatar.texture = ArtRegistry.get_unit_avatar("player", "417")
 	if _ui_player_elem_icon != null:
 		_ui_player_elem_icon.texture = ArtRegistry.get_element_icon(st.current_element)
-	_ui_player_name.text = "417 · %s" % str(core.get("name", st.starter_core_id))
+	var hero_disp: String = st.hero_display_name
+	if hero_disp == "" or hero_disp == "417":
+		hero_disp = PrologueStateManager.resolve_active_hero_name_from_tree(self)
+	_ui_player_name.text = "%s · %s" % [hero_disp, str(core.get("name", st.starter_core_id))]
 	_ui_player_name.add_theme_color_override("font_color", el_col.lerp(UiTheme.COL_GOLD, 0.45))
 	if _weakness_badge_pill != null and _weakness_badge_lbl != null:
 		var has_wk: bool = st.weakness_stacks > 0

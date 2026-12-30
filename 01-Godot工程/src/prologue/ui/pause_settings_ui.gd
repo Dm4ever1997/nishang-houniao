@@ -203,7 +203,7 @@ func open_menu(p_state: PrologueStateManager, gd: GameData, in_game: bool) -> vo
 				var mdef: Dictionary = gd.get_module(mid) if gd != null else {}
 				mod_names.append(str(mdef.get("name", mid)))
 			mods_str = "、".join(mod_names)
-		_core_lbl.text = "核心：%s · 熵值上限：%d EP\n模块：%s\n主角：%s · 同伴：%s" % [core_name, ep_max_now, mods_str, p_state.hero_name, p_state.guide_name]
+		_core_lbl.text = "核心：%s · 熵值上限：%d EP\n模块：%s\n主角：%s · 同伴：%s" % [core_name, ep_max_now, mods_str, p_state.get_hero_display_name(), p_state.get_companion_display_name()]
 
 		# v2.0 3-Tier Resources + Active 3 Equipped Elements
 		var preset: Dictionary = p_state.get_active_preset(gd) if gd != null else {}

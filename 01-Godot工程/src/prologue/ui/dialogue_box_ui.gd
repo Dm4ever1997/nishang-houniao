@@ -36,6 +36,11 @@ var last_resolved_voice_stream: AudioStream = null
 var _left_pid: String = ""
 var _right_pid: String = ""
 var _fit_token: int = 0
+var _active_side: String = ""
+var _portrait_anim_t: float = 0.0
+var _portrait_enter_t: float = 1.0
+var last_resolved_portrait_mood: String = "default"
+var last_resolved_portrait_path: String = ""
 
 
 func _ready() -> void:
@@ -54,15 +59,15 @@ func _build_ui() -> void:
 	scrim.gui_input.connect(_on_scrim_gui_input)
 	add_child(scrim)
 
-	# Left & right 896px transparent half-body portraits
+	# Left & right 896x1152 transparent standing cutouts (v3.0.1 unified full-cast, zero box border, crisp aspect)
 	_left_portrait = TextureRect.new()
 	_left_portrait.anchor_left = 0.0
 	_left_portrait.anchor_bottom = 1.0
 	_left_portrait.anchor_top = 1.0
-	_left_portrait.offset_left = 36.0
-	_left_portrait.offset_right = 386.0
-	_left_portrait.offset_top = -610.0
-	_left_portrait.offset_bottom = -165.0
+	_left_portrait.offset_left = 28.0
+	_left_portrait.offset_right = 418.0
+	_left_portrait.offset_top = -658.0
+	_left_portrait.offset_bottom = -162.0
 	_left_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_left_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_left_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -73,10 +78,10 @@ func _build_ui() -> void:
 	_right_portrait.anchor_right = 1.0
 	_right_portrait.anchor_bottom = 1.0
 	_right_portrait.anchor_top = 1.0
-	_right_portrait.offset_left = -386.0
-	_right_portrait.offset_right = -36.0
-	_right_portrait.offset_top = -610.0
-	_right_portrait.offset_bottom = -165.0
+	_right_portrait.offset_left = -418.0
+	_right_portrait.offset_right = -28.0
+	_right_portrait.offset_top = -658.0
+	_right_portrait.offset_bottom = -162.0
 	_right_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_right_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_right_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -222,12 +227,12 @@ func _show_current_node() -> void:
 	var nd: Dictionary = _nodes[_node_idx]
 	var ps: PrologueStateManager = get_node_or_null("/root/PrologueState") as PrologueStateManager
 	var raw_speaker: String = str(nd.get("speaker", "系统"))
-	var speaker: String = ps.display_speaker_name(raw_speaker) if ps != null else raw_speaker
+	var speaker: String = ps.resolve_speaker_title(raw_speaker) if ps != null else raw_speaker
 	var pid: String = str(nd.get("portrait_id", ""))
 	if pid == "":
 		pid = _infer_portrait_id(raw_speaker)
 	var raw_txt: String = str(nd.get("text", ""))
-	_full_text = ps.format_text(raw_txt) if ps != null else raw_txt
+	_full_text = ps.format_display_text(raw_txt, raw_speaker) if ps != null else raw_txt
 
 	var is_system: bool = (pid == "" or raw_speaker == "系统" or raw_speaker == "逆熵核心")
 	_speaker_lbl.text = speaker
@@ -237,30 +242,49 @@ func _show_current_node() -> void:
 		PrologueTheme.make_paper_panel(18, 14, Color(0.80, 0.98, 0.94, 1.0) if is_system else Color(1.0, 1.0, 1.0, 1.0))
 	)
 
-	# Portrait + Avatar display (417 on left, everyone else on right)
-	# When a large half-body portrait is shown, hide the duplicate bottom-left square avatar (only show avatar for radio / portrait-less speakers!)
+	# Portrait + Avatar display (417 on left, everyone else on right) with Region + Context Expression Director
+	# When a large standing cutout portrait is shown, hide the duplicate bottom-left square avatar (only show avatar for portrait-less radio lines!)
+	var area_id_ctx: String = ps.current_area if ps != null else ""
+	var weak_ctx: int = ps.weakness_stacks if ps != null else 0
+	var ch_ctx: int = ps.get_current_chapter_num() if (ps != null and ps.has_method("get_current_chapter_num")) else 0
+	var explicit_mood: String = str(nd.get("portrait_mood", ""))
+	last_resolved_portrait_mood = "default"
+	last_resolved_portrait_path = ""
 	if pid != "":
-		var ptex: Texture2D = PrologueTheme.load_portrait(pid)
+		var mood: String = PrologueTheme.infer_dialogue_mood(pid, _full_text, area_id_ctx, weak_ctx, explicit_mood, ch_ctx)
+		last_resolved_portrait_mood = mood
+		last_resolved_portrait_path = PrologueTheme.resolve_portrait_path(pid, mood)
+		var ptex: Texture2D = PrologueTheme.load_portrait_for_mood(pid, mood)
 		var atex: Texture2D = PrologueTheme.load_avatar(pid)
 		_avatar_frame.visible = (ptex == null and atex != null)
 		_avatar_rect.texture = atex
 		if pid == "417":
+			var changed_l: bool = (_left_pid != pid or _left_portrait.texture != ptex)
 			_left_pid = pid
+			_active_side = "left"
 			_left_portrait.texture = ptex
 			_left_portrait.modulate = Color(1.0, 1.0, 1.0, 1.0)
 			_right_portrait.modulate = Color(0.58, 0.62, 0.72, 0.85)
+			if changed_l:
+				_portrait_enter_t = 1.0 if DisplayServer.get_name() == "headless" else 0.0
 		else:
+			var changed_r: bool = (_right_pid != pid or _right_portrait.texture != ptex)
 			_right_pid = pid
+			_active_side = "right"
 			_right_portrait.texture = ptex
 			_right_portrait.modulate = Color(1.0, 1.0, 1.0, 1.0)
 			_left_portrait.modulate = Color(0.58, 0.62, 0.72, 0.85)
+			if changed_r:
+				_portrait_enter_t = 1.0 if DisplayServer.get_name() == "headless" else 0.0
 	else:
+		_active_side = ""
 		_avatar_frame.visible = false
 		_left_portrait.modulate = Color(0.55, 0.60, 0.70, 0.70)
 		_right_portrait.modulate = Color(0.55, 0.60, 0.70, 0.70)
 
 	_left_portrait.visible = (_left_portrait.texture != null)
 	_right_portrait.visible = (_right_portrait.texture != null)
+	_update_portrait_presence(0.0)
 
 	_shown_chars = 0.0
 	_display_text = _full_text
@@ -449,6 +473,8 @@ func _infer_portrait_id(speaker: String) -> String:
 		return "seven"
 	if speaker.begins_with("林砚"):
 		return "linyan"
+	if speaker.begins_with("312"):
+		return "312"
 	if speaker == "老板" or speaker == "情报商":
 		return "merchant"
 	if speaker == "孩子":
@@ -481,10 +507,12 @@ func _refresh_choices_visibility() -> void:
 	_choices_box.visible = show_choices
 	_hint_lbl.visible = not show_choices
 	if show_choices:
+		var ps_c: PrologueStateManager = get_node_or_null("/root/PrologueState") as PrologueStateManager
 		for c: Dictionary in _choices:
 			var cid: String = str(c.get("id", ""))
 			var btn: Button = Button.new()
-			btn.text = str(c.get("label", cid))
+			var raw_lbl: String = str(c.get("label", cid))
+			btn.text = ps_c.format_display_text(raw_lbl, "417", true) if ps_c != null else raw_lbl
 			PrologueTheme.style_primary_button(btn)
 			btn.pressed.connect(func() -> void:
 				_selected_choice_id = cid
@@ -503,8 +531,44 @@ func _finish() -> void:
 	dialogue_finished.emit(did, cid)
 
 
+func _update_portrait_presence(delta: float) -> void:
+	if _left_portrait == null or _right_portrait == null:
+		return
+	if DisplayServer.get_name() == "headless":
+		_portrait_enter_t = 1.0
+		_left_portrait.offset_left = 28.0
+		_left_portrait.offset_right = 418.0
+		_left_portrait.offset_top = -658.0
+		_left_portrait.offset_bottom = -162.0
+		_right_portrait.offset_left = -418.0
+		_right_portrait.offset_right = -28.0
+		_right_portrait.offset_top = -658.0
+		_right_portrait.offset_bottom = -162.0
+		return
+	_portrait_anim_t += delta
+	_portrait_enter_t = minf(1.0, _portrait_enter_t + delta * 5.2)
+	var ease_out: float = 1.0 - pow(1.0 - _portrait_enter_t, 3.0)
+	var slide_px: float = (1.0 - ease_out) * 26.0
+	var breathe_px: float = sin(_portrait_anim_t * 2.1) * 2.8
+	var l_slide: float = -slide_px if _active_side == "left" else 0.0
+	var l_bob: float = breathe_px if _active_side == "left" else 0.0
+	_left_portrait.offset_left = 28.0 + l_slide
+	_left_portrait.offset_right = 418.0 + l_slide
+	_left_portrait.offset_top = -658.0 + l_bob
+	_left_portrait.offset_bottom = -162.0 + l_bob
+	var r_slide: float = slide_px if _active_side == "right" else 0.0
+	var r_bob: float = breathe_px if _active_side == "right" else 0.0
+	_right_portrait.offset_left = -418.0 + r_slide
+	_right_portrait.offset_right = -28.0 + r_slide
+	_right_portrait.offset_top = -658.0 + r_bob
+	_right_portrait.offset_bottom = -162.0 + r_bob
+
+
 func _process(delta: float) -> void:
-	if not _is_open or _paused_for_modal or _typing_done:
+	if not _is_open or _paused_for_modal:
+		return
+	_update_portrait_presence(delta)
+	if _typing_done:
 		return
 	_shown_chars += chars_per_sec * delta
 	_blip_accum += delta

@@ -79,11 +79,32 @@ const V2_CARD_ART_MAP: Dictionary = {
 	"ult_uni_migratory_ark": "res://assets/art/v2_commercial/cards/ult_universal_migratory_ark.png",
 }
 
-# v3.0 Flagship Hero 417 Front-Facing Combat Avatar & Heroic 3/4 Stance (ResourceLoader-guarded until Wave 3 merge)
+# v3.0 Flagship Hero 417 Front-Facing Combat Avatar, Battle Stance & v3.0.1 Unified Standing / Regional Map Postures
 const HERO_417_COMBAT_AVATAR_V3: String = "res://assets/art/v3_flagship/portraits/hero_417_combat_avatar.png"
 const HERO_417_FALLBACK_AVATAR: String = "res://assets/prologue/avatars/417.png"
 const HERO_417_FALLBACK_PORTRAIT: String = "res://assets/prologue/portraits/417.png"
 const HERO_417_BATTLE_V3: String = "res://assets/art/v3_flagship/units/hero_417_battle_v3.png"
+const HERO_417_STANDING_DEFAULT: String = "res://assets/art/v3_flagship/portraits/417_standing_default.png"
+const HERO_417_STANDING_COMBAT: String = "res://assets/art/v3_flagship/portraits/417_standing_combat.png"
+const HERO_417_STANDING_THOUGHTFUL: String = "res://assets/art/v3_flagship/portraits/417_standing_thoughtful.png"
+const HERO_417_STANDING_DAMAGED: String = "res://assets/art/v3_flagship/portraits/417_standing_damaged.png"
+const HERO_417_ACTOR_HUB: String = "res://assets/art/v3_flagship/actors/actor_417_mature.png"
+const HERO_417_ACTOR_HAZARD: String = "res://assets/art/v3_flagship/actors/actor_417_hazard_field.png"
+
+# v3.0.1 Unified 417 Signature Starter Cards (anchored 1:1 to hero_417_battle_v3.png)
+const V301_417_CARD_ART_MAP: Dictionary = {
+	"phase_blink": "res://assets/art/v3_flagship/cards/v301_417_phase_flash.png",
+	"tactical_evac_matrix": "res://assets/art/v3_flagship/cards/v301_417_phase_flash.png",
+	"tactical_dash": "res://assets/art/v3_flagship/cards/v301_417_tactical_slide.png",
+	"focus": "res://assets/art/v3_flagship/cards/v301_417_focus_reactor.png",
+	"harmonic_cannon_form": "res://assets/art/v3_flagship/cards/v301_417_focus_reactor.png",
+	"hard_shell": "res://assets/art/v3_flagship/cards/v301_417_hard_shell.png",
+	"flux_shield_form": "res://assets/art/v3_flagship/cards/v301_417_hard_shell.png",
+	"insulation_tape": "res://assets/art/v3_flagship/cards/v301_417_field_patch.png",
+	"forward_lunge": "res://assets/art/v3_flagship/cards/v301_417_rush_strike.png",
+	"rocket_punch": "res://assets/art/v3_flagship/cards/v301_417_rush_strike.png",
+	"kinetic_hyper_ram": "res://assets/art/v3_flagship/cards/v301_417_rush_strike.png",
+}
 
 # v3.0 Flagship 10 Multi-Frame 2x2 Painted VFX Flipbooks (ResourceLoader-guarded until Wave 3 merge)
 const V3_VFX_FLIPBOOKS: Dictionary = {
@@ -634,6 +655,13 @@ static func _ensure_card_art_paths_loaded() -> void:
 
 
 static func get_card_texture(card_id: String) -> Texture2D:
+	# v3.0.1 Unified 417 signature starter cards (anchored 1:1 to hero_417_battle_v3.png)
+	if V301_417_CARD_ART_MAP.has(card_id):
+		var v301_p: String = str(V301_417_CARD_ART_MAP[card_id])
+		if ResourceLoader.exists(v301_p):
+			var v301_tex: Texture2D = _load_tex(v301_p)
+			if v301_tex != null:
+				return v301_tex
 	# v3.0 Expansion B2 bespoke paintings (Track 2E, ResourceLoader.exists-guarded until Wave 3 merge)
 	if V3_CARD_B2_ART_MAP.has(card_id):
 		var v3_b2_mapped: String = str(V3_CARD_B2_ART_MAP[card_id])

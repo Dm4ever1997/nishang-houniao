@@ -1896,7 +1896,10 @@ func _refresh_crew_tab() -> void:
 	_relics_vb.add_child(h1)
 
 	var core_def: Dictionary = _gd.get_starter_core(_p_state.core_id)
-	_add_relic_card("逆熵核心 · %s" % str(core_def.get("name", _p_state.core_id)), str(core_def.get("desc", "417 义体右臂搭载的逆熵核心。")))
+	_add_relic_card(
+		_p_state.format_display_text("逆熵核心 · %s" % str(core_def.get("name", _p_state.core_id)), "", true),
+		_p_state.format_display_text(str(core_def.get("desc", "417 义体右臂搭载的逆熵核心。")), "", true)
+	)
 	for mid: String in _p_state.modules:
 		var mdef: Dictionary = _gd.get_module(mid)
 		_add_relic_card("永久模块 · %s" % str(mdef.get("name", mid)), str(mdef.get("desc", "")))
@@ -1939,7 +1942,8 @@ func _refresh_crew_tab() -> void:
 		pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		var pkey: String = str(cd.get("portrait", ""))
 		if joined and pkey != "":
-			pt.texture = PrologueTheme.load_portrait(pkey)
+			var av_tex: Texture2D = PrologueTheme.load_avatar(pkey)
+			pt.texture = av_tex if av_tex != null else PrologueTheme.load_portrait(pkey)
 		pt_frame.add_child(pt)
 
 		var cvb: VBoxContainer = VBoxContainer.new()
@@ -1947,20 +1951,22 @@ func _refresh_crew_tab() -> void:
 		cvb.add_theme_constant_override("separation", 2)
 		chb.add_child(cvb)
 
-		var cname: String = _p_state.format_text(str(cd.get("name", ""))) if joined else "【未遇合船员档案】"
+		var cname: String = _p_state.format_display_text(str(cd.get("name", "")), "", true) if joined else "【未遇合船员档案】"
 		var nl: Label = Label.new()
 		nl.text = cname
 		V2MetaUiChrome.style_cyber_title(nl, 15, V2MetaUiChrome.COL_ENTROPY_GOLD if joined else Color("#7A90A4"), V2MetaUiChrome.COL_CYBER_CYAN)
 		cvb.add_child(nl)
 
 		var rl: Label = Label.new()
-		rl.text = ("%s · %s" % [str(cd.get("age", "")), str(cd.get("role", ""))]) if joined else ("将在 CH%02d 航程后入队解锁" % join_ch)
+		var raw_rl: String = ("%s · %s" % [str(cd.get("age", "")), str(cd.get("role", ""))]) if joined else ("将在 CH%02d 航程后入队解锁" % join_ch)
+		rl.text = _p_state.format_display_text(raw_rl, "", true)
 		rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		V2MetaUiChrome.style_cyber_label(rl, 11, V2MetaUiChrome.COL_CYBER_CYAN if joined else Color("#6C8092"), true)
 		cvb.add_child(rl)
 
 		var bl: Label = Label.new()
-		bl.text = str(cd.get("bio", "")) if joined else "保持航行以收录该成员的完整舰内档案。"
+		var raw_bio: String = str(cd.get("bio", "")) if joined else "保持航行以收录该成员的完整舰内档案。"
+		bl.text = _p_state.format_display_text(raw_bio, "", true)
 		bl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		V2MetaUiChrome.style_cyber_label(bl, 12, Color("#E4F2FC"), false)
 		cvb.add_child(bl)

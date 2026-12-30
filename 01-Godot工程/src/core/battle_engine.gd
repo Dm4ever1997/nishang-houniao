@@ -20,6 +20,8 @@ static func create_battle(
 	st.rng.init_seed(seed_val)
 	st.encounter_id = encounter_id
 	st.starter_core_id = starter_core_id
+	var hdn: String = str(battle_opts.get("hero_display_name", "")).strip_edges()
+	st.hero_display_name = hdn if hdn != "" else "417"
 	st.modules = []
 	for mid: String in module_ids:
 		st.modules.append(mid)

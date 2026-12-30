@@ -302,7 +302,8 @@ func _make_commission_card(
 	pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	if p_key != "":
-		pt.texture = PrologueTheme.load_portrait(p_key)
+		var c_av: Texture2D = PrologueTheme.load_avatar(p_key)
+		pt.texture = c_av if c_av != null else PrologueTheme.load_portrait(p_key)
 	else:
 		pt.texture = PrologueTheme.load_tex_optional("res://assets/icons/map_clue.png")
 	pt.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -332,19 +333,23 @@ func _make_commission_card(
 
 	var crew_lbl: Label = Label.new()
 	var uch: int = int(roundf(float(comm.get("unlock_chapter", 0))))
-	crew_lbl.text = "%s  ·  CH%02d+" % ["待入队船员" if linyan_masked else str(comm.get("crew_name", "")), uch]
+	var raw_crew_n: String = "待入队船员" if linyan_masked else str(comm.get("crew_name", ""))
+	var fmt_crew_n: String = _p_state.resolve_speaker_title(raw_crew_n) if (_p_state != null and not linyan_masked) else raw_crew_n
+	crew_lbl.text = "%s  ·  CH%02d+" % [fmt_crew_n, uch]
 	V2MetaUiChrome.style_cyber_telemetry(crew_lbl, 12, V2MetaUiChrome.COL_CYBER_CYAN)
 	hvb.add_child(crew_lbl)
 
 	var t_lbl: Label = Label.new()
-	t_lbl.text = "【未入队船员专长委托】" if linyan_masked else str(comm.get("title", comm_id))
+	var raw_title_c: String = "【未入队船员专长委托】" if linyan_masked else str(comm.get("title", comm_id))
+	t_lbl.text = _p_state.format_display_text(raw_title_c, "", true) if _p_state != null else raw_title_c
 	t_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	V2MetaUiChrome.style_cyber_title(t_lbl, 16, V2MetaUiChrome.COL_ENTROPY_GOLD if unlocked else Color("#7A90A4"), accent_col)
 	hvb.add_child(t_lbl)
 
 	# Story dialogue vignette
 	var story_l: Label = Label.new()
-	story_l.text = str(comm.get("story_note", "")) if unlocked else "航程推进至 CH%02d 后由船员发起该项专长委托。" % uch
+	var raw_story_c: String = str(comm.get("story_note", "")) if unlocked else "航程推进至 CH%02d 后由船员发起该项专长委托。" % uch
+	story_l.text = _p_state.format_display_text(raw_story_c, "", true) if _p_state != null else raw_story_c
 	story_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	V2MetaUiChrome.style_cyber_label(story_l, 12, Color("#FFF7E4") if unlocked else Color("#788DA2"), false)
 	vb.add_child(story_l)

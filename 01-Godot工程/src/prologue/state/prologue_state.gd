@@ -274,6 +274,12 @@ func _resolve_spawn_pos(area_id: String, sp_id: String) -> Vector2:
 	return Vector2.ZERO
 
 
+static var _rx_417_standalone: RegEx = null
+static var _rx_418_standalone: RegEx = null
+static var _rx_417_titled: RegEx = null
+static var _rx_418_titled: RegEx = null
+
+
 func set_hero_name(raw_name: String) -> String:
 	var cleaned: String = raw_name.strip_edges()
 	var fallback: String = str(data.config.get("default_hero_name", "江渡")) if data != null else "江渡"
@@ -290,22 +296,160 @@ func set_guide_name(raw_name: String) -> String:
 	return guide_name
 
 
-func format_text(raw: String) -> String:
-	return raw.replace("{hero}", hero_name).replace("{guide}", guide_name)
+func has_named_hero() -> bool:
+	return is_flag_true("hero_named")
 
 
-## 对话框/通讯器里显示的说话人名字：命名后不再显示编号。
+func has_named_companion() -> bool:
+	return is_flag_true("guide_named")
+
+
+func has_named_characters() -> bool:
+	return is_flag_true("hero_named") or is_flag_true("guide_named")
+
+
+func get_hero_display_name() -> String:
+	return hero_name if is_flag_true("hero_named") else "417"
+
+
+func get_companion_display_name() -> String:
+	return guide_name if is_flag_true("guide_named") else "418"
+
+
+static func _ensure_name_regexes() -> void:
+	if _rx_417_standalone == null:
+		_rx_417_standalone = RegEx.new()
+		_rx_417_standalone.compile("(?<![0-9A-Za-z_.])(?:编号\\s*)?417(?:\\s*号)?(?![0-9A-Za-z_.])")
+	if _rx_418_standalone == null:
+		_rx_418_standalone = RegEx.new()
+		_rx_418_standalone.compile("(?<![0-9A-Za-z_.])(?:编号\\s*)?418(?:\\s*号)?(?![0-9A-Za-z_.])")
+	if _rx_417_titled == null:
+		_rx_417_titled = RegEx.new()
+		_rx_417_titled.compile("417\\s*[（(][^）)]*[）)]")
+	if _rx_418_titled == null:
+		_rx_418_titled = RegEx.new()
+		_rx_418_titled.compile("418\\s*[（(][^）)]*[）)]")
+
+
+## Returns true ONLY when the active speaker is a Villain / Hostile Enforcement Entity
+## who coldly refuses to acknowledge human names and still addresses them as 417 / 418.
+static func is_villain_or_hostile_speaker(speaker_raw: String, _dialogue_id: String = "") -> bool:
+	var s: String = speaker_raw.strip_edges()
+	if s == "":
+		return false
+	var sl: String = s.to_lower()
+	# Explicit friendly whitelist (protagonists, crew, friendly narrator/UI/system)
+	for friendly: String in [
+		"417", "418", "江渡", "苏未晞", "苏昧晞", "老陈", "陈守义", "托马", "伊内斯", "苗岚",
+		"7", "7 号", "七", "林砚", "312", "系统", "旁白", "逆熵核心", "老板", "情报商",
+		"孩子", "维修工", "船工", "门房老李", "老李", "园丁",
+	]:
+		if s == friendly or s.begins_with(friendly + "（") or s.begins_with(friendly + "(") or s.begins_with(friendly + " ·") or s.begins_with(friendly + "·"):
+			return false
+	# Villain & hostile enforcement/warden speakers
+	for vk: String in [
+		"凡恩", "范恩", "fann", "井主", "shepherd", "天幕·牧者", "牧者", "守巢者", "keeper",
+		"副首领", "warden", "守卫", "肃清", "处刑", "执政体", "禁卫", "劫掠", "母体", "泰坦",
+		"仲裁", "敌方", "警报", "封锁终端", "回收队", "治安队", "监管", "审讯", "巡检官", "收割者", "boss_",
+	]:
+		if sl.contains(vk):
+			return true
+	return false
+
+
+func format_display_text(raw_text: String, speaker_raw: String = "", force_non_villain: bool = false) -> String:
+	if raw_text == "":
+		return ""
+	_ensure_name_regexes()
+	var h_named: bool = is_flag_true("hero_named")
+	var g_named: bool = is_flag_true("guide_named")
+	var h_disp: String = hero_name if h_named else "417"
+	var g_disp: String = guide_name if g_named else "418"
+	var villain_mode: bool = (not force_non_villain) and is_villain_or_hostile_speaker(speaker_raw)
+
+	var out: String = raw_text
+	# Support explicit {hero} / {guide} placeholders (preserve existing pre-naming unit test compatibility when hero_name was explicitly set)
+	if villain_mode:
+		out = out.replace("{hero}", "417").replace("{guide}", "418")
+		# Even if a villain line had a hardcoded default name, normalize to cold serial 417 / 418
+		out = out.replace("江渡", "417").replace("苏未晞", "418").replace("苏昧晞", "418")
+		return out
+
+	out = out.replace("{hero}", hero_name if h_named else hero_name).replace("{guide}", guide_name if g_named else guide_name)
+
+	# Before naming: prevent premature leakage of hardcoded default names ("江渡"/"苏未晞"/"苏昧晞")
+	if not h_named:
+		if not raw_text.contains("{hero}"):
+			out = out.replace("江渡", "417")
+	else:
+		out = out.replace("417 · %s" % hero_name, hero_name).replace("417·%s" % hero_name, hero_name)
+		out = out.replace("417（%s）" % hero_name, hero_name).replace("417(%s)" % hero_name, hero_name)
+		out = out.replace("江渡", hero_name)
+		out = _rx_417_standalone.sub(out, hero_name, true)
+
+	if not g_named:
+		if not raw_text.contains("{guide}"):
+			out = out.replace("苏未晞", "418").replace("苏昧晞", "418")
+	else:
+		out = out.replace("418 · %s" % guide_name, guide_name).replace("418·%s" % guide_name, guide_name)
+		out = out.replace("418（%s）" % guide_name, guide_name).replace("418(%s)" % guide_name, guide_name)
+		out = out.replace("苏未晞", guide_name).replace("苏昧晞", guide_name)
+		out = _rx_418_standalone.sub(out, guide_name, true)
+
+	return out
+
+
+func format_text(raw: String, speaker_raw: String = "", force_non_villain: bool = false) -> String:
+	return format_display_text(raw, speaker_raw, force_non_villain)
+
+
+## 对话框/通讯器里显示的说话人名字：命名后不再显示编号或默认旧名。
 ## 未命名时仍显示 417 / 418（与序章前半段的“只有编号”主题一致）。
-func display_speaker_name(raw_speaker: String) -> String:
-	var s: String = str(raw_speaker)
-	if is_flag_true("hero_named") and s == "417":
-		return hero_name
-	if is_flag_true("guide_named"):
-		if s == "418":
+func resolve_speaker_title(raw_speaker: String) -> String:
+	var s: String = str(raw_speaker).strip_edges()
+	var h_named: bool = is_flag_true("hero_named")
+	var g_named: bool = is_flag_true("guide_named")
+	if h_named:
+		if s == "417" or s == "江渡" or s == "{hero}" or s == "417（江渡）" or s == "417 · 江渡" or s == ("417 · %s" % hero_name) or s == ("417（%s）" % hero_name):
+			return hero_name
+		if s.begins_with("417（") or s.begins_with("417(") or s.begins_with("417 ·") or s.begins_with("417·"):
+			return format_display_text(s, "417", true)
+	else:
+		if s == "江渡":
+			return "417"
+	if g_named:
+		if s == "418" or s == "苏未晞" or s == "苏昧晞" or s == "{guide}" or s == "418（苏未晞）" or s == "418 · 苏未晞" or s == ("418 · %s" % guide_name) or s == ("418（%s）" % guide_name):
 			return guide_name
 		if s == "418（通讯器）":
 			return "%s（通讯器）" % guide_name
-	return format_text(s)
+		if s.begins_with("418（") or s.begins_with("418(") or s.begins_with("418 ·") or s.begins_with("418·"):
+			return format_display_text(s, "418", true)
+	else:
+		if s == "苏未晞" or s == "苏昧晞":
+			return "418"
+	return format_display_text(s, s, true)
+
+
+func display_speaker_name(raw_speaker: String) -> String:
+	return resolve_speaker_title(raw_speaker)
+
+
+static func resolve_active_hero_name_from_tree(node: Node) -> String:
+	if node == null or not node.is_inside_tree():
+		return "417"
+	var ps: PrologueStateManager = node.get_node_or_null("/root/PrologueState") as PrologueStateManager
+	if ps != null:
+		return ps.get_hero_display_name()
+	return "417"
+
+
+static func format_from_tree(node: Node, raw_text: String, speaker_raw: String = "", force_non_villain: bool = false) -> String:
+	if node == null or not node.is_inside_tree():
+		return raw_text
+	var ps: PrologueStateManager = node.get_node_or_null("/root/PrologueState") as PrologueStateManager
+	if ps != null:
+		return ps.format_display_text(raw_text, speaker_raw, force_non_villain)
+	return raw_text
 
 
 func set_flag(flag_name: String, value: Variant) -> void:
@@ -2623,13 +2767,19 @@ func get_slot_summary(slot_idx: int) -> Dictionary:
 			raw_lbl = ("自动存档 · %s" % area_cn) if clamped == 0 else ("存档槽 %d · %s" % [clamped, area_cn])
 		elif clamped == 0 and not raw_lbl.begins_with("自动存档"):
 			raw_lbl = "自动存档 · %s" % raw_lbl
+		var flags_d: Dictionary = d.get("flags", {}) as Dictionary if typeof(d.get("flags", {})) == TYPE_DICTIONARY else {}
+		var saved_hname: String = str(d.get("hero_name", ""))
+		var h_was_named: bool = bool(flags_d.get("hero_named", false))
+		var disp_hname: String = saved_hname
+		if not h_was_named and (saved_hname == "" or saved_hname == "江渡"):
+			disp_hname = "417"
 		return {
 			"slot_idx": clamped,
 			"is_autosave": clamped == 0,
 			"exists": true,
 			"path": p,
 			"label": raw_lbl,
-			"hero_name": str(d.get("hero_name", "")),
+			"hero_name": disp_hname,
 			"current_area": cur_area_id,
 			"area_title": area_cn,
 			"playtime_seconds": float(d.get("playtime_seconds", 0.0)),

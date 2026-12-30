@@ -5,6 +5,7 @@ signal step_tick
 
 const SHEET_PATH: String = "res://assets/prologue/sprites/hero_417_sheet.png"
 const MATURE_417_PATH: String = "res://assets/art/v3_flagship/actors/actor_417_mature.png"
+const HAZARD_417_PATH: String = "res://assets/art/v3_flagship/actors/actor_417_hazard_field.png"
 const TARGET_MATURE_HEIGHT: float = 118.0
 const FRAME_W: int = 96
 const FRAME_H: int = 128
@@ -25,8 +26,13 @@ var mature_sprite: Sprite2D = null
 var _seinen_node: Node2D = null
 var _using_mature_cutout: bool = false
 var _walk_phase: float = 0.0
+var _idle_t: float = 0.0
 var _is_moving: bool = false
 var _facing_left: bool = false
+var _is_hazard_field: bool = false
+var current_region_posture: String = "ship_hub"
+var active_actor_texture_path: String = ""
+var _scanner_pulse_node: Node2D = null
 var _jump_y_offset: float = 0.0
 var _shadow_node: Node2D = null
 var _dust_node: Node2D = null
@@ -93,20 +99,17 @@ func _ensure_visuals_and_collision() -> void:
 	add_child(sprite)
 	sprite.play("idle_down")
 
-	# v3.0 Mature 6-Head-Tall Seinen 417 Cutout (512x768 RGBA, ResourceLoader-guarded)
-	if ResourceLoader.exists(MATURE_417_PATH):
-		var mtex: Texture2D = ResourceLoader.load(MATURE_417_PATH) as Texture2D
-		if mtex != null and mtex.get_size().y > 0.0:
-			mature_sprite = Sprite2D.new()
-			mature_sprite.name = "HeroMatureSprite"
-			mature_sprite.texture = mtex
-			mature_sprite.centered = true
-			var sc: float = TARGET_MATURE_HEIGHT / mtex.get_size().y
-			mature_sprite.scale = Vector2(sc, sc)
-			# Anchor feet precisely at NavMesh collision origin (0, 0)
-			mature_sprite.offset = Vector2(0.0, -mtex.get_size().y * 0.48)
-			add_child(mature_sprite)
-			_using_mature_cutout = true
+	# v3.0.1 Regional 6-Head-Tall Seinen 417 Cutout (512x768 RGBA, Hub vs Planetary Hazard posture!)
+	mature_sprite = Sprite2D.new()
+	mature_sprite.name = "HeroMatureSprite"
+	mature_sprite.centered = true
+	add_child(mature_sprite)
+	_scanner_pulse_node = Node2D.new()
+	_scanner_pulse_node.name = "HazardScannerPulse"
+	_scanner_pulse_node.z_index = 2
+	_scanner_pulse_node.draw.connect(_draw_hazard_scanner_pulse)
+	add_child(_scanner_pulse_node)
+	apply_region_posture("")
 
 	# Crisp 6-Head-Tall Adult Hard-Sci-Fi Seinen Silhouette Fallback (head = 15% height, ZERO Chibi dolls!)
 	_seinen_node = Node2D.new()
@@ -115,6 +118,45 @@ func _ensure_visuals_and_collision() -> void:
 	_seinen_node.draw.connect(_draw_seinen_hero)
 	add_child(_seinen_node)
 	_seinen_node.queue_redraw()
+
+
+func apply_region_posture(area_id: String) -> void:
+	_is_hazard_field = PrologueTheme.is_hazard_field_area(area_id)
+	current_region_posture = "hazard_field" if _is_hazard_field else "ship_hub"
+	var chosen_path: String = PrologueTheme.resolve_actor_texture_path("417", area_id)
+	if chosen_path == "" and ResourceLoader.exists(MATURE_417_PATH):
+		chosen_path = MATURE_417_PATH
+	active_actor_texture_path = chosen_path
+	_using_mature_cutout = false
+	if mature_sprite != null and chosen_path != "" and ResourceLoader.exists(chosen_path):
+		var mtex: Texture2D = ResourceLoader.load(chosen_path) as Texture2D
+		if mtex != null and mtex.get_size().y > 0.0:
+			mature_sprite.texture = mtex
+			var sc: float = TARGET_MATURE_HEIGHT / mtex.get_size().y
+			mature_sprite.scale = Vector2(sc, sc)
+			# Anchor feet precisely at NavMesh collision origin (0, 0)
+			mature_sprite.offset = Vector2(0.0, -mtex.get_size().y * 0.48)
+			mature_sprite.visible = true
+			_using_mature_cutout = true
+	if mature_sprite != null and not _using_mature_cutout:
+		mature_sprite.visible = false
+	if _seinen_node != null:
+		_seinen_node.visible = not _using_mature_cutout
+	if _scanner_pulse_node != null:
+		_scanner_pulse_node.visible = _is_hazard_field and _using_mature_cutout
+		_scanner_pulse_node.queue_redraw()
+
+
+func _draw_hazard_scanner_pulse() -> void:
+	if not _is_hazard_field or not _using_mature_cutout or _scanner_pulse_node == null:
+		return
+	var sx: float = -1.0 if _facing_left else 1.0
+	var p: float = fposmod(_idle_t * 0.85, 1.0)
+	var origin: Vector2 = Vector2(-14.0 * sx, -64.0)
+	var r: float = 5.0 + p * 18.0
+	var a: float = (1.0 - p) * 0.48
+	_scanner_pulse_node.draw_arc(origin, r, 0.0, TAU, 20, Color(0.26, 0.88, 1.0, a), 1.5, true)
+	_scanner_pulse_node.draw_circle(origin, 2.4, Color(0.45, 0.95, 1.0, 0.55 + 0.30 * sin(_idle_t * 4.6)))
 
 
 func is_using_mature_cutout() -> bool:
@@ -485,6 +527,7 @@ func _read_move_input() -> Vector2:
 
 
 func _physics_process(delta: float) -> void:
+	_idle_t += delta
 	if _jump_cd > 0.0:
 		_jump_cd = maxf(0.0, _jump_cd - delta)
 	_step_foot_dust(delta)
@@ -549,10 +592,26 @@ func _play_anim(moving: bool) -> void:
 		_facing_left = false
 	if moving:
 		_walk_phase += 0.016
-	if mature_sprite != null and is_instance_valid(mature_sprite):
+	if mature_sprite != null and is_instance_valid(mature_sprite) and mature_sprite.texture != null:
 		mature_sprite.flip_h = _facing_left
-		var bob_y: float = -absf(sin(_walk_phase * 9.5)) * (3.5 if moving else 0.0)
+		var base_sc: float = TARGET_MATURE_HEIGHT / maxf(1.0, mature_sprite.texture.get_size().y)
+		var stride_freq: float = 11.0 if _is_hazard_field else 9.2
+		var stride_amp: float = 4.6 if _is_hazard_field else 3.2
+		var bob_y: float = -absf(sin(_walk_phase * stride_freq)) * (stride_amp if moving else 0.0)
+		var breath_rate: float = 3.2 if _is_hazard_field else 2.0
+		var breath_amp: float = 0.016 if _is_hazard_field else 0.011
+		var breathe: float = 1.0 + sin(_idle_t * breath_rate) * breath_amp
+		mature_sprite.scale = Vector2(base_sc, base_sc * breathe)
+		if _is_hazard_field:
+			var sway: float = sin(_idle_t * 3.1) * 0.020
+			var move_lean: float = ((-0.035 if _facing_left else 0.035) if moving else 0.0)
+			mature_sprite.rotation = sway + move_lean
+		else:
+			mature_sprite.rotation = ((-0.015 if _facing_left else 0.015) if moving else 0.0)
 		mature_sprite.position = Vector2(0.0, bob_y)
+		if _scanner_pulse_node != null and _is_hazard_field:
+			_scanner_pulse_node.position = Vector2(0.0, bob_y)
+			_scanner_pulse_node.queue_redraw()
 	if _seinen_node != null and is_instance_valid(_seinen_node) and _seinen_node.visible:
 		_seinen_node.queue_redraw()
 	if sprite == null or sprite.sprite_frames == null:

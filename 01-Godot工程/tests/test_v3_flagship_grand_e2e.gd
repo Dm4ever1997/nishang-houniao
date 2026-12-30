@@ -44,10 +44,12 @@ func _run_all() -> void:
 	_test_02_10_flipbooks_quadrants_and_shaders()
 	_test_03_all_78_maps_astar_reachability()
 	_test_04_all_1140_voice_streams()
-	await _test_05_all_22_v3_qa_stages()
+	await _test_05_all_25_v3_qa_stages()
 	_test_06_export_presets_v3_coverage()
 	await _test_07_wave4b_9_surgical_regressions()
 	await _test_08_wave4d_zero_defect_layout_assertions()
+	await _test_09_v301_417_unification_and_full_cast_director()
+	await _test_10_post_naming_custom_names_and_villain_exception()
 
 	ArtRegistry.clear_cache()
 	FlipbookVfxPlayer.clear_fallback_cache()
@@ -324,13 +326,13 @@ func _test_04_all_1140_voice_streams() -> void:
 
 
 # ---------------------------------------------------------------------------
-# 5. All 22 --v3-qa-stage Presets Initialize with 0 Errors
+# 5. All 25 --v3-qa-stage Presets Initialize with 0 Errors (incl. v3.0.1 417 Unification)
 # ---------------------------------------------------------------------------
 
-func _test_05_all_22_v3_qa_stages() -> void:
-	print("[5/6] Executing all 22 --v3-qa-stage presets + live interactive probe...")
+func _test_05_all_25_v3_qa_stages() -> void:
+	print("[5/9] Executing all 25 --v3-qa-stage presets + live interactive probe...")
 	var stages: Array[String] = PrologueMain.V3_QA_STAGES
-	_assert(stages.size() == 22, "PrologueMain.V3_QA_STAGES defines exact 22 stages (%d)" % stages.size())
+	_assert(stages.size() == 25, "PrologueMain.V3_QA_STAGES defines exact 25 stages (%d)" % stages.size())
 
 	var main: PrologueMain = PrologueMain.new()
 	root.add_child(main)
@@ -386,6 +388,27 @@ func _test_05_all_22_v3_qa_stages() -> void:
 					_assert(not main.hud._toast_pill.visible and not main.hud._save_pill.visible, "%s: bottom-left HUD toast/save pills hidden during dialogue" % sid)
 			"v3_22_interactive_live_probe":
 				_assert(bool(tel.get("V3_INTERACTIVE_PROBE_ALL_PASS", false)), "%s: V3_INTERACTIVE_PROBE_ALL_PASS == true" % sid)
+			"v3_23_unify_417_dialogue_standing":
+				_assert(bool(tel.get("dialogue_visible", false)), "%s: DialogueUI visible" % sid)
+				_assert(str(tel.get("speaker_displayed", "")) == "星河", "%s: custom post-naming hero speaker displayed (got %s)" % [sid, str(tel.get("speaker_displayed", ""))])
+				_assert(str(tel.get("dialogue_text_displayed", "")).contains("挽月") and not str(tel.get("dialogue_text_displayed", "")).contains("418"), "%s: custom post-naming companion name substituted in dialogue" % sid)
+				_assert(str(tel.get("hud_hp_label", "")).begins_with("星河 生命"), "%s: HUD HP label uses custom hero name (got %s)" % [sid, str(tel.get("hud_hp_label", ""))])
+				_assert(str(tel.get("portrait_mood", "")) == "default", "%s: 417 default mood active" % sid)
+				_assert(str(tel.get("portrait_path", "")) == ArtRegistry.HERO_417_STANDING_DEFAULT, "%s: 417_standing_default.png bound" % sid)
+				_assert(str(tel.get("player_region_posture", "")) == "ship_hub", "%s: safe hub posture active on p5_dock" % sid)
+				_assert(str(tel.get("player_actor_path", "")) == ArtRegistry.HERO_417_ACTOR_HUB, "%s: actor_417_mature.png active" % sid)
+				_assert(bool(tel.get("VOICE_STREAM_ACTIVE", false)), "%s: VOICE_STREAM_ACTIVE == true" % sid)
+			"v3_24_unify_417_dialogue_combat_mood":
+				_assert(bool(tel.get("dialogue_visible", false)), "%s: DialogueUI visible" % sid)
+				_assert(str(tel.get("portrait_mood", "")) == "combat", "%s: 417 combat mood active" % sid)
+				_assert(str(tel.get("portrait_path", "")) == ArtRegistry.HERO_417_STANDING_COMBAT, "%s: 417_standing_combat.png bound" % sid)
+				_assert(str(tel.get("player_region_posture", "")) == "hazard_field", "%s: hazard field posture active on deep_ch01_a" % sid)
+				_assert(str(tel.get("player_actor_path", "")) == ArtRegistry.HERO_417_ACTOR_HAZARD, "%s: actor_417_hazard_field.png active" % sid)
+				_assert(bool(tel.get("VOICE_STREAM_ACTIVE", false)), "%s: VOICE_STREAM_ACTIVE == true" % sid)
+			"v3_25_unify_417_battle_and_starter_cards":
+				_assert(bool(tel.get("avatar_v3", false)), "%s: hero_417_combat_avatar active" % sid)
+				_assert(bool(tel.get("unit_417_v3", false)), "%s: hero_417_battle_v3 active" % sid)
+				_assert(int(tel.get("starter_hand_count", 0)) == 6, "%s: all 6 unified 417 starter cards loaded in hand" % sid)
 
 	# Clean up temporary test save slots
 	for s_i: int in range(0, 4):
@@ -639,4 +662,302 @@ func _test_08_wave4d_zero_defect_layout_assertions() -> void:
 			_assert(plbl2.count("禁区") <= 1, "P2-C: Portal label on %s does not duplicate 禁区 (%s)" % [did2, plbl2])
 			_assert(plbl2.count("前线") <= 1, "P2-C: Portal label on %s does not duplicate 前线 (%s)" % [did2, plbl2])
 		da2.queue_free()
+	await process_frame
+
+
+# ---------------------------------------------------------------------------
+# 9. v3.0.1 Protagonist 417 Full Visual Unification & Full-Cast Region/Mood Director
+# ---------------------------------------------------------------------------
+
+func _count_green_aa_pixels(tex: Texture2D) -> int:
+	if tex == null:
+		return -1
+	var img: Image = tex.get_image()
+	if img == null:
+		return -1
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	var count: int = 0
+	for y: int in range(h):
+		for x: int in range(w):
+			var c: Color = img.get_pixel(x, y)
+			if c.a > 0.01:
+				var r8: int = int(roundf(c.r * 255.0))
+				var g8: int = int(roundf(c.g * 255.0))
+				var b8: int = int(roundf(c.b * 255.0))
+				if g8 >= 90 and (g8 - maxi(r8, b8)) >= 18:
+					count += 1
+	return count
+
+
+func _test_09_v301_417_unification_and_full_cast_director() -> void:
+	print("[9/9] Verifying v3.0.1 417 12-asset unification (greenAA=0), 4 dialogue moods, regional postures & full-cast director...")
+
+	# 1. All 12 new/updated 417 assets exist and load with exact pixel dimensions
+	var v301_assets: Array[Dictionary] = [
+		{ "p": ArtRegistry.HERO_417_STANDING_DEFAULT, "w": 896, "h": 1152, "cutout": true },
+		{ "p": ArtRegistry.HERO_417_STANDING_COMBAT, "w": 896, "h": 1152, "cutout": true },
+		{ "p": ArtRegistry.HERO_417_STANDING_THOUGHTFUL, "w": 896, "h": 1152, "cutout": true },
+		{ "p": ArtRegistry.HERO_417_STANDING_DAMAGED, "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/prologue/portraits/417.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/prologue/avatars/417.png", "w": 256, "h": 256, "cutout": false },
+		{ "p": ArtRegistry.HERO_417_ACTOR_HUB, "w": 512, "h": 768, "cutout": true },
+		{ "p": ArtRegistry.HERO_417_ACTOR_HAZARD, "w": 512, "h": 768, "cutout": true },
+		{ "p": "res://assets/art/v3_flagship/cards/v301_417_phase_flash.png", "w": 1152, "h": 864, "cutout": false },
+		{ "p": "res://assets/art/v3_flagship/cards/v301_417_tactical_slide.png", "w": 1152, "h": 864, "cutout": false },
+		{ "p": "res://assets/art/v3_flagship/cards/v301_417_focus_reactor.png", "w": 1152, "h": 864, "cutout": false },
+		{ "p": "res://assets/art/v3_flagship/cards/v301_417_hard_shell.png", "w": 1152, "h": 864, "cutout": false },
+		{ "p": "res://assets/art/v3_flagship/cards/v301_417_field_patch.png", "w": 1152, "h": 864, "cutout": false },
+		{ "p": "res://assets/art/v3_flagship/cards/v301_417_rush_strike.png", "w": 1152, "h": 864, "cutout": false },
+	]
+	for item: Dictionary in v301_assets:
+		var p: String = str(item["p"])
+		_assert(ResourceLoader.exists(p), "v3.0.1 asset exists: " + p)
+		var tex: Texture2D = ResourceLoader.load(p) as Texture2D
+		_assert(tex != null, "v3.0.1 asset loads: " + p)
+		if tex != null:
+			var sz: Vector2 = tex.get_size()
+			_assert(int(sz.x) == int(item["w"]) and int(sz.y) == int(item["h"]),
+				"v3.0.1 exact dimensions %s (%dx%d == %dx%d)" % [p, int(sz.x), int(sz.y), int(item["w"]), int(item["h"])])
+			if bool(item["cutout"]):
+				var img: Image = tex.get_image()
+				_assert(img != null and img.get_pixel(0, 0).a < 0.02 and img.get_pixel(img.get_width() - 1, 0).a < 0.02,
+					"v3.0.1 cutout top corners transparent: " + p)
+				var gaa: int = _count_green_aa_pixels(tex)
+				_assert(gaa == 0, "v3.0.1 cutout greenAA == 0 for %s (got %d)" % [p, gaa])
+
+	# 2. All 6 starter cards resolve to 6 distinct unified v301_417_*.png textures
+	var starter_pairs: Dictionary = {
+		"phase_blink": "res://assets/art/v3_flagship/cards/v301_417_phase_flash.png",
+		"tactical_dash": "res://assets/art/v3_flagship/cards/v301_417_tactical_slide.png",
+		"focus": "res://assets/art/v3_flagship/cards/v301_417_focus_reactor.png",
+		"hard_shell": "res://assets/art/v3_flagship/cards/v301_417_hard_shell.png",
+		"insulation_tape": "res://assets/art/v3_flagship/cards/v301_417_field_patch.png",
+		"forward_lunge": "res://assets/art/v3_flagship/cards/v301_417_rush_strike.png",
+	}
+	for cid: String in starter_pairs.keys():
+		var expected_p: String = str(starter_pairs[cid])
+		var ctex: Texture2D = ArtRegistry.get_card_texture(cid)
+		_assert(ctex != null and ctex.resource_path == expected_p,
+			"Starter card %s resolves to unified %s" % [cid, expected_p])
+
+	# 3. DialogueBox actively displays 417 on left portrait slot across all 4 moods
+	var dlg: PrologueDialogueBox = PrologueDialogueBox.new()
+	root.add_child(dlg)
+	await process_frame
+	var mood_cases: Array[Dictionary] = [
+		{ "text": "泊位闸锁已经解封，我们按航线出发。", "mood": "", "want_mood": "default", "want_path": ArtRegistry.HERO_417_STANDING_DEFAULT },
+		{ "text": "迎战！全员稳住阵型，右臂义体已经蓄能！", "mood": "", "want_mood": "combat", "want_path": ArtRegistry.HERO_417_STANDING_COMBAT },
+		{ "text": "这份加密坐标的读数为什么和旧航线对不上？", "mood": "", "want_mood": "thoughtful", "want_path": ArtRegistry.HERO_417_STANDING_THOUGHTFUL },
+		{ "text": "右臂回路过载灼烧了……但我还能撑住。", "mood": "", "want_mood": "damaged", "want_path": ArtRegistry.HERO_417_STANDING_DAMAGED },
+	]
+	for mc: Dictionary in mood_cases:
+		dlg.start_dialogue("test_417_mood", [{ "speaker": "417", "portrait_id": "417", "portrait_mood": str(mc["mood"]), "text": str(mc["text"]) }], [])
+		_assert(dlg._left_portrait.visible and dlg._left_portrait.texture != null, "DialogueUI shows 417 left standing portrait for mood " + str(mc["want_mood"]))
+		_assert(dlg.last_resolved_portrait_mood == str(mc["want_mood"]), "DialogueUI resolved mood == %s (got %s)" % [str(mc["want_mood"]), dlg.last_resolved_portrait_mood])
+		_assert(dlg.last_resolved_portrait_path == str(mc["want_path"]), "DialogueUI resolved texture == %s (got %s)" % [str(mc["want_path"]), dlg.last_resolved_portrait_path])
+	dlg.queue_free()
+
+	# 4. Regional posture switching on ProloguePlayerController (hub vs planetary hazard)
+	var pc: ProloguePlayerController = ProloguePlayerController.new()
+	root.add_child(pc)
+	await process_frame
+	pc.apply_region_posture("p5_dock")
+	_assert(pc.current_region_posture == "ship_hub" and pc.active_actor_texture_path == ArtRegistry.HERO_417_ACTOR_HUB,
+		"PlayerController uses ship_hub actor_417_mature.png on p5_dock")
+	pc.apply_region_posture("deep_ch01_a")
+	_assert(pc.current_region_posture == "hazard_field" and pc.active_actor_texture_path == ArtRegistry.HERO_417_ACTOR_HAZARD,
+		"PlayerController switches to hazard_field actor_417_hazard_field.png on deep_ch01_a")
+	pc.queue_free()
+
+	# 5. Full-cast mood inference sanity across all crew characters (ready for sibling Tracks B & C merge)
+	_assert(PrologueTheme.infer_dialogue_mood("418", "欢迎回到 K-7 舰桥。", "p5_dock", 0, "", 1) == "calm", "418 calm in safe hub")
+	_assert(PrologueTheme.infer_dialogue_mood("418", "警戒！前方有敌袭！", "deep_ch01_a", 0, "", 1) == "alert", "418 alert in hazard combat")
+	_assert(PrologueTheme.infer_dialogue_mood("418", "名字簿上写着我们答应活下去的人。", "home_coast", 0, "", 14) == "emotional", "418 emotional in late chapter")
+	_assert(PrologueTheme.infer_dialogue_mood("chen", "先喝口热茶。", "p5_dock", 0) == "default", "chen default in hub")
+	_assert(PrologueTheme.infer_dialogue_mood("chen", "稳住！别退！", "deep_ch01_a", 0) == "grave", "chen grave in hazard")
+	_assert(PrologueTheme.infer_dialogue_mood("toma", "引擎油路刚修好。", "p5_dock", 0) == "default", "toma default in hub")
+	_assert(PrologueTheme.infer_dialogue_mood("toma", "舱壁破口了！", "deep_ch02_a", 0) == "brace", "toma brace in hazard")
+	_assert(PrologueTheme.infer_dialogue_mood("ines", "今天配给充足。", "p5_dock", 0) == "stern", "ines stern on ration keyword")
+	_assert(PrologueTheme.infer_dialogue_mood("miao", "生命体征有污染排异！", "deep_ch04_a", 1) == "urgent", "miao urgent on contamination")
+	_assert(PrologueTheme.infer_dialogue_mood("seven", "检测到防火墙入侵！", "deep_ch06_a", 0) == "alert", "seven alert on hack breach")
+	_assert(PrologueTheme.infer_dialogue_mood("linyan", "冰暴来了，迎击！", "proxima_term", 0) == "combat", "linyan combat in storm")
+	await process_frame
+
+
+# ---------------------------------------------------------------------------
+# 10. Post-Naming Custom Hero/Companion Name Substitution & Villain 417/418 Exception
+# ---------------------------------------------------------------------------
+
+func _assert_no_leaked_default_or_serial(txt: String, label: String) -> void:
+	for forbidden: String in ["417", "418", "江渡", "苏未晞", "苏昧晞"]:
+		_assert(not txt.contains(forbidden), "%s must NOT contain '%s' after custom naming (got: %s)" % [label, forbidden, txt])
+
+
+func _test_10_post_naming_custom_names_and_villain_exception() -> void:
+	print("[10/10] Verifying post-naming custom names (凌霄 / 星澜) across all UIs + villain 417/418 exception...")
+	var gd: GameData = DataLoader.load_all("res://data").get("data") as GameData
+	ChapterCampaignDirector.inject_v3_content_into_game_data(gd)
+	var pd: PrologueData = PrologueData.load_all("res://data/prologue").get("data") as PrologueData
+
+	var ps: PrologueStateManager = root.get_node_or_null("/root/PrologueState") as PrologueStateManager
+	var created_local_ps: bool = false
+	if ps == null:
+		ps = PrologueStateManager.new()
+		ps.name = "PrologueState"
+		root.add_child(ps)
+		created_local_ps = true
+	var orig_save_p: String = ps.save_path
+	ps.save_path = "user://v301_custom_names_tmp.json"
+	ps.new_game(99417)
+
+	# Pre-naming: display names MUST be 417 / 418 and hardcoded 江渡/苏未晞/苏昧晞 must NOT leak
+	_assert(not ps.has_named_characters(), "Pre-naming: has_named_characters() == false")
+	_assert(ps.get_hero_display_name() == "417" and ps.get_companion_display_name() == "418", "Pre-naming display names == 417 / 418")
+	var pre_fmt: String = ps.format_display_text("江渡和苏未晞（苏昧晞）正在检修。", "老陈")
+	_assert(pre_fmt.contains("417") and pre_fmt.contains("418") and not pre_fmt.contains("江渡") and not pre_fmt.contains("苏未晞") and not pre_fmt.contains("苏昧晞"),
+		"Pre-naming normalizes leaked default names to 417/418 (got: %s)" % pre_fmt)
+
+	# Complete naming ceremony with custom player names: 凌霄 & 星澜
+	ps.set_hero_name("凌霄")
+	ps.set_guide_name("星澜")
+	_assert(ps.has_named_characters(), "Post-naming: has_named_characters() == true")
+	_assert(ps.get_hero_display_name() == "凌霄" and ps.get_companion_display_name() == "星澜", "Post-naming display names == 凌霄 / 星澜")
+
+	# Numeric boundary safety guard: 1417 / 4170 / hero_417 must NEVER be corrupted!
+	var tech_safe: String = ps.format_display_text("编号417、418号与江渡、苏未晞、苏昧晞读出 1417 赫兹与 4170 米（hero_417）", "老陈")
+	_assert(tech_safe.contains("1417") and tech_safe.contains("4170") and tech_safe.contains("hero_417"),
+		"Numeric/identifier boundaries preserved (got: %s)" % tech_safe)
+	_assert(tech_safe.contains("凌霄") and tech_safe.contains("星澜") and not tech_safe.contains("编号417") and not tech_safe.contains("418号") and not tech_safe.contains("江渡") and not tech_safe.contains("苏未晞") and not tech_safe.contains("苏昧晞"),
+		"All serial/default references substituted cleanly (got: %s)" % tech_safe)
+
+	# 1. DialogueBox: Crew & protagonist lines substitute to 凌霄/星澜, while Villains (凡恩, 井主, 守巢者) KEEP 417/418!
+	var dlg: PrologueDialogueBox = PrologueDialogueBox.new()
+	root.add_child(dlg)
+	await process_frame
+	var nodes_mix: Array = [
+		{ "speaker": "老陈", "text": "417 和 418（苏未晞 / 苏昧晞），快去检查江渡的引擎。" },
+		{ "speaker": "凡恩", "text": "417，还有你身边的 418，回收名单从来不认什么名字。" },
+		{ "speaker": "417", "text": "别再叫我 417，也别碰 418！" },
+		{ "speaker": "井主", "text": "实验体 417 与 418，你们不过是旧账本上的两行编号。" },
+		{ "speaker": "418", "text": "417，我们走！" },
+		{ "speaker": "守巢者", "text": "417，418，未经授权禁止踏入迁徙门。" },
+	]
+	dlg.start_dialogue("test_custom_names_villain", nodes_mix, [{ "id": "go", "label": "让 417 和 418 突围" }])
+	# Node 0: 老陈 (friendly crew -> 0 leaks)
+	_assert(dlg._speaker_lbl.text == "老陈", "Crew speaker == 老陈")
+	_assert_no_leaked_default_or_serial(dlg._full_text, "Crew dialogue body")
+	_assert(dlg._full_text.contains("凌霄") and dlg._full_text.contains("星澜"), "Crew dialogue uses 凌霄 & 星澜")
+
+	# Node 1: 凡恩 (villain -> PRESERVES 417 & 418!)
+	dlg.advance_or_skip()
+	_assert(dlg._speaker_lbl.text == "凡恩", "Villain speaker == 凡恩")
+	_assert(dlg._full_text.contains("417") and dlg._full_text.contains("418"), "Villain 凡恩 coldly preserves 417/418 (got: %s)" % dlg._full_text)
+
+	# Node 2: 417 replying to 凡恩 (own nameplate MUST be 凌霄, body substitutes to 凌霄/星澜!)
+	dlg.advance_or_skip()
+	_assert(dlg._speaker_lbl.text == "凌霄", "Protagonist reply nameplate in villain scene == 凌霄 (got: %s)" % dlg._speaker_lbl.text)
+	_assert_no_leaked_default_or_serial(dlg._full_text, "Protagonist reply body")
+
+	# Node 3: 井主 (villain -> PRESERVES 417 & 418!)
+	dlg.advance_or_skip()
+	_assert(dlg._full_text.contains("417") and dlg._full_text.contains("418"), "Villain 井主 coldly preserves 417/418")
+
+	# Node 4: 418 replying (own nameplate MUST be 星澜, body uses 凌霄!)
+	dlg.advance_or_skip()
+	_assert(dlg._speaker_lbl.text == "星澜", "Companion reply nameplate in villain scene == 星澜 (got: %s)" % dlg._speaker_lbl.text)
+	_assert_no_leaked_default_or_serial(dlg._full_text, "Companion reply body")
+
+	# Node 5: 守巢者 (villain -> PRESERVES 417 & 418!) + choice button formatted to 凌霄 & 星澜!
+	dlg.advance_or_skip()
+	_assert(dlg._full_text.contains("417") and dlg._full_text.contains("418"), "Villain 守巢者 coldly preserves 417/418")
+	var choice_btns: Array = dlg._choices_box.get_children()
+	_assert(not choice_btns.is_empty(), "Choice button rendered")
+	if not choice_btns.is_empty():
+		var ctxt: String = (choice_btns[0] as Button).text
+		_assert_no_leaked_default_or_serial(ctxt, "Dialogue choice button")
+		_assert(ctxt.contains("凌霄") and ctxt.contains("星澜"), "Choice button uses 凌霄 & 星澜 (got: %s)" % ctxt)
+	dlg.queue_free()
+
+	# 2. BattleScreen HUD + UnitToken display "凌霄 · ..." (0 "417"!)
+	var bs_packed: PackedScene = load("res://src/ui/battle_screen.tscn") as PackedScene
+	var bs: BattleScreen = bs_packed.instantiate() as BattleScreen
+	root.add_child(bs)
+	await process_frame
+	var col: Dictionary = DeckBuilder.build_starter_collection(gd)
+	var p_cards: Array = DeckBuilder.build_default_presets(gd, col, ["thermal", "kinetic", "gravity"])[0].get("cards", []) as Array
+	var eng: BattleEngine = BattleEngine.create_battle(gd, "z1_riot_pair", "furnace", 41791, p_cards, [], {
+		"equipped_elements": ["thermal", "kinetic", "gravity"],
+		"hero_display_name": ps.get_hero_display_name(),
+	})
+	bs.start_external_battle(eng, { "node_label": "自定义命名检验" })
+	await process_frame
+	_assert(bs._ui_player_name.text.begins_with("凌霄 · "), "BattleScreen top-left HUD displays '凌霄 · ...' (got: %s)" % bs._ui_player_name.text)
+	_assert_no_leaked_default_or_serial(bs._ui_player_name.text, "BattleScreen player nameplate")
+	bs.queue_free()
+
+	# 3. PrologueHUD + PauseSettingsUI + SaveSlot summaries
+	var hud_n: PrologueHud = PrologueHud.new()
+	root.add_child(hud_n)
+	await process_frame
+	hud_n.sync_state(ps, "旧船坞", "与 418 汇合")
+	hud_n.set_interact_prompt("与 418 交谈")
+	_assert(hud_n._interact_lbl.text.contains("星澜") and not hud_n._interact_lbl.text.contains("418"), "PrologueHUD interact prompt uses 星澜 (got: %s)" % hud_n._interact_lbl.text)
+	_assert(hud_n._hp_status_lbl.text.begins_with("凌霄 生命"), "PrologueHUD HP label displays '凌霄 生命' (got: %s)" % hud_n._hp_status_lbl.text)
+	_assert(hud_n._comm_name.text.begins_with("星澜"), "PrologueHUD comm label displays '星澜' (got: %s)" % hud_n._comm_name.text)
+	hud_n.queue_free()
+
+	var pause_n: ProloguePauseSettingsModal = ProloguePauseSettingsModal.new()
+	root.add_child(pause_n)
+	await process_frame
+	pause_n.open_menu(ps, gd, true)
+	_assert(pause_n._core_lbl.text.contains("主角：凌霄 · 同伴：星澜"), "PauseSettingsUI displays '主角：凌霄 · 同伴：星澜' (got: %s)" % pause_n._core_lbl.text)
+	_assert_no_leaked_default_or_serial(pause_n._core_lbl.text, "PauseSettingsUI core label")
+	pause_n.queue_free()
+
+	ps.save_to_slot(1, "自定义命名验证")
+	var slot1_sum: Dictionary = ps.get_slot_summary(1)
+	_assert(str(slot1_sum.get("hero_name", "")) == "凌霄", "Save slot 1 summary hero_name == 凌霄 (got: %s)" % str(slot1_sum.get("hero_name", "")))
+	for si: int in range(4):
+		ps.delete_slot(si)
+
+	# 4. ArmoryBackpackUI (Crew Dossier) + ClueBoardUI + ExpeditionDilemmaModal
+	var arm: ArmoryBackpackUI = ArmoryBackpackUI.new()
+	root.add_child(arm)
+	await process_frame
+	arm.open_armory(ps, pd, gd, "crew")
+	var arm_texts: Array[String] = []
+	var stack: Array[Node] = [arm._crew_grid]
+	while not stack.is_empty():
+		var cur_n: Node = stack.pop_back()
+		if cur_n is Label:
+			arm_texts.append((cur_n as Label).text)
+		for ch_n: Node in cur_n.get_children():
+			stack.append(ch_n)
+	var arm_joined: String = "\n".join(arm_texts)
+	_assert(arm_joined.contains("凌霄") and arm_joined.contains("星澜"), "ArmoryBackpackUI Crew Dossier shows 凌霄 & 星澜")
+	_assert_no_leaked_default_or_serial(arm_joined, "ArmoryBackpackUI Crew Dossier")
+	arm.queue_free()
+
+	ps.add_clue("C01")
+	var cb: PrologueClueBoard = PrologueClueBoard.new()
+	root.add_child(cb)
+	await process_frame
+	cb.open_board(ps, pd, true)
+	_assert_no_leaked_default_or_serial(cb._synthesis_lbl.text, "ClueBoard synthesis text")
+	_assert_no_leaked_default_or_serial(cb._syn_hdr_lbl.text, "ClueBoard synthesis header")
+	_assert_no_leaked_default_or_serial(cb._tutorial_banner_lbl.text, "ClueBoard tutorial banner")
+	cb.queue_free()
+
+	var dm: ExpeditionDilemmaModal = ExpeditionDilemmaModal.new()
+	root.add_child(dm)
+	await process_frame
+	var ev_eng: ExpeditionEventEngine = ps.get_expedition_event_engine()
+	dm.open_dilemma("evt_ch04_shrapnel_hull_choice", ev_eng, ps, gd, ps.get_wild_spawner())
+	_assert_no_leaked_default_or_serial(dm._narrative_lbl.text, "ExpeditionDilemmaModal narrative")
+	dm.queue_free()
+
+	ps.save_path = orig_save_p
+	if created_local_ps:
+		ps.queue_free()
 	await process_frame

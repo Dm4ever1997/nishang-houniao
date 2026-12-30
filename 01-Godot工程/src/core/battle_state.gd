@@ -6,6 +6,7 @@ var rng: BattleRng = null
 var encounter_id: String = ""
 var backdrop_override: String = ""
 var starter_core_id: String = ""
+var hero_display_name: String = "417"
 var modules: Array[String] = []
 
 var turn: int = 0

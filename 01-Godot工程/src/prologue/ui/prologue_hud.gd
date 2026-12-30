@@ -405,9 +405,11 @@ func sync_state(p_state: PrologueStateManager, area_name: String, objective_text
 	var pen_pct: int = p_state.get_weakness_max_hp_penalty_pct()
 	_weakness_stacks_cached = w_stacks
 	if _hp_status_lbl != null:
-		_hp_status_lbl.text = "%s 生命 %d%%" % [p_state.display_speaker_name("417"), hp_pct]
+		_hp_status_lbl.text = "%s 生命 %d%%" % [p_state.get_hero_display_name(), hp_pct]
 		var hp_col: Color = V2MetaUiChrome.COL_EMERALD_NEON if (hp_pct >= 80 and w_stacks == 0) else (Color("#FFB830") if hp_pct >= 55 else Color("#FF5A78"))
 		_hp_status_lbl.add_theme_color_override("font_color", hp_col)
+	if _comm_name != null and p_state.has_named_companion():
+		_comm_name.text = "%s · 通讯" % p_state.get_companion_display_name()
 	if _weakness_btn != null:
 		_weakness_btn.visible = (w_stacks > 0)
 		if w_stacks > 0:
@@ -468,14 +470,15 @@ func set_interact_prompt(prompt_text: String) -> void:
 	if prompt_text == "" or _dialogue_focus_active:
 		_interact_pill.visible = false
 	else:
-		_interact_lbl.text = "[E] %s" % prompt_text
+		var fmt_prompt: String = PrologueStateManager.format_from_tree(self, prompt_text, "", true)
+		_interact_lbl.text = "[E] %s" % fmt_prompt
 		_interact_pill.visible = true
 
 
 func show_toast(msg: String, duration: float = 3.2) -> void:
 	if _toast_pill == null or _toast_lbl == null:
 		return
-	_toast_lbl.text = msg
+	_toast_lbl.text = PrologueStateManager.format_from_tree(self, msg, "", true)
 	_toast_timer = duration
 	_toast_pill.visible = not _dialogue_focus_active
 
@@ -490,8 +493,11 @@ func show_autosave_badge() -> void:
 func show_comm_bubble(speaker: String, text: String, avatar_id: String = "418", duration: float = 4.2) -> void:
 	if _comm_panel == null:
 		return
-	_comm_name.text = "%s · 通讯" % speaker
-	_comm_text.text = text
+	var ps_c: PrologueStateManager = get_node_or_null("/root/PrologueState") as PrologueStateManager
+	var disp_sp: String = ps_c.resolve_speaker_title(speaker) if ps_c != null else speaker
+	var disp_txt: String = ps_c.format_display_text(text, speaker) if ps_c != null else text
+	_comm_name.text = "%s · 通讯" % disp_sp
+	_comm_text.text = disp_txt
 	_comm_avatar.texture = PrologueTheme.load_avatar(avatar_id)
 	_comm_panel.visible = true
 	_comm_timer = duration
