@@ -6,13 +6,15 @@ extends Node2D
 
 const MATURE_NPC_PATHS: Dictionary = {
 	"417": "res://assets/art/v3_flagship/actors/actor_417_mature.png",
-	"418": "res://assets/art/v3_flagship/actors/actor_418_mature.png",
-	"chen": "res://assets/art/v3_flagship/actors/actor_chen_mature.png",
-	"ines": "res://assets/art/v3_flagship/actors/actor_ines_mature.png",
-	"toma": "res://assets/art/v3_flagship/actors/actor_toma_mature.png",
-	"miao": "res://assets/art/v3_flagship/actors/actor_miao_mature.png",
-	"qi": "res://assets/art/v3_flagship/actors/actor_qi_mature.png",
-	"seven": "res://assets/art/v3_flagship/actors/actor_qi_mature.png",
+	"418": "res://assets/art/v301_cast_a/actors/actor_418_mature.png",
+	"chen": "res://assets/art/v301_cast_a/actors/actor_chen_mature.png",
+	"ines": "res://assets/art/v301_cast_a/actors/actor_ines_mature.png",
+	"toma": "res://assets/art/v301_cast_a/actors/actor_toma_mature.png",
+	"miao": "res://assets/art/v301_cast_b/actors/actor_miao_mature.png",
+	"qi": "res://assets/art/v301_cast_b/actors/actor_qi_mature.png",
+	"seven": "res://assets/art/v301_cast_b/actors/actor_qi_mature.png",
+	"linyan": "res://assets/art/v301_cast_b/actors/actor_linyan_mature.png",
+	"312": "res://assets/art/v301_cast_b/actors/actor_312_holo.png",
 }
 const TARGET_NPC_MATURE_HEIGHT: float = 114.0
 
@@ -168,13 +170,13 @@ func _apply_mature_npc_texture(area_id: String) -> void:
 
 static func _infer_mature_role(id: String, sprite_file: String, tag: String) -> String:
 	var joined: String = (id + " " + sprite_file + " " + tag).to_lower()
-	if joined.contains("417"): return "417"
-	if joined.contains("418"): return "418"
-	if joined.contains("chen") or tag.contains("老陈"): return "chen"
+	if joined.contains("417") or joined.contains("jiangdu") or tag.contains("江渡"): return "417"
+	if joined.contains("418") or joined.contains("suweixi") or tag.contains("苏未晞"): return "418"
+	if joined.contains("chen") or tag.contains("老陈") or tag.contains("陈守义"): return "chen"
 	if joined.contains("ines") or tag.contains("伊内斯"): return "ines"
 	if joined.contains("toma") or tag.contains("托马"): return "toma"
 	if joined.contains("miao") or tag.contains("苗岚"): return "miao"
-	if joined.contains("linyan") or tag.contains("林砚"): return "linyan"
+	if joined.contains("linyan") or joined.contains("lin_yan") or tag.contains("林砚"): return "linyan"
 	if joined.contains("312"): return "312"
 	if joined.contains("seven") or joined.contains("qi") or tag.contains("7") or tag.contains("七"): return "qi"
 	return "generic_adult"

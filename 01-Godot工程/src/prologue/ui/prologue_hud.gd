@@ -383,10 +383,12 @@ func _make_icon_counter(parent: HBoxContainer, icon_name: String, init_text: Str
 
 
 func sync_state(p_state: PrologueStateManager, area_name: String, objective_text: String) -> void:
+	var fmt_area: String = p_state.format_display_text(area_name, "", true) if p_state != null else area_name
+	var fmt_obj: String = p_state.format_display_text(objective_text, "", true) if p_state != null else objective_text
 	if _area_lbl != null:
-		_area_lbl.text = area_name
+		_area_lbl.text = fmt_area
 	if _obj_lbl != null:
-		_obj_lbl.text = objective_text
+		_obj_lbl.text = fmt_obj
 	if p_state == null:
 		return
 	if _shards_lbl != null:

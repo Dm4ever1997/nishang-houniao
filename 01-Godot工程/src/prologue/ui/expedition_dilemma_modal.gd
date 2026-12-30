@@ -402,15 +402,18 @@ func close_modal() -> void:
 
 
 func _infer_pid(sp: String) -> String:
-	if sp.begins_with("417"): return "417"
-	if sp.begins_with("418"): return "418"
-	if sp == "老陈": return "chen"
-	if sp == "托马": return "toma"
-	if sp == "伊内斯": return "ines"
-	if sp == "苗岚": return "miao"
-	if sp == "7" or sp == "7 号": return "seven"
+	if sp.begins_with("417") or sp.begins_with("江渡"): return "417"
+	if sp.begins_with("418") or sp.begins_with("苏未晞") or sp.begins_with("苏昧晞"): return "418"
+	if sp.begins_with("老陈") or sp.begins_with("陈守义"): return "chen"
+	if sp.begins_with("托马"): return "toma"
+	if sp.begins_with("伊内斯"): return "ines"
+	if sp.begins_with("苗岚"): return "miao"
+	if sp == "7" or sp == "7 号" or sp == "7号" or sp == "七" or sp.begins_with("7（") or sp.begins_with("七（"): return "seven"
 	if sp.begins_with("林砚"): return "linyan"
 	if sp.begins_with("312"): return "312"
+	if sp.begins_with("凡恩") or sp.begins_with("范恩"): return "fann"
+	if sp.begins_with("井主") or sp.begins_with("天幕·牧者") or sp.begins_with("牧者"): return "well_master"
+	if sp.begins_with("守巢者"): return "keeper"
 	return "417"
 
 

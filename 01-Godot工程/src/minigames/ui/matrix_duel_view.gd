@@ -539,7 +539,8 @@ func _refresh_all() -> void:
 		ptex = PrologueTheme.load_portrait(opp_pid)
 	_opp_portrait.texture = ptex
 	_opp_portrait.visible = (ptex != null)
-	_bark_lbl.text = UiTheme.wrap_cjk_kinsoku("「%s」" % core.last_bark, UiTheme.get_ui_font_bold(), 14, 330.0)
+	var fmt_bark: String = PrologueStateManager.format_from_tree(self, core.last_bark, "", true)
+	_bark_lbl.text = UiTheme.wrap_cjk_kinsoku("「%s」" % fmt_bark, UiTheme.get_ui_font_bold(), 14, 330.0)
 
 	var counts: Dictionary = core.get_control_counts()
 	if core.finished:

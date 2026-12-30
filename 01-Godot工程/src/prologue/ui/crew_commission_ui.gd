@@ -15,7 +15,7 @@ const CREW_PORTRAIT_MAP: Dictionary = {
 	"ines": "ines",
 	"miaolan": "miao",
 	"418": "418",
-	"v312": "",
+	"v312": "312",
 }
 
 const CREW_PERK_FLAVOR: Dictionary = {
@@ -212,9 +212,11 @@ func execute_commission_by_id(comm_id: String) -> Dictionary:
 		for cv: Variant in (res.get("cards", []) as Array):
 			rcards.append(str(cv))
 		var comm: Dictionary = _gd.get_crew_commission(comm_id)
+		var fmt_crew_fb: String = _p_state.resolve_speaker_title(str(comm.get("crew_name", "")))
+		var fmt_title_fb: String = _p_state.format_display_text(str(comm.get("title", "")), "", true)
 		_feedback_lbl.text = "委托完成：%s《%s》！获得核心卡 %s + 奇点母核×%d + 科技点×%d。" % [
-			str(comm.get("crew_name", "")),
-			str(comm.get("title", "")),
+			fmt_crew_fb,
+			fmt_title_fb,
 			", ".join(rcards),
 			int(res.get("singularity_cores", 0)),
 			sp_gain,

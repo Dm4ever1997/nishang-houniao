@@ -89,6 +89,39 @@
 |---|---|---:|---|---|
 | **macOS (`arm64`)** | `NiShang-HouNiao-v3.0.0-Flagship-macOS-arm64.zip` | `921,920,792` | `21d4a16143ed14f3fcdb1cf5992b623d33bc12ccd526f1bad1f3378fad134f4a` | `codesign --force --deep --sign -` + `codesign --verify --deep --strict` **PASS**；`ditto` 封包；`.pck` 全量检出 `v3_flagship` / `v3_expansion` / `v3_expansion_b2` / `voices_v3` / `bgm_v3` / `sfx_v3` / `shaders` |
 | **Windows (`x86_64`)** | `NiShang-HouNiao-v3.0.0-Flagship-Windows.zip` | `928,846,972` | `ceb9ce6271718950167e482621d7fbc82bcd4b7a3307a04c993c61bc63211589` | 内嵌 `.pck` (`NiShang-HouNiao.exe` `1,013,023,088` bytes)；全量检出 `v3_flagship` (51) / `v3_expansion` (119) / `v3_expansion_b2` (53) / `voices_v3` (1,841) / `bgm_v3` (16) / `sfx_v3` (24) / `vfx_additive_flipbook` (2) |
+
+---
+
+## 6. `v3.0.1` 全员青年向画风统一、区域/情绪立绘导演与自定义命名升级（Wave 2 合入）
+
+在 `v3.0.0` 基线之上，`v3.0.1` 合入 **Track A (`2122f38`, 12 张 417 美术 + 全员导演/命名引擎) + Track B (`v301_cast_a`, 18 张 418/老陈/托马/伊内斯) + Track C (`v301_cast_b`, 21 张 苗岚/七/林砚/312/凡恩/井主/守巢者)**，共计 **51 张**以 `hero_417_battle_v3.png` 为唯一视觉母版的统一硬科幻青年向精绘资产：
+
+- **全员 12/12 角色零回退统一（0 遗留方框/旧画风立绘）**：
+  - `PrologueTheme.normalize_character_id` 完整覆盖全部 12 角色与历史别名（`417/jiangdu/江渡`、`418/suweixi/苏未晞`、`chen/old_chen/老陈`、`toma/托马`、`ines/伊内斯`、`miao/miaolan/苗岚`、`seven/qi/7/七`、`linyan/lin_yan/林砚`、`312/v312/p312/p_312`、`fann/凡恩`、`well_master/shepherd/井主/天幕·牧者`、`keeper/守巢者`）；
+  - 全 12 角色对话立绘（`896×1152` 透明去底无外框）、全 12 角色头像（含 `CrewCommissionUI` 与 `ArmoryBackpackUI` 的 `312` 档案头像）、以及全 9 名地图探索模型（`512×768` 含 `417`/`418` 安全舰舱 vs 行星野外双姿态切换）100% 指向 `v3.0.1` 统一资产，所有透明去底图 `greenAA == 0`；
+  - 6 张核心起手牌（`相位闪`、`战术滑步`、`聚焦`、`硬壳`、`绝缘胶带`、`前冲打击`）全部实绑 `v301_417_*.png`（`1152×864`）。
+- **命名仪式后全局自定义姓名 + 反派冷漠编号 `417`/`418` 例外规则**：
+  - 玩家完成游戏内命名仪式（`PrologueNameInputModal`）后，男女主自定义姓名即时生效并覆盖探索 HUD（含目标栏/血量栏/交互提示/通讯器）、对话、战斗 HUD（`<男主名> · 熔炉核心`）、暂停与存档槽、军需库、线索板、船员委托、矩阵博弈台词、动态漫字幕与真结局船员标签页；
+  - 反派/敌对执法体发言（`凡恩`、`井主`/`天幕·牧者`、`守巢者`、守卫与回收系统）严格保留冰冷编号 `417`/`418`，不承认人类姓名。
+- **新增 6 个 `v3.0.1` Metal GPU 视觉与命名验证阶段（总计 `28` 阶段 `v3_01`–`v3_28`）**：
+  - `v3_23_unify_417_dialogue_standing`（安全港 `p5_dock` 站姿 `actor_417_mature` + `actor_418_mature` + `417_standing_default` + `星河`/`挽月`）
+  - `v3_24_unify_417_dialogue_combat_mood`（行星危区 `deep_ch01_a` 逆风姿态 `actor_417_hazard_field` + `actor_418_hazard_field` + `417_standing_combat`）
+  - `v3_25_unify_417_battle_and_starter_cards`（战斗 `星河 · 熔炉核心` + `hero_417_combat_avatar` + `hero_417_battle_v3` + 6 张重绘起手牌同屏）
+  - `v3_26_unify_cast_418_alert_and_chen`（行星野外 `actor_418_hazard_field` + `actor_chen_mature` + `418_standing_alert` 警报立绘 + 名牌 `挽月`）
+  - `v3_27_unify_cast_crew_ensemble`（`CrewCommissionUI` CH14 全解锁 8 船员同屏：老陈/托马/林砚/7/伊内斯/苗岚/挽月/312 统一 `v3.0.1` 画风）
+  - `v3_28_unify_villain_fann_417_exception`（CH13 `earth_tower` 凡恩对峙：`fann_standing_default` 发言冷称 `417`/`418`，左上 HUD 同步显示 `星河`）
+- **无头验收门禁（100% 全绿）**：
+  - `--import`：**0 errors, 0 warnings**；
+  - `check_scripts_compile.gd`：**207 / 207 脚本，0 broken**；
+  - `check_godot_project.py`：**0 errors, 0 warnings**（`2,505` 文件全检）；
+  - 全量无头测试：**54 / 54 套全部通过，0 失败，0 `SCRIPT ERROR`**（Suite #54 `test_v3_flagship_grand_e2e.gd`：**1,493 / 1,493 断言 100% 通过**）。
+- **双端签名发布包（`/Users/lee/Documents/Sembo Games/builds/nishang-v3.0.1-flagship/`）**：
+
+| 平台 | 文件名 | 精确字节数 | SHA-256 | 验签 / PCK 完整性 |
+|---|---|---:|---|---|
+| **macOS (`arm64`)** | `NiShang-HouNiao-v3.0.1-Flagship-macOS-arm64.zip` | `949,431,166` | `7fc6afd5b5d73e37e499f703e03c49cf52b59100cbc09f8de74f535f538e8577` | `codesign --force --deep --sign -` + `codesign --verify --deep --strict` **PASS**；`ditto` 封包；`.pck` 检出 `v301_cast_a` (36) / `v301_cast_b` (42) / `v301_417_` (35) / `417_standing_` (16) |
+| **Windows (`x86_64`)** | `NiShang-HouNiao-v3.0.1-Flagship-Windows.zip` | `955,876,491` | `53a90d647004086242bfc8770318e00ca997adaa100e7add78f4c282d6983b06` | 内嵌 `.pck` (`NiShang-HouNiao.exe` `1,040,542,464` bytes)；全量检出 `v301_cast_a` (36) / `v301_cast_b` (42) / `v301_417_` (35) / `417_standing_` (16) |
+
 - **一键无头复验命令**：
   ```bash
   GODOT=/Users/lee/.local/bin/godot

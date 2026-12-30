@@ -4099,6 +4099,7 @@ func _on_name_confirmed(role: String, final_name: String) -> void:
 		if hud != null:
 			hud.set_comm_speaker_name(p_state.display_speaker_name("418"))
 	p_state.save_game()
+	_refresh_area_and_hud()
 	dialogue_box.set_paused_for_modal(false)
 	dialogue_box.advance_or_skip()
 
@@ -8585,7 +8586,10 @@ func apply_stage_preset(stage_key: String) -> void:
 		"v3_22_interactive_live_probe", \
 		"v3_23_unify_417_dialogue_standing", \
 		"v3_24_unify_417_dialogue_combat_mood", \
-		"v3_25_unify_417_battle_and_starter_cards":
+		"v3_25_unify_417_battle_and_starter_cards", \
+		"v3_26_unify_cast_418_alert_and_chen", \
+		"v3_27_unify_cast_crew_ensemble", \
+		"v3_28_unify_villain_fann_417_exception":
 			_apply_v3_qa_stage(stage_key)
 		_:
 			show_title()
@@ -8617,6 +8621,9 @@ const V3_QA_STAGES: Array[String] = [
 	"v3_23_unify_417_dialogue_standing",
 	"v3_24_unify_417_dialogue_combat_mood",
 	"v3_25_unify_417_battle_and_starter_cards",
+	"v3_26_unify_cast_418_alert_and_chen",
+	"v3_27_unify_cast_crew_ensemble",
+	"v3_28_unify_villain_fann_417_exception",
 ]
 
 var last_v3_qa_telemetry: Dictionary = {}
@@ -9105,6 +9112,19 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 			p_state.set_hero_name("星河")
 			p_state.set_guide_name("挽月")
 			_enter_gameplay_area("p5_dock", "start")
+			var qa_418_hub: PrologueMapActor = null
+			if current_area != null:
+				qa_418_hub = PrologueMapActor.new()
+				qa_418_hub.setup_npc_sheet("QA_418_HUB", "npc_418_sheet.png", 4, 4, 96, 128, 118, "npc", "418")
+				qa_418_hub.set_npc_facing_left(true)
+				current_area.add_actor("QA_418_HUB", Vector2(780.0, 745.0), qa_418_hub)
+				qa_418_hub.apply_region_context("p5_dock")
+			if player != null:
+				player.teleport_to(Vector2(690.0, 745.0), "right")
+			if camera != null:
+				camera.global_position = Vector2(735.0, 815.0)
+				camera.reset_smoothing()
+			_refresh_hud()
 			var voice_ok_23: bool = false
 			if dialogue_box != null:
 				p_state.set_busy(true)
@@ -9131,12 +9151,28 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 				"portrait_path": dialogue_box.last_resolved_portrait_path if dialogue_box != null else "",
 				"player_region_posture": player.current_region_posture if player != null else "",
 				"player_actor_path": player.active_actor_texture_path if player != null else "",
+				"actor_418_path": qa_418_hub.active_mature_texture_path if qa_418_hub != null else "",
 				"VOICE_STREAM_ACTIVE": voice_ok_23,
 			})
 
 		"v3_24_unify_417_dialogue_combat_mood":
 			_prep_v3_showcase_state()
+			p_state.set_hero_name("星河")
+			p_state.set_guide_name("挽月")
 			_enter_gameplay_area("deep_ch01_a", "start")
+			var qa_418_haz: PrologueMapActor = null
+			if current_area != null:
+				qa_418_haz = PrologueMapActor.new()
+				qa_418_haz.setup_npc_sheet("QA_418_HAZ", "npc_418_sheet.png", 4, 4, 96, 128, 118, "npc", "418")
+				qa_418_haz.set_npc_facing_left(true)
+				current_area.add_actor("QA_418_HAZ", Vector2(705.0, 565.0), qa_418_haz)
+				qa_418_haz.apply_region_context("deep_ch01_a")
+			if player != null:
+				player.teleport_to(Vector2(610.0, 565.0), "right")
+			if camera != null:
+				camera.global_position = Vector2(660.0, 625.0)
+				camera.reset_smoothing()
+			_refresh_hud()
 			var voice_ok_24: bool = false
 			if dialogue_box != null:
 				p_state.set_busy(true)
@@ -9155,10 +9191,12 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 			print("VOICE_STREAM_ACTIVE=%s" % ("true" if voice_ok_24 else "false"))
 			_emit_v3_qa_ready(stage_key, {
 				"dialogue_visible": dialogue_box != null and dialogue_box.visible,
+				"speaker_displayed": dialogue_box._speaker_lbl.text if (dialogue_box != null and dialogue_box._speaker_lbl != null) else "",
 				"portrait_mood": dialogue_box.last_resolved_portrait_mood if dialogue_box != null else "",
 				"portrait_path": dialogue_box.last_resolved_portrait_path if dialogue_box != null else "",
 				"player_region_posture": player.current_region_posture if player != null else "",
 				"player_actor_path": player.active_actor_texture_path if player != null else "",
+				"actor_418_path": qa_418_haz.active_mature_texture_path if qa_418_haz != null else "",
 				"VOICE_STREAM_ACTIVE": voice_ok_24,
 			})
 
@@ -9166,8 +9204,10 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 			var scr25: BattleScreen = await _launch_v3_qa_battle(
 				"deep_ch01_a", 1, "v3_ch01_subboss",
 				ArtRegistry.V3_BATTLE_DECK_REACTOR,
-				"【417 画风统一检验】战斗模型 + 6张起手牌", true
+				"【画风统一检验】战斗模型 + 6张起手牌", true
 			)
+			p_state.set_hero_name("星河")
+			p_state.set_guide_name("挽月")
 			var starter_ids: Array[String] = [
 				"phase_blink",
 				"tactical_dash",
@@ -9179,6 +9219,7 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 			var bound_paths: Array[String] = []
 			if scr25 != null and scr25.engine != null:
 				var st25: BattleState = scr25.engine.state
+				st25.hero_display_name = p_state.get_hero_display_name()
 				st25.ep = 6
 				st25.hand.clear()
 				for scid: String in starter_ids:
@@ -9192,8 +9233,114 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 			_emit_v3_qa_ready(stage_key, {
 				"avatar_v3": ArtRegistry.get_unit_avatar("player", "417") != null,
 				"unit_417_v3": ArtRegistry.get_unit_texture("player", "417") != null,
+				"hero_hud_name": scr25._ui_player_name.text if (scr25 != null and scr25._ui_player_name != null) else "",
 				"starter_hand_count": bound_paths.size(),
 				"starter_card_paths": bound_paths,
+			})
+
+		"v3_26_unify_cast_418_alert_and_chen":
+			_prep_v3_showcase_state()
+			p_state.set_hero_name("星河")
+			p_state.set_guide_name("挽月")
+			_enter_gameplay_area("deep_ch01_a", "start")
+			var qa_418_26: PrologueMapActor = null
+			var qa_chen_26: PrologueMapActor = null
+			if current_area != null:
+				qa_418_26 = PrologueMapActor.new()
+				qa_418_26.setup_npc_sheet("QA_418_26", "npc_418_sheet.png", 4, 4, 96, 128, 118, "npc", "418")
+				qa_418_26.set_npc_facing_left(true)
+				current_area.add_actor("QA_418_26", Vector2(655.0, 565.0), qa_418_26)
+				qa_418_26.apply_region_context("deep_ch01_a")
+
+				qa_chen_26 = PrologueMapActor.new()
+				qa_chen_26.setup_npc_sheet("QA_CHEN_26", "npc_chen.png", 2, 1, 96, 128, 118, "npc", "老陈")
+				qa_chen_26.set_npc_facing_left(true)
+				current_area.add_actor("QA_CHEN_26", Vector2(755.0, 565.0), qa_chen_26)
+				qa_chen_26.apply_region_context("deep_ch01_a")
+			if player != null:
+				player.teleport_to(Vector2(555.0, 565.0), "right")
+			if camera != null:
+				camera.global_position = Vector2(655.0, 625.0)
+				camera.reset_smoothing()
+			_refresh_hud()
+			var voice_ok_26: bool = false
+			if dialogue_box != null:
+				p_state.set_busy(true)
+				if hud != null:
+					hud.set_dialogue_focus(true)
+				var nodes_26: Array = [
+					{
+						"speaker": "418",
+						"portrait_id": "418",
+						"portrait_mood": "alert",
+						"text": "警报！417、老陈，前方沙暴压差正在激增，雷达锁到敌方信号了，快隐蔽！",
+						"voice": "res://assets/prologue/voice/banks/418_1.mp3",
+					},
+				]
+				dialogue_box.start_dialogue("qa_v301_418_alert_and_chen", nodes_26, [])
+				voice_ok_26 = (dialogue_box.last_resolved_voice_stream != null)
+			print("VOICE_STREAM_ACTIVE=%s" % ("true" if voice_ok_26 else "false"))
+			_emit_v3_qa_ready(stage_key, {
+				"dialogue_visible": dialogue_box != null and dialogue_box.visible,
+				"speaker_displayed": dialogue_box._speaker_lbl.text if (dialogue_box != null and dialogue_box._speaker_lbl != null) else "",
+				"dialogue_text_displayed": dialogue_box._full_text if dialogue_box != null else "",
+				"portrait_mood": dialogue_box.last_resolved_portrait_mood if dialogue_box != null else "",
+				"portrait_path": dialogue_box.last_resolved_portrait_path if dialogue_box != null else "",
+				"actor_418_path": qa_418_26.active_mature_texture_path if qa_418_26 != null else "",
+				"actor_chen_path": qa_chen_26.active_mature_texture_path if qa_chen_26 != null else "",
+				"VOICE_STREAM_ACTIVE": voice_ok_26,
+			})
+
+		"v3_27_unify_cast_crew_ensemble":
+			_prep_v3_showcase_state()
+			p_state.set_hero_name("星河")
+			p_state.set_guide_name("挽月")
+			p_state.set_flag("ch3_linyan_rescued", true)
+			p_state.set_flag("crew_linyan_joined", true)
+			_enter_gameplay_area("toi700_night", "start")
+			if commission_ui != null:
+				_hide_all_modals()
+				p_state.set_busy(true)
+				commission_ui.open_commissions(p_state, gd, 14)
+			var crew_avatar_paths: Dictionary = {}
+			for ck: String in ["chen", "toma", "linyan", "seven", "ines", "miao", "418", "312"]:
+				var avt: Texture2D = PrologueTheme.load_avatar(ck)
+				crew_avatar_paths[ck] = avt.resource_path if avt != null else ""
+			_emit_v3_qa_ready(stage_key, {
+				"commission_visible": commission_ui != null and commission_ui.visible,
+				"commission_count": commission_ui.get_displayed_commission_count() if commission_ui != null else 0,
+				"crew_avatar_paths": crew_avatar_paths,
+			})
+
+		"v3_28_unify_villain_fann_417_exception":
+			_prep_v3_showcase_state()
+			p_state.set_hero_name("星河")
+			p_state.set_guide_name("挽月")
+			_enter_gameplay_area("earth_tower", "start")
+			_refresh_hud()
+			var voice_ok_28: bool = false
+			if dialogue_box != null:
+				p_state.set_busy(true)
+				if hud != null:
+					hud.set_dialogue_focus(true)
+				var nodes_28: Array = [
+					{
+						"speaker": "凡恩",
+						"portrait_id": "fann",
+						"text": "417，还有你身边的 418。无论你们在穹顶之外起过什么名字，在夜城的回收名单上，你们永远只是编号 417。",
+						"voice": "res://assets/prologue/voice/banks/fann_0.mp3",
+					},
+				]
+				dialogue_box.start_dialogue("qa_v301_villain_fann_417_exception", nodes_28, [])
+				voice_ok_28 = (dialogue_box.last_resolved_voice_stream != null)
+			print("VOICE_STREAM_ACTIVE=%s" % ("true" if voice_ok_28 else "false"))
+			_emit_v3_qa_ready(stage_key, {
+				"dialogue_visible": dialogue_box != null and dialogue_box.visible,
+				"speaker_displayed": dialogue_box._speaker_lbl.text if (dialogue_box != null and dialogue_box._speaker_lbl != null) else "",
+				"dialogue_text_displayed": dialogue_box._full_text if dialogue_box != null else "",
+				"hud_hp_label": hud._hp_status_lbl.text if (hud != null and hud._hp_status_lbl != null) else "",
+				"portrait_path": dialogue_box.last_resolved_portrait_path if dialogue_box != null else "",
+				"VOICE_STREAM_ACTIVE": voice_ok_28,
 			})
 
 

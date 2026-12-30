@@ -429,6 +429,8 @@ func add_actor(id: String, pos: Vector2, actor: PrologueMapActor) -> PrologueMap
 	actor.name = "Actor_" + id
 	actor.position = pos
 	y_sort_layer.add_child(actor)
+	if area_id != "":
+		actor.apply_region_context(area_id)
 	actors[id] = actor
 	return actor
 

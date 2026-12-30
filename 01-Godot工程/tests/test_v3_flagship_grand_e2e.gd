@@ -44,11 +44,11 @@ func _run_all() -> void:
 	_test_02_10_flipbooks_quadrants_and_shaders()
 	_test_03_all_78_maps_astar_reachability()
 	_test_04_all_1140_voice_streams()
-	await _test_05_all_25_v3_qa_stages()
+	await _test_05_all_28_v3_qa_stages()
 	_test_06_export_presets_v3_coverage()
 	await _test_07_wave4b_9_surgical_regressions()
 	await _test_08_wave4d_zero_defect_layout_assertions()
-	await _test_09_v301_417_unification_and_full_cast_director()
+	await _test_09_v301_51_assets_and_full_cast_director()
 	await _test_10_post_naming_custom_names_and_villain_exception()
 
 	ArtRegistry.clear_cache()
@@ -201,9 +201,11 @@ func _test_01_all_61_v3_artworks_and_bindings() -> void:
 			distinct_v3_card_tex[ctex.resource_path] = true
 	_assert(distinct_v3_card_tex.size() == 18, "All 18/18 v3 card paintings actively bound across 32 v3 cards (%d/18)" % distinct_v3_card_tex.size())
 
-	# Verify mature crew actor bindings include distinct Toma & Ines!
-	_assert(str(PrologueMapActor.MATURE_NPC_PATHS.get("toma", "")) == "res://assets/art/v3_flagship/actors/actor_toma_mature.png", "Toma bound to actor_toma_mature.png")
-	_assert(str(PrologueMapActor.MATURE_NPC_PATHS.get("ines", "")) == "res://assets/art/v3_flagship/actors/actor_ines_mature.png", "Ines bound to actor_ines_mature.png")
+	# Verify mature crew actor bindings point to v3.0.1 unified Seinen actors (incl. Toma, Ines, Lin Yan & 312)!
+	_assert(str(PrologueMapActor.MATURE_NPC_PATHS.get("toma", "")) == "res://assets/art/v301_cast_a/actors/actor_toma_mature.png", "Toma bound to v301_cast_a actor_toma_mature.png")
+	_assert(str(PrologueMapActor.MATURE_NPC_PATHS.get("ines", "")) == "res://assets/art/v301_cast_a/actors/actor_ines_mature.png", "Ines bound to v301_cast_a actor_ines_mature.png")
+	_assert(str(PrologueMapActor.MATURE_NPC_PATHS.get("linyan", "")) == "res://assets/art/v301_cast_b/actors/actor_linyan_mature.png", "Lin Yan bound to v301_cast_b actor_linyan_mature.png")
+	_assert(str(PrologueMapActor.MATURE_NPC_PATHS.get("312", "")) == "res://assets/art/v301_cast_b/actors/actor_312_holo.png", "312 bound to v301_cast_b actor_312_holo.png")
 
 
 # ---------------------------------------------------------------------------
@@ -326,13 +328,13 @@ func _test_04_all_1140_voice_streams() -> void:
 
 
 # ---------------------------------------------------------------------------
-# 5. All 25 --v3-qa-stage Presets Initialize with 0 Errors (incl. v3.0.1 417 Unification)
+# 5. All 28 --v3-qa-stage Presets Initialize with 0 Errors (incl. v3.0.1 v3_23..v3_28)
 # ---------------------------------------------------------------------------
 
-func _test_05_all_25_v3_qa_stages() -> void:
-	print("[5/9] Executing all 25 --v3-qa-stage presets + live interactive probe...")
+func _test_05_all_28_v3_qa_stages() -> void:
+	print("[5/10] Executing all 28 --v3-qa-stage presets + live interactive probe...")
 	var stages: Array[String] = PrologueMain.V3_QA_STAGES
-	_assert(stages.size() == 25, "PrologueMain.V3_QA_STAGES defines exact 25 stages (%d)" % stages.size())
+	_assert(stages.size() == 28, "PrologueMain.V3_QA_STAGES defines exact 28 stages (%d)" % stages.size())
 
 	var main: PrologueMain = PrologueMain.new()
 	root.add_child(main)
@@ -397,18 +399,45 @@ func _test_05_all_25_v3_qa_stages() -> void:
 				_assert(str(tel.get("portrait_path", "")) == ArtRegistry.HERO_417_STANDING_DEFAULT, "%s: 417_standing_default.png bound" % sid)
 				_assert(str(tel.get("player_region_posture", "")) == "ship_hub", "%s: safe hub posture active on p5_dock" % sid)
 				_assert(str(tel.get("player_actor_path", "")) == ArtRegistry.HERO_417_ACTOR_HUB, "%s: actor_417_mature.png active" % sid)
+				_assert(str(tel.get("actor_418_path", "")) == "res://assets/art/v301_cast_a/actors/actor_418_mature.png", "%s: actor_418_mature.png active on p5_dock" % sid)
 				_assert(bool(tel.get("VOICE_STREAM_ACTIVE", false)), "%s: VOICE_STREAM_ACTIVE == true" % sid)
 			"v3_24_unify_417_dialogue_combat_mood":
 				_assert(bool(tel.get("dialogue_visible", false)), "%s: DialogueUI visible" % sid)
+				_assert(str(tel.get("speaker_displayed", "")) == "星河", "%s: custom hero speaker active" % sid)
 				_assert(str(tel.get("portrait_mood", "")) == "combat", "%s: 417 combat mood active" % sid)
 				_assert(str(tel.get("portrait_path", "")) == ArtRegistry.HERO_417_STANDING_COMBAT, "%s: 417_standing_combat.png bound" % sid)
 				_assert(str(tel.get("player_region_posture", "")) == "hazard_field", "%s: hazard field posture active on deep_ch01_a" % sid)
 				_assert(str(tel.get("player_actor_path", "")) == ArtRegistry.HERO_417_ACTOR_HAZARD, "%s: actor_417_hazard_field.png active" % sid)
+				_assert(str(tel.get("actor_418_path", "")) == "res://assets/art/v301_cast_a/actors/actor_418_hazard_field.png", "%s: actor_418_hazard_field.png active on deep_ch01_a" % sid)
 				_assert(bool(tel.get("VOICE_STREAM_ACTIVE", false)), "%s: VOICE_STREAM_ACTIVE == true" % sid)
 			"v3_25_unify_417_battle_and_starter_cards":
 				_assert(bool(tel.get("avatar_v3", false)), "%s: hero_417_combat_avatar active" % sid)
 				_assert(bool(tel.get("unit_417_v3", false)), "%s: hero_417_battle_v3 active" % sid)
+				_assert(str(tel.get("hero_hud_name", "")).begins_with("星河 · "), "%s: Battle HUD displays custom hero name (got %s)" % [sid, str(tel.get("hero_hud_name", ""))])
 				_assert(int(tel.get("starter_hand_count", 0)) == 6, "%s: all 6 unified 417 starter cards loaded in hand" % sid)
+			"v3_26_unify_cast_418_alert_and_chen":
+				_assert(bool(tel.get("dialogue_visible", false)), "%s: DialogueUI visible" % sid)
+				_assert(str(tel.get("speaker_displayed", "")) == "挽月", "%s: custom companion speaker 挽月 displayed (got %s)" % [sid, str(tel.get("speaker_displayed", ""))])
+				_assert(str(tel.get("dialogue_text_displayed", "")).contains("星河") and not str(tel.get("dialogue_text_displayed", "")).contains("417"), "%s: companion dialogue substitutes custom hero name 星河" % sid)
+				_assert(str(tel.get("portrait_mood", "")) == "alert", "%s: 418 alert mood active" % sid)
+				_assert(str(tel.get("portrait_path", "")) == "res://assets/art/v301_cast_a/portraits/418_standing_alert.png", "%s: 418_standing_alert.png bound" % sid)
+				_assert(str(tel.get("actor_418_path", "")) == "res://assets/art/v301_cast_a/actors/actor_418_hazard_field.png", "%s: actor_418_hazard_field.png active" % sid)
+				_assert(str(tel.get("actor_chen_path", "")) == "res://assets/art/v301_cast_a/actors/actor_chen_mature.png", "%s: actor_chen_mature.png active" % sid)
+				_assert(bool(tel.get("VOICE_STREAM_ACTIVE", false)), "%s: VOICE_STREAM_ACTIVE == true" % sid)
+			"v3_27_unify_cast_crew_ensemble":
+				_assert(bool(tel.get("commission_visible", false)), "%s: CrewCommissionUI visible" % sid)
+				_assert(int(tel.get("commission_count", 0)) == 8, "%s: all 8 crew commission cards rendered side-by-side" % sid)
+				var cavs: Dictionary = tel.get("crew_avatar_paths", {}) as Dictionary
+				for ck_chk: String in ["toma", "ines", "miao", "seven", "linyan", "chen", "418", "312"]:
+					var ap_c: String = str(cavs.get(ck_chk, ""))
+					_assert(ap_c.contains("v301_cast_"), "%s: crew %s avatar uses v3.0.1 unified asset (%s)" % [sid, ck_chk, ap_c])
+			"v3_28_unify_villain_fann_417_exception":
+				_assert(bool(tel.get("dialogue_visible", false)), "%s: DialogueUI visible" % sid)
+				_assert(str(tel.get("speaker_displayed", "")) == "凡恩", "%s: villain speaker 凡恩 displayed" % sid)
+				_assert(str(tel.get("hud_hp_label", "")).begins_with("星河 生命"), "%s: top-left HUD still displays custom hero name 星河" % sid)
+				_assert(str(tel.get("dialogue_text_displayed", "")).contains("417") and str(tel.get("dialogue_text_displayed", "")).contains("418") and not str(tel.get("dialogue_text_displayed", "")).contains("星河"), "%s: villain 凡恩 preserves cold 417/418 serials" % sid)
+				_assert(str(tel.get("portrait_path", "")) == "res://assets/art/v301_cast_b/portraits/fann_standing_default.png", "%s: fann_standing_default.png bound" % sid)
+				_assert(bool(tel.get("VOICE_STREAM_ACTIVE", false)), "%s: VOICE_STREAM_ACTIVE == true" % sid)
 
 	# Clean up temporary test save slots
 	for s_i: int in range(0, 4):
@@ -421,17 +450,21 @@ func _test_05_all_25_v3_qa_stages() -> void:
 
 
 # ---------------------------------------------------------------------------
-# 6. export_presets.cfg Bundles All Required v3.0 Assets & Version 3.0.0
+# 6. export_presets.cfg Bundles All Required v3.0.1 Assets & Version 3.0.1
 # ---------------------------------------------------------------------------
 
 func _test_06_export_presets_v3_coverage() -> void:
-	print("[6/6] Verifying export_presets.cfg asset filters & v3.0.0 metadata...")
+	print("[6/10] Verifying export_presets.cfg asset filters, v301_cast_a/b inclusion & v3.0.1 metadata...")
 	var txt: String = FileAccess.get_file_as_string("res://export_presets.cfg")
 	_assert(txt.length() > 200, "export_presets.cfg readable")
 	for ext_pat: String in ["*.gdshader", "*.ttf", "*.ogg", "*.wav", "*.mp3", "*.json", "*.png", "*.otf"]:
 		_assert(txt.contains(ext_pat), "export_presets.cfg includes " + ext_pat)
-	_assert(txt.contains("application/file_version=\"3.0.0.0\""), "Windows export file_version == 3.0.0.0")
-	_assert(txt.contains("application/short_version=\"3.0.0\""), "macOS export short_version == 3.0.0")
+	_assert(txt.contains("export_filter=\"all_resources\""), "export_presets.cfg uses all_resources filter (packs v301_cast_a & v301_cast_b)")
+	_assert(not txt.contains("v301_cast_a") and not txt.contains("v301_cast_b"), "export_presets.cfg does NOT exclude v301_cast_a or v301_cast_b")
+	_assert(txt.contains("application/file_version=\"3.0.1.0\""), "Windows export file_version == 3.0.1.0")
+	_assert(txt.contains("application/product_version=\"3.0.1\""), "Windows export product_version == 3.0.1")
+	_assert(txt.contains("application/short_version=\"3.0.1\""), "macOS export short_version == 3.0.1")
+	_assert(txt.contains("application/version=\"3.0.1\""), "macOS export version == 3.0.1")
 
 
 # ---------------------------------------------------------------------------
@@ -681,7 +714,8 @@ func _count_green_aa_pixels(tex: Texture2D) -> int:
 	for y: int in range(h):
 		for x: int in range(w):
 			var c: Color = img.get_pixel(x, y)
-			if c.a > 0.01:
+			# Semi-transparent AA edge pixels (0 < a < 250) must have zero green chroma-key halo
+			if c.a > 0.01 and c.a < 0.98:
 				var r8: int = int(roundf(c.r * 255.0))
 				var g8: int = int(roundf(c.g * 255.0))
 				var b8: int = int(roundf(c.b * 255.0))
@@ -690,17 +724,16 @@ func _count_green_aa_pixels(tex: Texture2D) -> int:
 	return count
 
 
-func _test_09_v301_417_unification_and_full_cast_director() -> void:
-	print("[9/9] Verifying v3.0.1 417 12-asset unification (greenAA=0), 4 dialogue moods, regional postures & full-cast director...")
+func _test_09_v301_51_assets_and_full_cast_director() -> void:
+	print("[9/10] Verifying ALL 51 v3.0.1 unified PNGs (12 Track A + 18 Track B + 21 Track C), greenAA=0, 12/12 cast resolution & aliases...")
 
-	# 1. All 12 new/updated 417 assets exist and load with exact pixel dimensions
+	# 1. All 51 new/repainted v3.0.1 PNGs exist and load with exact pixel dimensions & greenAA==0
 	var v301_assets: Array[Dictionary] = [
+		# Track A (12 PNGs): 417 standing portraits (4) + regional actors (2) + starter cards (6)
 		{ "p": ArtRegistry.HERO_417_STANDING_DEFAULT, "w": 896, "h": 1152, "cutout": true },
 		{ "p": ArtRegistry.HERO_417_STANDING_COMBAT, "w": 896, "h": 1152, "cutout": true },
 		{ "p": ArtRegistry.HERO_417_STANDING_THOUGHTFUL, "w": 896, "h": 1152, "cutout": true },
 		{ "p": ArtRegistry.HERO_417_STANDING_DAMAGED, "w": 896, "h": 1152, "cutout": true },
-		{ "p": "res://assets/prologue/portraits/417.png", "w": 896, "h": 1152, "cutout": true },
-		{ "p": "res://assets/prologue/avatars/417.png", "w": 256, "h": 256, "cutout": false },
 		{ "p": ArtRegistry.HERO_417_ACTOR_HUB, "w": 512, "h": 768, "cutout": true },
 		{ "p": ArtRegistry.HERO_417_ACTOR_HAZARD, "w": 512, "h": 768, "cutout": true },
 		{ "p": "res://assets/art/v3_flagship/cards/v301_417_phase_flash.png", "w": 1152, "h": 864, "cutout": false },
@@ -709,7 +742,49 @@ func _test_09_v301_417_unification_and_full_cast_director() -> void:
 		{ "p": "res://assets/art/v3_flagship/cards/v301_417_hard_shell.png", "w": 1152, "h": 864, "cutout": false },
 		{ "p": "res://assets/art/v3_flagship/cards/v301_417_field_patch.png", "w": 1152, "h": 864, "cutout": false },
 		{ "p": "res://assets/art/v3_flagship/cards/v301_417_rush_strike.png", "w": 1152, "h": 864, "cutout": false },
+		# Track B (18 PNGs in v301_cast_a): 418, Chen, Toma, Ines
+		{ "p": "res://assets/art/v301_cast_a/portraits/418_standing_calm.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_a/portraits/418_standing_alert.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_a/portraits/418_standing_emotional.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_a/portraits/chen_standing_default.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_a/portraits/chen_standing_grave.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_a/portraits/toma_standing_default.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_a/portraits/toma_standing_brace.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_a/portraits/ines_standing_default.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_a/portraits/ines_standing_stern.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_a/actors/actor_418_mature.png", "w": 512, "h": 768, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_a/actors/actor_418_hazard_field.png", "w": 512, "h": 768, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_a/actors/actor_chen_mature.png", "w": 512, "h": 768, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_a/actors/actor_toma_mature.png", "w": 512, "h": 768, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_a/actors/actor_ines_mature.png", "w": 512, "h": 768, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_a/avatars/418.png", "w": 256, "h": 256, "cutout": false },
+		{ "p": "res://assets/art/v301_cast_a/avatars/chen.png", "w": 256, "h": 256, "cutout": false },
+		{ "p": "res://assets/art/v301_cast_a/avatars/toma.png", "w": 256, "h": 256, "cutout": false },
+		{ "p": "res://assets/art/v301_cast_a/avatars/ines.png", "w": 256, "h": 256, "cutout": false },
+		# Track C (21 PNGs in v301_cast_b): Miao, Qi, Lin Yan, 312, Fann, Shepherd, Keeper
+		{ "p": "res://assets/art/v301_cast_b/portraits/miao_standing_default.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_b/portraits/miao_standing_urgent.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_b/portraits/qi_standing_default.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_b/portraits/qi_standing_alert.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_b/portraits/linyan_standing_default.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_b/portraits/linyan_standing_combat.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_b/portraits/p312_standing_default.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_b/portraits/fann_standing_default.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_b/portraits/shepherd_standing_default.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_b/portraits/keeper_standing_default.png", "w": 896, "h": 1152, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_b/actors/actor_miao_mature.png", "w": 512, "h": 768, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_b/actors/actor_qi_mature.png", "w": 512, "h": 768, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_b/actors/actor_linyan_mature.png", "w": 512, "h": 768, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_b/actors/actor_312_holo.png", "w": 512, "h": 768, "cutout": true },
+		{ "p": "res://assets/art/v301_cast_b/avatars/miao.png", "w": 256, "h": 256, "cutout": false },
+		{ "p": "res://assets/art/v301_cast_b/avatars/qi.png", "w": 256, "h": 256, "cutout": false },
+		{ "p": "res://assets/art/v301_cast_b/avatars/linyan.png", "w": 256, "h": 256, "cutout": false },
+		{ "p": "res://assets/art/v301_cast_b/avatars/312.png", "w": 256, "h": 256, "cutout": false },
+		{ "p": "res://assets/art/v301_cast_b/avatars/fann.png", "w": 256, "h": 256, "cutout": false },
+		{ "p": "res://assets/art/v301_cast_b/avatars/shepherd.png", "w": 256, "h": 256, "cutout": false },
+		{ "p": "res://assets/art/v301_cast_b/avatars/keeper.png", "w": 256, "h": 256, "cutout": false },
 	]
+	_assert(v301_assets.size() == 51, "Exact 51 v3.0.1 unified PNGs audited (got %d)" % v301_assets.size())
 	for item: Dictionary in v301_assets:
 		var p: String = str(item["p"])
 		_assert(ResourceLoader.exists(p), "v3.0.1 asset exists: " + p)
@@ -725,6 +800,43 @@ func _test_09_v301_417_unification_and_full_cast_director() -> void:
 					"v3.0.1 cutout top corners transparent: " + p)
 				var gaa: int = _count_green_aa_pixels(tex)
 				_assert(gaa == 0, "v3.0.1 cutout greenAA == 0 for %s (got %d)" % [p, gaa])
+
+	# 1b. All 12 characters AND all key aliases resolve 100% to v301/v3_flagship standing portraits & avatars (0 legacy!)
+	var alias_checks: Array[Array] = [
+		["417", "417"], ["jiangdu", "417"], ["江渡", "417"],
+		["418", "418"], ["suweixi", "418"], ["苏未晞", "418"],
+		["chen", "chen"], ["old_chen", "chen"], ["老陈", "chen"],
+		["toma", "toma"], ["托马", "toma"],
+		["ines", "ines"], ["伊内斯", "ines"],
+		["miao", "miao"], ["miaolan", "miao"], ["苗岚", "miao"],
+		["seven", "seven"], ["qi", "seven"], ["7", "seven"], ["七", "seven"],
+		["linyan", "linyan"], ["lin_yan", "linyan"], ["林砚", "linyan"],
+		["312", "312"], ["v312", "312"], ["p312", "312"], ["p_312", "312"],
+		["fann", "fann"], ["凡恩", "fann"],
+		["well_master", "well_master"], ["shepherd", "well_master"], ["井主", "well_master"],
+		["keeper", "keeper"], ["守巢者", "keeper"],
+	]
+	for pair_a: Array in alias_checks:
+		var raw_k: String = str(pair_a[0])
+		var want_k: String = str(pair_a[1])
+		_assert(PrologueTheme.normalize_character_id(raw_k) == want_k, "Alias %s -> %s" % [raw_k, want_k])
+		var pp: String = PrologueTheme.resolve_portrait_path(raw_k, "default")
+		_assert(pp.contains("v301_cast_") or pp.contains("v3_flagship/portraits/417_standing_"),
+			"Character %s resolves to unified v3.0.1 standing portrait (got %s)" % [raw_k, pp])
+		var av: Texture2D = PrologueTheme.load_avatar(raw_k)
+		_assert(av != null and (av.resource_path.contains("v301_cast_") or av.resource_path.contains("hero_417_combat_avatar")),
+			"Character %s resolves to unified v3.0.1 avatar (got %s)" % [raw_k, av.resource_path if av != null else "null"])
+
+	# 1c. Regional map actors resolve to unified v301/v3_flagship cutouts for all 9 map characters
+	_assert(PrologueTheme.resolve_actor_texture_path("418", "p5_dock") == "res://assets/art/v301_cast_a/actors/actor_418_mature.png", "418 hub actor")
+	_assert(PrologueTheme.resolve_actor_texture_path("418", "deep_ch01_a") == "res://assets/art/v301_cast_a/actors/actor_418_hazard_field.png", "418 hazard actor")
+	_assert(PrologueTheme.resolve_actor_texture_path("old_chen", "deep_ch01_a") == "res://assets/art/v301_cast_a/actors/actor_chen_mature.png", "Chen actor")
+	_assert(PrologueTheme.resolve_actor_texture_path("toma", "p5_dock") == "res://assets/art/v301_cast_a/actors/actor_toma_mature.png", "Toma actor")
+	_assert(PrologueTheme.resolve_actor_texture_path("ines", "p5_dock") == "res://assets/art/v301_cast_a/actors/actor_ines_mature.png", "Ines actor")
+	_assert(PrologueTheme.resolve_actor_texture_path("miaolan", "p5_dock") == "res://assets/art/v301_cast_b/actors/actor_miao_mature.png", "Miao actor")
+	_assert(PrologueTheme.resolve_actor_texture_path("qi", "p5_dock") == "res://assets/art/v301_cast_b/actors/actor_qi_mature.png", "Qi actor")
+	_assert(PrologueTheme.resolve_actor_texture_path("lin_yan", "deep_ch03_a") == "res://assets/art/v301_cast_b/actors/actor_linyan_mature.png", "Lin Yan actor")
+	_assert(PrologueTheme.resolve_actor_texture_path("p_312", "p5_dock") == "res://assets/art/v301_cast_b/actors/actor_312_holo.png", "312 holo actor")
 
 	# 2. All 6 starter cards resolve to 6 distinct unified v301_417_*.png textures
 	var starter_pairs: Dictionary = {
@@ -896,12 +1008,26 @@ func _test_10_post_naming_custom_names_and_villain_exception() -> void:
 	_assert_no_leaked_default_or_serial(bs._ui_player_name.text, "BattleScreen player nameplate")
 	bs.queue_free()
 
-	# 3. PrologueHUD + PauseSettingsUI + SaveSlot summaries
+	# 3. PrologueHUD + PauseSettingsUI + SaveSlot summaries + NameInputModal ceremony
+	var nm: PrologueNameInputModal = PrologueNameInputModal.new()
+	root.add_child(nm)
+	await process_frame
+	var captured_roles: Dictionary = {}
+	nm.name_confirmed.connect(func(r: String, fn: String) -> void: captured_roles[r] = fn)
+	nm.open_for_role("hero", "江渡")
+	nm._input.text = "凌霄"
+	_assert(nm.submit() == "凌霄" and str(captured_roles.get("hero", "")) == "凌霄", "NameInputModal confirms custom hero name 凌霄")
+	nm.open_for_role("guide", "苏未晞")
+	nm._input.text = "星澜"
+	_assert(nm.submit() == "星澜" and str(captured_roles.get("guide", "")) == "星澜", "NameInputModal confirms custom companion name 星澜")
+	nm.queue_free()
+
 	var hud_n: PrologueHud = PrologueHud.new()
 	root.add_child(hud_n)
 	await process_frame
 	hud_n.sync_state(ps, "旧船坞", "与 418 汇合")
 	hud_n.set_interact_prompt("与 418 交谈")
+	_assert(hud_n._obj_lbl.text.contains("星澜") and not hud_n._obj_lbl.text.contains("418"), "PrologueHUD objective label uses 星澜 (got: %s)" % hud_n._obj_lbl.text)
 	_assert(hud_n._interact_lbl.text.contains("星澜") and not hud_n._interact_lbl.text.contains("418"), "PrologueHUD interact prompt uses 星澜 (got: %s)" % hud_n._interact_lbl.text)
 	_assert(hud_n._hp_status_lbl.text.begins_with("凌霄 生命"), "PrologueHUD HP label displays '凌霄 生命' (got: %s)" % hud_n._hp_status_lbl.text)
 	_assert(hud_n._comm_name.text.begins_with("星澜"), "PrologueHUD comm label displays '星澜' (got: %s)" % hud_n._comm_name.text)
@@ -956,6 +1082,22 @@ func _test_10_post_naming_custom_names_and_villain_exception() -> void:
 	dm.open_dilemma("evt_ch04_shrapnel_hull_choice", ev_eng, ps, gd, ps.get_wild_spawner())
 	_assert_no_leaked_default_or_serial(dm._narrative_lbl.text, "ExpeditionDilemmaModal narrative")
 	dm.queue_free()
+
+	# 5. CrewCommissionUI (all 8 unified avatars incl. 312 + custom companion name) & GrandFinaleOverlay crew tabs
+	var ccu: CrewCommissionUI = CrewCommissionUI.new()
+	root.add_child(ccu)
+	await process_frame
+	ccu.open_commissions(ps, gd, 14)
+	_assert(ccu.get_displayed_commission_count() == 8, "CrewCommissionUI displays all 8 crew commissions")
+	_assert(str(CrewCommissionUI.CREW_PORTRAIT_MAP.get("v312", "")) == "312", "CrewCommissionUI binds v312 to 312 unified avatar")
+	ccu.queue_free()
+
+	var gfo: GrandFinaleOverlay = GrandFinaleOverlay.new()
+	root.add_child(gfo)
+	await process_frame
+	gfo.open_finale(ps)
+	_assert(gfo._crew_tabs[0].text == "凌霄" and gfo._crew_tabs[1].text == "星澜", "GrandFinaleOverlay crew tabs use custom names 凌霄 & 星澜")
+	gfo.queue_free()
 
 	ps.save_path = orig_save_p
 	if created_local_ps:

@@ -180,16 +180,30 @@ static var _tex_cache: Dictionary[String, Texture2D] = {}
 static func normalize_character_id(raw_id: String) -> String:
 	var cid: String = raw_id.strip_edges().to_lower()
 	match cid:
-		"qi", "7", "7号":
-			return "seven"
-		"v312", "p312":
-			return "312"
-		"shepherd", "井主":
-			return "well_master"
-		"jiangdu", "江渡":
+		"417", "jiangdu", "江渡", "hero", "hero_417", "p417", "p_417":
 			return "417"
-		"suweixi", "苏未晞":
+		"418", "suweixi", "苏未晞", "苏昧晞", "guide", "guide_418", "p418", "p_418":
 			return "418"
+		"chen", "old_chen", "oldchen", "laochen", "老陈", "陈守义":
+			return "chen"
+		"toma", "托马":
+			return "toma"
+		"ines", "伊内斯":
+			return "ines"
+		"miao", "miaolan", "miao_lan", "苗岚":
+			return "miao"
+		"seven", "qi", "7", "7号", "7 号", "七", "p7":
+			return "seven"
+		"linyan", "lin_yan", "林砚":
+			return "linyan"
+		"312", "v312", "p312", "p_312":
+			return "312"
+		"fann", "fanen", "凡恩", "范恩":
+			return "fann"
+		"well_master", "wellmaster", "shepherd", "井主", "天幕·牧者", "牧者":
+			return "well_master"
+		"keeper", "nest_keeper", "守巢者":
+			return "keeper"
 		_:
 			return cid
 

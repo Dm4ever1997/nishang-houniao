@@ -50,6 +50,13 @@ func _ready() -> void:
 	_build_ui()
 
 
+func _exit_tree() -> void:
+	if _voice_player != null:
+		_voice_player.stop()
+		_voice_player.stream = null
+	last_resolved_voice_stream = null
+
+
 func _build_ui() -> void:
 	# Subtle bottom gradient scrim so portraits & text pop crisply
 	var scrim: ColorRect = ColorRect.new()
@@ -251,16 +258,17 @@ func _show_current_node() -> void:
 	last_resolved_portrait_mood = "default"
 	last_resolved_portrait_path = ""
 	if pid != "":
-		var mood: String = PrologueTheme.infer_dialogue_mood(pid, _full_text, area_id_ctx, weak_ctx, explicit_mood, ch_ctx)
+		var norm_pid: String = PrologueTheme.normalize_character_id(pid)
+		var mood: String = PrologueTheme.infer_dialogue_mood(norm_pid, _full_text, area_id_ctx, weak_ctx, explicit_mood, ch_ctx)
 		last_resolved_portrait_mood = mood
-		last_resolved_portrait_path = PrologueTheme.resolve_portrait_path(pid, mood)
-		var ptex: Texture2D = PrologueTheme.load_portrait_for_mood(pid, mood)
-		var atex: Texture2D = PrologueTheme.load_avatar(pid)
+		last_resolved_portrait_path = PrologueTheme.resolve_portrait_path(norm_pid, mood)
+		var ptex: Texture2D = PrologueTheme.load_portrait_for_mood(norm_pid, mood)
+		var atex: Texture2D = PrologueTheme.load_avatar(norm_pid)
 		_avatar_frame.visible = (ptex == null and atex != null)
 		_avatar_rect.texture = atex
-		if pid == "417":
-			var changed_l: bool = (_left_pid != pid or _left_portrait.texture != ptex)
-			_left_pid = pid
+		if norm_pid == "417":
+			var changed_l: bool = (_left_pid != norm_pid or _left_portrait.texture != ptex)
+			_left_pid = norm_pid
 			_active_side = "left"
 			_left_portrait.texture = ptex
 			_left_portrait.modulate = Color(1.0, 1.0, 1.0, 1.0)
@@ -268,8 +276,8 @@ func _show_current_node() -> void:
 			if changed_l:
 				_portrait_enter_t = 1.0 if DisplayServer.get_name() == "headless" else 0.0
 		else:
-			var changed_r: bool = (_right_pid != pid or _right_portrait.texture != ptex)
-			_right_pid = pid
+			var changed_r: bool = (_right_pid != norm_pid or _right_portrait.texture != ptex)
+			_right_pid = norm_pid
 			_active_side = "right"
 			_right_portrait.texture = ptex
 			_right_portrait.modulate = Color(1.0, 1.0, 1.0, 1.0)
@@ -453,23 +461,23 @@ func _apply_box_fit(tok: int) -> void:
 
 
 func _infer_portrait_id(speaker: String) -> String:
-	if speaker.begins_with("417"):
+	if speaker.begins_with("417") or speaker.begins_with("江渡"):
 		return "417"
-	if speaker.begins_with("418"):
+	if speaker.begins_with("418") or speaker.begins_with("苏未晞") or speaker.begins_with("苏昧晞"):
 		return "418"
-	if speaker.begins_with("凡恩"):
+	if speaker.begins_with("凡恩") or speaker.begins_with("范恩"):
 		return "fann"
 	if speaker.begins_with("门房老李") or speaker == "老李":
 		return "old_li"
-	if speaker == "老陈":
+	if speaker.begins_with("老陈") or speaker.begins_with("陈守义"):
 		return "chen"
-	if speaker == "托马":
+	if speaker.begins_with("托马"):
 		return "toma"
-	if speaker == "伊内斯":
+	if speaker.begins_with("伊内斯"):
 		return "ines"
-	if speaker == "苗岚":
+	if speaker.begins_with("苗岚"):
 		return "miao"
-	if speaker == "7" or speaker == "7 号":
+	if speaker == "7" or speaker == "7 号" or speaker == "7号" or speaker == "七" or speaker.begins_with("7（") or speaker.begins_with("七（"):
 		return "seven"
 	if speaker.begins_with("林砚"):
 		return "linyan"
@@ -484,10 +492,10 @@ func _infer_portrait_id(speaker: String) -> String:
 	# 第一章：园丁（旧环境控制主机）
 	if speaker == "园丁" or speaker.begins_with("园丁"):
 		return "gardener"
-	# 第十三章：井主 / 天幕·牧者（portraits/well_master.png）
-	if speaker == "井主" or speaker.begins_with("井主") or speaker.begins_with("天幕·牧者"):
+	# 第十二/十三章：井主 / 天幕·牧者
+	if speaker == "井主" or speaker.begins_with("井主") or speaker.begins_with("天幕·牧者") or speaker.begins_with("牧者"):
 		return "well_master"
-	# 第十四章：守巢者（portraits/keeper.png）
+	# 第十四章：守巢者
 	if speaker == "守巢者" or speaker.begins_with("守巢者"):
 		return "keeper"
 	return ""

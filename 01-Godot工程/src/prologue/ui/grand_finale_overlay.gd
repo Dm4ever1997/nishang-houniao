@@ -422,6 +422,9 @@ func _build_epilogues_for_state(p_state: PrologueStateManager) -> Array[Dictiona
 func open_finale(p_state: PrologueStateManager) -> void:
 	_state = p_state
 	_epilogues = _build_epilogues_for_state(p_state)
+	if p_state != null and _crew_tabs.size() >= 2:
+		_crew_tabs[0].text = p_state.get_hero_display_name()
+		_crew_tabs[1].text = p_state.get_companion_display_name()
 	_selected_idx = 0
 	_showing_credits = false
 	var fann_fate: String = str(p_state.get_flag("ch13_fann_fate", "witness_sun")) if p_state != null else "witness_sun"

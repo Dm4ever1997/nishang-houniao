@@ -138,7 +138,7 @@ const CREW_DOSSIER: Array[Dictionary] = [
 		"name": "312 遗留档案台",
 		"age": "新历 384 年已故（仅以旧录音与遗留记录存在）",
 		"role": "逆熵核心研制者 / 加密航迹记录源",
-		"portrait": "",
+		"portrait": "312",
 		"join_chapter": 0,
 		"commission_id": "comm_312_beacon_archive",
 		"bio": "312 仅以加密终端与遗留录音陪伴航程。由 418 与林砚协作解密其旧航迹扇区。",

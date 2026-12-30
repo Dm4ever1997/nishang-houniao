@@ -99,10 +99,10 @@ func _test_ch03_data_and_canon(gd: GameData, pd: PrologueData) -> void:
 	var star_p3: String = "res://assets/prologue/star/proxima_b.png"
 	assert_true(FileAccess.file_exists(star_p3) and FileAccess.file_exists(star_p3 + ".import") and ResourceLoader.exists(star_p3), "real star proxima_b.png + .import exists")
 
-	var port_ly: String = "res://assets/prologue/portraits/linyan.png"
-	assert_true(FileAccess.file_exists(port_ly) and FileAccess.file_exists(port_ly + ".import") and ResourceLoader.exists(port_ly), "real portrait linyan.png + .import exists")
+	var port_ly: String = "res://assets/art/v301_cast_b/portraits/linyan_standing_default.png"
+	assert_true(FileAccess.file_exists(port_ly) and FileAccess.file_exists(port_ly + ".import") and ResourceLoader.exists(port_ly), "real unified portrait linyan_standing_default.png + .import exists")
 	var ly_tex: Texture2D = PrologueTheme.load_portrait("linyan")
-	assert_true(ly_tex != null and ly_tex.resource_path == port_ly, "PrologueTheme.load_portrait('linyan') resolves real linyan.png")
+	assert_true(ly_tex != null and ly_tex.resource_path == port_ly, "PrologueTheme.load_portrait('linyan') resolves unified linyan_standing_default.png")
 	var dbox_chk: PrologueDialogueBox = PrologueDialogueBox.new()
 	assert_eq(dbox_chk._infer_portrait_id("林砚"), "linyan", "PrologueDialogueBox infers portrait_id 'linyan' for 林砚")
 	dbox_chk.free()
