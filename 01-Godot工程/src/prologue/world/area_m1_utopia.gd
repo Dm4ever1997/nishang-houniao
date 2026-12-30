@@ -80,6 +80,16 @@ func _build_area_entities() -> void:
 	add_actor("M1-07", Vector2(1180.0, 700.0), finish_mark)
 	add_interactable("M1-07", Vector2(1180.0, 700.0), 95.0, "interact", "回到 K-7 舱门前", { "hotspot_id": "M1-07", "type": "mars_finish", "dialogue_id": "d_m1_s1_end" }, finish_mark)
 
+	# K-7 舱门旁常驻同伴（老陈与 418 火星野外防风姿态，视觉陪伴无额外热点干扰）
+	var crew_chen: PrologueMapActor = PrologueMapActor.new()
+	crew_chen.setup_npc_sheet("M1_CHEN", "npc_chen.png", 2, 1, 96, 128, 118, "none", "老陈")
+	add_actor("M1_CHEN", Vector2(1105.0, 708.0), crew_chen)
+
+	var crew_418: PrologueMapActor = PrologueMapActor.new()
+	crew_418.setup_npc_sheet("M1_418", "npc_418_sheet.png", 4, 4, 96, 128, 118, "none", "418")
+	crew_418.set_npc_facing_left(true)
+	add_actor("M1_418", Vector2(1258.0, 705.0), crew_418)
+
 	# 采集点：氧化铁粉尘 ×2、旧电池 ×1
 	for g in [
 		["M1-09", "氧化铁粉尘", Vector2(640.0, 995.0), "iron_dust"],

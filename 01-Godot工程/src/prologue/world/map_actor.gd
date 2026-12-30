@@ -15,6 +15,18 @@ const MATURE_NPC_PATHS: Dictionary = {
 	"seven": "res://assets/art/v301_cast_b/actors/actor_qi_mature.png",
 	"linyan": "res://assets/art/v301_cast_b/actors/actor_linyan_mature.png",
 	"312": "res://assets/art/v301_cast_b/actors/actor_312_holo.png",
+	"fann": "res://assets/art/v301_cast_b/portraits/fann_standing_default.png",
+	"well_master": "res://assets/art/v301_cast_b/portraits/shepherd_standing_default.png",
+	"shepherd": "res://assets/art/v301_cast_b/portraits/shepherd_standing_default.png",
+	"warden": "res://assets/art/v301_cast_b/portraits/shepherd_standing_default.png",
+	"keeper": "res://assets/art/v301_cast_b/portraits/keeper_standing_default.png",
+	"worker": "res://assets/art/v301_cast_b/actors/actor_linyan_mature.png",
+	"guard": "res://assets/art/v301_cast_b/actors/actor_linyan_mature.png",
+	"survivor": "res://assets/art/v301_cast_b/actors/actor_linyan_mature.png",
+	"merchant": "res://assets/art/v3_flagship/actors/actor_toma_mature.png",
+	"old_li": "res://assets/art/v3_flagship/actors/actor_chen_mature.png",
+	"child": "res://assets/art/v3_flagship/actors/actor_qi_mature.png",
+	"generic_adult": "res://assets/art/v301_cast_b/actors/actor_linyan_mature.png",
 }
 const TARGET_NPC_MATURE_HEIGHT: float = 114.0
 
@@ -145,11 +157,19 @@ func apply_region_context(area_id: String) -> void:
 		_apply_mature_npc_texture(area_id)
 
 
+func _target_mature_height() -> float:
+	if _seinen_npc_role == "child":
+		return TARGET_NPC_MATURE_HEIGHT * 0.86
+	return TARGET_NPC_MATURE_HEIGHT
+
+
 func _apply_mature_npc_texture(area_id: String) -> void:
 	_is_hazard_region = PrologueTheme.is_hazard_field_area(area_id)
 	var mature_path: String = PrologueTheme.resolve_actor_texture_path(_seinen_npc_role, area_id)
 	if mature_path == "":
 		mature_path = str(MATURE_NPC_PATHS.get(_seinen_npc_role, ""))
+	if mature_path == "":
+		mature_path = str(MATURE_NPC_PATHS.get("generic_adult", ""))
 	active_mature_texture_path = ""
 	if mature_path != "" and ResourceLoader.exists(mature_path):
 		var mtex: Texture2D = ResourceLoader.load(mature_path) as Texture2D
@@ -160,26 +180,84 @@ func _apply_mature_npc_texture(area_id: String) -> void:
 				_mature_npc_sprite.centered = true
 				add_child(_mature_npc_sprite)
 			_mature_npc_sprite.texture = mtex
-			var mscale: float = TARGET_NPC_MATURE_HEIGHT / mtex.get_size().y
+			var mscale: float = _target_mature_height() / mtex.get_size().y
 			_mature_npc_sprite.scale = Vector2(mscale, mscale)
 			_mature_npc_sprite.offset = Vector2(0.0, -mtex.get_size().y * 0.48)
 			_mature_npc_sprite.flip_h = _npc_facing_left
 			_using_mature_cutout = true
+			_use_seinen_npc_fallback = false
 			active_mature_texture_path = mature_path
 
 
 static func _infer_mature_role(id: String, sprite_file: String, tag: String) -> String:
+	# 1. Exact sprite sheet filename matching first (prevents any id/tag substring collision!)
+	var sf: String = sprite_file.get_file().get_basename().strip_edges().to_lower()
+	match sf:
+		"hero_417_sheet", "npc_417", "actor_417_mature":
+			return "417"
+		"npc_418", "npc_418_sheet", "actor_418_mature":
+			return "418"
+		"npc_chen", "actor_chen_mature":
+			return "chen"
+		"npc_ines", "actor_ines_mature":
+			return "ines"
+		"npc_toma", "actor_toma_mature":
+			return "toma"
+		"npc_miao", "actor_miao_mature":
+			return "miao"
+		"npc_seven", "npc_qi", "actor_qi_mature":
+			return "qi"
+		"npc_linyan", "npc_lin_yan", "actor_linyan_mature":
+			return "linyan"
+		"npc_312", "actor_312_holo":
+			return "312"
+		"npc_fann":
+			return "fann"
+		"npc_worker":
+			return "worker"
+		"npc_merchant":
+			return "merchant"
+		"npc_old_li":
+			return "old_li"
+		"npc_child":
+			return "child"
+
+	# 2. Semantic fallback across id / sprite_file / tag
 	var joined: String = (id + " " + sprite_file + " " + tag).to_lower()
 	if joined.contains("417") or joined.contains("jiangdu") or tag.contains("江渡"): return "417"
-	if joined.contains("418") or joined.contains("suweixi") or tag.contains("苏未晞"): return "418"
+	if joined.contains("418") or joined.contains("suweixi") or tag.contains("苏未晞") or tag.contains("苏昧晞"): return "418"
+	if joined.contains("fann") or joined.contains("fanen") or tag.contains("凡恩") or tag.contains("范恩"): return "fann"
+	if joined.contains("well_master") or joined.contains("shepherd") or joined.contains("warden") or tag.contains("井主") or tag.contains("牧者"): return "well_master"
+	if joined.contains("keeper") or tag.contains("守巢者"): return "keeper"
+	if joined.contains("old_li") or joined.contains("oldli") or tag.contains("老李") or tag.contains("门房"): return "old_li"
+	if joined.contains("child") or joined.contains("kid") or tag.contains("侧巷"): return "child"
+	if joined.contains("merchant") or joined.contains("trader") or tag.contains("黑市") or tag.contains("行商"): return "merchant"
+	if joined.contains("worker") or joined.contains("dockhand") or joined.contains("guard") or joined.contains("survivor") or tag.contains("空船") or tag.contains("平台偶遇"): return "worker"
 	if joined.contains("chen") or tag.contains("老陈") or tag.contains("陈守义"): return "chen"
 	if joined.contains("ines") or tag.contains("伊内斯"): return "ines"
-	if joined.contains("toma") or tag.contains("托马"): return "toma"
-	if joined.contains("miao") or tag.contains("苗岚"): return "miao"
+	if joined.contains("toma") or joined.contains("thomas") or tag.contains("托马"): return "toma"
+	if joined.contains("miao") or joined.contains("miaolan") or tag.contains("苗岚"): return "miao"
 	if joined.contains("linyan") or joined.contains("lin_yan") or tag.contains("林砚"): return "linyan"
 	if joined.contains("312"): return "312"
 	if joined.contains("seven") or joined.contains("qi") or tag.contains("7") or tag.contains("七"): return "qi"
 	return "generic_adult"
+
+
+func is_using_procedural_silhouette() -> bool:
+	return _use_seinen_npc_fallback
+
+
+func has_npc_visual() -> bool:
+	return _anim_sprite != null or _mature_npc_sprite != null or _use_seinen_npc_fallback
+
+
+func get_active_npc_texture() -> Texture2D:
+	if _using_mature_cutout and _mature_npc_sprite != null and is_instance_valid(_mature_npc_sprite):
+		return _mature_npc_sprite.texture
+	if _anim_sprite != null and is_instance_valid(_anim_sprite) and _anim_sprite.visible and _anim_sprite.sprite_frames != null:
+		if _anim_sprite.sprite_frames.has_animation("idle") and _anim_sprite.sprite_frames.get_frame_count("idle") > 0:
+			return _anim_sprite.sprite_frames.get_frame_texture("idle", 0)
+	return null
 
 
 func set_npc_facing_left(face_left: bool) -> void:
@@ -409,7 +487,7 @@ func _process(delta: float) -> void:
 	if _anim_sprite != null and _anim_sprite.visible:
 		_anim_sprite.scale = Vector2(1.0, breathe)
 	if _mature_npc_sprite != null and _mature_npc_sprite.texture != null:
-		var base_s: float = TARGET_NPC_MATURE_HEIGHT / maxf(1.0, _mature_npc_sprite.texture.get_size().y)
+		var base_s: float = _target_mature_height() / maxf(1.0, _mature_npc_sprite.texture.get_size().y)
 		_mature_npc_sprite.scale = Vector2(base_s, base_s * breathe)
 		_mature_npc_sprite.rotation = sway_rot
 		if _seinen_npc_role == "312":

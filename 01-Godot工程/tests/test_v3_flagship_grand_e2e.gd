@@ -50,6 +50,7 @@ func _run_all() -> void:
 	await _test_08_wave4d_zero_defect_layout_assertions()
 	await _test_09_v301_51_assets_and_full_cast_director()
 	await _test_10_post_naming_custom_names_and_villain_exception()
+	await _test_11_all_78_maps_zero_npc_silhouettes_and_wave3b_fixes()
 
 	ArtRegistry.clear_cache()
 	FlipbookVfxPlayer.clear_fallback_cache()
@@ -384,8 +385,16 @@ func _test_05_all_28_v3_qa_stages() -> void:
 			"v3_18_expedition_mature_dilemma_voiced":
 				_assert(bool(tel.get("dilemma_opened", false)), "%s: ExpeditionDilemmaModal opened" % sid)
 				_assert(bool(tel.get("voice_stream_active", false)) and bool(tel.get("VOICE_STREAM_ACTIVE", false)), "%s: ExpeditionDilemmaModal auto-plays voice on open" % sid)
+				_assert(bool(tel.get("toast_hidden", false)) and bool(tel.get("save_pill_hidden", false)), "%s: bottom-left toast/autosave pills hidden while ExpeditionDilemmaModal visible" % sid)
+				if main.hud != null:
+					_assert(not main.hud._toast_pill.visible and not main.hud._save_pill.visible, "%s: HUD bottom-left pills remain hidden during ExpeditionDilemmaModal" % sid)
 			"v3_19_voiced_dialogue_mature_crew":
 				_assert(bool(tel.get("VOICE_STREAM_ACTIVE", false)), "%s: VOICE_STREAM_ACTIVE == true" % sid)
+				_assert(bool(tel.get("is_hazard_m1_utopia", false)), "%s: m1_utopia classified as planetary hazard field exterior" % sid)
+				_assert(str(tel.get("player_region_posture", "")) == "hazard_field", "%s: player uses hazard_field stance on m1_utopia" % sid)
+				_assert(str(tel.get("player_actor_path", "")) == ArtRegistry.HERO_417_ACTOR_HAZARD, "%s: player uses actor_417_hazard_field.png on m1_utopia" % sid)
+				_assert(str(tel.get("actor_418_path", "")) == "res://assets/art/v301_cast_a/actors/actor_418_hazard_field.png", "%s: M1_418 uses actor_418_hazard_field.png on m1_utopia" % sid)
+				_assert(str(tel.get("actor_chen_path", "")) == "res://assets/art/v301_cast_a/actors/actor_chen_mature.png", "%s: M1_CHEN uses actor_chen_mature.png on m1_utopia" % sid)
 				if main.hud != null:
 					_assert(not main.hud._toast_pill.visible and not main.hud._save_pill.visible, "%s: bottom-left HUD toast/save pills hidden during dialogue" % sid)
 			"v3_22_interactive_live_probe":
@@ -1102,4 +1111,175 @@ func _test_10_post_naming_custom_names_and_villain_exception() -> void:
 	ps.save_path = orig_save_p
 	if created_local_ps:
 		ps.queue_free()
+	await process_frame
+
+
+# ---------------------------------------------------------------------------
+# 11. Wave 3B Hard Gate: ALL 78 Maps Zero Procedural NPC Silhouettes + Mars Hazard Stance + Dilemma Toast Hide
+# ---------------------------------------------------------------------------
+
+func _test_11_all_78_maps_zero_npc_silhouettes_and_wave3b_fixes() -> void:
+	print("[11/11] Instantiating ALL 78 maps -> asserting 0 procedural NPC/Player/Roaming silhouettes, Mars hazard stance & DilemmaModal toast hide...")
+
+	# 1. Verify PrologueTheme.load_actor_texture() covers EVERY named crew/story/villain/townsfolk variant
+	var required_variants: Array[String] = [
+		"miao", "miaolan", "qi", "7", "seven", "ines", "toma", "thomas",
+		"chen", "old_chen", "418", "suweixi", "417", "jiangdu",
+		"linyan", "lin_yan", "312", "p312", "fann", "warden",
+		"merchant", "guard", "survivor", "worker", "old_li", "child",
+	]
+	for vk: String in required_variants:
+		var vtex: Texture2D = PrologueTheme.load_actor_texture(vk, "p5_dock")
+		_assert(vtex != null, "PrologueTheme.load_actor_texture('%s') loads real painted Texture2D" % vk)
+
+	# 2. Verify hub (p1..p6) vs planetary exterior hazard classification (Mars m1..m3, Venus v1..v2, CH03..CH13 surfaces)
+	var hub_areas: Array[String] = ["p1_pipe", "p2_homes", "p3_bridge", "p4_market", "p5_dock", "p6_launch"]
+	for ha: String in hub_areas:
+		_assert(not PrologueTheme.is_hazard_field_area(ha), "Hub/ship deck %s uses calm upright hub stance" % ha)
+		_assert(PrologueTheme.resolve_actor_texture_path("417", ha) == ArtRegistry.HERO_417_ACTOR_HUB, "%s -> 417 hub texture" % ha)
+		_assert(PrologueTheme.resolve_actor_texture_path("418", ha) == "res://assets/art/v301_cast_a/actors/actor_418_mature.png", "%s -> 418 hub texture" % ha)
+
+	var surface_areas: Array[String] = [
+		"m1_utopia", "m2_valles", "m3_polar",
+		"venus_cloud", "venus_anchor",
+		"proxima_term", "tauceti_ring", "tauceti_surface", "teegarden_hot",
+		"trappist_plain", "trappist_relay", "lhs_canyon", "lhs_mine",
+		"toi700_night", "toi700_tower", "k218b_sea", "k186_coast",
+		"k442_plateau", "k452_plain", "k452_well",
+		"earth_return", "earth_tower", "earth_receiver",
+	]
+	for sa: String in surface_areas:
+		_assert(PrologueTheme.is_hazard_field_area(sa), "Planetary exterior %s classified as hazard field" % sa)
+		_assert(PrologueTheme.resolve_actor_texture_path("417", sa) == ArtRegistry.HERO_417_ACTOR_HAZARD, "%s -> 417 hazard field texture" % sa)
+		_assert(PrologueTheme.resolve_actor_texture_path("418", sa) == "res://assets/art/v301_cast_a/actors/actor_418_hazard_field.png", "%s -> 418 hazard field texture" % sa)
+
+	# 3. Instantiate ALL 78 maps (36 mainline + 14 wild + 28 deep) and assert 0 procedural silhouettes on every MapActor / Player / RoamingWildActor!
+	var checked_maps: int = 0
+	var checked_npc_actors: int = 0
+	var checked_roaming_actors: int = 0
+	var pc_check: ProloguePlayerController = ProloguePlayerController.new()
+	root.add_child(pc_check)
+	await process_frame
+
+	var all_entries: Array[Dictionary] = []
+	for aid_k: Variant in PrologueMain.AREA_SCENES.keys():
+		all_entries.append({ "kind": "mainline", "id": str(aid_k), "scene": str(PrologueMain.AREA_SCENES[aid_k]) })
+	var wild_sectors: Array[Dictionary] = WorldExpansionRegistry.get_all_sectors()
+	for ws_d: Dictionary in wild_sectors:
+		all_entries.append({ "kind": "wild", "id": str(ws_d.get("id", "")) })
+	for deep_id: String in DeepCampaignSectorArea.get_all_deep_sector_ids():
+		all_entries.append({ "kind": "deep", "id": deep_id })
+
+	_assert(all_entries.size() == 78, "78-map zero-silhouette audit covers exact 78 maps (got %d)" % all_entries.size())
+
+	for ent: Dictionary in all_entries:
+		var aid: String = str(ent["id"])
+		var kind: String = str(ent["kind"])
+		var area_inst: PrologueAreaBase = null
+		if kind == "mainline":
+			var packed: PackedScene = load(str(ent["scene"])) as PackedScene
+			_assert(packed != null, "78-map load: %s scene exists" % aid)
+			if packed != null:
+				area_inst = packed.instantiate() as PrologueAreaBase
+		elif kind == "wild":
+			area_inst = AreaWildExpedition.create_by_id(aid)
+		else:
+			area_inst = DeepCampaignSectorArea.create_by_id(aid)
+		_assert(area_inst != null, "78-map instantiate: %s non-null" % aid)
+		if area_inst == null:
+			continue
+		root.add_child(area_inst)
+		area_inst.build_area()
+		checked_maps += 1
+
+		# Verify PlayerController loads real painted cutout texture on this map
+		pc_check.apply_region_posture(aid)
+		_assert(pc_check.is_using_mature_cutout() and pc_check.mature_sprite != null and pc_check.mature_sprite.texture != null,
+			"Map %s: PlayerController uses real painted Texture2D (0 procedural silhouette)" % aid)
+
+		# Verify EVERY MapActor in area.actors
+		for act_k: Variant in area_inst.actors.keys():
+			var ma: PrologueMapActor = area_inst.actors[act_k] as PrologueMapActor
+			if ma == null:
+				continue
+			ma.apply_region_context(aid)
+			_assert(not ma.is_using_procedural_silhouette(),
+				"Map %s actor %s MUST NOT use procedural geometric silhouette fallback!" % [aid, str(act_k)])
+			if ma.has_npc_visual():
+				checked_npc_actors += 1
+				var ntex: Texture2D = ma.get_active_npc_texture()
+				_assert(ntex != null, "Map %s NPC actor %s has real painted Texture2D" % [aid, str(act_k)])
+				if ma.marker_kind != "enemy":
+					_assert(ma._using_mature_cutout and ma.active_mature_texture_path != "",
+						"Map %s NPC %s uses painted v3.0.1/v3_flagship mature cutout (got '%s')" % [aid, str(act_k), ma.active_mature_texture_path])
+
+		# Specific regression assertions on p5_dock (P5-04 catwalk NPC) and m1_utopia (K-7 doorway crew)
+		if aid == "p5_dock":
+			var p5_04: PrologueMapActor = area_inst.get_actor("P5-04")
+			_assert(p5_04 != null and not p5_04.is_using_procedural_silhouette() and p5_04._using_mature_cutout and p5_04.get_active_npc_texture() != null,
+				"p5_dock P5-04 upper catwalk NPC uses painted v3.0.1 cutout (%s)" % (p5_04.active_mature_texture_path if p5_04 != null else "null"))
+		elif aid == "m1_utopia":
+			var m1_418: PrologueMapActor = area_inst.get_actor("M1_418")
+			var m1_chen: PrologueMapActor = area_inst.get_actor("M1_CHEN")
+			var m1_seven: PrologueMapActor = area_inst.get_actor("M1-05")
+			_assert(m1_418 != null and m1_418.active_mature_texture_path == "res://assets/art/v301_cast_a/actors/actor_418_hazard_field.png",
+				"m1_utopia M1_418 renders actor_418_hazard_field.png (NOT 417 red scarf, got %s)" % (m1_418.active_mature_texture_path if m1_418 != null else "null"))
+			_assert(m1_chen != null and m1_chen.active_mature_texture_path == "res://assets/art/v301_cast_a/actors/actor_chen_mature.png",
+				"m1_utopia M1_CHEN renders actor_chen_mature.png (got %s)" % (m1_chen.active_mature_texture_path if m1_chen != null else "null"))
+			_assert(m1_seven != null and m1_seven.active_mature_texture_path == "res://assets/art/v301_cast_b/actors/actor_qi_mature.png",
+				"m1_utopia M1-05 renders actor_qi_mature.png")
+			if area_inst.nav_pathfinder != null and area_inst.nav_pathfinder.is_loaded():
+				_assert(area_inst.nav_pathfinder.is_point_walkable(m1_418.position), "m1_utopia M1_418 stands on walkable Mars ground")
+				_assert(area_inst.nav_pathfinder.is_point_walkable(m1_chen.position), "m1_utopia M1_CHEN stands on walkable Mars ground")
+
+		# Verify every RoamingWildActor on wild & deep maps
+		if area_inst.has_method("get_roaming_actors"):
+			for ra_v: Variant in (area_inst.call("get_roaming_actors") as Array):
+				var ra: RoamingWildActor = ra_v as RoamingWildActor
+				if ra != null:
+					checked_roaming_actors += 1
+					_assert(ra._using_painted_sprite and ra._sprite != null and ra._sprite.texture != null,
+						"Map %s RoamingWildActor %s uses painted Texture2D" % [aid, ra.actor_id])
+		elif area_inst is DeepCampaignSectorArea:
+			for ra_d: RoamingWildActor in (area_inst as DeepCampaignSectorArea).roaming_actors:
+				if ra_d != null:
+					checked_roaming_actors += 1
+					_assert(ra_d._using_painted_sprite and ra_d._sprite != null and ra_d._sprite.texture != null,
+						"Map %s DeepCampaignSectorArea RoamingWildActor %s uses painted Texture2D" % [aid, ra_d.actor_id])
+
+		area_inst.queue_free()
+
+	pc_check.queue_free()
+	await process_frame
+	_assert(checked_maps == 78, "Verified all 78/78 instantiated maps (%d)" % checked_maps)
+	_assert(checked_npc_actors >= 83, "Audited all %d NPC/enemy actors across 78 maps with 0 procedural silhouettes" % checked_npc_actors)
+	_assert(checked_roaming_actors >= 42, "Audited all %d roaming wild actors with painted textures" % checked_roaming_actors)
+
+	# 4. Live ExpeditionDilemmaModal open/close hides & restores bottom-left HUD toast/autosave pills
+	var main_d: PrologueMain = PrologueMain.new()
+	root.add_child(main_d)
+	await process_frame
+	await process_frame
+	var orig_sp_d: String = main_d.p_state.save_path
+	main_d.p_state.save_path = "user://v3_wave3b_dilemma_pill_tmp.json"
+	main_d._prep_v3_showcase_state()
+	main_d._enter_gameplay_area("deep_ch04_a", "start")
+	main_d.hud.show_toast("补充记录：测试抉择遮罩", 6.0)
+	main_d.hud.show_autosave_badge()
+	await process_frame
+	_assert(main_d.hud._toast_pill.visible and main_d.hud._save_pill.visible, "P2-1: Toast & autosave pills visible before ExpeditionDilemmaModal opens")
+	var ev_eng_d: ExpeditionEventEngine = main_d.p_state.get_expedition_event_engine()
+	var opened_d: bool = main_d.dilemma_modal.open_dilemma("evt_ch04_shrapnel_hull_choice", ev_eng_d, main_d.p_state, main_d.gd, main_d.p_state.get_wild_spawner())
+	_assert(opened_d, "P2-1: ExpeditionDilemmaModal opened live")
+	await process_frame
+	await process_frame
+	_assert(not main_d.hud._toast_pill.visible and not main_d.hud._save_pill.visible, "P2-1: Toast & autosave pills hidden while ExpeditionDilemmaModal is visible")
+	main_d.dilemma_modal.close_modal()
+	await process_frame
+	await process_frame
+	_assert(main_d.hud._toast_pill.visible and main_d.hud._save_pill.visible, "P2-1: Toast & autosave pills restored after ExpeditionDilemmaModal closes")
+	for si_d: int in range(4):
+		main_d.p_state.delete_slot(si_d)
+	main_d.p_state.save_path = orig_sp_d
+	main_d.queue_free()
 	await process_frame

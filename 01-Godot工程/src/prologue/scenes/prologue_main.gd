@@ -1148,7 +1148,7 @@ func _process(delta: float) -> void:
 
 	if hud != null:
 		hud.set_explore_controls_visible(not modal_open)
-		hud.set_dialogue_focus(_is_node_actively_visible(dialogue_box))
+		hud.set_dialogue_focus(_is_node_actively_visible(dialogue_box) or _is_node_actively_visible(dilemma_modal))
 	if player != null:
 		player.input_locked = blocked
 		p_state.player_pos = player.position
@@ -1588,6 +1588,8 @@ func _handle_deep_dilemma_hotspot(meta: Dictionary) -> void:
 	p_state.set_busy(true)
 	if not dilemma_modal.open_dilemma(evid, ev_eng, p_state, gd, p_state.get_wild_spawner()):
 		p_state.set_busy(false)
+	elif hud != null:
+		hud.set_dialogue_focus(true)
 
 
 func _handle_deep_encounter_hotspot(meta: Dictionary) -> void:
@@ -5430,7 +5432,7 @@ func _on_pause_return_to_title() -> void:
 func _on_modal_closed() -> void:
 	_release_world_interaction_state()
 	if hud != null:
-		hud.set_dialogue_focus(false)
+		hud.set_dialogue_focus(_is_node_actively_visible(dialogue_box) or _is_node_actively_visible(dilemma_modal))
 	_refresh_area_and_hud()
 
 
@@ -9046,11 +9048,15 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 			if dilemma_modal != null and ev_eng != null:
 				p_state.set_busy(true)
 				ev_opened = dilemma_modal.open_dilemma("evt_ch04_shrapnel_hull_choice", ev_eng, p_state, gd, p_state.get_wild_spawner())
+				if ev_opened and hud != null:
+					hud.set_dialogue_focus(true)
 			var dilemma_voice_ok: bool = dilemma_modal != null and dilemma_modal.is_voice_stream_active()
 			print("VOICE_STREAM_ACTIVE=%s" % ("true" if dilemma_voice_ok else "false"))
 			_emit_v3_qa_ready(stage_key, {
 				"dilemma_opened": ev_opened,
 				"event_id": "evt_ch04_shrapnel_hull_choice",
+				"toast_hidden": hud == null or (hud._toast_pill != null and not hud._toast_pill.visible),
+				"save_pill_hidden": hud == null or (hud._save_pill != null and not hud._save_pill.visible),
 				"VOICE_STREAM_ACTIVE": dilemma_voice_ok,
 			})
 
@@ -9066,9 +9072,16 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 					hud.set_dialogue_focus(true)
 				dialogue_box.start_dialogue("camp_ch01_stage_a_briefing", briefing_nodes, [])
 				voice_ok = (dialogue_box.last_resolved_voice_stream != null)
+			var m1_418_act: PrologueMapActor = current_area.get_actor("M1_418") if current_area != null else null
+			var m1_chen_act: PrologueMapActor = current_area.get_actor("M1_CHEN") if current_area != null else null
 			print("VOICE_STREAM_ACTIVE=%s" % ("true" if voice_ok else "false"))
 			_emit_v3_qa_ready(stage_key, {
 				"dialogue_visible": dialogue_box != null and dialogue_box.visible,
+				"is_hazard_m1_utopia": PrologueTheme.is_hazard_field_area("m1_utopia"),
+				"player_region_posture": player.current_region_posture if player != null else "",
+				"player_actor_path": player.active_actor_texture_path if player != null else "",
+				"actor_418_path": m1_418_act.active_mature_texture_path if m1_418_act != null else "",
+				"actor_chen_path": m1_chen_act.active_mature_texture_path if m1_chen_act != null else "",
 				"VOICE_STREAM_ACTIVE": voice_ok,
 			})
 

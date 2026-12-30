@@ -149,6 +149,14 @@ const V301_ACTOR_HUB_PATHS: Dictionary = {
 	"seven": ["res://assets/art/v301_cast_b/actors/actor_qi_mature.png", "res://assets/art/v3_flagship/actors/actor_qi_mature.png"],
 	"linyan": ["res://assets/art/v301_cast_b/actors/actor_linyan_mature.png"],
 	"312": ["res://assets/art/v301_cast_b/actors/actor_312_holo.png"],
+	"fann": ["res://assets/art/v301_cast_b/portraits/fann_standing_default.png"],
+	"well_master": ["res://assets/art/v301_cast_b/portraits/shepherd_standing_default.png"],
+	"keeper": ["res://assets/art/v301_cast_b/portraits/keeper_standing_default.png"],
+	"worker": ["res://assets/art/v301_cast_b/actors/actor_linyan_mature.png", "res://assets/art/v3_flagship/actors/actor_toma_mature.png"],
+	"merchant": ["res://assets/art/v3_flagship/actors/actor_toma_mature.png", "res://assets/art/v301_cast_b/actors/actor_linyan_mature.png"],
+	"old_li": ["res://assets/art/v3_flagship/actors/actor_chen_mature.png", "res://assets/art/v301_cast_a/actors/actor_chen_mature.png"],
+	"child": ["res://assets/art/v3_flagship/actors/actor_qi_mature.png", "res://assets/art/v301_cast_b/actors/actor_qi_mature.png"],
+	"generic_adult": ["res://assets/art/v301_cast_b/actors/actor_linyan_mature.png", "res://assets/art/v3_flagship/actors/actor_toma_mature.png"],
 }
 
 const V301_ACTOR_HAZARD_PATHS: Dictionary = {
@@ -163,6 +171,7 @@ const SAFE_HUB_AREAS: Dictionary = {
 	"p3_bridge": true,
 	"p4_market": true,
 	"p5_dock": true,
+	"p6_launch": true,
 	"proxima_base": true,
 	"teegarden_station": true,
 	"k218b_lab": true,
@@ -186,7 +195,7 @@ static func normalize_character_id(raw_id: String) -> String:
 			return "418"
 		"chen", "old_chen", "oldchen", "laochen", "老陈", "陈守义":
 			return "chen"
-		"toma", "托马":
+		"toma", "thomas", "托马":
 			return "toma"
 		"ines", "伊内斯":
 			return "ines"
@@ -200,10 +209,18 @@ static func normalize_character_id(raw_id: String) -> String:
 			return "312"
 		"fann", "fanen", "凡恩", "范恩":
 			return "fann"
-		"well_master", "wellmaster", "shepherd", "井主", "天幕·牧者", "牧者":
+		"well_master", "wellmaster", "shepherd", "warden", "井主", "天幕·牧者", "牧者":
 			return "well_master"
 		"keeper", "nest_keeper", "守巢者":
 			return "keeper"
+		"worker", "dockhand", "engineer", "guard", "survivor", "npc_worker", "空船偶遇", "平台偶遇":
+			return "worker"
+		"merchant", "trader", "vendor", "npc_merchant", "黑市固定兑换":
+			return "merchant"
+		"old_li", "oldli", "npc_old_li", "门房老李", "老李":
+			return "old_li"
+		"child", "kid", "youth", "npc_child", "侧巷偶遇":
+			return "child"
 		_:
 			return cid
 
@@ -335,6 +352,11 @@ static func resolve_actor_texture_path(role_id: String, area_id: String = "") ->
 			var cs_path: String = str(cand_s)
 			if ResourceLoader.exists(cs_path):
 				return cs_path
+	if cid != "" and V301_ACTOR_HUB_PATHS.has("generic_adult"):
+		for cand_g: Variant in (V301_ACTOR_HUB_PATHS["generic_adult"] as Array):
+			var cg_path: String = str(cand_g)
+			if ResourceLoader.exists(cg_path):
+				return cg_path
 	return ""
 
 
