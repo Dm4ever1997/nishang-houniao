@@ -41,6 +41,10 @@ var _wind_strength: float = 0.35
 var _sprite_tex: Texture2D = null
 var _sprite_aspect: float = 0.76
 var _foot_norm: float = 0.992
+var _ambient_tint: Color = Color(0.95, 0.92, 0.88)
+var _shadow_color: Color = Color(0.04, 0.04, 0.06)
+var _light_dir_x: float = 0.15
+var _row_index: int = 1
 var _intent_kind: String = "" # attack | attack_ff | shield | skill | ""
 var _intent_value: String = ""
 var _intent_col: Color = UiTheme.COL_DANGER
@@ -443,9 +447,11 @@ func _layout_children() -> void:
 		draw_w = avail_w
 		draw_h = draw_w / maxf(0.15, _sprite_aspect)
 	var mx: float = clampf((size.x - draw_w) * 0.5, 0.0, maxf(0.0, size.x - draw_w))
-	var my: float = maxf(0.0, foot_y - draw_h * _foot_norm)
+	var my: float = foot_y - draw_h * _foot_norm
 	_mesh_view.position = Vector2(mx, my)
-	_mesh_view.size = Vector2(draw_w, minf(draw_h, maxf(24.0, foot_y - my + 6.0)))
+	# Never clamp draw_h downward: transparent bottom padding below _foot_norm is invisible and keeping exact draw_h
+	# guarantees the lowest opaque boot-sole pixel lands at 0.0px vertical error right on foot_y!
+	_mesh_view.size = Vector2(draw_w, draw_h)
 	if _sprite_mat != null:
 		_sprite_mat.set_shader_parameter("sprite_size", _mesh_view.size)
 
@@ -524,6 +530,31 @@ func set_environment_context(wind_str: float, rim_col: Color, rim_dir: float, bo
 		_sprite_mat.set_shader_parameter("zone_rim_color", rim_col)
 		_sprite_mat.set_shader_parameter("zone_rim_dir", rim_dir)
 		_sprite_mat.set_shader_parameter("zone_bounce_color", bounce_col)
+
+
+## v3.0.2 Grounding & 2.5D environmental integration context (per-backdrop ambient tint, tinted floor shadow, cast light dir, depth row).
+func set_grounding_context(ambient_tint: Color, shadow_color: Color, light_dir_x: float, row_idx: int) -> void:
+	_ambient_tint = ambient_tint
+	_shadow_color = shadow_color
+	_light_dir_x = clampf(light_dir_x, -1.0, 1.0)
+	_row_index = clampi(row_idx, 0, 2)
+	if _sprite_mat != null:
+		var tint_str: float = 0.10 if _row_index == 0 else (0.08 if _row_index == 1 else 0.06)
+		var depth_cool: float = 0.065 if _row_index == 0 else (0.020 if _row_index == 1 else 0.0)
+		_sprite_mat.set_shader_parameter("ambient_tint", _ambient_tint)
+		_sprite_mat.set_shader_parameter("ambient_tint_strength", tint_str)
+		_sprite_mat.set_shader_parameter("depth_tint_cool", depth_cool)
+	queue_redraw()
+
+
+func get_boot_sole_local_y() -> float:
+	if _mesh_view != null:
+		return _mesh_view.position.y + _mesh_view.size.y * _foot_norm
+	return size.y - _strip_h()
+
+
+func get_foot_contact_local_y() -> float:
+	return size.y - _strip_h()
 
 
 func _update_hp_bars(new_hp: int, new_max: int, fill_col: Color) -> void:
@@ -1200,20 +1231,25 @@ func _draw() -> void:
 	var body_w: float = _mesh_view.size.x if _mesh_view != null else size.x * 0.7
 	var foot_r: float = clampf(body_w * 0.34, 18.0, 74.0) * (1.25 if size_tiles >= 2 else 1.0)
 
-	# 1. Grounding: long soft cast shadow toward bottom-right, layered ambient occlusion and a
-	#    tight contact shadow right under the boots (no pedestal / plate under the feet).
+	# 1. v3.0.2 Dual-Layer Grounded Contact & Cast Shadow (locked strictly to boot-sole line, moves with lunges/slides)
 	var sx_shift: float = _lunge_lean * 22.0
-	var fc: Vector2 = Vector2(cx + sx_shift, foot_y - 1.0)
-	draw_set_transform(fc + Vector2(foot_r * 0.55, foot_r * 0.10), -0.30, Vector2(1.0, 0.20))
-	for li: int in range(4):
-		var lr: float = foot_r * (1.55 - float(li) * 0.18)
-		draw_circle(Vector2(foot_r * 0.55, 0.0), lr, Color(0.0, 0.0, 0.0, 0.07))
-	draw_set_transform(fc, 0.0, Vector2(1.0, 0.26))
-	draw_circle(Vector2.ZERO, foot_r * 1.18, Color(0.0, 0.0, 0.0, 0.16))
-	draw_circle(Vector2.ZERO, foot_r * 0.92, Color(0.0, 0.0, 0.0, 0.22))
-	draw_circle(Vector2.ZERO, foot_r * 0.66, Color(0.0, 0.0, 0.0, 0.30))
-	draw_set_transform(fc + Vector2(0.0, 1.0), 0.0, Vector2(1.0, 0.24))
-	draw_circle(Vector2.ZERO, foot_r * 0.40, Color(0.0, 0.0, 0.0, 0.55))
+	var fc: Vector2 = Vector2(cx + sx_shift, foot_y)
+	var sc: Color = _shadow_color
+	# Layer B: Soft wide perspective floor cast shadow offset along backdrop's light_dir_x (alpha ~ 0.36 peak falloff)
+	var cast_off: Vector2 = Vector2(_light_dir_x * foot_r * 0.58, 2.5)
+	draw_set_transform(fc + cast_off, _light_dir_x * -0.14, Vector2(1.0, 0.23))
+	draw_circle(Vector2.ZERO, foot_r * 1.48, Color(sc.r, sc.g, sc.b, 0.08))
+	draw_circle(Vector2.ZERO, foot_r * 1.24, Color(sc.r, sc.g, sc.b, 0.13))
+	draw_circle(Vector2.ZERO, foot_r * 0.98, Color(sc.r, sc.g, sc.b, 0.15))
+	# Layer A: Tight high-opacity Boot-Sole Ambient Occlusion (AO) Contact Shadow (alpha ~ 0.78, height ~ 10-14px, width ~ 62% stance)
+	var ao_rx: float = maxf(18.0, body_w * 0.31) * (1.22 if size_tiles >= 2 else 1.0)
+	var ao_ry_ratio: float = clampf(6.5 / maxf(18.0, ao_rx), 0.11, 0.22)
+	draw_set_transform(fc + Vector2(0.0, 0.5), 0.0, Vector2(1.0, ao_ry_ratio * 1.45))
+	draw_circle(Vector2.ZERO, ao_rx * 1.18, Color(sc.r, sc.g, sc.b, 0.26))
+	draw_set_transform(fc + Vector2(0.0, 0.5), 0.0, Vector2(1.0, ao_ry_ratio))
+	draw_circle(Vector2.ZERO, ao_rx * 0.96, Color(sc.r, sc.g, sc.b, 0.42))
+	draw_circle(Vector2.ZERO, ao_rx * 0.74, Color(sc.r, sc.g, sc.b, 0.60))
+	draw_circle(Vector2.ZERO, ao_rx * 0.48, Color(sc.r, sc.g, sc.b, 0.78))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# 2. Living aura motes (smoke, embers, element energy, overdrive flames)

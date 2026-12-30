@@ -32,6 +32,7 @@ const PARTICLE_LABELS: Array[String] = ["低 (40%)", "中 (75%)", "高 (100%)", 
 const FPS_LABELS: Array[String] = ["30 FPS", "60 FPS", "120 FPS", "144 FPS", "不限"]
 const ANIM_SPEED_LABELS: Array[String] = ["1.0x 标准", "1.5x 疾速", "2.0x 极速"]
 const TEXT_SPEED_LABELS: Array[String] = ["标准", "快速", "瞬显"]
+const BATTLE_GRID_MODE_LABELS: Array[String] = ["智能悬停按需显示（默认推荐）", "常驻显示战术网格"]
 
 const KEYBIND_ROWS: Array[Array] = [
 	["move_up", "探索 · 向上移动"],
@@ -90,6 +91,7 @@ var mute_chk: CheckButton = null
 
 # Tab 2: Gameplay & Accessibility controls
 var anim_speed_opt: OptionButton = null
+var grid_mode_opt: OptionButton = null
 var auto_shift_chk: CheckButton = null
 var shake_scale_slider: HSlider = null
 var hitstop_chk: CheckButton = null
@@ -474,6 +476,20 @@ func _build_gameplay_page() -> VBoxContainer:
 			_persist_v3_and_emit()
 	)
 	anim_hb.add_child(anim_speed_opt)
+
+	var grid_hb: HBoxContainer = _make_row(vb, "战场网格显示模式")
+	grid_mode_opt = OptionButton.new()
+	grid_mode_opt.name = "BattleGridModeOption"
+	grid_mode_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid_mode_opt.custom_minimum_size = Vector2(210.0, 30.0)
+	for i: int in range(BATTLE_GRID_MODE_LABELS.size()):
+		grid_mode_opt.add_item(BATTLE_GRID_MODE_LABELS[i], i)
+	grid_mode_opt.item_selected.connect(func(idx: int) -> void:
+		if idx >= 0 and idx < GameSettingsV3.BATTLE_GRID_MODES.size():
+			GameSettingsV3.battle_grid_mode = GameSettingsV3.BATTLE_GRID_MODES[idx]
+			_persist_v3_and_emit()
+	)
+	grid_hb.add_child(grid_mode_opt)
 
 	auto_shift_chk = CheckButton.new()
 	auto_shift_chk.name = "AutoElementShiftCheck"
@@ -1041,6 +1057,8 @@ func sync_from_settings() -> void:
 
 	if anim_speed_opt != null:
 		anim_speed_opt.selected = _find_float_index(GameSettingsV3.battle_anim_speed, GameSettingsV3.BATTLE_ANIM_SPEEDS, 0)
+	if grid_mode_opt != null:
+		grid_mode_opt.selected = maxi(0, GameSettingsV3.BATTLE_GRID_MODES.find(GameSettingsV3.battle_grid_mode))
 	if auto_shift_chk != null:
 		auto_shift_chk.set_pressed_no_signal(GameSettingsV3.auto_element_shift)
 	_sync_slider(shake_scale_slider, "shake_scale", GameSettingsV3.screen_shake_scale)

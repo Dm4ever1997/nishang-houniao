@@ -270,7 +270,11 @@ func _ready() -> void:
 	)
 	_settings_overlay.tactical_retreat_requested.connect(open_tactical_retreat_modal)
 	_settings_overlay.return_to_menu_requested.connect(_on_cfg_or_menu_pressed)
-	_settings_overlay.closed.connect(_on_sub_overlay_closed)
+	_settings_overlay.closed.connect(func() -> void:
+		if _stage != null:
+			_stage.refresh_grid_visibility(true)
+		_on_sub_overlay_closed()
+	)
 	add_child(_settings_overlay)
 	GameSettings.apply_audio_buses(null, sfx)
 	GameSettingsV3.apply_audio()
@@ -442,8 +446,21 @@ func _build_battle_layout() -> void:
 		if entering and engine != null:
 			var tip: Dictionary = _prosthetic_widget.get_tooltip_info()
 			_show_tooltip(str(tip["title"]), str(tip["body"]), tip["color"] as Color, _prosthetic_widget.get_global_rect())
+			if _stage != null and ui_mode == "normal":
+				var alive_p: Array[Dictionary] = engine.state.get_alive_enemies()
+				var p_idx: int = _resolve_prosthetic_target_idx()
+				if p_idx >= 0 and p_idx < alive_p.size():
+					var p_tiles: Array[int] = []
+					var pe: Dictionary = alive_p[p_idx]
+					var bt: int = int(pe.get("tile", 0))
+					var sz_p: int = maxi(1, int(pe.get("size_tiles", 1)))
+					for dt_p: int in range(sz_p):
+						p_tiles.append(bt + dt_p)
+					_stage.set_card_preview_tiles(p_tiles, "prosthetic", false)
 		else:
 			_hide_tooltip()
+			if _stage != null:
+				_stage.clear_card_preview_tiles()
 	)
 	_battle_root.add_child(_prosthetic_widget)
 
@@ -1662,9 +1679,85 @@ func _on_hand_card_hovered(instance_id: int, entering: bool) -> void:
 		sfx.play("card_hover", -15.0)
 
 
+func preview_hand_card_on_stage(instance_id: int, entering: bool) -> void:
+	if _stage == null or engine == null:
+		return
+	if not entering or ui_mode != "normal" or _dragging_card_id != -1:
+		if ui_mode == "normal":
+			_stage.clear_card_preview_tiles()
+		return
+	var ci: CardInstance = engine.state.get_card_in_hand(instance_id)
+	if ci == null:
+		_stage.clear_card_preview_tiles()
+		return
+	var prev: Dictionary = _compute_card_hover_preview(ci)
+	var raw_tiles: Variant = prev.get("tiles", [])
+	var ptiles: Array[int] = []
+	if typeof(raw_tiles) == TYPE_ARRAY:
+		for t_v: Variant in (raw_tiles as Array):
+			ptiles.append(int(t_v))
+	if ptiles.is_empty():
+		_stage.clear_card_preview_tiles()
+	else:
+		_stage.set_card_preview_tiles(ptiles, str(prev.get("kind", "attack")), bool(prev.get("show_danger", false)))
+
+
+func _compute_card_hover_preview(ci: CardInstance) -> Dictionary:
+	if engine == null or ci == null:
+		return {}
+	var cdef: Dictionary = gd.get_card(ci.card_id)
+	var tgt_kind: String = _infer_target_kind(cdef)
+	if tgt_kind == "move_tile":
+		var mv_tiles: Array[int] = _get_legal_target_tiles(ci)
+		return { "tiles": mv_tiles, "kind": "move", "show_danger": true }
+	var has_positional_op: bool = false
+	var is_move_self: bool = false
+	var move_self_delta: int = 0
+	var is_displacement: bool = false
+	for op_raw: Variant in (cdef.get("ops", []) as Array):
+		var od: Dictionary = op_raw as Dictionary
+		var op_n: String = str(od.get("op", ""))
+		if op_n in ["move_self", "move_to_tile", "move_player", "step_forward", "step_back", "dash", "swap_tile"]:
+			is_move_self = true
+			has_positional_op = true
+			if op_n == "move_self":
+				move_self_delta += int(roundf(float(od.get("delta", 0))))
+		elif op_n in ["push", "pull", "pull_to_center", "gather_enemies"]:
+			is_displacement = true
+			has_positional_op = true
+		elif op_n in ["place_tile", "spawn_obstacle"]:
+			has_positional_op = true
+		var rng_p: String = str(od.get("range", od.get("pattern", "")))
+		if rng_p in ["row", "player_row", "col", "player_col", "line", "line_right", "front_1", "front_2", "front_3"]:
+			has_positional_op = true
+	if is_move_self:
+		var mv_t2: Array[int] = []
+		if move_self_delta != 0:
+			var px: int = engine.state.tile_x(engine.state.player_tile)
+			var py: int = engine.state.tile_y(engine.state.player_tile)
+			var dest_x: int = clampi(px + move_self_delta, 0, BattleStage.GRID_W - 1)
+			mv_t2.append(py * BattleStage.GRID_W + dest_x)
+		elif bool(cdef.get("needs_target", false)):
+			mv_t2 = _get_legal_target_tiles(ci)
+		if mv_t2.is_empty():
+			var py2: int = engine.state.tile_y(engine.state.player_tile)
+			for cx: int in range(BattleStage.GRID_W):
+				mv_t2.append(py2 * BattleStage.GRID_W + cx)
+		return { "tiles": mv_t2, "kind": "move", "show_danger": true }
+	if has_positional_op:
+		var pos_tiles: Array[int] = _get_legal_target_tiles(ci)
+		if pos_tiles.is_empty():
+			for ae: Dictionary in engine.state.get_alive_enemies():
+				pos_tiles.append(int(ae.get("tile", 0)))
+		return { "tiles": pos_tiles, "kind": "push" if is_displacement else "attack", "show_danger": false }
+	return {}
+
+
 func _on_hand_card_hovered_view(cv: CardView, entering: bool) -> void:
 	if not entering or _dragging_card_id != -1 or ui_mode == "targeting" or engine == null or cv == null:
 		_card_preview.hide_preview()
+		if ui_mode == "normal" and _stage != null:
+			_stage.clear_card_preview_tiles()
 		return
 	if vfx != null and vfx.is_intro_active():
 		_card_preview.hide_preview()
@@ -1675,6 +1768,7 @@ func _on_hand_card_hovered_view(cv: CardView, entering: bool) -> void:
 	var ci: CardInstance = engine.state.get_card_in_hand(cv.instance_id)
 	if ci != null:
 		_card_preview.show_for_card(ci, engine, cv.get_global_rect(), get_viewport_rect().size)
+		preview_hand_card_on_stage(cv.instance_id, true)
 
 
 func _on_preview_def_hovered(card_id: String, muts: Array[String], anchor_rect: Rect2, entering: bool) -> void:
@@ -2524,11 +2618,14 @@ func _refresh_stage(animate: bool = true) -> void:
 		return
 	var legal_tiles: Array[int] = []
 	var push_delta: int = 0
+	var targeting_move: bool = false
 	if ui_mode == "targeting" and selected_card_id != -1:
 		var sel_ci: CardInstance = engine.state.get_card_in_hand(selected_card_id)
 		if sel_ci != null:
 			legal_tiles = _get_legal_target_tiles(sel_ci)
 			push_delta = _estimate_push_pull(sel_ci)
+			targeting_move = (_infer_target_kind(gd.get_card(sel_ci.card_id)) == "move_tile")
+	_stage._preview_card_show_danger = targeting_move if ui_mode == "targeting" else _stage._preview_card_show_danger
 	_stage.sync_from_state(engine.state, ui_mode == "targeting", legal_tiles, _hover_stage_tile, push_delta, animate)
 
 
@@ -3002,10 +3099,26 @@ func _refresh_unit_info_bar() -> void:
 
 func _build_enemy_info_row(st: BattleState, e: Dictionary) -> HBoxContainer:
 	var eid: String = str(e.get("enemy_id", ""))
+	var euid: int = int(e.get("uid", -1))
 	var row: HBoxContainer = HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.mouse_filter = Control.MOUSE_FILTER_STOP
 	row.add_theme_constant_override("separation", 6)
 	row.custom_minimum_size = Vector2(0.0, 36.0)
+	row.mouse_entered.connect(func() -> void:
+		if _stage != null and ui_mode == "normal":
+			_stage.set_external_hovered_enemy(euid)
+			if engine != null:
+				var he_cur: Dictionary = engine.state.get_enemy_by_uid(euid)
+				if not he_cur.is_empty():
+					var tip_e: Dictionary = _stage.get_tooltip_at_tile(int(he_cur.get("tile", -1)))
+					if not tip_e.is_empty():
+						_show_tooltip(str(tip_e["title"]), str(tip_e["body"]), tip_e["color"] as Color, row.get_global_rect(), false)
+	)
+	row.mouse_exited.connect(func() -> void:
+		if _stage != null:
+			_stage.clear_external_hovered_enemy()
+		_hide_tooltip()
+	)
 	var av: TextureRect = _make_avatar_rect(34.0)
 	av.texture = ArtRegistry.get_unit_avatar("enemy", eid)
 	row.add_child(av)

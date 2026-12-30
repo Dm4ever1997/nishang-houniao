@@ -116,7 +116,8 @@ func setup_npc_sheet(
 		var detected_area: String = _region_area_id
 		if detected_area == "":
 			detected_area = _detect_parent_area_id()
-		_apply_mature_npc_texture(detected_area)
+		if sprite_tex != null or _seinen_npc_role != "generic_adult":
+			_apply_mature_npc_texture(detected_area)
 		if not _using_mature_cutout and sprite_tex != null:
 			_use_seinen_npc_fallback = true
 		if _using_mature_cutout or _use_seinen_npc_fallback:

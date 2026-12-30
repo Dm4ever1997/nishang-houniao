@@ -207,6 +207,181 @@ const V3_BATTLE_DECK_REACTOR: String = "res://assets/art/v3_flagship/maps/battle
 const V3_BATTLE_DECK_VOID: String = "res://assets/art/v3_flagship/maps/battle_deck_void_sanctum.png"
 const V3_BATTLE_DECK_PINK_ABYSS: String = "res://assets/art/v3_expansion/maps/battle_deck_pink_crystal_abyss.png"
 
+# v3.0.2 Exact PIL-measured boot-sole foot_row_norm (alpha >= 48) for v3 1024x1024 flagship hero & 14 Wardens
+const V3_UNIT_FOOT_NORM: Dictionary = {
+	"hero_417_battle_v3": 0.9678,
+	"warden_earth_aegis": 0.9707,
+	"warden_mars_siege": 0.9707,
+	"warden_proxima_cryo": 0.9707,
+	"warden_tau_corsair": 0.9707,
+	"warden_toi700_crystal_archon": 0.9707,
+	"warden_venus_furnace": 0.9697,
+	"warden_k218_leviathan": 0.9648,
+	"warden_kepler186_crimson": 0.9648,
+	"warden_kepler442_relic": 0.9648,
+	"warden_kepler452_chronos": 0.9648,
+	"warden_lhs1140_drill": 0.9648,
+	"warden_ross128_flare": 0.9648,
+	"warden_teegarden_spore": 0.9648,
+	"warden_trappist_tidal": 0.9648,
+}
+
+# v3.0.2 Authoritative Per-Backdrop Physical Floor Perspective Metadata (29/29 Battle Backdrops PIL-calibrated)
+# Synchronized 1:1 with tools/verify_battle_grounding.py and BattleStage.BG_GRID.
+const BACKDROP_FLOOR_META: Dictionary = {
+	"battle_deck_derelict_reactor": {
+		"tl": Vector2(0.14, 0.525), "tr": Vector2(0.86, 0.525), "bl": Vector2(0.06, 0.672), "br": Vector2(0.94, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.108, "raw_curb_y": 0.618, "is_rail_deck": true,
+		"ambient_tint": Color(1.0, 0.80, 0.62), "shadow_color": Color(0.047, 0.035, 0.055), "light_dir_x": 0.35,
+	},
+	"battle_deck_void_sanctum": {
+		"tl": Vector2(0.14, 0.528), "tr": Vector2(0.86, 0.528), "bl": Vector2(0.06, 0.672), "br": Vector2(0.94, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.108, "raw_curb_y": 0.620, "is_rail_deck": true,
+		"ambient_tint": Color(0.84, 0.78, 1.0), "shadow_color": Color(0.035, 0.024, 0.078), "light_dir_x": 0.0,
+	},
+	"battle_deck_pink_crystal_abyss": {
+		"tl": Vector2(0.11, 0.546), "tr": Vector2(0.89, 0.546), "bl": Vector2(0.04, 0.672), "br": Vector2(0.96, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.118, "raw_curb_y": 0.650, "is_rail_deck": true,
+		"ambient_tint": Color(0.96, 0.76, 0.94), "shadow_color": Color(0.071, 0.027, 0.094), "light_dir_x": -0.15,
+	},
+	"pink_planet_battle_deck": {
+		"tl": Vector2(0.14, 0.530), "tr": Vector2(0.86, 0.530), "bl": Vector2(0.06, 0.672), "br": Vector2(0.94, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.105, "raw_curb_y": 0.618, "is_rail_deck": true,
+		"ambient_tint": Color(0.94, 0.78, 0.97), "shadow_color": Color(0.063, 0.031, 0.094), "light_dir_x": 0.10,
+	},
+	"bg_lhs_mine_2d": {
+		"tl": Vector2(0.11, 0.534), "tr": Vector2(0.89, 0.540), "bl": Vector2(0.04, 0.672), "br": Vector2(0.96, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.098, "raw_curb_y": 0.615, "is_rail_deck": true,
+		"ambient_tint": Color(0.93, 0.72, 0.64), "shadow_color": Color(0.055, 0.035, 0.039), "light_dir_x": 0.25,
+	},
+	"bg_teegarden_station_2d": {
+		"tl": Vector2(0.10, 0.525), "tr": Vector2(0.90, 0.525), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.502, "is_rail_deck": true,
+		"ambient_tint": Color(0.98, 0.83, 0.70), "shadow_color": Color(0.063, 0.039, 0.031), "light_dir_x": 0.20,
+	},
+	"bg_trappist_relay_2d": {
+		"tl": Vector2(0.10, 0.525), "tr": Vector2(0.90, 0.525), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.502, "is_rail_deck": true,
+		"ambient_tint": Color(0.77, 0.81, 0.98), "shadow_color": Color(0.039, 0.039, 0.078), "light_dir_x": -0.10,
+	},
+	"bg_toi700_tower_2d": {
+		"tl": Vector2(0.10, 0.525), "tr": Vector2(0.90, 0.525), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.502, "is_rail_deck": true,
+		"ambient_tint": Color(0.71, 0.88, 0.97), "shadow_color": Color(0.031, 0.051, 0.086), "light_dir_x": -0.18,
+	},
+	"bg_k218b_lab_2d": {
+		"tl": Vector2(0.10, 0.525), "tr": Vector2(0.90, 0.525), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.502, "is_rail_deck": true,
+		"ambient_tint": Color(0.65, 0.89, 0.95), "shadow_color": Color(0.024, 0.059, 0.086), "light_dir_x": 0.05,
+	},
+	"bg_k186_station_2d": {
+		"tl": Vector2(0.10, 0.525), "tr": Vector2(0.90, 0.525), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.502, "is_rail_deck": true,
+		"ambient_tint": Color(0.74, 0.83, 0.95), "shadow_color": Color(0.035, 0.047, 0.078), "light_dir_x": -0.22,
+	},
+	"bg_k442_observatory_2d": {
+		"tl": Vector2(0.10, 0.525), "tr": Vector2(0.90, 0.525), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.502, "is_rail_deck": true,
+		"ambient_tint": Color(0.96, 0.81, 0.70), "shadow_color": Color(0.055, 0.039, 0.055), "light_dir_x": 0.15,
+	},
+	"bg_k452_well_2d": {
+		"tl": Vector2(0.11, 0.525), "tr": Vector2(0.89, 0.525), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.502, "is_rail_deck": true,
+		"ambient_tint": Color(0.96, 0.88, 0.74), "shadow_color": Color(0.059, 0.047, 0.039), "light_dir_x": 0.10,
+	},
+	"bg_earth_tower_2d": {
+		"tl": Vector2(0.10, 0.525), "tr": Vector2(0.90, 0.525), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.502, "is_rail_deck": true,
+		"ambient_tint": Color(0.83, 0.86, 0.91), "shadow_color": Color(0.039, 0.043, 0.059), "light_dir_x": 0.0,
+	},
+	"bg_earth_receiver_2d": {
+		"tl": Vector2(0.11, 0.525), "tr": Vector2(0.89, 0.525), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.502, "is_rail_deck": true,
+		"ambient_tint": Color(0.97, 0.83, 0.67), "shadow_color": Color(0.055, 0.039, 0.047), "light_dir_x": 0.05,
+	},
+	"bg_home_tower_2d": {
+		"tl": Vector2(0.10, 0.536), "tr": Vector2(0.90, 0.536), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.518, "is_rail_deck": true,
+		"ambient_tint": Color(0.98, 0.94, 0.84), "shadow_color": Color(0.086, 0.075, 0.055), "light_dir_x": 0.22,
+	},
+	"bg_zone1_dock_2d": {
+		"tl": Vector2(0.10, 0.512), "tr": Vector2(0.90, 0.512), "bl": Vector2(0.03, 0.670), "br": Vector2(0.97, 0.670),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.415, "is_rail_deck": false,
+		"ambient_tint": Color(0.95, 0.81, 0.66), "shadow_color": Color(0.055, 0.043, 0.035), "light_dir_x": 0.18,
+	},
+	"bg_zone2_smelter_2d": {
+		"tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.670), "br": Vector2(0.97, 0.670),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.425, "is_rail_deck": false,
+		"ambient_tint": Color(1.0, 0.76, 0.57), "shadow_color": Color(0.071, 0.035, 0.024), "light_dir_x": -0.25,
+	},
+	"bg_zone2_gale_shaft_2d": {
+		"tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.670), "br": Vector2(0.97, 0.670),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.462, "is_rail_deck": true,
+		"ambient_tint": Color(0.73, 0.84, 0.94), "shadow_color": Color(0.031, 0.047, 0.071), "light_dir_x": 0.28,
+	},
+	"bg_zone3_arbiter_2d": {
+		"tl": Vector2(0.12, 0.515), "tr": Vector2(0.88, 0.515), "bl": Vector2(0.04, 0.670), "br": Vector2(0.96, 0.670),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.432, "is_rail_deck": false,
+		"ambient_tint": Color(0.96, 0.88, 0.73), "shadow_color": Color(0.055, 0.047, 0.071), "light_dir_x": 0.08,
+	},
+	"bg_venus_anchor_2d": {
+		"tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.422, "is_rail_deck": false,
+		"ambient_tint": Color(1.0, 0.85, 0.63), "shadow_color": Color(0.071, 0.043, 0.024), "light_dir_x": 0.15,
+	},
+	"bg_proxima_base_2d": {
+		"tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.422, "is_rail_deck": false,
+		"ambient_tint": Color(0.88, 0.82, 0.89), "shadow_color": Color(0.047, 0.039, 0.063), "light_dir_x": 0.0,
+	},
+	"bg_tauceti_ring_2d": {
+		"tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.422, "is_rail_deck": false,
+		"ambient_tint": Color(0.96, 0.88, 0.73), "shadow_color": Color(0.055, 0.047, 0.039), "light_dir_x": 0.0,
+	},
+	"bg_mars_utopia": {
+		"tl": Vector2(0.20, 0.555), "tr": Vector2(0.82, 0.555), "bl": Vector2(0.14, 0.672), "br": Vector2(0.88, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.055, "raw_curb_y": 0.560, "is_rail_deck": false,
+		"ambient_tint": Color(0.98, 0.76, 0.60), "shadow_color": Color(0.086, 0.039, 0.027), "light_dir_x": -0.22,
+	},
+	"bg_mars_valles": {
+		"tl": Vector2(0.24, 0.535), "tr": Vector2(0.78, 0.535), "bl": Vector2(0.08, 0.672), "br": Vector2(0.92, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.065, "raw_curb_y": 0.560, "is_rail_deck": false,
+		"ambient_tint": Color(0.96, 0.75, 0.62), "shadow_color": Color(0.071, 0.035, 0.031), "light_dir_x": -0.15,
+	},
+	"bg_mars_polar": {
+		"tl": Vector2(0.16, 0.528), "tr": Vector2(0.86, 0.528), "bl": Vector2(0.10, 0.672), "br": Vector2(0.94, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.490, "is_rail_deck": false,
+		"ambient_tint": Color(0.80, 0.89, 0.97), "shadow_color": Color(0.047, 0.071, 0.110), "light_dir_x": -0.20,
+	},
+	"bg_prologue_p2_homes": {
+		"tl": Vector2(0.10, 0.525), "tr": Vector2(0.90, 0.525), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.505, "is_rail_deck": true,
+		"ambient_tint": Color(0.71, 0.84, 0.91), "shadow_color": Color(0.027, 0.047, 0.071), "light_dir_x": -0.18,
+	},
+	"bg_prologue_p4_market": {
+		"tl": Vector2(0.10, 0.512), "tr": Vector2(0.90, 0.512), "bl": Vector2(0.03, 0.670), "br": Vector2(0.97, 0.670),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.435, "is_rail_deck": false,
+		"ambient_tint": Color(0.96, 0.85, 0.68), "shadow_color": Color(0.055, 0.047, 0.039), "light_dir_x": 0.12,
+	},
+	"bg_prologue_p5_dock": {
+		"tl": Vector2(0.10, 0.512), "tr": Vector2(0.90, 0.512), "bl": Vector2(0.03, 0.670), "br": Vector2(0.97, 0.670),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.435, "is_rail_deck": false,
+		"ambient_tint": Color(0.72, 0.85, 0.93), "shadow_color": Color(0.027, 0.047, 0.071), "light_dir_x": 0.08,
+	},
+	"bg_prologue_p6_launch": {
+		"tl": Vector2(0.10, 0.532), "tr": Vector2(0.90, 0.532), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+		"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.515, "is_rail_deck": true,
+		"ambient_tint": Color(0.75, 0.87, 0.93), "shadow_color": Color(0.031, 0.047, 0.071), "light_dir_x": 0.0,
+	},
+}
+
+const BACKDROP_FLOOR_META_DEFAULT: Dictionary = {
+	"tl": Vector2(0.10, 0.520), "tr": Vector2(0.90, 0.520), "bl": Vector2(0.03, 0.672), "br": Vector2(0.97, 0.672),
+	"v": [0.0, 0.30, 0.63, 1.0], "bg_y_shift": 0.0, "raw_curb_y": 0.480, "is_rail_deck": false,
+	"ambient_tint": Color(0.92, 0.88, 0.84), "shadow_color": Color(0.04, 0.04, 0.06), "light_dir_x": 0.12,
+}
+
 const CARD_ART_ALIASES: Dictionary = {
 	"tactical_dash": "phase_blink",
 	"forward_lunge": "rocket_punch",
@@ -230,6 +405,7 @@ static var _frame_layout_loaded: bool = false
 static var _frame_cavities: Dictionary[String, Rect2] = {}
 static var _unit_layout_loaded: bool = false
 static var _unit_layout: Dictionary = {}
+static var _runtime_unit_meta_cache: Dictionary[String, Dictionary] = {}
 static var _avatar_cache: Dictionary[String, Texture2D] = {}
 static var _card_art_paths_loaded: bool = false
 static var _card_art_paths: Dictionary[String, String] = {}
@@ -446,12 +622,107 @@ static func get_unit_texture(kind: String, def_id: String) -> Texture2D:
 	return null
 
 
+static func get_all_backdrop_floor_keys() -> Array[String]:
+	var out: Array[String] = []
+	for k_var: Variant in BACKDROP_FLOOR_META.keys():
+		out.append(str(k_var))
+	return out
+
+
+## Returns calibrated physical floor perspective metadata for any battle backdrop path or basename.
+## Includes exact 1080p coordinates (`floor_y_back`, `floor_y_front`, perspective X bounds, `rail_curb_y`),
+## normalized quad (`tl`/`tr`/`bl`/`br`/`v`), shader framing (`bg_y_shift`), and lighting (`ambient_tint`,
+## `shadow_color`, `light_dir_x`).
+static func get_backdrop_floor_meta(backdrop_path: String) -> Dictionary:
+	var key: String = backdrop_path.get_file().get_basename() if backdrop_path != "" else ""
+	var raw: Dictionary = BACKDROP_FLOOR_META.get(key, BACKDROP_FLOOR_META_DEFAULT) as Dictionary
+	var tl: Vector2 = raw["tl"] as Vector2
+	var tr: Vector2 = raw["tr"] as Vector2
+	var bl: Vector2 = raw["bl"] as Vector2
+	var br: Vector2 = raw["br"] as Vector2
+	var vb: Array = raw.get("v", [0.0, 0.30, 0.63, 1.0]) as Array
+	var v_r0: float = (float(vb[0]) + float(vb[1])) * 0.5
+	var v_r2: float = (float(vb[2]) + float(vb[3])) * 0.5
+	var y_back_norm: float = lerpf((tl.y + tr.y) * 0.5, (bl.y + br.y) * 0.5, v_r0)
+	var y_front_norm: float = lerpf((tl.y + tr.y) * 0.5, (bl.y + br.y) * 0.5, v_r2)
+	var xl_back_norm: float = lerpf(tl.x, bl.x, v_r0)
+	var xr_back_norm: float = lerpf(tr.x, br.x, v_r0)
+	var xl_front_norm: float = lerpf(tl.x, bl.x, v_r2)
+	var xr_front_norm: float = lerpf(tr.x, br.x, v_r2)
+	var bg_shift: float = float(raw.get("bg_y_shift", 0.0))
+	var raw_curb: float = float(raw.get("raw_curb_y", 0.48))
+	var screen_curb_norm: float = 0.5 + (raw_curb - 0.5 - bg_shift) / 0.965
+	return {
+		"key": key,
+		"tl": tl,
+		"tr": tr,
+		"bl": bl,
+		"br": br,
+		"v": vb.duplicate(),
+		"bg_y_shift": bg_shift,
+		"raw_curb_y": raw_curb,
+		"rail_curb_y": screen_curb_norm * 1080.0,
+		"is_rail_deck": bool(raw.get("is_rail_deck", false)),
+		"floor_y_back": y_back_norm * 1080.0,
+		"floor_y_front": y_front_norm * 1080.0,
+		"floor_x_left_back": xl_back_norm * 1920.0,
+		"floor_x_right_back": xr_back_norm * 1920.0,
+		"floor_x_left_front": xl_front_norm * 1920.0,
+		"floor_x_right_front": xr_front_norm * 1920.0,
+		"ambient_tint": raw.get("ambient_tint", Color(0.92, 0.88, 0.84)) as Color,
+		"shadow_color": raw.get("shadow_color", Color(0.04, 0.04, 0.06)) as Color,
+		"light_dir_x": float(raw.get("light_dir_x", 0.12)),
+	}
+
+
+static func _measure_texture_foot_meta(tex: Texture2D) -> Dictionary:
+	if tex == null:
+		return { "aspect": 0.78, "foot_row_norm": 0.985 }
+	var rp: String = tex.resource_path
+	if rp != "" and _runtime_unit_meta_cache.has(rp):
+		return _runtime_unit_meta_cache[rp]
+	var sz: Vector2 = tex.get_size()
+	var w: int = maxi(1, int(roundf(sz.x)))
+	var h: int = maxi(1, int(roundf(sz.y)))
+	var aspect: float = float(w) / float(h)
+	var foot_norm: float = 0.985
+	var img: Image = tex.get_image()
+	if img != null and not img.is_empty():
+		var ur: Rect2i = img.get_used_rect()
+		if ur.size.y > 0:
+			var lowest_y: int = clampi(ur.end.y - 1, 0, h - 1)
+			# Refine bottom scan with strict alpha >= 48/255 (~0.188) to ignore faint anti-alias dust
+			var found_solid: bool = false
+			for y_scan: int in range(lowest_y, maxi(0, ur.position.y) - 1, -1):
+				for x_scan: int in range(ur.position.x, ur.end.x, 2):
+					if img.get_pixel(x_scan, y_scan).a >= 0.188:
+						lowest_y = y_scan
+						found_solid = true
+						break
+				if found_solid:
+					break
+			foot_norm = clampf(float(lowest_y + 1) / float(h), 0.5, 1.0)
+	var res: Dictionary = { "aspect": aspect, "foot_row_norm": foot_norm, "width": w, "height": h }
+	if rp != "":
+		_runtime_unit_meta_cache[rp] = res
+	return res
+
+
 static func get_unit_meta(kind: String, def_id: String) -> Dictionary:
-	# v3.0 Flagship 1024x1024 Hero 417 & 14/14 Sub-Boss Wardens: exact 1:1 aspect & bottom-center foot anchor!
-	if kind == "player" and ResourceLoader.exists(HERO_417_BATTLE_V3):
-		return { "aspect": 1.0, "foot_row_norm": 0.970, "width": 1024, "height": 1024 }
-	if kind == "enemy" and (V3_WARDEN_B2_UNIT_PATHS.has(def_id) or V3_WARDEN_UNIT_PATHS.has(def_id)):
-		return { "aspect": 1.0, "foot_row_norm": 0.971, "width": 1024, "height": 1024 }
+	# v3.0.2 Exact PIL-measured boot-sole foot_row_norm for Hero 417 & 14/14 Sub-Boss Wardens (0.0px air gap!)
+	var tex: Texture2D = get_unit_texture(kind, def_id)
+	if tex != null and tex.resource_path != "":
+		var stem: String = tex.resource_path.get_file().get_basename()
+		if V3_UNIT_FOOT_NORM.has(stem):
+			var sz_v3: Vector2 = tex.get_size()
+			var w_v3: int = maxi(1, int(roundf(sz_v3.x)))
+			var h_v3: int = maxi(1, int(roundf(sz_v3.y)))
+			return {
+				"aspect": float(w_v3) / float(h_v3),
+				"foot_row_norm": float(V3_UNIT_FOOT_NORM[stem]),
+				"width": w_v3,
+				"height": h_v3,
+			}
 	if not _unit_layout_loaded:
 		_unit_layout_loaded = true
 		var path: String = "res://assets/art/units/unit_layout.json"
@@ -471,6 +742,8 @@ static func get_unit_meta(kind: String, def_id: String) -> Dictionary:
 		key = "summon_%s" % def_id
 	if _unit_layout.has(key) and typeof(_unit_layout[key]) == TYPE_DICTIONARY:
 		return _unit_layout[key] as Dictionary
+	if tex != null:
+		return _measure_texture_foot_meta(tex)
 	return { "aspect": 0.78, "foot_row_norm": 0.985 }
 
 
@@ -736,5 +1009,6 @@ static func clear_cache() -> void:
 	_frame_layout_loaded = false
 	_unit_layout.clear()
 	_unit_layout_loaded = false
+	_runtime_unit_meta_cache.clear()
 	_card_art_paths.clear()
 	_card_art_paths_loaded = false

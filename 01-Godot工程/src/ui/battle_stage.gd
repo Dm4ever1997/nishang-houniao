@@ -23,58 +23,11 @@ const Z_UNIT_ACTING: int = 8
 const Z_UNIT_HOVER: int = 9
 const Z_FRONT_ATMO: int = 10
 
-## Per-backdrop floor calibration (normalised to the backdrop image): the 6x3 battlefield quad
-## tl/tr = far (back row) corners, bl/br = near (front row) corners; `v` = row boundaries in depth.
-## Calibrated offline with a PIL overlay (see docs/CHANGELOG-2026-12-23-2d-grid.md). Changing a
-## backdrop image REQUIRES re-calibrating its entry here.
-const BG_GRID: Dictionary = {
-	"bg_zone1_dock_2d": { "tl": Vector2(0.10, 0.39), "tr": Vector2(0.90, 0.39), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] },
-	"bg_zone2_smelter_2d": { "tl": Vector2(0.10, 0.445), "tr": Vector2(0.90, 0.445), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] },
-	"bg_zone2_gale_shaft_2d": { "tl": Vector2(0.10, 0.465), "tr": Vector2(0.90, 0.465), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] },
-	"bg_zone3_arbiter_2d": { "tl": Vector2(0.12, 0.43), "tr": Vector2(0.88, 0.43), "bl": Vector2(0.04, 0.665), "br": Vector2(0.96, 0.665), "v": [0.0, 0.30, 0.63, 1.0] },
-	"bg_prologue_p2_homes": { "tl": Vector2(0.10, 0.51), "tr": Vector2(0.90, 0.51), "bl": Vector2(0.03, 0.67), "br": Vector2(0.97, 0.67), "v": [0.0, 0.30, 0.63, 1.0] },
-	"bg_prologue_p4_market": { "tl": Vector2(0.10, 0.405), "tr": Vector2(0.90, 0.405), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] },
-	"bg_prologue_p5_dock": { "tl": Vector2(0.10, 0.405), "tr": Vector2(0.90, 0.405), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] },
-	"bg_prologue_p6_launch": { "tl": Vector2(0.10, 0.52), "tr": Vector2(0.90, 0.52), "bl": Vector2(0.03, 0.67), "br": Vector2(0.97, 0.67), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第一章《赤沙》S1/S2/S3 火星战斗底图（沙地/水手谷钢格栅/北极冰盖平面校准）
-	"bg_mars_utopia": { "tl": Vector2(0.10, 0.52), "tr": Vector2(0.90, 0.52), "bl": Vector2(0.03, 0.70), "br": Vector2(0.97, 0.70), "v": [0.0, 0.30, 0.63, 1.0] },
-	"bg_mars_valles": { "tl": Vector2(0.10, 0.44), "tr": Vector2(0.90, 0.44), "bl": Vector2(0.03, 0.69), "br": Vector2(0.97, 0.69), "v": [0.0, 0.30, 0.63, 1.0] },
-	"bg_mars_polar": { "tl": Vector2(0.10, 0.49), "tr": Vector2(0.90, 0.49), "bl": Vector2(0.03, 0.695), "br": Vector2(0.97, 0.695), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第二章《熔压》金星浮空锚站 A-1 战斗底图（铆接钢甲板平面校准，避开上方拱窗）
-	"bg_venus_anchor_2d": { "tl": Vector2(0.10, 0.43), "tr": Vector2(0.90, 0.43), "bl": Vector2(0.03, 0.675), "br": Vector2(0.97, 0.675), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第三章《永昼》比邻星 b 旧基地 B-1 战斗底图（铆接钢甲板平面校准，避开上方拱窗）
-	"bg_proxima_base_2d": { "tl": Vector2(0.10, 0.43), "tr": Vector2(0.90, 0.43), "bl": Vector2(0.03, 0.675), "br": Vector2(0.97, 0.675), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第四章《碎环》Tau Ceti e 旧轨道弹射站战斗底图（平直铆接钢甲板平面校准，避开上方断裂桁架与碎屑盘）
-	"bg_tauceti_ring_2d": { "tl": Vector2(0.10, 0.43), "tr": Vector2(0.90, 0.43), "bl": Vector2(0.03, 0.675), "br": Vector2(0.97, 0.675), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第五章《灼缘》蒂加登星 b 旧热力站 T-1 战斗底图（地台边缘在 y=0.50，网格起点贴合 y=0.515..0.695）
-	"bg_teegarden_station_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.695), "br": Vector2(0.97, 0.695), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第六章《磁暴》TRAPPIST-1e 磁层中继塔战斗底图（平直黑岩与铁栅甲板 PIL 校准：甲板后沿在 y=0.50，网格落于 y=0.515..0.700）
-	"bg_trappist_relay_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第七章《高重》LHS 1140 b 旧矿站核心层战斗底图（PIL 校准：左侧平台沿 y=0.600、右侧沿 y=0.632，网格严格落于铆接钢甲板不悬空）
-	"bg_lhs_mine_2d": { "tl": Vector2(0.11, 0.608), "tr": Vector2(0.89, 0.632), "bl": Vector2(0.05, 0.720), "br": Vector2(0.95, 0.720), "v": [0.0, 0.32, 0.65, 1.0] },
-	# 第八章《长夜》TOI-700 d 风带发电站控制甲板战斗底图（结霜铆接钢板 PIL 校准：甲板后沿在 y=0.50，网格落于 y=0.515..0.700）
-	"bg_toi700_tower_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
-	# v2.0 第八章《长夜》粉紫极光星 TOI-700 d 商业精绘战斗甲板（PIL 校准：合金甲板护栏后沿在 y=0.625，左右钢柱脚在 x=0.14..0.86，网格落于 y=0.628..0.765）
-	"pink_planet_battle_deck": { "tl": Vector2(0.14, 0.628), "tr": Vector2(0.86, 0.628), "bl": Vector2(0.06, 0.765), "br": Vector2(0.94, 0.765), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第九章《深蓝》K2-18b 水下耐压培养舱战斗底图（PIL 校准：甲板后沿在 y=0.502，网格贴合 y=0.515..0.700）
-	"bg_k218b_lab_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第十章《寒岸》Kepler-186f 旧热力站锅炉甲板战斗底图（PIL 校准：甲板后沿在 y=0.502，网格贴合 y=0.515..0.700）
-	"bg_k186_station_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第十一章《长庚》Kepler-442b 环形引力观测台石钢甲板战斗底图（PIL 校准：甲板后沿在 y=0.502，网格贴合 y=0.515..0.700）
-	"bg_k442_observatory_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第十二章《古表》Kepler-452b 相位井外环古铜玄武岩日晷甲板战斗底图（PIL 校准：甲板后沿 y=0.502，避开左右立柱管线）
-	"bg_k452_well_2d": { "tl": Vector2(0.11, 0.515), "tr": Vector2(0.89, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第十三章《逆潮》地球中央塔王座厅 & 天幕之上接收层战斗底图（PIL 校准：平直石钢甲板后沿 y=0.502）
-	"bg_earth_tower_2d": { "tl": Vector2(0.10, 0.515), "tr": Vector2(0.90, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
-	"bg_earth_receiver_2d": { "tl": Vector2(0.11, 0.515), "tr": Vector2(0.89, 0.515), "bl": Vector2(0.03, 0.700), "br": Vector2(0.97, 0.700), "v": [0.0, 0.30, 0.63, 1.0] },
-	# 第十四章《候鸟》第 13 颗「归巢」守巢者塔白石广场战斗底图（PIL 校准：石栏杆底座线 y=0.514，网格贴合 y=0.525..0.705）
-	"bg_home_tower_2d": { "tl": Vector2(0.10, 0.525), "tr": Vector2(0.90, 0.525), "bl": Vector2(0.03, 0.705), "br": Vector2(0.97, 0.705), "v": [0.0, 0.30, 0.63, 1.0] },
-	# v3.0 旗舰级新战斗甲板（ResourceLoader 守卫，Wave 3 合入后即刻贴合透视地面）
-	"battle_deck_derelict_reactor": { "tl": Vector2(0.10, 0.45), "tr": Vector2(0.90, 0.45), "bl": Vector2(0.03, 0.68), "br": Vector2(0.97, 0.68), "v": [0.0, 0.30, 0.63, 1.0] },
-	"battle_deck_void_sanctum": { "tl": Vector2(0.11, 0.44), "tr": Vector2(0.89, 0.44), "bl": Vector2(0.04, 0.68), "br": Vector2(0.96, 0.68), "v": [0.0, 0.30, 0.63, 1.0] },
-	"battle_deck_pink_crystal_abyss": { "tl": Vector2(0.12, 0.52), "tr": Vector2(0.88, 0.52), "bl": Vector2(0.04, 0.71), "br": Vector2(0.96, 0.71), "v": [0.0, 0.30, 0.63, 1.0] },
-}
-const BG_GRID_DEFAULT: Dictionary = { "tl": Vector2(0.10, 0.42), "tr": Vector2(0.90, 0.42), "bl": Vector2(0.03, 0.665), "br": Vector2(0.97, 0.665), "v": [0.0, 0.30, 0.63, 1.0] }
+## Per-backdrop floor calibration (normalised to screen-space after stage_atmosphere.gdshader bg_y_shift).
+## Single source of truth lives in ArtRegistry.BACKDROP_FLOOR_META (29/29 PIL-verified backdrops).
+const BG_GRID: Dictionary = ArtRegistry.BACKDROP_FLOOR_META
+const BG_GRID_DEFAULT: Dictionary = ArtRegistry.BACKDROP_FLOOR_META_DEFAULT
+const ROW_DEPTH_SCALES: Array[float] = [0.90, 0.98, 1.07]
 
 const UNIT_HEIGHT_SCALE: Dictionary = {
 	"barrel": 0.56,
@@ -154,6 +107,17 @@ var _legal_tiles: Array[int] = []
 var _is_targeting: bool = false
 var _hover_tile: int = -1
 var _hovered_enemy_uid: int = -1
+var _external_hovered_enemy_uid: int = -1
+var _hovered_enemy_attack_tiles: Array[int] = []
+var _hovered_enemy_attack_dmg: int = 0
+var _hovered_enemy_intent_tag: String = ""
+var _hovered_enemy_intent_col: Color = Color("#FF6B63")
+var _preview_card_tiles: Array[int] = []
+var _preview_card_kind: String = "" # move | push | attack | prosthetic | ""
+var _preview_card_show_danger: bool = false
+var grid_overlay_alpha: float = 0.0
+var _grid_overlay_target: float = 0.0
+var _grid_overlay_tween: Tween = null
 var _danger_dmg_map: Dictionary[int, int] = {}
 var _preview_push_delta: int = 0
 var _preview_push_tile: int = -1
@@ -243,6 +207,7 @@ func _init() -> void:
 		_back_particles.append(_make_particle(true))
 	for _j: int in range(48):
 		_front_particles.append(_make_particle(false))
+	mouse_exited.connect(_on_stage_mouse_exited)
 
 
 func _make_particle(is_back: bool) -> Dictionary:
@@ -350,6 +315,12 @@ func _bg_grid_cfg() -> Dictionary:
 	return BG_GRID.get(get_backdrop_key(), BG_GRID_DEFAULT) as Dictionary
 
 
+func get_backdrop_floor_meta() -> Dictionary:
+	var tex: Texture2D = _bg_rect.texture if _bg_rect != null else null
+	var rp: String = tex.resource_path if tex != null else ""
+	return ArtRegistry.get_backdrop_floor_meta(rp)
+
+
 ## Maps a point normalised to the backdrop image into stage-local pixels (STRETCH_KEEP_ASPECT_COVERED).
 func bg_norm_to_local(n: Vector2) -> Vector2:
 	var tex: Texture2D = _bg_rect.texture if _bg_rect != null else null
@@ -441,11 +412,8 @@ func get_tile_center_global(tile_idx: int) -> Vector2:
 
 
 func _row_scale(tile_idx: int) -> float:
-	var prof: Dictionary = _layout_profile()
 	var p: Vector2i = _tile_xy(tile_idx)
-	var vb: Array[float] = _row_bounds()
-	var depth: float = (vb[p.y] + vb[p.y + 1]) * 0.5
-	return lerpf(float(prof["row_scale_min"]), 1.0, depth)
+	return ROW_DEPTH_SCALES[clampi(p.y, 0, ROW_DEPTH_SCALES.size() - 1)]
 
 
 func _body_h_for(tile_idx: int, def_id: String) -> float:
@@ -630,7 +598,9 @@ func sync_from_state(
 
 	if _bg_rect != null:
 		_bg_rect.texture = ArtRegistry.get_backdrop_for_encounter(state.gd, state.encounter_id, state.backdrop_override)
+	var floor_meta: Dictionary = get_backdrop_floor_meta()
 	if _bg_mat != null:
+		_bg_mat.set_shader_parameter("bg_y_shift", float(floor_meta.get("bg_y_shift", 0.0)))
 		var w_tint: Color = Color.WHITE
 		var w_mix: float = 0.0
 		match w_idx:
@@ -697,6 +667,9 @@ func sync_from_state(
 	var rim_col: Color = lighting["rim"] as Color
 	var rim_dir: float = float(lighting["rim_dir"])
 	var bounce_col: Color = lighting["bounce"] as Color
+	var amb_tint: Color = floor_meta.get("ambient_tint", Color(0.92, 0.88, 0.84)) as Color
+	var sh_col: Color = floor_meta.get("shadow_color", Color(0.04, 0.04, 0.06)) as Color
+	var l_dir_x: float = float(floor_meta.get("light_dir_x", 0.12))
 
 	var p_key: String = "player"
 	alive_keys[p_key] = true
@@ -704,6 +677,7 @@ func sync_from_state(
 	p_tok.base_z_index = _depth_z(state.player_tile)
 	p_tok.z_index = p_tok.base_z_index
 	p_tok.set_environment_context(wind_val, rim_col, rim_dir, bounce_col)
+	p_tok.set_grounding_context(amb_tint, sh_col, l_dir_x, _tile_xy(state.player_tile).y)
 	p_tok.sync_player(state)
 	var p_rect: Rect2 = _token_rect(state.player_tile, 1, "417")
 	if animate and p_tok.visible:
@@ -720,11 +694,13 @@ func sync_from_state(
 		var ek: String = "e_%d" % euid
 		alive_keys[ek] = true
 		var etok: UnitToken = _get_or_create_token(ek)
-		etok.base_z_index = _depth_z(int(e.get("tile", 0)))
+		var etile: int = int(e.get("tile", 0))
+		etok.base_z_index = _depth_z(etile)
 		etok.z_index = etok.base_z_index
 		etok.set_environment_context(wind_val, rim_col, -rim_dir, bounce_col)
+		etok.set_grounding_context(amb_tint, sh_col, l_dir_x, _tile_xy(etile).y)
 		etok.sync_enemy(state, e)
-		var erect: Rect2 = _token_rect(int(e.get("tile", 0)), int(e.get("size_tiles", 1)), eid)
+		var erect: Rect2 = _token_rect(etile, int(e.get("size_tiles", 1)), eid)
 		if animate:
 			etok.tween_to_rect(erect, 0.18)
 		else:
@@ -741,11 +717,13 @@ func sync_from_state(
 		var ok: String = "o_%d" % ouid
 		alive_keys[ok] = true
 		var otok: UnitToken = _get_or_create_token(ok)
-		otok.base_z_index = _depth_z(int(o.get("tile", 0)))
+		var otile: int = int(o.get("tile", 0))
+		otok.base_z_index = _depth_z(otile)
 		otok.z_index = otok.base_z_index
 		otok.set_environment_context(wind_val, rim_col, -rim_dir, bounce_col)
+		otok.set_grounding_context(amb_tint, sh_col, l_dir_x, _tile_xy(otile).y)
 		otok.sync_obstacle(state, o)
-		var orect: Rect2 = _token_rect(int(o.get("tile", 0)), 1, oid)
+		var orect: Rect2 = _token_rect(otile, 1, oid)
 		if animate:
 			otok.tween_to_rect(orect, 0.16)
 		else:
@@ -767,6 +745,9 @@ func sync_from_state(
 		else:
 			dt.queue_free()
 
+	_sort_token_draw_order()
+	_recompute_hovered_enemy_intent()
+	_update_grid_overlay_visibility(not animate)
 	_apply_hover_occlusion()
 	_queue_all_redraws()
 
@@ -845,9 +826,193 @@ func _get_or_create_token(key: String) -> UnitToken:
 	return tok
 
 
-## Depth sort: front rows draw over back rows (z 5..7); acting enemy uses 8; hover NEVER lifts z_index over front units.
+## Depth sort: front rows draw over back rows (z 5..7); sibling order sorted by row * 100 + col.
 func _depth_z(tile_idx: int) -> int:
 	return Z_UNIT_BASE + _tile_xy(tile_idx).y
+
+
+func _sort_token_draw_order() -> void:
+	var sortable: Array[Dictionary] = []
+	for k: String in _tokens.keys():
+		var tok: UnitToken = _tokens[k]
+		if not is_instance_valid(tok) or tok.get_parent() != self:
+			continue
+		var xy: Vector2i = _tile_xy(tok.current_tile)
+		sortable.append({ "tok": tok, "order": xy.y * 100 + xy.x })
+	sortable.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["order"]) < int(b["order"]))
+	for entry: Dictionary in sortable:
+		var tok_c: UnitToken = entry["tok"] as UnitToken
+		move_child(tok_c, -1)
+	if _front_fx_overlay != null and _front_fx_overlay.get_parent() == self:
+		move_child(_front_fx_overlay, -1)
+	if _front_atmo != null and _front_atmo.get_parent() == self:
+		move_child(_front_atmo, -1)
+
+
+func _effective_hovered_enemy_uid() -> int:
+	if _external_hovered_enemy_uid >= 0:
+		return _external_hovered_enemy_uid
+	return _hovered_enemy_uid
+
+
+func get_hovered_enemy_uid() -> int:
+	return _effective_hovered_enemy_uid()
+
+
+func get_hovered_enemy_attack_tiles() -> Array[int]:
+	return _hovered_enemy_attack_tiles.duplicate()
+
+
+func is_grid_overlay_visible() -> bool:
+	return grid_overlay_alpha > 0.02
+
+
+func _should_show_grid_overlay() -> bool:
+	if GameSettingsV3.battle_grid_mode == "always_visible":
+		return true
+	if _is_targeting:
+		return true
+	if _effective_hovered_enemy_uid() >= 0:
+		return true
+	if not _preview_card_tiles.is_empty():
+		return true
+	if _active_enemy_uid != -1:
+		return true
+	return false
+
+
+func _recompute_hovered_enemy_intent() -> void:
+	_hovered_enemy_attack_tiles.clear()
+	_hovered_enemy_attack_dmg = 0
+	_hovered_enemy_intent_tag = ""
+	_hovered_enemy_intent_col = Color("#FF6B63")
+	var euid: int = _effective_hovered_enemy_uid()
+	if euid < 0 or _state == null:
+		return
+	var he: Dictionary = _state.get_enemy_by_uid(euid)
+	if he.is_empty() or not bool(he.get("alive", true)):
+		if _external_hovered_enemy_uid == euid:
+			_external_hovered_enemy_uid = -1
+		if _hovered_enemy_uid == euid:
+			_hovered_enemy_uid = -1
+		return
+	var sts: Dictionary = he.get("statuses", {}) as Dictionary
+	if sts.has("stun"):
+		_hovered_enemy_intent_tag = "眩晕"
+		_hovered_enemy_intent_col = Color("#93C5FD")
+		return
+	if bool(he.get("planned_pursuit", false)):
+		var p_dest: int = int(he.get("planned_pursuit_dest", -1))
+		_hovered_enemy_intent_tag = "前压追击"
+		_hovered_enemy_intent_col = UiTheme.COL_GOLD
+		if p_dest >= 0 and p_dest < GRID_SIZE:
+			_hovered_enemy_attack_tiles = [p_dest]
+		return
+	var acts: Array = _state.get_enemy_actions(he)
+	if acts.is_empty():
+		_hovered_enemy_intent_tag = "蓄力"
+		_hovered_enemy_intent_col = UiTheme.COL_GOLD
+		return
+	var act: Dictionary = acts[int(he.get("action_index", 0)) % acts.size()] as Dictionary
+	var dmg: int = int(roundf(float(act.get("damage", 0))))
+	if dmg > 0:
+		dmg = int(floor(float(dmg * _state.enemy_dmg_mult_pct) / 100.0))
+		if sts.has("weaken"):
+			dmg = int(floor(float(dmg * 70) / 100.0))
+		if _state.in_overdrive:
+			dmg = int(floor(float(dmg * 200) / 100.0))
+	var tiles: Array[int] = GridSystem.compute_enemy_intent_tiles(_state, he, act)
+	_hovered_enemy_attack_dmg = dmg
+	if not tiles.is_empty():
+		_hovered_enemy_attack_tiles = tiles
+		if str(act.get("range_pattern", "")) == "all":
+			_hovered_enemy_intent_tag = "全场 %d" % dmg if dmg > 0 else "全场"
+			_hovered_enemy_intent_col = Color("#FF6B63") if dmg > 0 else UiTheme.COL_GOLD
+		elif dmg <= 0:
+			_hovered_enemy_intent_tag = str(act.get("name", "地形")).left(4)
+			_hovered_enemy_intent_col = Color("#F59E0B")
+	else:
+		var ash: int = int(roundf(float(act.get("self_shield", 0))))
+		if ash > 0:
+			_hovered_enemy_intent_tag = "护盾 +%d" % ash
+			_hovered_enemy_intent_col = UiTheme.COL_KINETIC
+		else:
+			_hovered_enemy_intent_tag = "蓄力 · %s" % str(act.get("name", "技能")).left(4)
+			_hovered_enemy_intent_col = UiTheme.COL_GOLD
+
+
+func _update_grid_overlay_visibility(immediate: bool = false) -> void:
+	var want: float = 1.0 if _should_show_grid_overlay() else 0.0
+	if is_equal_approx(want, _grid_overlay_target) and (immediate or is_equal_approx(grid_overlay_alpha, want)):
+		if immediate:
+			grid_overlay_alpha = want
+		return
+	_grid_overlay_target = want
+	if _grid_overlay_tween != null and _grid_overlay_tween.is_valid():
+		_grid_overlay_tween.kill()
+	if immediate or not is_inside_tree() or DisplayServer.get_name() == "headless":
+		grid_overlay_alpha = want
+		_queue_all_redraws()
+		return
+	var dur: float = 0.12 if want > 0.5 else 0.16
+	_grid_overlay_tween = create_tween()
+	_grid_overlay_tween.set_ignore_time_scale(true)
+	_grid_overlay_tween.tween_method(func(v: float) -> void:
+		grid_overlay_alpha = v
+		_queue_all_redraws()
+	, grid_overlay_alpha, want, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func set_external_hovered_enemy(euid: int, immediate: bool = false) -> void:
+	_external_hovered_enemy_uid = euid
+	if euid >= 0:
+		_hover_unit_key = "e_%d" % euid
+	else:
+		_hover_unit_key = _token_key_at_tile(_hover_tile)
+	_recompute_hovered_enemy_intent()
+	_update_grid_overlay_visibility(immediate)
+	_apply_hover_occlusion()
+	_queue_all_redraws()
+
+
+func clear_external_hovered_enemy(immediate: bool = false) -> void:
+	set_external_hovered_enemy(-1, immediate)
+
+
+func set_hovered_enemy_by_index(enemy_idx: int, immediate: bool = false) -> int:
+	if _state == null:
+		return -1
+	var alive: Array[Dictionary] = _state.get_alive_enemies()
+	if enemy_idx < 0 or enemy_idx >= alive.size():
+		clear_external_hovered_enemy(immediate)
+		return -1
+	var euid: int = int(alive[enemy_idx].get("uid", -1))
+	set_external_hovered_enemy(euid, immediate)
+	return euid
+
+
+func set_card_preview_tiles(tiles: Array[int], kind: String, show_danger: bool = false, immediate: bool = false) -> void:
+	_preview_card_tiles = tiles.duplicate()
+	_preview_card_kind = kind
+	_preview_card_show_danger = show_danger
+	_update_grid_overlay_visibility(immediate)
+	_queue_all_redraws()
+
+
+func clear_card_preview_tiles(immediate: bool = false) -> void:
+	if _preview_card_tiles.is_empty() and _preview_card_kind == "":
+		return
+	_preview_card_tiles.clear()
+	_preview_card_kind = ""
+	_preview_card_show_danger = false
+	_update_grid_overlay_visibility(immediate)
+	_queue_all_redraws()
+
+
+func refresh_grid_visibility(immediate: bool = false) -> void:
+	_recompute_hovered_enemy_intent()
+	_update_grid_overlay_visibility(immediate)
+	_queue_all_redraws()
 
 
 func _token_columns(tok: UnitToken) -> Array[int]:
@@ -916,11 +1081,19 @@ func clear_active_enemy_highlight() -> void:
 func clear_hover_and_effects() -> void:
 	_hover_tile = -1
 	_hovered_enemy_uid = -1
+	_external_hovered_enemy_uid = -1
+	_hovered_enemy_attack_tiles.clear()
+	_hovered_enemy_attack_dmg = 0
+	_hovered_enemy_intent_tag = ""
+	_preview_card_tiles.clear()
+	_preview_card_kind = ""
+	_preview_card_show_danger = false
 	_hover_unit_key = ""
 	_preview_push_tile = -1
 	_preview_push_delta = 0
 	_preview_tile_overrides.clear()
 	clear_active_enemy_highlight()
+	_update_grid_overlay_visibility(true)
 
 
 func animate_token_move_to_tile(token_key: String, to_tile: int, duration: float = 0.22) -> void:
@@ -1358,9 +1531,22 @@ func _gui_input(event: InputEvent) -> void:
 				accept_event()
 
 
+func _on_stage_mouse_exited() -> void:
+	if _hover_tile != -1:
+		set_hover_tile(-1)
+		tile_hovered.emit(-1)
+
+
 func set_hover_tile(idx: int) -> void:
 	_hover_tile = idx
-	_hover_unit_key = _token_key_at_tile(idx)
+	_hovered_enemy_uid = -1
+	if _state != null and idx >= 0 and idx < GRID_SIZE:
+		var h_occ: Dictionary = _state.get_entity_at_tile(idx)
+		if str(h_occ.get("kind", "")) == "enemy":
+			_hovered_enemy_uid = int(h_occ.get("uid", -1))
+	_hover_unit_key = ("e_%d" % _external_hovered_enemy_uid) if _external_hovered_enemy_uid >= 0 else _token_key_at_tile(idx)
+	_recompute_hovered_enemy_intent()
+	_update_grid_overlay_visibility(false)
 	_apply_hover_occlusion()
 	_queue_all_redraws()
 
@@ -1591,72 +1777,102 @@ func _draw_stage_overlay() -> void:
 
 	var font: Font = theme.default_font if (theme != null and theme.default_font != null) else UiTheme.get_ui_font()
 
-	# Perspective floor tiles: whisper-thin brass seams on the painted steel plates, danger / legal fills.
+	# v3.0.2 Default Idle State = 100% Clean Painted Battlefield (0 wireframe grid lines, 0 row pills, 0 red 危 clutter!)
+	var ov_a: float = clampf(grid_overlay_alpha, 0.0, 1.0)
+	if ov_a <= 0.005:
+		return
+
+	var always_on: bool = (GameSettingsV3.battle_grid_mode == "always_visible")
+	var eff_enemy_uid: int = _effective_hovered_enemy_uid()
+	var is_enemy_hover_mode: bool = (eff_enemy_uid >= 0 and not _is_targeting)
+	var is_preview_mode: bool = (not _preview_card_tiles.is_empty() and not _is_targeting)
+	var show_all_danger: bool = always_on or (_is_targeting and _preview_card_show_danger) or (is_preview_mode and _preview_card_show_danger)
+	var player_tile_i: int = _state.player_tile if _state != null else -1
+
+	# Perspective floor tactical hologram (drawn ONLY on enemy hover, positional card preview, targeting, or always_visible mode!)
 	for i: int in range(GRID_SIZE):
 		var q: PackedVector2Array = get_tile_quad(i)
 		var outline: PackedVector2Array = PackedVector2Array([q[0], q[1], q[2], q[3], q[0]])
-		var is_danger: bool = _danger_dmg_map.has(i)
 		var is_legal: bool = (_is_targeting and _legal_tiles.has(i))
+		var is_preview_tile: bool = (is_preview_mode and _preview_card_tiles.has(i))
 		var is_hover: bool = (i == _hover_tile)
+		var is_enemy_atk_tile: bool = (is_enemy_hover_mode and _hovered_enemy_attack_tiles.has(i))
+		var is_danger: bool = is_enemy_atk_tile or (show_all_danger and _danger_dmg_map.has(i))
+		var danger_val: int = _hovered_enemy_attack_dmg if is_enemy_atk_tile else int(_danger_dmg_map.get(i, 0))
 		var enemy_side: bool = (i % GRID_W) >= 3
 
-		if is_danger:
-			var dp: float = 0.68 + 0.32 * sin(_anim_t * 6.0)
-			_stage_overlay.draw_colored_polygon(q, Color(0.75, 0.12, 0.14, 0.34 * dp))
-			_stage_overlay.draw_polyline(outline, Color(1.45, 0.32, 0.28, 0.85 * dp), 2.0, true)
-			# Diagonal animated danger hatching clipped to the tile quad
-			for s_idx: int in range(5):
-				var t0: float = fmod(float(s_idx) / 5.0 + _anim_t * 0.08, 1.0)
+		if is_enemy_atk_tile and _hovered_enemy_attack_dmg <= 0 and _hovered_enemy_intent_tag == "前压追击":
+			# Hovered enemy's pursuit landing tile (amber-gold)
+			var pp_p: float = (0.72 + 0.28 * sin(_anim_t * 5.6)) * ov_a
+			_stage_overlay.draw_colored_polygon(q, Color(0.95, 0.62, 0.16, 0.28 * pp_p))
+			_stage_overlay.draw_polyline(outline, Color(1.55, 0.92, 0.28, 0.90 * pp_p), 2.2, true)
+		elif is_danger and not is_legal:
+			var dp: float = (0.72 + 0.28 * sin(_anim_t * 6.0)) * ov_a
+			var soft_k: float = 0.65 if (not is_enemy_atk_tile and not always_on) else 1.0
+			_stage_overlay.draw_colored_polygon(q, Color(0.82, 0.14, 0.16, 0.34 * dp * soft_k))
+			_stage_overlay.draw_polyline(outline, Color(1.52, 0.34, 0.28, 0.88 * dp * soft_k), 2.2, true)
+			# Sleek perspective danger corner-brackets + subtle diagonal hatching
+			var br_t: float = 0.20
+			var br_c: Color = Color(1.65, 0.56, 0.32, 0.92 * dp * soft_k)
+			_stage_overlay.draw_line(q[3], q[3].lerp(q[2], br_t), br_c, 2.6)
+			_stage_overlay.draw_line(q[2], q[2].lerp(q[3], br_t), br_c, 2.6)
+			for s_idx: int in range(4):
+				var t0: float = fmod(float(s_idx) / 4.0 + _anim_t * 0.08, 1.0)
 				var a: Vector2 = q[3].lerp(q[2], t0)
 				var b: Vector2 = q[0].lerp(q[1], clampf(t0 + 0.12, 0.0, 1.0))
-				_stage_overlay.draw_line(a, b, Color(1.45, 0.42, 0.32, 0.32 * dp), 1.6)
-			if font != null:
-				# Danger damage pill strictly locked to TOP-RIGHT corner of tile (clear of unit feet & bottom-left terrain badge!)
+				_stage_overlay.draw_line(a, b, Color(1.45, 0.42, 0.32, 0.26 * dp * soft_k), 1.5)
+			if font != null and danger_val > 0:
 				var dp_r: Rect2 = get_tile_hazard_pill_rect(i)
-				var dp_sb: StyleBoxFlat = UiTheme.make_box(Color(0.18, 0.03, 0.05, 0.90), Color(0.98, 0.34, 0.30, 0.92), 1, 4, 0, 0)
+				var dp_sb: StyleBoxFlat = UiTheme.make_box(Color(0.18, 0.03, 0.05, 0.90 * ov_a), Color(0.98, 0.34, 0.30, 0.92 * ov_a), 1, 4, 0, 0)
 				_stage_overlay.draw_style_box(dp_sb, dp_r)
-				_stage_overlay.draw_string(font, Vector2(dp_r.position.x, dp_r.position.y + 11.0), "危 %d" % int(_danger_dmg_map[i]), HORIZONTAL_ALIGNMENT_CENTER, dp_r.size.x, 9, Color("#FEF2F2"))
-		elif is_legal:
-			var lp: float = 0.72 + 0.28 * sin(_anim_t * 5.2)
-			var lcol: Color = Color(1.35, 0.96, 0.28, 0.96) if is_hover else Color(0.28, 1.38, 0.86, 0.86 * lp)
-			_stage_overlay.draw_colored_polygon(q, Color(0.10, 0.42, 0.28, 0.40 if is_hover else 0.24))
-			_stage_overlay.draw_polyline(outline, lcol, 2.6, true)
-			# Breathing corner reticle ticks on the near edge
+				_stage_overlay.draw_string(font, Vector2(dp_r.position.x, dp_r.position.y + 11.0), "危 %d" % danger_val, HORIZONTAL_ALIGNMENT_CENTER, dp_r.size.x, 9, Color(0.996, 0.949, 0.949, ov_a))
+		elif is_legal or is_preview_tile:
+			var lp: float = (0.74 + 0.26 * sin(_anim_t * 5.2)) * ov_a
+			var is_cyan_mv: bool = (_preview_card_kind == "move" or (is_legal and _preview_card_show_danger))
+			var is_gold_act: bool = (_preview_card_kind == "prosthetic" or _preview_card_kind == "push")
+			var base_fill: Color = Color(0.10, 0.46, 0.56, 0.34 * ov_a) if is_cyan_mv else (Color(0.50, 0.36, 0.08, 0.32 * ov_a) if is_gold_act else Color(0.10, 0.42, 0.28, (0.40 if is_hover else 0.26) * ov_a))
+			var lcol: Color = Color(0.32, 1.48, 1.65, 0.92 * lp) if is_cyan_mv else (Color(1.52, 1.12, 0.32, 0.94 * lp) if (is_hover or is_gold_act) else Color(0.28, 1.38, 0.86, 0.88 * lp))
+			if is_danger:
+				# Legal landing tile that is ALSO currently under threat -> dual cyan/amber warning tint
+				base_fill = Color(0.58, 0.18, 0.16, 0.30 * ov_a)
+			_stage_overlay.draw_colored_polygon(q, base_fill)
+			_stage_overlay.draw_polyline(outline, lcol, 2.5, true)
 			var tick: float = 0.18
 			_stage_overlay.draw_line(q[3], q[3].lerp(q[2], tick), lcol, 3.0)
 			_stage_overlay.draw_line(q[3], q[3].lerp(q[0], tick * 2.0), lcol, 3.0)
 			_stage_overlay.draw_line(q[2], q[2].lerp(q[3], tick), lcol, 3.0)
 			_stage_overlay.draw_line(q[2], q[2].lerp(q[1], tick * 2.0), lcol, 3.0)
 		else:
-			# Idle: delicate seams only, faint side tint (or Proxima b Day/Night split zone tint!)
-			var side_tint: Color = Color(0.30, 0.55, 0.95, 0.05) if not enemy_side else Color(0.95, 0.35, 0.30, 0.05)
-			if _state != null and _state.day_night_zones:
+			# Subtle low-profile perspective floor hologram brackets hugging the deck
+			var base_a: float = (0.18 if always_on else 0.11) * ov_a
+			var side_tint: Color = Color(0.30, 0.55, 0.95, 0.04 * ov_a) if not enemy_side else Color(0.95, 0.35, 0.30, 0.04 * ov_a)
+			if i == player_tile_i:
+				side_tint = Color(0.22, 0.78, 0.92, 0.14 * ov_a)
+			elif _state != null and _state.day_night_zones:
 				var in_day: bool = _state.is_tile_in_day_zone(i)
-				side_tint = Color(0.96, 0.28, 0.18, 0.14) if in_day else Color(0.18, 0.44, 0.94, 0.14)
+				side_tint = Color(0.96, 0.28, 0.18, 0.12 * ov_a) if in_day else Color(0.18, 0.44, 0.94, 0.12 * ov_a)
 			_stage_overlay.draw_colored_polygon(q, side_tint)
 			if is_hover:
-				_stage_overlay.draw_colored_polygon(q, Color(1.0, 0.86, 0.50, 0.12))
-			var edge_col: Color = Color(0.95, 0.82, 0.52, 0.78) if is_hover else Color(0.56, 0.78, 0.84, 0.24)
-			_stage_overlay.draw_polyline(outline, edge_col, 1.8 if is_hover else 1.0, true)
-			# Subtle holographic corner chevrons replacing flat tile corners
+				_stage_overlay.draw_colored_polygon(q, Color(1.0, 0.86, 0.50, 0.12 * ov_a))
+			var edge_col: Color = Color(0.42, 0.92, 1.0, 0.65 * ov_a) if i == player_tile_i else (Color(0.95, 0.82, 0.52, 0.70 * ov_a) if is_hover else Color(0.56, 0.78, 0.84, base_a))
+			_stage_overlay.draw_polyline(outline, edge_col, 1.6 if (is_hover or i == player_tile_i) else 0.9, true)
 			var ch_t: float = 0.14
-			var ch_col: Color = Color(CommercialUiTheme.COL_GOLD_BRIGHT.r, CommercialUiTheme.COL_GOLD_BRIGHT.g, CommercialUiTheme.COL_GOLD_BRIGHT.b, 0.72 if is_hover else 0.28)
-			_stage_overlay.draw_line(q[3], q[3].lerp(q[2], ch_t), ch_col, 1.8 if is_hover else 1.1)
-			_stage_overlay.draw_line(q[2], q[2].lerp(q[3], ch_t), ch_col, 1.8 if is_hover else 1.1)
-			_stage_overlay.draw_line(q[0], q[0].lerp(q[1], ch_t), ch_col, 1.4 if is_hover else 0.9)
-			_stage_overlay.draw_line(q[1], q[1].lerp(q[0], ch_t), ch_col, 1.4 if is_hover else 0.9)
+			var ch_col: Color = Color(CommercialUiTheme.COL_GOLD_BRIGHT.r, CommercialUiTheme.COL_GOLD_BRIGHT.g, CommercialUiTheme.COL_GOLD_BRIGHT.b, (0.65 if is_hover else 0.24) * ov_a)
+			_stage_overlay.draw_line(q[3], q[3].lerp(q[2], ch_t), ch_col, 1.6 if is_hover else 1.0)
+			_stage_overlay.draw_line(q[2], q[2].lerp(q[3], ch_t), ch_col, 1.6 if is_hover else 1.0)
+			_stage_overlay.draw_line(q[0], q[0].lerp(q[1], ch_t), ch_col, 1.2 if is_hover else 0.85)
+			_stage_overlay.draw_line(q[1], q[1].lerp(q[0], ch_t), ch_col, 1.2 if is_hover else 0.85)
 
-	# Brass centre seam between the two 3x3 halves (glowing terminator split when day_night_zones active)
-	var seam_col: Color = Color(0.98, 0.78, 0.36, 0.78) if (_state != null and _state.day_night_zones) else Color(0.95, 0.76, 0.42, 0.42)
-	_stage_overlay.draw_line(grid_point(0.5, 0.0), grid_point(0.5, 1.0), seam_col, 2.8 if (_state != null and _state.day_night_zones) else 2.0, true)
+	# Centre seam between player & enemy halves (scaled smoothly by ov_a)
+	var seam_col: Color = Color(0.98, 0.78, 0.36, 0.68 * ov_a) if (_state != null and _state.day_night_zones) else Color(0.95, 0.76, 0.42, 0.34 * ov_a)
+	_stage_overlay.draw_line(grid_point(0.5, 0.0), grid_point(0.5, 1.0), seam_col, 2.2, true)
 
-	# Row labels: 后排 / 中排 / 前排 positioned cleanly outside the slanted grid edges
-	# (never intersecting ProstheticArmHudWidget OR any of the 18 grid cells' 危 hazard pills!)
-	if font != null:
+	# Row badges (后排 / 中排 / 前排) ONLY shown when grid overlay is active (always_visible / targeting / preview / hover)
+	if font != null and ov_a > 0.08:
 		for ry: int in range(GRID_H):
 			var lr: Rect2 = get_row_badge_rect(ry)
-			CommercialUiTheme.draw_chamfered_frame(_stage_overlay, lr, Color(0.84, 0.66, 0.38, 0.85), Color(0.035, 0.075, 0.105, 0.86), 4.0, false, false, _anim_t)
-			_stage_overlay.draw_string(font, Vector2(lr.position.x, lr.position.y + 12.0), ROW_LABELS[ry], HORIZONTAL_ALIGNMENT_CENTER, lr.size.x, 10, Color(0.98, 0.88, 0.68, 0.95))
+			CommercialUiTheme.draw_chamfered_frame(_stage_overlay, lr, Color(0.84, 0.66, 0.38, 0.82 * ov_a), Color(0.035, 0.075, 0.105, 0.84 * ov_a), 4.0, false, false, _anim_t)
+			_stage_overlay.draw_string(font, Vector2(lr.position.x, lr.position.y + 12.0), ROW_LABELS[ry], HORIZONTAL_ALIGNMENT_CENTER, lr.size.x, 10, Color(0.98, 0.88, 0.68, 0.94 * ov_a))
 
 
 func _draw_front_terrain_fx() -> void:
@@ -1738,16 +1954,22 @@ func _draw_front_terrain_fx() -> void:
 				CommercialUiTheme.draw_chamfered_frame(_front_fx_overlay, br, b_accent, Color(0.03, 0.08, 0.10, 0.94), 6.0, false, false, _anim_t)
 				_front_fx_overlay.draw_string(font, Vector2(bx, by + 16.5), _active_action_bubble, HORIZONTAL_ALIGNMENT_CENTER, bw, 12, Color("#FFF8EB"))
 
-	# Planned melee pursuit arrows (shows exact 2D pursuit destination instead of fake empty red boxes)
-	if _active_enemy_uid == -1 and _state != null:
+	# Planned melee pursuit arrows: ONLY shown when hovering that enemy OR in always_visible grid mode!
+	var eff_hov_uid: int = _effective_hovered_enemy_uid()
+	var ov_fx_a: float = clampf(grid_overlay_alpha, 0.0, 1.0)
+	if _active_enemy_uid == -1 and _state != null and ov_fx_a > 0.02:
+		var always_grid: bool = (GameSettingsV3.battle_grid_mode == "always_visible")
 		for pe: Dictionary in _state.get_alive_enemies():
 			if not bool(pe.get("planned_pursuit", false)):
+				continue
+			var pe_uid: int = int(pe.get("uid", -1))
+			var is_hov_p: bool = (pe_uid == eff_hov_uid)
+			if not is_hov_p and not always_grid:
 				continue
 			var p_dest: int = int(pe.get("planned_pursuit_dest", -1))
 			if p_dest < 0 or p_dest >= GRID_SIZE:
 				continue
-			var is_hov_p: bool = (int(pe.get("uid", -1)) == _hovered_enemy_uid)
-			var p_alpha: float = 0.92 if is_hov_p else 0.54
+			var p_alpha: float = (0.92 if is_hov_p else 0.54) * ov_fx_a
 			var p_a: Vector2 = get_tile_foot_local(int(pe.get("tile", 0))) - Vector2(0.0, 10.0)
 			var p_b: Vector2 = get_tile_foot_local(p_dest) - Vector2(0.0, 10.0)
 			var p_col: Color = Color(1.45, 0.85, 0.26, p_alpha)
@@ -1759,22 +1981,35 @@ func _draw_front_terrain_fx() -> void:
 			var dq: PackedVector2Array = get_tile_quad(p_dest)
 			_front_fx_overlay.draw_polyline(PackedVector2Array([dq[0], dq[1], dq[2], dq[3], dq[0]]), Color(1.45, 0.85, 0.26, p_alpha * 0.85), 2.0, true)
 
-	# Hovered enemy intent arcs: land above the "危 N" label with a translucent target ring so text stays unobstructed
-	if _hovered_enemy_uid != -1 and _state != null:
-		var he: Dictionary = _state.get_enemy_by_uid(_hovered_enemy_uid)
-		if not he.is_empty() and not bool(he.get("planned_pursuit", false)):
-			var edef: Dictionary = _state.gd.get_enemy(str(he.get("enemy_id", "")))
-			var acts: Array = edef.get("actions", []) as Array
-			if not acts.is_empty():
-				var act: Dictionary = acts[int(he.get("action_index", 0)) % acts.size()] as Dictionary
-				var from_p: Vector2 = get_tile_center_global(int(he.get("tile", 0))) - global_position
-				for tg: int in GridSystem.compute_enemy_intent_tiles(_state, he, act):
+	# Hovered enemy targeting laser arcs + non-attack diegetic floor ring (护盾 / 蓄力 / 全场)
+	if eff_hov_uid != -1 and _state != null and ov_fx_a > 0.02:
+		var he: Dictionary = _state.get_enemy_by_uid(eff_hov_uid)
+		if not he.is_empty():
+			var h_tile: int = int(he.get("tile", 0))
+			var h_foot: Vector2 = get_tile_foot_local(h_tile)
+			if not bool(he.get("planned_pursuit", false)) and not _hovered_enemy_attack_tiles.is_empty():
+				var from_p: Vector2 = get_tile_center_global(h_tile) - global_position
+				for tg: int in _hovered_enemy_attack_tiles:
 					var q_tg: PackedVector2Array = get_tile_quad(tg)
 					var top_mid: Vector2 = (q_tg[0] + q_tg[1]) * 0.5
-					var to_p: Vector2 = top_mid.lerp(get_tile_foot_local(tg), 0.36)
+					var to_p: Vector2 = top_mid.lerp(get_tile_foot_local(tg), 0.42)
 					var mid: Vector2 = (from_p + to_p) * 0.5 - Vector2(0.0, 26.0)
-					_front_fx_overlay.draw_polyline(PackedVector2Array([from_p, mid, to_p]), Color(1.45, 0.28, 0.30, 0.58), 2.2, true)
-					_front_fx_overlay.draw_arc(to_p, 5.5, 0.0, TAU, 16, Color(1.0, 0.78, 0.32, 0.72), 1.6, true)
+					_front_fx_overlay.draw_polyline(PackedVector2Array([from_p, mid, to_p]), Color(1.55, 0.30, 0.30, 0.68 * ov_fx_a), 2.4, true)
+					_front_fx_overlay.draw_arc(to_p, 6.0, 0.0, TAU, 16, Color(1.0, 0.78, 0.32, 0.82 * ov_fx_a), 1.8, true)
+			if _hovered_enemy_intent_tag != "":
+				# Clean diegetic floor ring under hovered enemy for non-attack / AoE / pursuit intent
+				var ic: Color = _hovered_enemy_intent_col
+				var ring_r: float = 52.0 if int(he.get("size_tiles", 1)) <= 1 else 74.0
+				_front_fx_overlay.draw_set_transform(h_foot, 0.0, Vector2(1.0, 0.28))
+				_front_fx_overlay.draw_circle(Vector2.ZERO, ring_r, Color(ic.r, ic.g, ic.b, 0.16 * ov_fx_a))
+				_front_fx_overlay.draw_arc(Vector2.ZERO, ring_r, 0.0, TAU, 32, Color(ic.r * 1.2, ic.g * 1.2, ic.b * 1.2, 0.88 * ov_fx_a), 2.6, true)
+				_front_fx_overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				if font != null:
+					var tag_w: float = clampf(font.get_string_size(_hovered_enemy_intent_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 18.0, 62.0, 128.0)
+					var tag_r: Rect2 = Rect2(h_foot.x - tag_w * 0.5, h_foot.y + 8.0, tag_w, 18.0)
+					var tag_sb: StyleBoxFlat = UiTheme.make_box(Color(0.04, 0.07, 0.11, 0.90 * ov_fx_a), Color(ic.r, ic.g, ic.b, 0.90 * ov_fx_a), 1, 5, 0, 0)
+					_front_fx_overlay.draw_style_box(tag_sb, tag_r)
+					_front_fx_overlay.draw_string(font, Vector2(tag_r.position.x, tag_r.position.y + 13.0), _hovered_enemy_intent_tag, HORIZONTAL_ALIGNMENT_CENTER, tag_w, 10, Color(1.0, 0.96, 0.88, ov_fx_a))
 
 	# Push / pull trajectory preview arrow (2D: away from / toward the player)
 	if _preview_push_tile >= 0 and _preview_push_delta != 0 and _state != null:
@@ -2044,3 +2279,10 @@ func _draw_ground_fx_on(canvas: Control, tile_idx: int, te: Dictionary, font: Fo
 		if pill_icon != null:
 			canvas.draw_texture_rect(pill_icon, Rect2(pill_r.position.x + 3.0, pill_r.position.y + 1.8, icon_sz, icon_sz), false)
 		canvas.draw_string(font, Vector2(pill_r.position.x + 3.0 + icon_sz, pill_r.position.y + 11.2), lbl, HORIZONTAL_ALIGNMENT_CENTER, pill_r.size.x - 6.0 - icon_sz, 8, col.lerp(Color.WHITE, 0.30))
+
+
+func _exit_tree() -> void:
+	if _grid_overlay_tween != null and _grid_overlay_tween.is_valid():
+		_grid_overlay_tween.kill()
+	if _intro_bg_tween != null and _intro_bg_tween.is_valid():
+		_intro_bg_tween.kill()

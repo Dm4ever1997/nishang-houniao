@@ -27,6 +27,7 @@ const PARTICLE_QUALITIES: Array[String] = ["low", "medium", "high", "ultra"]
 const FPS_CAPS: Array[int] = [30, 60, 120, 144, 0]
 const BATTLE_ANIM_SPEEDS: Array[float] = [1.0, 1.5, 2.0]
 const TEXT_SPEEDS: Array[String] = ["normal", "fast", "instant"]
+const BATTLE_GRID_MODES: Array[String] = ["smart_hover", "always_visible"]
 
 const BUS_MASTER: StringName = &"Master"
 const BUS_BGM: StringName = &"PrologueBgm"
@@ -80,6 +81,7 @@ static var hitstop_enabled: bool = true
 static var auto_element_shift: bool = true
 static var damage_formula_detail: bool = false
 static var text_speed: String = "normal"
+static var battle_grid_mode: String = "smart_hover"
 
 # 4. Custom Keybindings (action_name -> Key int)
 static var keybinds: Dictionary = DEFAULT_KEYBINDS.duplicate(true)
@@ -109,6 +111,7 @@ static func reset_defaults() -> void:
 	auto_element_shift = true
 	damage_formula_detail = false
 	text_speed = "normal"
+	battle_grid_mode = "smart_hover"
 
 	keybinds = DEFAULT_KEYBINDS.duplicate(true)
 
@@ -152,6 +155,7 @@ static func to_dict() -> Dictionary:
 			"auto_element_shift": auto_element_shift,
 			"damage_formula_detail": damage_formula_detail,
 			"text_speed": text_speed,
+			"battle_grid_mode": battle_grid_mode,
 		},
 		"keybinds": keybinds.duplicate(true),
 	}
@@ -209,6 +213,8 @@ static func apply_dict(raw: Dictionary) -> bool:
 	damage_formula_detail = bool(gp.get("damage_formula_detail", false))
 	var ts: String = str(gp.get("text_speed", "normal"))
 	text_speed = ts if TEXT_SPEEDS.has(ts) else "normal"
+	var bgm_mode: String = str(gp.get("battle_grid_mode", "smart_hover"))
+	battle_grid_mode = bgm_mode if BATTLE_GRID_MODES.has(bgm_mode) else "smart_hover"
 
 	var kb: Dictionary = raw.get("keybinds", {}) as Dictionary if typeof(raw.get("keybinds", {})) == TYPE_DICTIONARY else {}
 	keybinds = DEFAULT_KEYBINDS.duplicate(true)

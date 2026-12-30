@@ -51,6 +51,7 @@ func _run_all() -> void:
 	await _test_09_v301_51_assets_and_full_cast_director()
 	await _test_10_post_naming_custom_names_and_villain_exception()
 	await _test_11_all_78_maps_zero_npc_silhouettes_and_wave3b_fixes()
+	await _test_12_v302_grounded_combat_and_hover_grid()
 
 	ArtRegistry.clear_cache()
 	FlipbookVfxPlayer.clear_fallback_cache()
@@ -333,9 +334,9 @@ func _test_04_all_1140_voice_streams() -> void:
 # ---------------------------------------------------------------------------
 
 func _test_05_all_28_v3_qa_stages() -> void:
-	print("[5/10] Executing all 28 --v3-qa-stage presets + live interactive probe...")
+	print("[5/12] Executing all 32 --v3-qa-stage presets + live interactive probe...")
 	var stages: Array[String] = PrologueMain.V3_QA_STAGES
-	_assert(stages.size() == 28, "PrologueMain.V3_QA_STAGES defines exact 28 stages (%d)" % stages.size())
+	_assert(stages.size() == 32, "PrologueMain.V3_QA_STAGES defines exact 32 stages (%d)" % stages.size())
 
 	var main: PrologueMain = PrologueMain.new()
 	root.add_child(main)
@@ -447,6 +448,19 @@ func _test_05_all_28_v3_qa_stages() -> void:
 				_assert(str(tel.get("dialogue_text_displayed", "")).contains("417") and str(tel.get("dialogue_text_displayed", "")).contains("418") and not str(tel.get("dialogue_text_displayed", "")).contains("星河"), "%s: villain 凡恩 preserves cold 417/418 serials" % sid)
 				_assert(str(tel.get("portrait_path", "")) == "res://assets/art/v301_cast_b/portraits/fann_standing_default.png", "%s: fann_standing_default.png bound" % sid)
 				_assert(bool(tel.get("VOICE_STREAM_ACTIVE", false)), "%s: VOICE_STREAM_ACTIVE == true" % sid)
+			"v3_29_battle_grounded_clean_reactor":
+				_assert(is_equal_approx(float(tel.get("grid_overlay_alpha", -1.0)), 0.0), "%s: default idle battle has grid_overlay_alpha == 0.0" % sid)
+				_assert(float(tel.get("floor_y_back", 0.0)) >= 565.0 and float(tel.get("floor_y_back", 0.0)) >= float(tel.get("rail_curb_y", 0.0)) + 18.0, "%s: Row 0 foot contact strictly on steel floor below guardrail" % sid)
+			"v3_30_battle_hover_enemy_attack_range":
+				_assert(float(tel.get("grid_overlay_alpha", 0.0)) > 0.9, "%s: hovering enemy raises tactical grid_overlay_alpha > 0.9" % sid)
+				_assert(int(tel.get("hovered_enemy_uid", -1)) >= 0, "%s: hovered_enemy_uid >= 0" % sid)
+				_assert((tel.get("hovered_attack_tiles", []) as Array).size() > 0, "%s: hovered enemy projects attack range tiles" % sid)
+			"v3_31_battle_grounded_clean_pink_crystal":
+				_assert(is_equal_approx(float(tel.get("grid_overlay_alpha", -1.0)), 0.0), "%s: default idle pink crystal battle has grid_overlay_alpha == 0.0" % sid)
+				_assert(float(tel.get("floor_y_back", 0.0)) >= 565.0 and float(tel.get("floor_y_back", 0.0)) >= float(tel.get("rail_curb_y", 0.0)) + 18.0, "%s: pink crystal Row 0 strictly below guardrail" % sid)
+			"v3_32_battle_grounded_clean_mars_exterior":
+				_assert(is_equal_approx(float(tel.get("grid_overlay_alpha", -1.0)), 0.0), "%s: default idle Mars battle has grid_overlay_alpha == 0.0" % sid)
+				_assert(int(tel.get("token_count", 0)) >= 3, "%s: multi-row tokens rendered on Mars sand" % sid)
 
 	# Clean up temporary test save slots
 	for s_i: int in range(0, 4):
@@ -463,17 +477,17 @@ func _test_05_all_28_v3_qa_stages() -> void:
 # ---------------------------------------------------------------------------
 
 func _test_06_export_presets_v3_coverage() -> void:
-	print("[6/10] Verifying export_presets.cfg asset filters, v301_cast_a/b inclusion & v3.0.1 metadata...")
+	print("[6/12] Verifying export_presets.cfg asset filters, v301_cast_a/b inclusion & v3.0.2 metadata...")
 	var txt: String = FileAccess.get_file_as_string("res://export_presets.cfg")
 	_assert(txt.length() > 200, "export_presets.cfg readable")
 	for ext_pat: String in ["*.gdshader", "*.ttf", "*.ogg", "*.wav", "*.mp3", "*.json", "*.png", "*.otf"]:
 		_assert(txt.contains(ext_pat), "export_presets.cfg includes " + ext_pat)
 	_assert(txt.contains("export_filter=\"all_resources\""), "export_presets.cfg uses all_resources filter (packs v301_cast_a & v301_cast_b)")
 	_assert(not txt.contains("v301_cast_a") and not txt.contains("v301_cast_b"), "export_presets.cfg does NOT exclude v301_cast_a or v301_cast_b")
-	_assert(txt.contains("application/file_version=\"3.0.1.0\""), "Windows export file_version == 3.0.1.0")
-	_assert(txt.contains("application/product_version=\"3.0.1\""), "Windows export product_version == 3.0.1")
-	_assert(txt.contains("application/short_version=\"3.0.1\""), "macOS export short_version == 3.0.1")
-	_assert(txt.contains("application/version=\"3.0.1\""), "macOS export version == 3.0.1")
+	_assert(txt.contains("application/file_version=\"3.0.2.0\""), "Windows export file_version == 3.0.2.0")
+	_assert(txt.contains("application/product_version=\"3.0.2\""), "Windows export product_version == 3.0.2")
+	_assert(txt.contains("application/short_version=\"3.0.2\""), "macOS export short_version == 3.0.2")
+	_assert(txt.contains("application/version=\"3.0.2\""), "macOS export version == 3.0.2")
 
 
 # ---------------------------------------------------------------------------
@@ -1282,4 +1296,100 @@ func _test_11_all_78_maps_zero_npc_silhouettes_and_wave3b_fixes() -> void:
 		main_d.p_state.delete_slot(si_d)
 	main_d.p_state.save_path = orig_sp_d
 	main_d.queue_free()
+	await process_frame
+
+
+# ---------------------------------------------------------------------------
+# 12. v3.0.2 Grounded Combat Across All 29 Backdrops + Default Grid-Less Hover UX
+# ---------------------------------------------------------------------------
+
+func _test_12_v302_grounded_combat_and_hover_grid() -> void:
+	print("[12/12] Verifying v3.0.2 29-backdrop physical floor calibration, 0.0px boot-sole grounding, default grid-less combat & hover range UX...")
+	var orig_grid_mode: String = GameSettingsV3.battle_grid_mode
+	GameSettingsV3.battle_grid_mode = "smart_hover"
+
+	# 1. All 29 registered battle backdrops pass strict physical floor perspective & guardrail clearance invariants
+	var floor_keys: Array[String] = ArtRegistry.get_all_backdrop_floor_keys()
+	_assert(floor_keys.size() == 29, "ArtRegistry.BACKDROP_FLOOR_META calibrates all 29 battle backdrops (got %d)" % floor_keys.size())
+	for fk: String in floor_keys:
+		var fm: Dictionary = ArtRegistry.get_backdrop_floor_meta(fk)
+		var y_back: float = float(fm.get("floor_y_back", 0.0))
+		var y_front: float = float(fm.get("floor_y_front", 0.0))
+		var curb_y: float = float(fm.get("rail_curb_y", 0.0))
+		var is_rail: bool = bool(fm.get("is_rail_deck", false))
+		_assert(y_back >= curb_y + 18.0, "Backdrop %s: Row 0 floor_y_back (%.1f) >= curb_y+18 (%.1f)" % [fk, y_back, curb_y + 18.0])
+		if is_rail:
+			_assert(y_back >= 565.0, "Rail-deck %s: Row 0 floor_y_back (%.1f) >= 565.0" % [fk, y_back])
+		_assert(y_front >= 690.0 and y_front <= 735.0, "Backdrop %s: Row 2 floor_y_front (%.1f) inside [690, 735]" % [fk, y_front])
+		_assert(float(fm.get("floor_x_left_front", 9999.0)) < float(fm.get("floor_x_left_back", 0.0)), "Backdrop %s: valid left 1-point perspective trapezoid" % fk)
+		_assert(float(fm.get("floor_x_right_front", 0.0)) > float(fm.get("floor_x_right_back", 9999.0)), "Backdrop %s: valid right 1-point perspective trapezoid" % fk)
+
+	# 2. Exact boot-sole foot_row_norm for hero_417_battle_v3 & all 14 Wardens (0.0px air gap!)
+	var hero_m: Dictionary = ArtRegistry.get_unit_meta("player", "417")
+	_assert(absf(float(hero_m.get("foot_row_norm", 0.0)) - 0.9678) < 0.002, "hero_417_battle_v3 exact foot_row_norm == 0.9678 (got %.4f)" % float(hero_m.get("foot_row_norm", 0.0)))
+	for wid_k: Variant in ArtRegistry.V3_WARDEN_UNIT_PATHS.keys():
+		var wm: Dictionary = ArtRegistry.get_unit_meta("enemy", str(wid_k))
+		var fn: float = float(wm.get("foot_row_norm", 0.0))
+		_assert(fn >= 0.960 and fn <= 0.975, "Warden %s exact foot_row_norm in [0.960, 0.975] (got %.4f)" % [str(wid_k), fn])
+
+	# 3. Live BattleScreen: default grid_overlay_alpha == 0.0, enemy hover -> 1.0, unhover -> 0.0, move-card hover -> 1.0 -> 0.0, 0.0px token boot gap
+	var gd: GameData = DataLoader.load_all("res://data").get("data") as GameData
+	var col: Dictionary = DeckBuilder.build_starter_collection(gd)
+	var bs_packed: PackedScene = load("res://src/ui/battle_screen.tscn") as PackedScene
+	var vp: SubViewport = SubViewport.new()
+	vp.size = Vector2i(1920, 1080)
+	root.add_child(vp)
+	var bs: BattleScreen = bs_packed.instantiate() as BattleScreen
+	vp.add_child(bs)
+	await process_frame
+	var p_cards_raw: Array = DeckBuilder.build_default_presets(gd, col, ["thermal", "kinetic", "gravity"])[0].get("cards", []) as Array
+	var p_cards: Array = []
+	for pc_v: Variant in p_cards_raw:
+		p_cards.append({ "card_id": str(pc_v), "mutations": [] })
+	var eng: BattleEngine = BattleEngine.create_battle(gd, "z1_riot_pair", "furnace", 417302, p_cards, [], {
+		"equipped_elements": ["thermal", "kinetic", "gravity"],
+		"backdrop_override": ArtRegistry.V3_BATTLE_DECK_REACTOR,
+	})
+	bs.prepare_external_mode(true)
+	bs.start_external_battle(eng, { "node_label": "v302_grounding_check" })
+	await process_frame
+	await process_frame
+
+	var stg: BattleStage = bs._stage
+	_assert(is_equal_approx(stg.grid_overlay_alpha, 0.0) and not stg.is_grid_overlay_visible(), "v3.0.2 Default battle state hides 6x3 grid (grid_overlay_alpha == 0.0)")
+
+	# Boot-sole landing check on player & enemy tokens (0.0px vertical air gap!)
+	var p_tok: UnitToken = stg.get_token_for_tile(eng.state.player_tile)
+	_assert(p_tok != null, "Player 417 UnitToken exists")
+	if p_tok != null:
+		var boot_gap: float = absf(p_tok.get_boot_sole_local_y() - p_tok.get_foot_contact_local_y())
+		_assert(boot_gap < 0.5, "Player 417 boot-sole air gap < 0.5px (got %.3fpx)" % boot_gap)
+
+	# Hovering Enemy #0 raises grid_overlay_alpha > 0.9 & highlights that enemy's attack tiles; unhover returns to 0.0
+	var hov_uid: int = stg.set_hovered_enemy_by_index(0, true)
+	_assert(hov_uid >= 0 and stg.get_hovered_enemy_uid() == hov_uid, "Hovering Enemy #0 sets hovered_enemy_uid")
+	_assert(stg.grid_overlay_alpha > 0.9 and stg.is_grid_overlay_visible(), "Hovering Enemy #0 raises grid_overlay_alpha > 0.9")
+	_assert(not stg.get_hovered_enemy_attack_tiles().is_empty(), "Hovering Enemy #0 populates its attack range tiles")
+	stg.clear_external_hovered_enemy(true)
+	_assert(is_equal_approx(stg.grid_overlay_alpha, 0.0) and stg.get_hovered_enemy_uid() == -1, "Unhovering Enemy #0 returns grid_overlay_alpha to 0.0")
+
+	# Hovering a movement card previews movement tiles and clears back to 0.0 on exit
+	eng.state.hand.clear()
+	var mv_ci: CardInstance = eng._create_card_instance("phase_blink", [], eng.state.hand)
+	bs.refresh_all(false)
+	bs.preview_hand_card_on_stage(mv_ci.instance_id, true)
+	_assert(stg.grid_overlay_alpha > 0.9, "Hovering movement card (phase_blink) projects movement preview tiles (alpha > 0.9)")
+	bs.preview_hand_card_on_stage(mv_ci.instance_id, false)
+	_assert(is_equal_approx(stg.grid_overlay_alpha, 0.0), "Unhovering movement card fades grid_overlay_alpha back to 0.0")
+
+	# Accessibility setting toggle: always_visible <-> smart_hover
+	GameSettingsV3.battle_grid_mode = "always_visible"
+	stg.refresh_grid_visibility(true)
+	_assert(stg.grid_overlay_alpha > 0.9, "Settings battle_grid_mode='always_visible' keeps tactical grid visible")
+	GameSettingsV3.battle_grid_mode = "smart_hover"
+	stg.refresh_grid_visibility(true)
+	_assert(is_equal_approx(stg.grid_overlay_alpha, 0.0), "Settings battle_grid_mode='smart_hover' restores clean grid-less battlefield")
+
+	vp.queue_free()
+	GameSettingsV3.battle_grid_mode = orig_grid_mode
 	await process_frame

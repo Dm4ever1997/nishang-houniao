@@ -8591,7 +8591,11 @@ func apply_stage_preset(stage_key: String) -> void:
 		"v3_25_unify_417_battle_and_starter_cards", \
 		"v3_26_unify_cast_418_alert_and_chen", \
 		"v3_27_unify_cast_crew_ensemble", \
-		"v3_28_unify_villain_fann_417_exception":
+		"v3_28_unify_villain_fann_417_exception", \
+		"v3_29_battle_grounded_clean_reactor", \
+		"v3_30_battle_hover_enemy_attack_range", \
+		"v3_31_battle_grounded_clean_pink_crystal", \
+		"v3_32_battle_grounded_clean_mars_exterior":
 			_apply_v3_qa_stage(stage_key)
 		_:
 			show_title()
@@ -8626,6 +8630,10 @@ const V3_QA_STAGES: Array[String] = [
 	"v3_26_unify_cast_418_alert_and_chen",
 	"v3_27_unify_cast_crew_ensemble",
 	"v3_28_unify_villain_fann_417_exception",
+	"v3_29_battle_grounded_clean_reactor",
+	"v3_30_battle_hover_enemy_attack_range",
+	"v3_31_battle_grounded_clean_pink_crystal",
+	"v3_32_battle_grounded_clean_mars_exterior",
 ]
 
 var last_v3_qa_telemetry: Dictionary = {}
@@ -9354,6 +9362,121 @@ func _apply_v3_qa_stage(stage_key: String) -> void:
 				"hud_hp_label": hud._hp_status_lbl.text if (hud != null and hud._hp_status_lbl != null) else "",
 				"portrait_path": dialogue_box.last_resolved_portrait_path if dialogue_box != null else "",
 				"VOICE_STREAM_ACTIVE": voice_ok_28,
+			})
+
+		"v3_29_battle_grounded_clean_reactor":
+			GameSettingsV3.battle_grid_mode = "smart_hover"
+			var scr29: BattleScreen = await _launch_v3_qa_battle(
+				"deep_ch01_a", 1, "v3_ch01_subboss",
+				ArtRegistry.V3_BATTLE_DECK_REACTOR,
+				"【v3.0.2 无网格落地检验】废墟反应堆甲板", true
+			)
+			p_state.set_hero_name("星河")
+			p_state.set_guide_name("挽月")
+			var starter29: Array[String] = [
+				"phase_blink", "tactical_dash", "focus", "hard_shell", "insulation_tape", "forward_lunge",
+			]
+			if scr29 != null and scr29.engine != null:
+				var st29: BattleState = scr29.engine.state
+				st29.hero_display_name = p_state.get_hero_display_name()
+				st29.ep = 6
+				st29.hand.clear()
+				for scid29: String in starter29:
+					if gd != null and gd.cards.has(scid29):
+						scr29.engine._create_card_instance(scid29, [], st29.hand)
+				scr29.engine.drain_visual_events()
+				scr29.refresh_all(false)
+				if scr29._stage != null:
+					scr29._stage.clear_hover_and_effects()
+			var fm29: Dictionary = scr29._stage.get_backdrop_floor_meta() if (scr29 != null and scr29._stage != null) else {}
+			_emit_v3_qa_ready(stage_key, {
+				"grid_overlay_alpha": scr29._stage.grid_overlay_alpha if (scr29 != null and scr29._stage != null) else -1.0,
+				"floor_y_back": float(fm29.get("floor_y_back", 0.0)),
+				"floor_y_front": float(fm29.get("floor_y_front", 0.0)),
+				"rail_curb_y": float(fm29.get("rail_curb_y", 0.0)),
+				"bg_y_shift": float(fm29.get("bg_y_shift", 0.0)),
+			})
+
+		"v3_30_battle_hover_enemy_attack_range":
+			GameSettingsV3.battle_grid_mode = "smart_hover"
+			var scr30: BattleScreen = await _launch_v3_qa_battle(
+				"deep_ch01_a", 1, "v3_ch01_subboss",
+				ArtRegistry.V3_BATTLE_DECK_REACTOR,
+				"【v3.0.2 悬停敌方攻击范围预览】废墟反应堆甲板", true
+			)
+			p_state.set_hero_name("星河")
+			p_state.set_guide_name("挽月")
+			var starter30: Array[String] = [
+				"phase_blink", "tactical_dash", "focus", "hard_shell", "insulation_tape", "forward_lunge",
+			]
+			var hov_uid30: int = -1
+			var hov_tiles30: Array[int] = []
+			if scr30 != null and scr30.engine != null:
+				var st30: BattleState = scr30.engine.state
+				st30.hero_display_name = p_state.get_hero_display_name()
+				st30.ep = 6
+				st30.hand.clear()
+				for scid30: String in starter30:
+					if gd != null and gd.cards.has(scid30):
+						scr30.engine._create_card_instance(scid30, [], st30.hand)
+				scr30.engine.drain_visual_events()
+				scr30.refresh_all(false)
+				if scr30._stage != null:
+					hov_uid30 = scr30._stage.set_hovered_enemy_by_index(0, true)
+					hov_tiles30 = scr30._stage.get_hovered_enemy_attack_tiles()
+			_emit_v3_qa_ready(stage_key, {
+				"grid_overlay_alpha": scr30._stage.grid_overlay_alpha if (scr30 != null and scr30._stage != null) else -1.0,
+				"hovered_enemy_uid": hov_uid30,
+				"hovered_attack_tiles": hov_tiles30,
+			})
+
+		"v3_31_battle_grounded_clean_pink_crystal":
+			GameSettingsV3.battle_grid_mode = "smart_hover"
+			var scr31: BattleScreen = await _launch_v3_qa_battle(
+				"deep_ch08_a", 8, "v3_ch08_subboss",
+				ArtRegistry.V3_BATTLE_DECK_PINK_ABYSS,
+				"【v3.0.2 无网格落地检验】TOI-700 d 粉紫晶渊", true
+			)
+			p_state.set_hero_name("星河")
+			p_state.set_guide_name("挽月")
+			if scr31 != null and scr31.engine != null:
+				scr31.engine.state.hero_display_name = p_state.get_hero_display_name()
+				scr31.refresh_all(false)
+				if scr31._stage != null:
+					scr31._stage.clear_hover_and_effects()
+			var fm31: Dictionary = scr31._stage.get_backdrop_floor_meta() if (scr31 != null and scr31._stage != null) else {}
+			_emit_v3_qa_ready(stage_key, {
+				"grid_overlay_alpha": scr31._stage.grid_overlay_alpha if (scr31 != null and scr31._stage != null) else -1.0,
+				"floor_y_back": float(fm31.get("floor_y_back", 0.0)),
+				"floor_y_front": float(fm31.get("floor_y_front", 0.0)),
+				"rail_curb_y": float(fm31.get("rail_curb_y", 0.0)),
+				"bg_y_shift": float(fm31.get("bg_y_shift", 0.0)),
+			})
+
+		"v3_32_battle_grounded_clean_mars_exterior":
+			GameSettingsV3.battle_grid_mode = "smart_hover"
+			var scr32: BattleScreen = await _launch_v3_qa_battle(
+				"m1_utopia", 1, "m1_sweeper_pair",
+				"res://assets/prologue/battle_bg/bg_mars_utopia.png",
+				"【v3.0.2 三排景深落地检验】火星乌托邦平原", false
+			)
+			p_state.set_hero_name("星河")
+			p_state.set_guide_name("挽月")
+			if scr32 != null and scr32.engine != null:
+				var st32: BattleState = scr32.engine.state
+				st32.hero_display_name = p_state.get_hero_display_name()
+				# Ensure visible multi-row presence across Row 0 (tile 4), Row 1 (player tile 7), Row 2 (tile 15)
+				st32.player_tile = 7
+				scr32.refresh_all(false)
+				if scr32._stage != null:
+					scr32._stage.clear_hover_and_effects()
+			var fm32: Dictionary = scr32._stage.get_backdrop_floor_meta() if (scr32 != null and scr32._stage != null) else {}
+			_emit_v3_qa_ready(stage_key, {
+				"grid_overlay_alpha": scr32._stage.grid_overlay_alpha if (scr32 != null and scr32._stage != null) else -1.0,
+				"floor_y_back": float(fm32.get("floor_y_back", 0.0)),
+				"floor_y_front": float(fm32.get("floor_y_front", 0.0)),
+				"bg_y_shift": float(fm32.get("bg_y_shift", 0.0)),
+				"token_count": scr32._stage.get_unit_token_count() if (scr32 != null and scr32._stage != null) else 0,
 			})
 
 
